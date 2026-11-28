@@ -113,10 +113,12 @@ describe('flux des matchs Flaix — lecture', () => {
 });
 
 describe('flux des matchs Flaix — liens', () => {
-  it('ajoute les étiquettes à un lien nu, garde celles déjà là', () => {
-    expect(lienAvecEtiquettes('https://f.synertic.net/o/u2')).toBe(`https://f.synertic.net/o/u2?${ETIQUETTES_IDENTITE}`);
+  it('complète un lien nu (topbar=0 et étiquettes), garde ce qui est déjà là (28/11/2026)', () => {
+    expect(lienAvecEtiquettes('https://f.synertic.net/o/u2')).toBe(`https://f.synertic.net/o/u2?topbar=0&${ETIQUETTES_IDENTITE}`);
     const deja = 'https://f.synertic.net/o/u2?mail=[#mail]';
-    expect(lienAvecEtiquettes(deja)).toBe(deja);
+    expect(lienAvecEtiquettes(deja)).toBe(
+      'https://f.synertic.net/o/u2?mail=[#mail]&topbar=0&firstname=[#firstname]&lastname=[#lastname]&phone=[#Votre portable]',
+    );
   });
 
   it('compare les liens sans requête ni étiquettes', () => {

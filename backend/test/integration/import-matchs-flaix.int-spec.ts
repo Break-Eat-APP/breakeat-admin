@@ -67,7 +67,8 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     expect(b1).toMatchObject({ crees: 1, modifies: 0 });
     const [ev] = await importes(o.venue.id);
     expect(ev).toMatchObject({ name: 'U2', flaixEventId: '108', status: EventStatus.DRAFT });
-    expect(ev.flaixOrderUrl).toContain('/o/u2?firstname=[#firstname]');
+    // Complété (28/11/2026) : topbar=0 puis les étiquettes d'identité.
+    expect(ev.flaixOrderUrl).toContain('/o/u2?topbar=0&firstname=[#firstname]');
     expect(ev.posterUrl).toContain('cover.png');
     expect(ev.eventSuppliers).toHaveLength(1);
 

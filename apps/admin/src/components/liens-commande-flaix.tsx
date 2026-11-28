@@ -307,10 +307,9 @@ export function LiensCommandeFlaix({
       ) : null}
       {avecLien ? (
       <p style={{ margin: '0 0 14px', fontSize: 12.5, color: BRAND.grey, lineHeight: 1.6 }}>
-        Tu peux garder tes étiquettes d&apos;identité, comme dans ton ancien back-office :{' '}
-        <code style={codeStyle}>[#firstname]</code> <code style={codeStyle}>[#lastname]</code>{' '}
-        <code style={codeStyle}>[#mail]</code> <code style={codeStyle}>[#phone]</code> (ou{' '}
-        <code style={codeStyle}>[#Votre portable]</code>). Break Eat les remplace par les
+        Colle le lien du match tel quel : BreakEat y ajoute tout seul{' '}
+        <code style={codeStyle}>?topbar=0&amp;firstname=[#firstname]&amp;lastname=[#lastname]&amp;mail=[#mail]&amp;phone=[#Votre portable]</code>{' '}
+        (sans toucher à ce que tu as déjà mis). BreakEat remplace ces étiquettes par les
         coordonnées du client avant d&apos;ouvrir la page — il n&apos;a pas à se reconnecter.
         Un client non connecté reçoit l&apos;adresse sans ces informations.
       </p>

@@ -23,6 +23,7 @@ import { saisonDuLieu } from '../../common/helpers/saison-du-lieu';
 import { CacheCourt, dureeCacheLieux } from '../../common/helpers/cache-court';
 import { modeDeCommande } from '../../common/helpers/mode-de-commande';
 import { personnaliserLien, porteDesEtiquettes } from '../../common/helpers/personnaliser-lien';
+import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 
 /**
  * CE QU'UN LIEU PUBLIC LAISSE LIRE — une seule fois, pour les deux routes.
@@ -523,6 +524,12 @@ export class PublicVenuesController {
     // On ne va chercher l'identité QUE si un lien l'attend : la grande
     // majorité des recherches n'en a aucun besoin, et c'est une requête de
     // moins sur chaque frappe au clavier.
+    // LE LIEN COMPLÉTÉ (28/11/2026) : topbar=0 et les étiquettes qui manquent,
+    // ajoutés ici aussi — les liens enregistrés avant cette date sont ainsi
+    // couverts sans migration. Voir `common/helpers/completer-lien-flaix.ts`.
+    for (const v of result) {
+      if (v.flaixOrderUrl) v.flaixOrderUrl = completerLienFlaix(v.flaixOrderUrl);
+    }
     const aPersonnaliser = result.some(
       (v) => v.flaixOrderUrl && porteDesEtiquettes(v.flaixOrderUrl),
     );
@@ -639,7 +646,9 @@ export class PublicVenuesController {
      * là-bas. Elle ne peut plus le deviner elle-même : c'est désormais le
      * serveur qui remplit le lien.
      */
-    const attendIdentite = porteDesEtiquettes(evenement.flaixOrderUrl);
+    // Complété d'abord (28/11/2026) : topbar=0 et les étiquettes qui manquent.
+    const lienComplet = completerLienFlaix(evenement.flaixOrderUrl);
+    const attendIdentite = porteDesEtiquettes(lienComplet);
 
     /**
      * ON NE REND JAMAIS UNE ADRESSE QUI PORTE ENCORE SES ÉTIQUETTES.
@@ -661,7 +670,7 @@ export class PublicVenuesController {
      * Cela couvre du même geste le client connecté dont le téléphone n'est pas
      * renseigné : l'étiquette disparaît au lieu de partir en clair.
      */
-    let url = evenement.flaixOrderUrl;
+    let url = lienComplet;
     if (attendIdentite) {
       const client = user?.sub
         ? await this.prisma.user.findUnique({

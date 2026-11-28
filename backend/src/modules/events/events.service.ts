@@ -21,6 +21,7 @@ import type { UpdateEventDto } from './dto/update-event.dto';
 import type { UpdateEventStatusDto } from './dto/update-event-status.dto';
 import type { Event, EventSupplier, Supplier } from '@prisma/client';
 import { verifierLienFlaix } from './lien-flaix';
+import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { nettoyerNomAdversaire, verifierLogoAdversaire } from './adversaire';
 import { verifierAffiche } from './image-distante';
 
@@ -447,8 +448,11 @@ export class EventsService {
           // Le nom de l'événement dans le message : à dix lignes, « ce n'est pas
           // un lien Flaix » sans dire LEQUEL oblige à tout relire.
           if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
-          data.flaixOrderUrl = verdict.url;
-          retour.flaixOrderUrl = verdict.url;
+          // Complété de topbar=0 et des étiquettes qui manquent (28/11/2026) :
+          // le club voit dans sa console le lien tel qu'il partira.
+          const complet = completerLienFlaix(verdict.url);
+          data.flaixOrderUrl = complet;
+          retour.flaixOrderUrl = complet;
         }
       }
 

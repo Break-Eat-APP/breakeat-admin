@@ -1,5 +1,6 @@
 import { EventStatus } from '@prisma/client';
 import { verifierLienFlaix } from '../events/lien-flaix';
+import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { verifierAffiche } from '../events/image-distante';
 import { nettoyerNomAdversaire } from '../events/adversaire';
 
@@ -156,10 +157,12 @@ export function cheminDuLien(lien: string | null | undefined): string | null {
   return coupe.replace(/\/+$/, '').toLowerCase() || null;
 }
 
-/** Le lien de commande à enregistrer pour un lien Flaix nu. */
+/**
+ * Le lien de commande à enregistrer : complété de `topbar=0` et des
+ * étiquettes d'identité qui manquent (28/11/2026, `completer-lien-flaix.ts`).
+ */
 export function lienAvecEtiquettes(lien: string): string {
-  if (lien.includes('[#')) return lien;
-  return `${lien}${lien.includes('?') ? '&' : '?'}${ETIQUETTES_IDENTITE}`;
+  return completerLienFlaix(lien);
 }
 
 /** Un événement du lieu, tel que l'import a besoin de le connaître. */

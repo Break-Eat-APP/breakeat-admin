@@ -466,6 +466,8 @@ describe('EventsService', () => {
 
   describe('definirLiensCommandeFlaix', () => {
     const LIEN = 'https://ops.flaixlabs.com/commande/om-lyon';
+    // Le lien enregistré est COMPLÉTÉ (28/11/2026) : topbar=0 et les étiquettes.
+    const SUFFIXE = '?topbar=0&firstname=[#firstname]&lastname=[#lastname]&mail=[#mail]&phone=[#Votre portable]';
 
     beforeEach(() => {
       (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
@@ -484,8 +486,8 @@ describe('EventsService', () => {
       ]);
 
       expect(res).toEqual([
-        { id: 'e1', flaixOrderUrl: LIEN },
-        { id: 'e2', flaixOrderUrl: 'https://ops.flaixlabs.com/commande/om-nice' },
+        { id: 'e1', flaixOrderUrl: LIEN + SUFFIXE },
+        { id: 'e2', flaixOrderUrl: 'https://ops.flaixlabs.com/commande/om-nice' + SUFFIXE },
       ]);
       expect(prisma.event.update).toHaveBeenCalledTimes(2);
     });
@@ -599,7 +601,7 @@ describe('EventsService', () => {
       expect(res).toEqual([
         {
           id: 'e1',
-          flaixOrderUrl: LIEN,
+          flaixOrderUrl: LIEN + SUFFIXE,
           opponentName: 'Racing 92',
           opponentLogoUrl: 'https://cdn.example.com/r92.png',
         },

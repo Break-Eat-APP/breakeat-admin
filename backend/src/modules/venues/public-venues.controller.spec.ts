@@ -283,7 +283,8 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
 
     const [v] = await makeController().search(undefined, 'stade');
 
-    expect(v.flaixOrderUrl).toBe(COMMANDE);
+    // Complété (28/11/2026) ; un anonyme n'a pas d'identité : reste topbar=0.
+    expect(v.flaixOrderUrl).toBe(`${COMMANDE}?topbar=0`);
     expect(v.commandeOuvreA).toBeNull();
   });
 
@@ -419,8 +420,10 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
 
     const [v] = await makeController().search({ sub: 'u1' } as never, 'stade');
 
+    // Les étiquettes qui manquaient sont ajoutées (28/11/2026) : le nom aussi
+    // part ; le téléphone, absent du profil, est retiré.
     expect(v.flaixOrderUrl).toBe(
-      'https://commande.flaix.bo.synertic.net/o/x?firstname=Remi&mail=remi%40example.com',
+      'https://commande.flaix.bo.synertic.net/o/x?firstname=Remi&mail=remi%40example.com&topbar=0&lastname=Notta',
     );
   });
 
@@ -466,7 +469,7 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     expect(a.flaixOrderUrl).toContain('firstname=Alice');
     expect(b.flaixOrderUrl).toContain('firstname=Bruno');
     expect(b.flaixOrderUrl).not.toContain('Alice');
-    expect(anonyme.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x');
+    expect(anonyme.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x?topbar=0');
     // Et la base n'a été lue qu'UNE fois pour les trois : c'est le but.
     expect(prisma.venue.findMany).toHaveBeenCalledTimes(1);
   });
@@ -489,13 +492,14 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
 
     const [v] = await makeController().search(undefined, 'stade');
 
-    expect(v.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x');
+    expect(v.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x?topbar=0');
     // Et on n'est pas alle chercher une identite qui n'existe pas.
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 
-  it('un lien SANS etiquette ne declenche aucune lecture d’identite', async () => {
-    // Une requete de moins a chaque frappe au clavier.
+  it('un lien SANS etiquette les reçoit, et l’identite est lue (28/11/2026)', async () => {
+    // Depuis le 28/11, chaque lien d'événement est complété de topbar=0 et des
+    // étiquettes d'identité (`completer-lien-flaix.ts`) : il en porte toujours.
     const debut = new Date(Date.now() - 60 * 60_000);
     (prisma.venue.findMany as jest.Mock).mockResolvedValue([
       {
@@ -507,10 +511,12 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     ]);
     (prisma.groupMember.findMany as jest.Mock).mockResolvedValue([]);
 
+    // Un compte introuvable : rien à remplir, les étiquettes sont retirées.
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
     const [v] = await makeController().search({ sub: 'u1' } as never, 'stade');
 
-    expect(v.flaixOrderUrl).toBe(COMMANDE);
-    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(v.flaixOrderUrl).toBe(`${COMMANDE}?topbar=0`);
+    expect(prisma.user.findUnique).toHaveBeenCalled();
   });
 });
 
@@ -734,7 +740,8 @@ describe('la destination de commande d’un match', () => {
     makeController().destinationDeCommande(LIEU, MATCH, u as never);
 
   it('rend l’adresse du match quand sa commande est ouverte', async () => {
-    await expect(demander()).resolves.toEqual({ url: LIEN, attendIdentite: false });
+    // Complétée (28/11/2026) : elle attend désormais toujours une identité.
+    await expect(demander()).resolves.toEqual({ url: `${LIEN}?topbar=0`, attendIdentite: true });
   });
 
   /**
@@ -792,10 +799,11 @@ describe('la destination de commande d’un match', () => {
       match({ visibility: EventVisibility.PRIVATE }),
     );
     (prisma.groupMember.count as jest.Mock).mockResolvedValue(1);
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
 
     await expect(demander({ sub: 'membre' })).resolves.toEqual({
-      url: LIEN,
-      attendIdentite: false,
+      url: `${LIEN}?topbar=0`,
+      attendIdentite: true,
     });
   });
 
@@ -826,9 +834,9 @@ describe('la destination de commande d’un match', () => {
     expect(r.attendIdentite).toBe(true);
   });
 
-  it('ne lit le profil que si l’adresse porte des étiquettes', async () => {
+  it('lit le profil : chaque adresse porte désormais les étiquettes (28/11/2026)', async () => {
     await demander({ sub: 'client' });
-    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(prisma.user.findUnique).toHaveBeenCalled();
 
     (prisma.event.findFirst as jest.Mock).mockResolvedValue(
       match({ flaixOrderUrl: `${LIEN}?firstname=[#firstname]` }),
@@ -862,8 +870,8 @@ describe('la destination de commande d’un match', () => {
     expect(r.url).not.toContain('[#');
     expect(r.attendIdentite).toBe(true);
     // L'adresse NUE, pas une adresse a trous : Flaix lui demandera ses
-    // coordonnees, ce qui est le repli correct.
-    expect(r.url).toBe(LIEN);
+    // coordonnees, ce qui est le repli correct. Seul topbar=0 reste (28/11).
+    expect(r.url).toBe(`${LIEN}?topbar=0`);
   });
 
   /**

@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.80] — 2026-11-28 — Chaque lien de match Flaix reçoit `topbar=0` et les étiquettes d'identité
+
+- **Pourquoi** : demande de Rémi (28/11) : ajouter automatiquement à chaque lien d'événement `?topbar=0&firstname=[#firstname]&lastname=[#lastname]&mail=[#mail]&phone=[#Votre portable]`. `topbar=0` affiche la page Flaix sans sa barre du haut dans l'app. Les étiquettes donnent l'identité du client à Flaix, et surtout son e-mail, sans lequel sa commande n'apparaît pas dans « Mes commandes ». Jusqu'ici, seul l'import ajoutait les étiquettes, et aucun lien n'avait `topbar=0`.
+- **Serveur** : `common/helpers/completer-lien-flaix.ts` **ajoute ce qui manque, sans jamais remplacer ce que le club a mis**. Il est appliqué à trois endroits :
+  - l'import du flux des matchs ;
+  - un lien collé dans la console (le club voit le lien complet après l'enregistrement) ;
+  - **la remise du lien à l'app** : les liens déjà enregistrés sont couverts sans migration.
+- **Conséquence** : chaque lien attend maintenant une identité. L'app propose donc « Pour commander plus vite » à un compte sans téléphone, une fois par visite (BUG-2026-051), comme pour les liens importés jusqu'ici. Un visiteur sans compte reçoit le lien avec `topbar=0` seulement.
+- **Console** : le texte d'aide sous les liens dit que BreakEat complète tout seul.
+- **Tests** : 5 nouveaux (`completer-lien-flaix.spec.ts`), 12 attentes mises à jour (le nouveau comportement), serveur 1234/1234, intégration 237/237, typage. Admin 32/32.
+- + `backend/src/common/helpers/completer-lien-flaix.ts` (+ spec) ; ~ `flux-matchs-flaix.ts`, `events.service.ts`, `public-venues.controller.ts` (+ specs), `import-matchs-flaix.int-spec.ts`, admin `liens-commande-flaix.tsx`
+
 ## [1.7.79] — 2026-11-27 — Les avis sur les stores : la demande après la feuille, et « Noter BreakEat » dans le profil
 
 - **Pourquoi** : Rémi (27/11) : « comment les notes vont sur les stores ? j'ai pas l'impression que ça marche ». Les notes de commande restent chez BreakEat (jamais envoyées aux stores, Apple et Google l'interdisent). Une note de 4-5 étoiles demande seulement la fenêtre d'avis du système. Celle-ci ne s'affiche jamais sur TestFlight, 3 fois par an au plus sur l'App Store, et Google la rationne. Et la demande partait **pendant que la feuille de note se refermait**, moment où iOS peut l'ignorer sans rien dire (cause probable, non prouvée).
