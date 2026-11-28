@@ -146,7 +146,7 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   - la commande d'un match Flaix se ferme aussi quand Flaix la dit fermée (`commande.ouverte`, import toutes les **5 min**), et quand le club coche **« Click & Collect indisponible »** (création ou fiche du match) ;
 >   - l'app dit « Click & Collect indisponible pour cet événement » ou « Commande fermée ».
 >
->   **À vérifier en vrai** : fermer dans Flaix, puis regarder l'app dans les 5 minutes. **App : à publier par mise à jour à distance.**
+>   **À vérifier en vrai** : fermer dans Flaix, puis regarder l'app dans les 5 minutes. **App : publiée le 29/11** (`4d81cd4`) : défaut 1.1.5 (`27187cff`), `1.1.4 · ios` (`d37416f5`), `1.1.3 · android` (`a8a0094b`).
 > - **1.7.82 (28/11) — CRÉER UN CLUB EN UNE FOIS** (back-office) : le logo, la
 >   photo, l'heure d'ouverture, les mots-clés, et le lien Flaix qui active le
 >   calendrier et importe les matchs à la création.
