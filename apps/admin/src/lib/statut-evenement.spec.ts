@@ -33,6 +33,15 @@ describe('etatCommandeFlaix — ce que vit un match Flaix (27/11/2026)', () => {
     expect(etatCommandeFlaix(fini, null, maintenant).libelle).toBe('Terminé');
   });
 
+  it('« Click & Collect indisponible » et « Fermé dans Flaix » (28/11/2026)', () => {
+    expect(etatCommandeFlaix(ev({ clickCollectIndisponible: true }), null, maintenant).libelle).toBe(
+      'Click & Collect indisponible',
+    );
+    expect(etatCommandeFlaix(ev({ flaixCommandeFermeeLe: maintenant.toISOString() }), null, maintenant).libelle).toBe(
+      'Fermé dans Flaix',
+    );
+  });
+
   it('sans lien Flaix : rien ne peut ouvrir, et on le dit', () => {
     expect(etatCommandeFlaix(ev({ flaixOrderUrl: null }), null, maintenant).libelle).toBe('Lien Flaix manquant');
   });

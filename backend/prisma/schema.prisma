@@ -688,6 +688,13 @@ model Event {
   /// (`Venue.ordersOpenAt`) ; nulle, l'heure du lieu reprend. Voir
   /// `common/helpers/fenetre-commande.ts`.
   ordersOpenAt         DateTime?       @map("orders_open_at")
+  /// Le club a coché « Click & Collect indisponible » pour cet événement
+  /// (28/11/2026) : pas de commande dans l'app, et l'app le dit. Pour un match
+  /// sans assez d'affluence pour monter le service.
+  clickCollectIndisponible Boolean      @default(false) @map("click_collect_indisponible")
+  /// Flaix dit la commande FERMÉE après son heure d'ouverture (`commande.ouverte`
+  /// du flux, lu toutes les 5 min, 28/11/2026). Nulle = Flaix ne l'a pas fermée.
+  flaixCommandeFermeeLe DateTime?       @map("flaix_commande_fermee_le")
   createdAt            DateTime        @default(now()) @map("created_at")
   updatedAt            DateTime        @updatedAt @map("updated_at")
 

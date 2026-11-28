@@ -1,7 +1,9 @@
 import { EventStatus } from '@prisma/client';
 import {
+  estCommandableMaintenant,
   fenetreDeCommande,
   heureDOuverture,
+  motifIndisponible,
   type EvenementCommandable,
   type ReglageOuverture,
 } from './fenetre-commande';
@@ -284,5 +286,29 @@ describe('quel événement est ouvert à la commande', () => {
 
   it('aucun événement du tout : rien', () => {
     expect(fenetreDeCommande([], new Date(), PARIS)).toEqual({ etat: 'aucun' });
+  });
+});
+
+
+describe('les deux fermetures du 28/11/2026', () => {
+  // Pendant le match : la commande serait ouverte.
+  const pendant = new Date(DEBUT_ETE.getTime() + H);
+
+  it('« Click & Collect indisponible » ferme la commande, et le dit', () => {
+    const e = ev({ clickCollectIndisponible: true });
+    expect(estCommandableMaintenant(e, pendant, PARIS)).toBe(false);
+    expect(fenetreDeCommande([e], pendant, PARIS).etat).not.toBe('ouvert');
+    expect(motifIndisponible(e)).toBe('click-collect');
+  });
+
+  it('une commande fermée dans Flaix est fermée chez nous', () => {
+    const e = ev({ flaixCommandeFermeeLe: pendant });
+    expect(estCommandableMaintenant(e, pendant, PARIS)).toBe(false);
+    expect(motifIndisponible(e)).toBe('fermee');
+  });
+
+  it('sans l’une ni l’autre, rien ne change', () => {
+    expect(estCommandableMaintenant(ev(), pendant, PARIS)).toBe(true);
+    expect(motifIndisponible(ev())).toBeNull();
   });
 });

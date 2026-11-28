@@ -14,7 +14,7 @@ import { BRAND } from '@/lib/brand';
  *
  * Le club colle le lien de sa page événements Flaix, VOIT ce que la
  * synchronisation ferait (créer, relier un match saisi à la main, mettre à
- * jour), puis l'active. Ensuite, toutes les 10 minutes, ses événements suivent
+ * jour), puis l'active. Ensuite, toutes les 5 minutes, ses événements suivent
  * Flaix tout seuls — plus de double saisie. Le nom, les horaires, le lien de
  * commande et l'heure d'ouverture se modifient alors dans Flaix ; le reste
  * (visibilité, points de retrait, blason) reste réglable ici. ADR-0018.
@@ -80,7 +80,7 @@ export function CalendrierFlaix({
   const regler = async (activer: boolean) => {
     if (activer && !confirm(
       `Activer la synchronisation du calendrier Flaix pour « ${venueName} » ?\n\n` +
-        'Les événements de Flaix seront créés ou reliés maintenant, puis suivis toutes les 10 minutes. ' +
+        'Les événements de Flaix seront créés ou reliés maintenant, puis suivis toutes les 5 minutes. ' +
         'Leur nom, leurs horaires et leur lien de commande se modifieront ensuite dans Flaix.',
     )) return;
     setEnvoi(true);
@@ -91,9 +91,9 @@ export function CalendrierFlaix({
       setActif(r.actif);
       setLieu(r.lieu);
       if (r.bilan?.erreur) {
-        setErreur(`Réglage enregistré, mais Flaix n’a pas répondu (${r.bilan.erreur}). Nouvel essai dans 10 minutes.`);
+        setErreur(`Réglage enregistré, mais Flaix n’a pas répondu (${r.bilan.erreur}). Nouvel essai dans 5 minutes.`);
       } else if (activer && r.bilan) {
-        setMessage(`Synchronisé : ${r.bilan.crees} créé(s), ${r.bilan.modifies} mis à jour. Suivi toutes les 10 minutes.`);
+        setMessage(`Synchronisé : ${r.bilan.crees} créé(s), ${r.bilan.modifies} mis à jour. Suivi toutes les 5 minutes.`);
       } else {
         setMessage('Synchronisation coupée. Les événements déjà importés restent en place.');
       }
@@ -129,7 +129,7 @@ export function CalendrierFlaix({
         </h2>
         {actif ? (
           <span style={{ background: '#d1fae5', color: '#065f46', borderRadius: 999, padding: '2px 10px', fontSize: 11.5, fontWeight: 700 }}>
-            Synchronisé toutes les 10 min{lieu ? ` · ${lieu}` : ''}
+            Synchronisé toutes les 5 min{lieu ? ` · ${lieu}` : ''}
           </span>
         ) : null}
       </div>

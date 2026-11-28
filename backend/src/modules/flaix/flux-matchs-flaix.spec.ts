@@ -8,6 +8,7 @@ import {
   lienAvecEtiquettes,
   lireFluxMatchs,
   type EvenementExistant,
+  fermetureFlaix,
 } from './flux-matchs-flaix';
 
 /** La réponse réelle du flux, lue le 24/11/2026 (lieu de test). */
@@ -62,6 +63,7 @@ function existant(p: Partial<EvenementExistant> = {}): EvenementExistant {
     posterUrl: null,
     // Déjà alignée sur Flaix par défaut : chaque test ne bouge que ce qu'il vise.
     ordersOpenAt: new Date('2026-11-25T08:30:00+01:00'),
+    flaixCommandeFermeeLe: null,
     ...p,
   };
 }
@@ -243,5 +245,42 @@ describe('flux des matchs Flaix — le lien que le club colle (25/11/2026)', () 
     expect(actionApercu(creer)).toBe('creer');
     const [adopter] = deciderImport(lireFluxMatchs(REPONSE)!.evenements, [existant({ startAt: new Date('2026-11-25T21:00:00+01:00') })], MAINTENANT);
     expect(actionApercu(adopter)).toBe('adopter');
+  });
+});
+
+
+describe('la commande fermée dans Flaix (28/11/2026)', () => {
+  const ouvreLe = new Date('2026-11-25T08:30:00+01:00');
+  const avant = new Date('2026-11-25T07:00:00+01:00');
+  const apres = new Date('2026-11-25T12:00:00+01:00');
+
+  it('« ouverte: false » AVANT l’ouverture ne ferme rien (c’est l’attente normale)', () => {
+    expect(fermetureFlaix({ ouverte: false, ouvreLe }, null, avant)).toBeNull();
+  });
+
+  it('« ouverte: false » APRÈS l’ouverture ferme, et garde la première date de fermeture', () => {
+    expect(fermetureFlaix({ ouverte: false, ouvreLe }, null, apres)).toEqual(apres);
+    const deja = new Date('2026-11-25T11:00:00+01:00');
+    expect(fermetureFlaix({ ouverte: false, ouvreLe }, deja, apres)).toEqual(deja);
+  });
+
+  it('« ouverte: true » rouvre ; un champ absent ne touche à rien', () => {
+    expect(fermetureFlaix({ ouverte: true, ouvreLe }, apres, apres)).toBeNull();
+    expect(fermetureFlaix({ ouverte: null, ouvreLe }, apres, apres)).toBeUndefined();
+  });
+
+  it('l’import écrit la fermeture, puis la réouverture', () => {
+    const f = { ...lireFluxMatchs(REPONSE)!.evenements[0], ouverte: false };
+    const ev = existant({ flaixEventId: f.cle, flaixOrderUrl: 'https://commande.flaix.bo.synertic.net/o/u2?topbar=0' });
+    const [d] = deciderImport([f], [ev], apres);
+    expect(d).toMatchObject({ type: 'modifier', data: { flaixCommandeFermeeLe: apres } });
+
+    const ferme = existant({ ...ev, flaixCommandeFermeeLe: apres });
+    const [r] = deciderImport([{ ...f, ouverte: true }], [ferme], apres);
+    expect(r).toMatchObject({ type: 'modifier', data: { flaixCommandeFermeeLe: null } });
+
+    // Déjà fermée : on ne réécrit pas la date de fermeture.
+    const [stable] = deciderImport([f], [ferme], apres);
+    expect(stable.type === 'modifier' ? stable.data : {}).not.toHaveProperty('flaixCommandeFermeeLe');
   });
 });

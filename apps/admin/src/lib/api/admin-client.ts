@@ -382,6 +382,10 @@ export interface AdminEvent {
   flaixEventId?: string | null;
   /** L'heure d'ouverture de la commande donnée par Flaix, ou null. */
   ordersOpenAt?: string | null;
+  /** « Click & Collect indisponible » coché par le club (28/11/2026). */
+  clickCollectIndisponible?: boolean;
+  /** Flaix a fermé la commande dans ses réglages (28/11/2026) ; null sinon. */
+  flaixCommandeFermeeLe?: string | null;
   /**
    * L'ADVERSAIRE DU MATCH — son nom et son blason.
    *
@@ -517,6 +521,8 @@ export async function apiUpdateEvent(
     // set when provided (send [] to clear); omit to leave links unchanged.
     visibility?: EventVisibility;
     groupIds?: string[];
+    /** « Click & Collect indisponible » pour cet événement (28/11/2026). */
+    clickCollectIndisponible?: boolean;
   },
 ): Promise<AdminEvent> {
   return req<AdminEvent>('PATCH', `/organizations/${orgId}/events/${eventId}`, data);
@@ -721,6 +727,7 @@ export async function apiCreateEvent(
     opponentName?: string;
     opponentLogoUrl?: string;
     posterUrl?: string;
+    clickCollectIndisponible?: boolean;
   },
 ): Promise<AdminEvent> {
   return req<AdminEvent>('POST', `/organizations/${orgId}/events`, data);

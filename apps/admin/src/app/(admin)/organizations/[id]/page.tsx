@@ -530,7 +530,7 @@ export default function OrganizationDetailPage() {
                 <span style={{ color: BRAND.grey, fontSize: 12 }}>
                   L’identifiant du lieu dans le flux des matchs Flaix. Rempli, les matchs de ce
                   lieu sont créés, mis à jour et annulés automatiquement depuis Flaix, toutes les
-                  10 minutes.
+                  5 minutes.
                 </span>
               </div>
             )}

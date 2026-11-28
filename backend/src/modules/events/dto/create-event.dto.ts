@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsString,
   IsNotEmpty,
   IsUUID,
@@ -62,4 +63,9 @@ export class CreateEventDto {
   @IsString()
   @MaxLength(1000)
   posterUrl?: string;
+
+  /** « Click & Collect indisponible » pour cet événement (28/11/2026). */
+  @IsOptional()
+  @IsBoolean()
+  clickCollectIndisponible?: boolean;
 }

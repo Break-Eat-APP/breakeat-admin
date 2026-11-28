@@ -130,6 +130,7 @@ export class EventsService {
           endAt: new Date(dto.endAt),
           activeFeatureFlags: (dto.activeFeatureFlags ?? {}) as object,
           ...affichage.data,
+          ...(dto.clickCollectIndisponible ? { clickCollectIndisponible: true } : {}),
         },
       });
       // Tous les points de retrait du club, d'office (16/11/2026) : la
@@ -251,6 +252,9 @@ export class EventsService {
       ...(dto.description !== undefined && { description: dto.description }),
       ...(dto.logoUrl !== undefined && { logoUrl: dto.logoUrl }),
       ...(dto.primaryColor !== undefined && { primaryColor: dto.primaryColor }),
+      ...(dto.clickCollectIndisponible !== undefined && {
+        clickCollectIndisponible: dto.clickCollectIndisponible,
+      }),
     };
 
     // When groupIds are supplied we REPLACE the event's group links atomically:

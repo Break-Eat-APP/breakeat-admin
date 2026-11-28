@@ -33,7 +33,10 @@ import {
  * événements, et sera relu au passage suivant. ADR-0018.
  */
 
-const INTERVALLE_MS = 10 * 60_000;
+// TOUTES LES 5 MINUTES (28/11/2026, Rémi) : une commande fermée dans Flaix doit
+// se voir vite dans l'app. Le cahier des charges prévoyait 5 à 10 min ; l'ETag
+// évite de relire un flux qui n'a pas changé.
+const INTERVALLE_MS = 5 * 60_000;
 const DELAI_REPONSE_MS = 10_000;
 
 export type ModeImport = 'actif' | 'journal' | 'arret';
@@ -175,6 +178,7 @@ export class ImportMatchsFlaixService {
         opponentName: true,
         posterUrl: true,
         ordersOpenAt: true,
+        flaixCommandeFermeeLe: true,
       },
     });
   }

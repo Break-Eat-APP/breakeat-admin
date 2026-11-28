@@ -5,6 +5,25 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.83] — 2026-11-29 — La commande fermée dans Flaix se ferme dans l'app ; « Click & Collect indisponible » par événement
+
+- **Pourquoi** : Rémi (28/11) :
+  - quand il ferme la commande dans les réglages horaires de Flaix, l'app affichait toujours « Commande ouverte ». BreakEat ne fermait qu'à la fin du match et ignorait `commande.ouverte` du flux ;
+  - il veut aussi pouvoir déclarer un événement sans service, faute d'affluence, avec un message à la place des heures d'ouverture.
+- **Règle métier changée** : la commande d'un match Flaix se ferme aussi quand **Flaix la dit fermée** après son heure d'ouverture, et quand le club coche **« Click & Collect indisponible »**.
+- **Serveur** :
+  - l'import du flux lit `commande.ouverte`, **toutes les 5 minutes** (au lieu de 10, demande de Rémi). `false` après l'heure d'ouverture ferme (`Event.flaixCommandeFermeeLe`), et `true` rouvre. `false` avant l'ouverture, c'est l'attente normale : rien ne se ferme ;
+  - la fenêtre de commande exclut ces deux cas (`ouvrable`) ;
+  - la saison rend `indisponible` (`click-collect` ou `fermee`) par match.
+  - Migration `20261128_click_collect_et_fermeture_flaix` : une colonne booléenne (faux par défaut) et une colonne de date nullable. Rejouée sur une base vierge.
+- **Admin** :
+  - une coche **« Click & Collect indisponible pour cet événement »** dans « Créer un événement » et sur la fiche du match (enregistrée tout de suite, modifiable aussi sur un match importé de Flaix) ;
+  - l'état du match affiche « Click & Collect indisponible » ou « Fermé dans Flaix » ;
+  - les textes passent de « 10 minutes » à « 5 minutes ».
+- **App (mise à jour à distance)** : la carte du match dit « Click & Collect indisponible pour cet événement » ou « Commande fermée », et la tuile aussi, à la place de l'heure d'ouverture.
+- **Non vérifié** : que Flaix passe bien `ouverte` à `false` quand on ferme dans ses réglages. Les flux n'avaient aucun match à venir le 28/11 : à essayer.
+- **Tests** : serveur 1245/1245 (fermeture Flaix, fenêtre, import), intégration 237/237, admin 33/33, app 210/210, `db:verifier`, typage, lint, `next build`.
+
 ## [1.7.82] — 2026-11-28 — Créer un club en une fois : logo, photo, ouverture, mots-clés, calendrier Flaix
 
 - **Pourquoi** : Rémi (28/11), après « Créer un événement » : « fais-le aussi pour le club ». La création d'un club (back-office) ne prenait que le nom, l'adresse, le GPS, le rythme, Flaix oui/non et l'accès du responsable. Le reste se réglait ensuite dans la console du club.

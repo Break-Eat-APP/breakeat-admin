@@ -41,6 +41,8 @@ interface CreateForm {
   opponentName: string;
   opponentLogoUrl: string;
   posterUrl: string;
+  /** « Click & Collect indisponible » dès la création (28/11/2026). */
+  clickCollectIndisponible: boolean;
 }
 
 const EMPTY_FORM: CreateForm = {
@@ -52,6 +54,7 @@ const EMPTY_FORM: CreateForm = {
   opponentName: '',
   opponentLogoUrl: '',
   posterUrl: '',
+  clickCollectIndisponible: false,
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -186,6 +189,7 @@ ${msg}`);
         opponentName: facultatif(form.opponentName),
         opponentLogoUrl: facultatif(form.opponentLogoUrl),
         posterUrl: facultatif(form.posterUrl),
+        ...(form.clickCollectIndisponible ? { clickCollectIndisponible: true } : {}),
       });
       setShowForm(false);
       setForm(EMPTY_FORM);
@@ -582,6 +586,23 @@ ${msg}`);
                 Tout est facultatif et se modifie ensuite sur la fiche du match.
               </div>
             </div>
+            <label style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={form.clickCollectIndisponible}
+                onChange={(e) => setForm((f) => ({ ...f, clickCollectIndisponible: e.target.checked }))}
+                style={{ marginTop: 3 }}
+              />
+              <span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: BRAND.ink }}>
+                  Click &amp; Collect indisponible pour cet événement
+                </span>
+                <span style={{ display: 'block', fontSize: 12, color: BRAND.grey, marginTop: 2 }}>
+                  Pas assez d&apos;affluence pour le service : l&apos;app l&apos;affiche à la place de
+                  l&apos;heure d&apos;ouverture. Se décoche sur la fiche du match.
+                </span>
+              </span>
+            </label>
           </div>
           {createError && (
             <div style={{ color: '#dc2626', fontSize: 13, marginTop: 12 }}>{createError}</div>

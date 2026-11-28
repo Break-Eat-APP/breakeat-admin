@@ -43,6 +43,10 @@ export interface EvenementCommandable {
    * Remplie, elle fait foi ; absente ou nulle, l'heure du lieu reprend.
    */
   ordersOpenAt?: Date | null;
+  /** « Click & Collect indisponible » coché par le club (28/11/2026). */
+  clickCollectIndisponible?: boolean;
+  /** Flaix a fermé la commande après l'avoir ouverte (28/11/2026). */
+  flaixCommandeFermeeLe?: Date | null;
 }
 
 /** Le réglage du lieu : à quelle heure, et dans quel fuseau. */
@@ -90,8 +94,24 @@ function ouvrable(ev: EvenementCommandable): boolean {
   return (
     ev.status !== EventStatus.PAUSED &&
     ev.status !== EventStatus.CANCELLED &&
-    ev.status !== EventStatus.ENDED
+    ev.status !== EventStatus.ENDED &&
+    // Deux fermetures de plus (28/11/2026) : le club a coché « Click &
+    // Collect indisponible », ou Flaix a fermé la commande dans ses réglages.
+    !ev.clickCollectIndisponible &&
+    !ev.flaixCommandeFermeeLe
   );
+}
+
+/**
+ * POURQUOI UN ÉVÉNEMENT NE PREND PAS DE COMMANDE, quand ce n'est ni l'heure ni
+ * le statut (28/11/2026) : l'app le dit à la place de « la commande ouvre à… ».
+ */
+export function motifIndisponible(
+  ev: Pick<EvenementCommandable, 'clickCollectIndisponible' | 'flaixCommandeFermeeLe'>,
+): 'click-collect' | 'fermee' | null {
+  if (ev.clickCollectIndisponible) return 'click-collect';
+  if (ev.flaixCommandeFermeeLe) return 'fermee';
+  return null;
 }
 
 /** « HH:MM » → minutes depuis minuit, ou `null` si la saisie est illisible. */

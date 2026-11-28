@@ -370,7 +370,13 @@ export function SaisonScreen({ route, navigation }: Props) {
         */
         <View style={[styles.attente, selection.passe && styles.attenteFinie]}>
           <Ionicons
-            name={selection.passe ? 'checkmark-done-outline' : 'time-outline'}
+            name={
+              selection.passe
+                ? 'checkmark-done-outline'
+                : selection.indisponible
+                  ? 'close-circle-outline'
+                  : 'time-outline'
+            }
             size={15}
             color={selection.passe ? THEME.inkSoft : THEME.orangeDark}
           />
@@ -573,6 +579,10 @@ export function SaisonScreen({ route, navigation }: Props) {
  */
 function phraseAttente(match: EvenementDeSaison, lieu: PublicVenue | null): string {
   if (match.passe) return 'Événement terminé';
+  // Le club a coché « Click & Collect indisponible », ou Flaix a fermé la
+  // commande (28/11/2026) : on le dit, plutôt qu'une heure qui ne viendra pas.
+  if (match.indisponible === 'click-collect') return 'Click & Collect indisponible pour cet événement';
+  if (match.indisponible === 'fermee') return 'Commande fermée';
   // L'heure de CE match, donnée par Flaix (25/11/2026), avec son jour :
   // « La commande ouvre demain à 08:30 ».
   const quand = quandOuvre(match.commandeOuvreA);
@@ -602,7 +612,15 @@ function TuileMatch({
   const jour = attente === "aujourd'hui" || attente === 'demain' ? attente : libelleJour(match.startAt);
   const date = new Date(match.startAt);
   const heure = Number.isNaN(date.getTime()) ? '' : heureDuJour(date);
-  const sousTitre = match.ouvert ? 'Commande ouverte' : heure ? `${jour} · ${heure}` : jour;
+  const sousTitre = match.ouvert
+    ? 'Commande ouverte'
+    : match.indisponible === 'click-collect' && !match.passe
+      ? 'Click & Collect indisponible'
+      : match.indisponible === 'fermee' && !match.passe
+        ? 'Commande fermée'
+        : heure
+          ? `${jour} · ${heure}`
+          : jour;
 
   return (
     <Pressable

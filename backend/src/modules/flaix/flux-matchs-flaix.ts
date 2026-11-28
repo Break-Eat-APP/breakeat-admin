@@ -60,6 +60,8 @@ export interface EvenementFlux {
   annule: boolean;
   /** L'heure d'ouverture de la commande donnée par Flaix, ou null. */
   ouvreLe: Date | null;
+  /** `commande.ouverte` de Flaix (28/11/2026) ; null si absent. */
+  ouverte: boolean | null;
 }
 
 export interface FluxLu {
@@ -145,6 +147,9 @@ export function lireFluxMatchs(json: unknown): FluxLu | null {
       lien,
       annule: estAnnule(e.statut),
       ouvreLe: date(commande?.ouvreLe) ?? date(e.ouvertureCommande),
+      // « La commande est-elle ouverte, maintenant ? » selon Flaix (28/11/2026) :
+      // c'est ainsi qu'une fermeture décidée dans ses réglages arrive chez nous.
+      ouverte: typeof commande?.ouverte === 'boolean' ? commande.ouverte : null,
     });
   }
   return { lieu: lieuId, evenements, ecartes };
@@ -178,6 +183,7 @@ export interface EvenementExistant {
   opponentName: string | null;
   posterUrl: string | null;
   ordersOpenAt: Date | null;
+  flaixCommandeFermeeLe: Date | null;
 }
 
 export interface ChampsEvenement {
@@ -190,6 +196,29 @@ export interface ChampsEvenement {
   opponentName?: string;
   posterUrl?: string;
   ordersOpenAt?: Date | null;
+  flaixCommandeFermeeLe?: Date | null;
+}
+
+/**
+ * LA COMMANDE FERMÉE PAR FLAIX (28/11/2026).
+ *
+ * Flaix dit `ouverte: false` AVANT l'ouverture (rien d'anormal) comme APRÈS une
+ * fermeture décidée dans ses réglages. Seul le second cas ferme chez nous : la
+ * commande est fermée si Flaix dit `false` ET que son heure d'ouverture est
+ * passée (ou qu'il n'en donne pas). `true` rouvre ; un champ absent ne change rien.
+ *
+ * Rend la valeur à écrire : la date de fermeture (gardée si déjà connue), `null`
+ * pour rouvrir, `undefined` pour ne rien toucher.
+ */
+export function fermetureFlaix(
+  f: Pick<EvenementFlux, 'ouverte' | 'ouvreLe'>,
+  dejaFermeeLe: Date | null,
+  maintenant: Date,
+): Date | null | undefined {
+  if (f.ouverte === true) return null;
+  if (f.ouverte !== false) return undefined;
+  const ouvertureAtteinte = !f.ouvreLe || f.ouvreLe.getTime() <= maintenant.getTime();
+  return ouvertureAtteinte ? (dejaFermeeLe ?? maintenant) : null;
 }
 
 export type Decision =
@@ -256,6 +285,7 @@ export function deciderImport(
           ...(f.adversaire ? { opponentName: f.adversaire } : {}),
           ...(f.affiche ? { posterUrl: f.affiche } : {}),
           ...(f.ouvreLe ? { ordersOpenAt: f.ouvreLe } : {}),
+          ...(fermetureFlaix(f, null, maintenant) ? { flaixCommandeFermeeLe: maintenant } : {}),
         },
       });
       continue;
@@ -282,6 +312,11 @@ export function deciderImport(
       // L'heure d'ouverture suit Flaix, y compris quand il la retire.
       if ((ev.ordersOpenAt?.getTime() ?? null) !== (f.ouvreLe?.getTime() ?? null)) {
         data.ordersOpenAt = f.ouvreLe;
+      }
+      // La commande fermée (ou rouverte) dans Flaix (28/11/2026).
+      const fermee = fermetureFlaix(f, ev.flaixCommandeFermeeLe, maintenant);
+      if (fermee !== undefined && (fermee === null) !== (ev.flaixCommandeFermeeLe === null)) {
+        data.flaixCommandeFermeeLe = fermee;
       }
     }
 

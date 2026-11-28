@@ -66,3 +66,20 @@ que les journaux.
 `import-matchs-flaix.service.ts` (lecture et écriture),
 `test/integration/import-matchs-flaix.int-spec.ts`, migration
 `20261124_evenement_flaix`.
+
+## Complément du 29/11/2026 — la fermeture suit Flaix, et « Click & Collect indisponible »
+
+Demande de Rémi (28/11) : une fermeture de la commande décidée dans les
+réglages de Flaix doit se voir dans l'app.
+
+- L'import lit `commande.ouverte` **toutes les 5 minutes**.
+- `false` **après** l'heure d'ouverture ferme la commande chez BreakEat
+  (`Event.flaixCommandeFermeeLe`). `true` la rouvre.
+- `false` **avant** l'heure d'ouverture est l'attente normale : on ne ferme
+  rien.
+
+Le club peut aussi cocher **« Click & Collect indisponible »** sur un événement,
+quand l'affluence ne justifie pas le service. C'est un choix du club, pas de
+Flaix : la coche reste modifiable sur un match importé.
+
+Dans les deux cas, l'app le dit à la place de l'heure d'ouverture.

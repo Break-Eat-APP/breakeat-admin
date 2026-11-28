@@ -17,6 +17,7 @@ import { CLUB_EN_SERVICE } from '../../common/helpers/organisation-ouverte';
 import {
   estCommandableMaintenant,
   fenetreDeCommande,
+  motifIndisponible,
   heureDOuverture,
 } from '../../common/helpers/fenetre-commande';
 import { saisonDuLieu } from '../../common/helpers/saison-du-lieu';
@@ -118,6 +119,9 @@ const SELECTION_LIEU = {
       flaixOrderUrl: true,
       // L'heure d'ouverture donnée par Flaix pour CET événement (25/11/2026).
       ordersOpenAt: true,
+      // Les deux fermetures du 28/11/2026 (`fenetre-commande.ts`, `ouvrable`).
+      clickCollectIndisponible: true,
+      flaixCommandeFermeeLe: true,
       // L'adversaire : ce que le calendrier de la saison montre à la place
       // d'un numéro de jour (`common/helpers/saison-du-lieu.ts`).
       opponentName: true,
@@ -380,7 +384,11 @@ export class PublicVenuesController {
         // cerclait « commande ouverte », et le bouton répondait « pas ouvert ».
         // Les Spartiates, match du 22/11, constaté par Rémi le 25/11.
         const currentEvent = accessible.find(
-          (e) => e.status === EventStatus.ACTIVE && (e.isPermanentContainer || e.endAt.getTime() > maintenant.getTime()),
+          (e) =>
+            e.status === EventStatus.ACTIVE &&
+            // « Click & Collect indisponible » (28/11/2026) : pas de commande.
+            !e.clickCollectIndisponible &&
+            (e.isPermanentContainer || e.endAt.getTime() > maintenant.getTime()),
         );
 
         // LE LIEN FLAIX DU MOMENT.
@@ -491,8 +499,17 @@ export class PublicVenuesController {
             // donne match par match. Sur un lieu en Flaix seulement — ailleurs,
             // c'est le club qui ouvre à la main, et annoncer une heure
             // serait une promesse inventée.
-            const ev = v.flaixEnabled && !s.passe ? accessible.find((e) => e.id === s.id) : undefined;
-            return { ...s, commandeOuvreA: ev ? heureDOuverture(ev, reglage).toISOString() : null };
+            const source = accessible.find((e) => e.id === s.id);
+            // POURQUOI PAS DE COMMANDE (28/11/2026) : « Click & Collect
+            // indisponible » coché, ou commande fermée dans Flaix. L'app le dit
+            // au lieu d'annoncer une heure d'ouverture qui ne viendra pas.
+            const indisponible = source && !s.passe ? motifIndisponible(source) : null;
+            const ev = v.flaixEnabled && !s.passe && !indisponible ? source : undefined;
+            return {
+              ...s,
+              commandeOuvreA: ev ? heureDOuverture(ev, reglage).toISOString() : null,
+              indisponible,
+            };
           }),
           /**
            * L'HEURE à laquelle la commande ouvre, le jour du match (« 08:00 »).
@@ -606,6 +623,8 @@ export class PublicVenuesController {
         flaixOrderUrl: true,
         // L'heure d'ouverture donnée par Flaix pour CET événement (25/11/2026).
         ordersOpenAt: true,
+        clickCollectIndisponible: true,
+        flaixCommandeFermeeLe: true,
       },
     });
     if (!evenement) throw new NotFoundException('Événement introuvable.');

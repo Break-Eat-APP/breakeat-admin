@@ -114,6 +114,8 @@ only stops NEW orders; paid orders stay at the counter.
   - When set, it overrides `Venue.ordersOpenAt` everywhere ordering opens
     (`common/helpers/fenetre-commande.ts`, `heureDOuverture`).
   - When null, the venue's time applies.
+- `clickCollectIndisponible` (29/11/2026, false by default): the club ticked "Click & Collect indisponible" for this event (not enough attendance to run the service). No ordering; the app shows that message instead of an opening time.
+- `flaixCommandeFermeeLe` (nullable): Flaix reported ordering **closed** (`commande.ouverte = false`) after its opening time. The import sets it, and clears it when Flaix reopens. While set, ordering is closed.
 - On an imported event, name, times and ordering link are **owned by Flaix**:
   the server refuses to change them (`events.service.ts`, `GERE_DANS_FLAIX`).
 - Visibility, pickup points, opponent and poster stay editable.

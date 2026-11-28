@@ -646,6 +646,12 @@ export interface EvenementDeSaison {
    * (25/11/2026). Nulle hors Flaix, ou pour un match passé.
    */
   commandeOuvreA?: string | null;
+  /**
+   * POURQUOI PAS DE COMMANDE (28/11/2026) : `click-collect` = le club a coché
+   * « Click & Collect indisponible » ; `fermee` = la commande a été fermée
+   * dans Flaix. Absent ou nul : rien de particulier.
+   */
+  indisponible?: 'click-collect' | 'fermee' | null;
 }
 
 export interface PublicVenue {

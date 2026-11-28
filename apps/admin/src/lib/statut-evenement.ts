@@ -38,6 +38,8 @@ export interface EvenementFlaixAffiche {
   endAt: string;
   ordersOpenAt?: string | null;
   flaixOrderUrl?: string | null;
+  clickCollectIndisponible?: boolean;
+  flaixCommandeFermeeLe?: string | null;
 }
 
 const quand = (d: Date) =>
@@ -83,6 +85,21 @@ export function etatCommandeFlaix(
   const fin = new Date(ev.endAt);
   if (ev.status === 'ENDED' || maintenant.getTime() > fin.getTime()) {
     return { libelle: 'Terminé', detail: 'Le match est fini : la commande est fermée.', ton: 'ferme' };
+  }
+  // Les deux fermetures du 28/11/2026 (mêmes règles que le serveur).
+  if (ev.clickCollectIndisponible) {
+    return {
+      libelle: 'Click & Collect indisponible',
+      detail: 'Tu as coché « Click & Collect indisponible » : l’app le dit, et personne ne peut commander.',
+      ton: 'arrete',
+    };
+  }
+  if (ev.flaixCommandeFermeeLe) {
+    return {
+      libelle: 'Fermé dans Flaix',
+      detail: 'La commande a été fermée dans les réglages de Flaix : l’app affiche « Commande fermée ».',
+      ton: 'ferme',
+    };
   }
   if (!ev.flaixOrderUrl) {
     return {

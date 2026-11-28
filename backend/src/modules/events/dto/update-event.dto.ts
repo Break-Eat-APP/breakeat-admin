@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsString,
   IsOptional,
   IsDateString,
@@ -76,4 +77,13 @@ export class UpdateEventDto {
     message: 'primaryColor doit être un code hex 6 chiffres (ex: #FF5500)',
   })
   primaryColor?: string | null;
+
+  /**
+   * « Click & Collect indisponible » pour cet événement (28/11/2026) : un
+   * match sans assez d'affluence pour monter le service. Modifiable aussi sur
+   * un événement importé de Flaix : c'est un choix du club, pas de Flaix.
+   */
+  @IsOptional()
+  @IsBoolean()
+  clickCollectIndisponible?: boolean;
 }

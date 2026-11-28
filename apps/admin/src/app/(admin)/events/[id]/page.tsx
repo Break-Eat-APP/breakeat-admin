@@ -240,6 +240,25 @@ export default function EventDetailPage() {
     return () => { cancelled = true; };
   }, [eventId]);
 
+  /**
+   * « CLICK & COLLECT INDISPONIBLE » (28/11/2026, Rémi) : un match sans assez
+   * d'affluence pour monter le service. Une coche, enregistrée tout de suite :
+   * l'app affiche le message à la place de l'heure d'ouverture.
+   */
+  const [changementCC, setChangementCC] = useState(false);
+  async function basculerClickCollect(indisponible: boolean) {
+    if (!event) return;
+    setChangementCC(true);
+    try {
+      const maj = await apiUpdateEvent(orgId, eventId, { clickCollectIndisponible: indisponible });
+      setEvent((ev) => (ev ? { ...ev, clickCollectIndisponible: maj.clickCollectIndisponible ?? indisponible } : ev));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur');
+    } finally {
+      setChangementCC(false);
+    }
+  }
+
   async function handleStatusChange() {
     if (!event || newStatus === event.status) return;
     setChangingStatus(true);
@@ -663,10 +682,10 @@ export default function EventDetailPage() {
       <Card title="Date et horaires">
         {event.flaixEventId ? (
           // IMPORTÉ DU CALENDRIER FLAIX (25/11/2026) : le serveur refuserait
-          // de toute façon, et l'import réécrirait dans les 10 minutes.
+          // de toute façon, et l'import réécrirait dans les 5 minutes.
           <p style={{ margin: 0, fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.5 }}>
             Cet événement vient du <strong>calendrier Flaix</strong> : son nom, ses horaires, son lien de commande
-            et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit dans les 10 minutes.
+            et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit dans les 5 minutes.
             {event.ordersOpenAt
               ? ` La commande ouvre le ${new Date(event.ordersOpenAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
               : ''}
@@ -1029,6 +1048,37 @@ export default function EventDetailPage() {
             Statut enregistré : <strong>{libelleStatut(event.status)}</strong>
           </span>
         </div>
+        <label
+          style={{
+            display: 'flex',
+            gap: 10,
+            alignItems: 'flex-start',
+            marginTop: 16,
+            padding: '12px 14px',
+            borderRadius: 10,
+            border: `1.5px solid ${event.clickCollectIndisponible ? '#fca5a5' : BRAND.border}`,
+            background: event.clickCollectIndisponible ? '#fef2f2' : BRAND.surface,
+            cursor: changementCC ? 'wait' : 'pointer',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={event.clickCollectIndisponible === true}
+            disabled={changementCC}
+            onChange={(e) => void basculerClickCollect(e.target.checked)}
+            style={{ marginTop: 3 }}
+          />
+          <span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: BRAND.ink }}>
+              Click &amp; Collect indisponible pour cet événement
+            </span>
+            <span style={{ display: 'block', fontSize: 12.5, color: BRAND.grey, marginTop: 2 }}>
+              Pas assez d&apos;affluence pour monter le service ? Coche : l&apos;app affiche
+              « Click &amp; Collect indisponible pour cet événement » à la place de l&apos;heure
+              d&apos;ouverture, et personne ne peut commander. Décoche pour rouvrir.
+            </span>
+          </span>
+        </label>
       </Card>
 
       {/* Access & visibility (Phase 14.7) */}

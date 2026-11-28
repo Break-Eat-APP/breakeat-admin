@@ -142,6 +142,11 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   l'adversaire, le blason et l'affiche se saisissent dans « Créer un
 >   événement » (facultatifs, contrôlés comme la fiche). Serveur et Vercel.
 >   La même chose pour la création d'un club : **1.7.82**.
+> - **1.7.83 (29/11) — RÈGLE MÉTIER CHANGÉE** :
+>   - la commande d'un match Flaix se ferme aussi quand Flaix la dit fermée (`commande.ouverte`, import toutes les **5 min**), et quand le club coche **« Click & Collect indisponible »** (création ou fiche du match) ;
+>   - l'app dit « Click & Collect indisponible pour cet événement » ou « Commande fermée ».
+>
+>   **À vérifier en vrai** : fermer dans Flaix, puis regarder l'app dans les 5 minutes. **App : à publier par mise à jour à distance.**
 > - **1.7.82 (28/11) — CRÉER UN CLUB EN UNE FOIS** (back-office) : le logo, la
 >   photo, l'heure d'ouverture, les mots-clés, et le lien Flaix qui active le
 >   calendrier et importe les matchs à la création.
