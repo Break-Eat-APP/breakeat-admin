@@ -5,6 +5,19 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.81] — 2026-11-28 — Créer un événement en une fois : lien Flaix, adversaire, blason, affiche
+
+- **Pourquoi** : Rémi (28/11) : « pourquoi je dois revenir sur l'événement pour mettre le logo, le lien et les autres informations ? ». Le formulaire « Créer un événement » ne demandait que le nom et les dates. Tout le reste se posait ensuite sur la fiche du match.
+- **Admin** : le formulaire demande aussi, en facultatif :
+  - le **lien de commande Flaix** du match (lieu Flaix seulement), complété tout seul de `topbar=0` et des étiquettes ;
+  - l'**adversaire** et son **blason** ;
+  - l'**affiche**.
+
+  Tout reste modifiable sur la fiche.
+- **Serveur** : `POST /organizations/:orgId/events` accepte ces quatre champs. Ils sont contrôlés **avant** toute écriture, par la même méthode que la fiche (`EventsService.champsAffichage`, extraite de `definirLiensCommandeFlaix`) : un lien non Flaix est refusé avec le nom du match, et rien n'est créé. Un champ vide ne pose rien.
+- **Tests** : 3 nouveaux (tout posé à la création, lien refusé sans rien créer, champs vides), serveur 1237/1237, intégration 237/237, typage, admin `next build`.
+- ~ `backend/src/modules/events/events.service.ts` (+ spec), `dto/create-event.dto.ts`, admin `events/page.tsx`, `admin-client.ts`
+
 ## [1.7.80] — 2026-11-28 — Chaque lien de match Flaix reçoit `topbar=0` et les étiquettes d'identité
 
 - **Pourquoi** : demande de Rémi (28/11) : ajouter automatiquement à chaque lien d'événement `?topbar=0&firstname=[#firstname]&lastname=[#lastname]&mail=[#mail]&phone=[#Votre portable]`. `topbar=0` affiche la page Flaix sans sa barre du haut dans l'app. Les étiquettes donnent l'identité du client à Flaix, et surtout son e-mail, sans lequel sa commande n'apparaît pas dans « Mes commandes ». Jusqu'ici, seul l'import ajoutait les étiquettes, et aucun lien n'avait `topbar=0`.

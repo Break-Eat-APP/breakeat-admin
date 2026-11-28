@@ -36,4 +36,30 @@ export class CreateEventDto {
   @IsObject()
   @IsOptional()
   activeFeatureFlags?: Record<string, unknown>;
+
+  /*
+   * TOUT EN UNE FOIS (28/11/2026, demande de Rémi) : le lien de commande Flaix,
+   * l'adversaire, son blason et l'affiche se donnent dès la création, au lieu
+   * d'un second passage sur la fiche. Mêmes bornes et mêmes contrôles que la
+   * fiche (`definir-liens-commande-flaix.dto.ts`, `EventsService.champsAffichage`).
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  flaixOrderUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  opponentName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  opponentLogoUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  posterUrl?: string;
 }

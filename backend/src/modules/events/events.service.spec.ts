@@ -112,6 +112,67 @@ describe('EventsService', () => {
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     });
 
+    // TOUT EN UNE FOIS (28/11/2026) : lien Flaix, adversaire, blason, affiche dès la création.
+    it('pose le lien Flaix (complété), l’adversaire, le blason et l’affiche dès la création', async () => {
+      (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
+      (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID });
+      (prisma.event.create as jest.Mock).mockResolvedValue(mockEvent());
+
+      await service.create(ORG_ID, USER_ID, {
+        venueId: VENUE_ID,
+        name: 'Gap – Briançon',
+        startAt: '2026-12-01T19:00:00Z',
+        endAt: '2026-12-01T22:00:00Z',
+        flaixOrderUrl: '  https://commande.flaix.bo.synertic.net/o/gap-briancon  ',
+        opponentName: '  Briançon  ',
+        opponentLogoUrl: 'https://cdn.example.com/briancon.png',
+        posterUrl: 'https://cdn.example.com/affiche.jpg',
+      });
+
+      const data = (prisma.event.create as jest.Mock).mock.calls[0][0].data;
+      expect(data.flaixOrderUrl).toBe(
+        'https://commande.flaix.bo.synertic.net/o/gap-briancon?topbar=0&firstname=[#firstname]&lastname=[#lastname]&mail=[#mail]&phone=[#Votre portable]',
+      );
+      expect(data.opponentName).toBe('Briançon');
+      expect(data.opponentLogoUrl).toBe('https://cdn.example.com/briancon.png');
+      expect(data.posterUrl).toBe('https://cdn.example.com/affiche.jpg');
+    });
+
+    it('refuse un lien qui n’est pas Flaix AVANT de créer quoi que ce soit', async () => {
+      (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
+      (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID });
+
+      await expect(
+        service.create(ORG_ID, USER_ID, {
+          venueId: VENUE_ID,
+          name: 'Gap – Briançon',
+          startAt: '2026-12-01T19:00:00Z',
+          endAt: '2026-12-01T22:00:00Z',
+          flaixOrderUrl: 'https://pirate.example.com/o/x',
+        }),
+      ).rejects.toThrow(/Gap – Briançon/);
+      expect(prisma.event.create).not.toHaveBeenCalled();
+    });
+
+    it('des champs vides à la création ne posent rien', async () => {
+      (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
+      (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID });
+      (prisma.event.create as jest.Mock).mockResolvedValue(mockEvent());
+
+      await service.create(ORG_ID, USER_ID, {
+        venueId: VENUE_ID,
+        name: 'Match',
+        startAt: '2026-12-01T19:00:00Z',
+        endAt: '2026-12-01T22:00:00Z',
+        flaixOrderUrl: '   ',
+        posterUrl: '',
+      });
+
+      const data = (prisma.event.create as jest.Mock).mock.calls[0][0].data;
+      expect(data).not.toHaveProperty('flaixOrderUrl');
+      expect(data).not.toHaveProperty('posterUrl');
+    });
+
     it('creates an event when caller is ORG_ADMIN and venue belongs to org', async () => {
       (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
       (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID });

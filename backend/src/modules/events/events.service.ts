@@ -41,6 +41,9 @@ export interface LigneMatchFlaix {
   posterUrl?: string | null;
 }
 
+/** Les champs d'affichage d'un match, tels qu'ils s'écrivent en base. */
+type ChampsAffichage = Omit<LigneMatchFlaix, 'id'>;
+
 export type EventWithSuppliers = Event & {
   eventSuppliers: (EventSupplier & { supplier: Supplier })[];
   // Present on single-event reads (findOne) so the admin UI can prefill the
@@ -108,6 +111,15 @@ export class EventsService {
     // (audit Codex du 17/11/2026). Écrits en deux temps, une erreur après la
     // création laissait un événement incomplet en base, et le club, recevant
     // une erreur, en créait un second en réessayant.
+    // TOUT EN UNE FOIS (28/11/2026) : lien Flaix, adversaire, blason et affiche
+    // contrôlés AVANT d'écrire, avec les règles de la fiche. Vide = rien posé.
+    const affichage = this.champsAffichage(dto.name, {
+      url: dto.flaixOrderUrl?.trim() || undefined,
+      opponentName: dto.opponentName?.trim() || undefined,
+      opponentLogoUrl: dto.opponentLogoUrl?.trim() || undefined,
+      posterUrl: dto.posterUrl?.trim() || undefined,
+    });
+
     const { event, rattaches } = await this.prisma.$transaction(async (tx) => {
       const event = await tx.event.create({
         data: {
@@ -117,6 +129,7 @@ export class EventsService {
           startAt: new Date(dto.startAt),
           endAt: new Date(dto.endAt),
           activeFeatureFlags: (dto.activeFeatureFlags ?? {}) as object,
+          ...affichage.data,
         },
       });
       // Tous les points de retrait du club, d'office (16/11/2026) : la
@@ -431,70 +444,12 @@ export class EventsService {
       // repondre « pas a vous » confirmerait son existence a qui devine un UUID.
       if (!ev) throw new NotFoundException(`Événement introuvable : ${l.eventId}`);
 
-      const data: Prisma.EventUpdateInput = {};
-      const retour: LigneMatchFlaix = { id: ev.id };
-
       // Le lien d'un événement importé de Flaix vient de Flaix (25/11/2026).
       if (l.url !== undefined && ev.flaixEventId) {
         throw new BadRequestException(`${ev.name} — ${GERE_DANS_FLAIX}`);
       }
-      if (l.url !== undefined) {
-        const saisie = l.url?.trim();
-        if (!saisie) {
-          data.flaixOrderUrl = null;
-          retour.flaixOrderUrl = null;
-        } else {
-          const verdict = verifierLienFlaix(saisie);
-          // Le nom de l'événement dans le message : à dix lignes, « ce n'est pas
-          // un lien Flaix » sans dire LEQUEL oblige à tout relire.
-          if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
-          // Complété de topbar=0 et des étiquettes qui manquent (28/11/2026) :
-          // le club voit dans sa console le lien tel qu'il partira.
-          const complet = completerLienFlaix(verdict.url);
-          data.flaixOrderUrl = complet;
-          retour.flaixOrderUrl = complet;
-        }
-      }
-
-      if (l.opponentName !== undefined) {
-        const nom = nettoyerNomAdversaire(l.opponentName);
-        data.opponentName = nom;
-        retour.opponentName = nom;
-      }
-
-      if (l.opponentLogoUrl !== undefined) {
-        const saisie = l.opponentLogoUrl?.trim();
-        if (!saisie) {
-          data.opponentLogoUrl = null;
-          retour.opponentLogoUrl = null;
-        } else {
-          const verdict = verifierLogoAdversaire(saisie);
-          if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
-          data.opponentLogoUrl = verdict.url;
-          retour.opponentLogoUrl = verdict.url;
-        }
-      }
-
-      // L'AFFICHE — le flyer d'un concert. Elle suit le blason, parce qu'elle
-      // se saisit sur la même ligne et obéit aux mêmes règles d'adresse.
-      //
-      // On ne refuse PAS d'avoir les deux : c'est le cas d'un derby dont le
-      // club a fait une affiche, et il est légitime. C'est l'APP qui tranche
-      // — l'affiche gagne (`saison.screen.tsx`), parce qu'elle a été posée
-      // pour cet événement-là. Refuser ici obligerait le club à vider son
-      // blason pour ajouter une affiche, puis à le ressaisir après le match.
-      if (l.posterUrl !== undefined) {
-        const saisie = l.posterUrl?.trim();
-        if (!saisie) {
-          data.posterUrl = null;
-          retour.posterUrl = null;
-        } else {
-          const verdict = verifierAffiche(saisie);
-          if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
-          data.posterUrl = verdict.url;
-          retour.posterUrl = verdict.url;
-        }
-      }
+      const { data, champs } = this.champsAffichage(ev.name, l);
+      const retour: LigneMatchFlaix = { id: ev.id, ...champs };
 
       // Une ligne qui ne demande rien n'a rien à faire dans la transaction :
       // `update` avec un `data` vide touche `updatedAt` pour rien.
@@ -517,6 +472,83 @@ export class EventsService {
     );
 
     return aEcrire.map((e) => e.retour);
+  }
+
+  /**
+   * LIEN FLAIX, ADVERSAIRE, BLASON, AFFICHE — contrôlés UNE fois, pour la
+   * création d'un événement ET pour sa fiche (28/11/2026). Deux copies de ces
+   * règles finiraient par accepter à la création ce que la fiche refuse.
+   *
+   * Champ absent (`undefined`) = on ne touche pas ; `null` ou vide = on efface.
+   * Lève une erreur lisible, qui nomme l'événement.
+   */
+  private champsAffichage(
+    nom: string,
+    l: { url?: string | null; opponentName?: string | null; opponentLogoUrl?: string | null; posterUrl?: string | null },
+  ): { data: ChampsAffichage; champs: Omit<LigneMatchFlaix, 'id'> } {
+    const data: ChampsAffichage = {};
+    const retour: Omit<LigneMatchFlaix, 'id'> = {};
+    const ev = { name: nom };
+
+    if (l.url !== undefined) {
+      const saisie = l.url?.trim();
+      if (!saisie) {
+        data.flaixOrderUrl = null;
+        retour.flaixOrderUrl = null;
+      } else {
+        const verdict = verifierLienFlaix(saisie);
+        // Le nom de l'événement dans le message : à dix lignes, « ce n'est pas
+        // un lien Flaix » sans dire LEQUEL oblige à tout relire.
+        if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
+        // Complété de topbar=0 et des étiquettes qui manquent (28/11/2026) :
+        // le club voit dans sa console le lien tel qu'il partira.
+        const complet = completerLienFlaix(verdict.url);
+        data.flaixOrderUrl = complet;
+        retour.flaixOrderUrl = complet;
+      }
+    }
+
+    if (l.opponentName !== undefined) {
+      const nom = nettoyerNomAdversaire(l.opponentName);
+      data.opponentName = nom;
+      retour.opponentName = nom;
+    }
+
+    if (l.opponentLogoUrl !== undefined) {
+      const saisie = l.opponentLogoUrl?.trim();
+      if (!saisie) {
+        data.opponentLogoUrl = null;
+        retour.opponentLogoUrl = null;
+      } else {
+        const verdict = verifierLogoAdversaire(saisie);
+        if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
+        data.opponentLogoUrl = verdict.url;
+        retour.opponentLogoUrl = verdict.url;
+      }
+    }
+
+    // L'AFFICHE — le flyer d'un concert. Elle suit le blason, parce qu'elle
+    // se saisit sur la même ligne et obéit aux mêmes règles d'adresse.
+    //
+    // On ne refuse PAS d'avoir les deux : c'est le cas d'un derby dont le
+    // club a fait une affiche, et il est légitime. C'est l'APP qui tranche
+    // — l'affiche gagne (`saison.screen.tsx`), parce qu'elle a été posée
+    // pour cet événement-là. Refuser ici obligerait le club à vider son
+    // blason pour ajouter une affiche, puis à le ressaisir après le match.
+    if (l.posterUrl !== undefined) {
+      const saisie = l.posterUrl?.trim();
+      if (!saisie) {
+        data.posterUrl = null;
+        retour.posterUrl = null;
+      } else {
+        const verdict = verifierAffiche(saisie);
+        if (!verdict.valide) throw new BadRequestException(`${ev.name} — ${verdict.raison}`);
+        data.posterUrl = verdict.url;
+        retour.posterUrl = verdict.url;
+      }
+    }
+
+    return { data, champs: retour };
   }
 
   // ─── Private guards ───────────────────────────────────────────

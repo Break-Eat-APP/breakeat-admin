@@ -711,7 +711,17 @@ export async function apiGetEvent(orgId: string, id: string): Promise<AdminEvent
 
 export async function apiCreateEvent(
   orgId: string,
-  data: { venueId: string; name: string; startAt: string; endAt: string },
+  data: {
+    venueId: string;
+    name: string;
+    startAt: string;
+    endAt: string;
+    /** Facultatifs, dès la création (28/11/2026) : mêmes contrôles que la fiche. */
+    flaixOrderUrl?: string;
+    opponentName?: string;
+    opponentLogoUrl?: string;
+    posterUrl?: string;
+  },
 ): Promise<AdminEvent> {
   return req<AdminEvent>('POST', `/organizations/${orgId}/events`, data);
 }

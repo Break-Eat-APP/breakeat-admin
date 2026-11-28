@@ -36,9 +36,23 @@ interface CreateForm {
   name: string;
   startAt: string;
   endAt: string;
+  /** Tout en une fois (28/11/2026) : facultatifs, modifiables ensuite sur la fiche. */
+  flaixOrderUrl: string;
+  opponentName: string;
+  opponentLogoUrl: string;
+  posterUrl: string;
 }
 
-const EMPTY_FORM: CreateForm = { venueId: '', name: '', startAt: '', endAt: '' };
+const EMPTY_FORM: CreateForm = {
+  venueId: '',
+  name: '',
+  startAt: '',
+  endAt: '',
+  flaixOrderUrl: '',
+  opponentName: '',
+  opponentLogoUrl: '',
+  posterUrl: '',
+};
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -161,10 +175,17 @@ ${msg}`);
     try {
       // L'heure saisie est LOCALE (celle du club) ; elle part en heure
       // universelle pour ne dépendre d'aucun fuseau côté serveur.
+      // Un champ vide ne part pas : le serveur ne pose que ce qui est rempli.
+      const facultatif = (v: string) => (v.trim() ? v.trim() : undefined);
       await apiCreateEvent(orgId, {
-        ...form,
+        venueId: form.venueId,
+        name: form.name,
         startAt: new Date(form.startAt).toISOString(),
         endAt: new Date(form.endAt).toISOString(),
+        flaixOrderUrl: estFlaix ? facultatif(form.flaixOrderUrl) : undefined,
+        opponentName: facultatif(form.opponentName),
+        opponentLogoUrl: facultatif(form.opponentLogoUrl),
+        posterUrl: facultatif(form.posterUrl),
       });
       setShowForm(false);
       setForm(EMPTY_FORM);
@@ -510,6 +531,56 @@ ${msg}`);
                 required
                 style={inputStyle}
               />
+            </div>
+            {/*
+              TOUT EN UNE FOIS (28/11/2026, Rémi) : le lien, l'adversaire, son
+              blason et l'affiche se donnent ici, au lieu d'un second passage sur
+              la fiche. Facultatifs ; le serveur les contrôle comme la fiche.
+            */}
+            {estFlaix ? (
+              <div style={{ gridColumn: '1 / -1' }}>
+                <label style={labelStyle}>Lien de commande Flaix du match</label>
+                <input
+                  value={form.flaixOrderUrl}
+                  onChange={(e) => setForm((f) => ({ ...f, flaixOrderUrl: e.target.value }))}
+                  placeholder="https://commande.flaix.bo.synertic.net/o/ton-match"
+                  style={inputStyle}
+                />
+                <div style={{ fontSize: 12, color: BRAND.grey, marginTop: 4 }}>
+                  Colle-le tel quel : BreakEat ajoute tout seul topbar=0 et les coordonnées du client.
+                </div>
+              </div>
+            ) : null}
+            <div>
+              <label style={labelStyle}>Adversaire</label>
+              <input
+                value={form.opponentName}
+                onChange={(e) => setForm((f) => ({ ...f, opponentName: e.target.value }))}
+                placeholder="Briançon"
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Blason de l&apos;adversaire (URL de l&apos;image)</label>
+              <input
+                value={form.opponentLogoUrl}
+                onChange={(e) => setForm((f) => ({ ...f, opponentLogoUrl: e.target.value }))}
+                placeholder="https://…/blason.png"
+                style={inputStyle}
+              />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={labelStyle}>Affiche (URL de l&apos;image)</label>
+              <input
+                value={form.posterUrl}
+                onChange={(e) => setForm((f) => ({ ...f, posterUrl: e.target.value }))}
+                placeholder="https://…/affiche.jpg"
+                style={inputStyle}
+              />
+              <div style={{ fontSize: 12, color: BRAND.grey, marginTop: 4 }}>
+                Pour un concert ou un événement avec un flyer : l&apos;app la montre à la place du blason.
+                Tout est facultatif et se modifie ensuite sur la fiche du match.
+              </div>
             </div>
           </div>
           {createError && (
