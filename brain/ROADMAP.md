@@ -603,6 +603,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.85 | 2026-11-29 | Le blason passe devant l'affiche pour un match de sport |
 | 1.7.84 | 2026-11-29 | Blasons automatiques : adversaire lu dans le nom, bibliothèque des clubs (back-office) |
 | 1.7.83 | 2026-11-29 | Commande fermée dans Flaix suivie (import toutes les 5 min) ; « Click & Collect indisponible » par événement |
 | 1.7.82 | 2026-11-28 | Créer un club en une fois (logo, photo, ouverture, mots-clés, calendrier Flaix) |

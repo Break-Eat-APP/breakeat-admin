@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.85] — 2026-11-29 — Le blason passe devant l'affiche pour un match de sport
+
+- **Pourquoi** : Rémi (29/11) : « je préfère le blason pour les matchs de sport ». L'affiche l'emportait toujours, et l'import Flaix pose son image de couverture sur chaque événement. Un match de hockey montrait donc cette couverture au lieu du blason de l'adversaire.
+- **App** : un match qui a un blason d'adversaire le montre, dans la tuile du calendrier, dans la carte du match et dans « À ne pas manquer ». L'affiche reste pour ce qui n'a pas de blason (concert, spectacle). Règle pure : `lib/visuel-match.ts` (`afficheAMontrer`), testée.
+- **Tests** : app 213/213, typage, lint. **À publier par mise à jour à distance.**
+- + `apps/mobile/src/lib/visuel-match.ts` (+ test) ; ~ `components/vignette-evenement.tsx`, `screens/saison.screen.tsx`
+
 ## [1.7.84] — 2026-11-29 — Les blasons automatiques : l'adversaire lu dans le nom, une bibliothèque des clubs
 
 - **Pourquoi** : Rémi (29/11) : « une automatisation des logos pour chaque club ». Le flux Flaix donne `adversaire: null` et aucun logo. Chaque blason se posait match par match.

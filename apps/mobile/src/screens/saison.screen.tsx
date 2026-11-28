@@ -34,6 +34,7 @@ import {
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { DemandeCoordonnees } from '@components/demande-coordonnees';
 import { AfficheEnGrand, VignetteEvenement } from '@components/vignette-evenement';
+import { afficheAMontrer } from '@lib/visuel-match';
 import { ImageDuLieu } from '@components/image-du-lieu';
 import { BuvettePlanViewer } from '@components/buvette-plan-viewer';
 import { THEME, shadowCard, HEAD, FONT } from '@lib/theme';
@@ -328,9 +329,9 @@ export function SaisonScreen({ route, navigation }: Props) {
           largeur de la carte, à la vraie forme du fichier — une affiche en
           paysage n'est plus une bande de 88 points. Sans affiche, le blason
           reste à côté du titre. */}
-      {selection.posterUrl?.trim() ? <AfficheEnGrand uri={selection.posterUrl.trim()} /> : null}
+      {afficheAMontrer(selection) ? <AfficheEnGrand uri={afficheAMontrer(selection) as string} /> : null}
       <View style={styles.carteHaut}>
-        {selection.posterUrl?.trim() ? null : <VignetteEvenement evenement={selection} taille={44} role="lecture" />}
+        {afficheAMontrer(selection) ? null : <VignetteEvenement evenement={selection} taille={44} role="lecture" />}
         <View style={styles.carteTextes}>
           <Text style={styles.carteNom} numberOfLines={2}>
             {selection.opponentName ?? selection.name}
@@ -654,8 +655,8 @@ function TuileMatch({
         côte à côte gardent leur nom à la même hauteur.
       */}
       <View style={styles.tuileImage}>
-        {match.posterUrl?.trim() ? (
-          <AfficheEnGrand uri={match.posterUrl.trim()} hauteurMax={HAUTEUR_AFFICHE_TUILE} compact />
+        {afficheAMontrer(match) ? (
+          <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={HAUTEUR_AFFICHE_TUILE} compact />
         ) : (
           <VignetteEvenement evenement={match} taille={88} />
         )}

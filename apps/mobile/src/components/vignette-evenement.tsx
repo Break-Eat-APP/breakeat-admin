@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { cadreAffiche } from '@lib/cadre-affiche';
+import { afficheAMontrer } from '@lib/visuel-match';
 import { initialesAdversaire } from '@lib/calendrier-saison';
 import { THEME, HEAD } from '@lib/theme';
 
@@ -24,12 +25,13 @@ import { THEME, HEAD } from '@lib/theme';
  * doit savoir laquelle des deux il tient, pas le deviner à l'extension du
  * fichier ou aux proportions de l'image — deux indices qui se trompent.
  *
- * ── L'AFFICHE L'EMPORTE SUR LE BLASON ────────────────────────────────
+ * ── LE BLASON L'EMPORTE SUR L'AFFICHE (depuis le 29/11/2026) ─────────
  *
- * Les deux peuvent être remplis : c'est le derby dont le club a fait une
- * affiche. Le serveur ne tranche pas — il rend les deux. Ici on choisit
- * l'affiche : elle a été posée pour CET événement et porte son identité
- * propre, là où un blason ne désigne que le camp d'en face.
+ * Les deux peuvent être remplis. L'affiche l'emportait ; mais l'import Flaix
+ * pose son image de couverture sur CHAQUE événement, et un match de hockey
+ * montrait cette couverture au lieu du blason de l'adversaire. Rémi préfère le
+ * blason pour le sport : un match qui en a un le montre, l'affiche reste pour
+ * ce qui n'en a pas (concert, spectacle). Règle : `lib/visuel-match.ts`.
  */
 
 /**
@@ -92,7 +94,7 @@ export function VignetteEvenement({
   role?: 'index' | 'lecture';
   anneau?: 'ouvert' | 'choisi' | 'aucun';
 }) {
-  const affiche = evenement.posterUrl?.trim();
+  const affiche = afficheAMontrer(evenement);
   const logo = evenement.opponentLogoUrl?.trim();
 
   const bordure = {
