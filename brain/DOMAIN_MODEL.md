@@ -408,6 +408,19 @@ Android notification channel `commandes` (high importance, sound, banner).
   An unknown channel id makes Android drop the notification.
 - An older app that registers without the field leaves the value untouched.
 
+### BlasonClub (29/11/2026)
+
+The crest library of opposing clubs, kept by the SUPER_ADMIN.
+
+- Table `blasons_clubs`.
+- Fields: `id` (UUID), `nom` (unique), `alias` (TEXT[], other spellings), `logoUrl`.
+
+How it is used:
+
+- Matched by normalised name (accents, case and punctuation ignored) against an event's opponent.
+- The opponent is read from the event name when Flaix gives none ("Gap vs Rouen").
+- It only fills an EMPTY opponent or crest, never one a club set by hand.
+
 ## Relationship Rules
 
 - One organization has many venues.

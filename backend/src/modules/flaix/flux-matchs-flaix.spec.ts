@@ -60,6 +60,7 @@ function existant(p: Partial<EvenementExistant> = {}): EvenementExistant {
     isPermanentContainer: false,
     flaixOrderUrl: null,
     opponentName: null,
+    opponentLogoUrl: null,
     posterUrl: null,
     // Déjà alignée sur Flaix par défaut : chaque test ne bouge que ce qu'il vise.
     ordersOpenAt: new Date('2026-11-25T08:30:00+01:00'),
@@ -282,5 +283,37 @@ describe('la commande fermée dans Flaix (28/11/2026)', () => {
     // Déjà fermée : on ne réécrit pas la date de fermeture.
     const [stable] = deciderImport([f], [ferme], apres);
     expect(stable.type === 'modifier' ? stable.data : {}).not.toHaveProperty('flaixCommandeFermeeLe');
+  });
+});
+
+
+describe('les blasons automatiques à l’import (29/11/2026)', () => {
+  const maintenant = new Date('2026-11-24T17:00:00+01:00');
+  const options = {
+    domicile: ['Les Rapaces de Gap'],
+    blasonDe: (a: string) => (a === 'Rouen' ? 'https://cdn.example.com/rouen.png' : null),
+  };
+  const match = () => ({ ...lireFluxMatchs(REPONSE)!.evenements[0], nom: 'Gap vs Rouen', adversaire: null });
+
+  it('un match neuf reçoit l’adversaire lu dans le nom et son blason', () => {
+    const [d] = deciderImport([match()], [], maintenant, options);
+    expect(d).toMatchObject({
+      type: 'creer',
+      data: { opponentName: 'Rouen', opponentLogoUrl: 'https://cdn.example.com/rouen.png' },
+    });
+  });
+
+  it('un match existant sans blason est complété ; un blason posé à la main reste', () => {
+    const f = match();
+    const sans = existant({ flaixEventId: f.cle, name: 'Gap vs Rouen' });
+    const [d] = deciderImport([f], [sans], maintenant, options);
+    expect(d.type === 'modifier' ? d.data : {}).toMatchObject({
+      opponentName: 'Rouen',
+      opponentLogoUrl: 'https://cdn.example.com/rouen.png',
+    });
+
+    const main = existant({ flaixEventId: f.cle, name: 'Gap vs Rouen', opponentName: 'Rouen', opponentLogoUrl: 'https://club/le-sien.png' });
+    const [r] = deciderImport([f], [main], maintenant, options);
+    expect(r.type === 'modifier' ? r.data : {}).not.toHaveProperty('opponentLogoUrl');
   });
 });

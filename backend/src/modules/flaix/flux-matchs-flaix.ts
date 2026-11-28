@@ -3,6 +3,7 @@ import { verifierLienFlaix } from '../events/lien-flaix';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { verifierAffiche } from '../events/image-distante';
 import { nettoyerNomAdversaire } from '../events/adversaire';
+import { adversaireDuNom } from '../events/blasons';
 
 /**
  * LE FLUX DES MATCHS FLAIX — LECTURE ET DÉCISIONS (24/11/2026).
@@ -62,6 +63,8 @@ export interface EvenementFlux {
   ouvreLe: Date | null;
   /** `commande.ouverte` de Flaix (28/11/2026) ; null si absent. */
   ouverte: boolean | null;
+  /** `equipeDomicile` de Flaix (29/11/2026) : sert à reconnaître l'hôte dans le nom. */
+  domicile: string | null;
 }
 
 export interface FluxLu {
@@ -150,6 +153,7 @@ export function lireFluxMatchs(json: unknown): FluxLu | null {
       // « La commande est-elle ouverte, maintenant ? » selon Flaix (28/11/2026) :
       // c'est ainsi qu'une fermeture décidée dans ses réglages arrive chez nous.
       ouverte: typeof commande?.ouverte === 'boolean' ? commande.ouverte : null,
+      domicile: texte(e.equipeDomicile),
     });
   }
   return { lieu: lieuId, evenements, ecartes };
@@ -181,6 +185,7 @@ export interface EvenementExistant {
   isPermanentContainer: boolean;
   flaixOrderUrl: string | null;
   opponentName: string | null;
+  opponentLogoUrl: string | null;
   posterUrl: string | null;
   ordersOpenAt: Date | null;
   flaixCommandeFermeeLe: Date | null;
@@ -194,9 +199,21 @@ export interface ChampsEvenement {
   flaixEventId?: string;
   flaixOrderUrl?: string;
   opponentName?: string;
+  opponentLogoUrl?: string;
   posterUrl?: string;
   ordersOpenAt?: Date | null;
   flaixCommandeFermeeLe?: Date | null;
+}
+
+/**
+ * Ce que l'import sait du lieu pour compléter l'adversaire et son blason
+ * (29/11/2026) : les noms de l'hôte, et la recherche dans la bibliothèque.
+ */
+export interface OptionsBlasons {
+  /** Les noms de l'équipe qui reçoit (lieu, club) : elle n'est pas l'adversaire. */
+  domicile?: (string | null | undefined)[];
+  /** Le blason d'un adversaire d'après la bibliothèque, ou null. */
+  blasonDe?: (adversaire: string) => string | null;
 }
 
 /**
@@ -236,7 +253,12 @@ export function deciderImport(
   flux: EvenementFlux[],
   existants: EvenementExistant[],
   maintenant: Date,
+  options: OptionsBlasons = {},
 ): Decision[] {
+  // L'adversaire : celui de Flaix, sinon celui que lit le nom (29/11/2026).
+  const adversaireDe = (f: EvenementFlux) =>
+    f.adversaire ?? adversaireDuNom(f.nom, [f.domicile, ...(options.domicile ?? [])]);
+  const blasonDe = (adversaire: string | null) => (adversaire && options.blasonDe ? options.blasonDe(adversaire) : null);
   const parCle = new Map<string, EvenementExistant>();
   for (const e of existants) if (e.flaixEventId) parCle.set(e.flaixEventId, e);
   // Un événement saisi à la main ne s'adopte qu'une fois par passage.
@@ -282,7 +304,8 @@ export function deciderImport(
           endAt: f.fin,
           flaixEventId: f.cle,
           ...(f.lien ? { flaixOrderUrl: lienAvecEtiquettes(f.lien) } : {}),
-          ...(f.adversaire ? { opponentName: f.adversaire } : {}),
+          ...(adversaireDe(f) ? { opponentName: adversaireDe(f) as string } : {}),
+          ...(blasonDe(adversaireDe(f)) ? { opponentLogoUrl: blasonDe(adversaireDe(f)) as string } : {}),
           ...(f.affiche ? { posterUrl: f.affiche } : {}),
           ...(f.ouvreLe ? { ordersOpenAt: f.ouvreLe } : {}),
           ...(fermetureFlaix(f, null, maintenant) ? { flaixCommandeFermeeLe: maintenant } : {}),
@@ -308,6 +331,11 @@ export function deciderImport(
         data.flaixOrderUrl = lienAvecEtiquettes(f.lien);
       }
       if (f.adversaire && ev.opponentName !== f.adversaire) data.opponentName = f.adversaire;
+      // Lu dans le nom : on COMPLÈTE seulement, jamais on ne remplace (29/11/2026).
+      const adversaire = data.opponentName ?? ev.opponentName ?? adversaireDe(f);
+      if (!ev.opponentName && !data.opponentName && adversaire) data.opponentName = adversaire;
+      const blason = ev.opponentLogoUrl ? null : blasonDe(adversaire);
+      if (blason) data.opponentLogoUrl = blason;
       if (f.affiche && ev.posterUrl !== f.affiche) data.posterUrl = f.affiche;
       // L'heure d'ouverture suit Flaix, y compris quand il la retire.
       if ((ev.ordersOpenAt?.getTime() ?? null) !== (f.ouvreLe?.getTime() ?? null)) {

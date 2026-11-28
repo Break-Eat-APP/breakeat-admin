@@ -13,7 +13,10 @@ import {
   NOM_COURT_LIEU,
   type ActionApercu,
   type Decision,
+  type OptionsBlasons,
 } from './flux-matchs-flaix';
+import { lireBibliotheque } from '../blasons/bibliotheque';
+import { trouverBlason } from '../events/blasons';
 
 /**
  * LE CALENDRIER FLAIX D'UN LIEU, IMPORTÉ TOUTES LES 10 MINUTES (24-25/11/2026).
@@ -163,6 +166,24 @@ export class ImportMatchsFlaixService {
     return json;
   }
 
+  /**
+   * LES BLASONS AUTOMATIQUES (29/11/2026) : les noms de l'hôte (lieu, club),
+   * pour reconnaître l'adversaire dans « Gap vs Rouen », et la bibliothèque.
+   */
+  private async optionsBlasons(venueId: string): Promise<OptionsBlasons> {
+    const [lieu, bibliotheque] = await Promise.all([
+      this.prisma.venue.findUnique({
+        where: { id: venueId },
+        select: { name: true, organization: { select: { name: true } } },
+      }),
+      lireBibliotheque(this.prisma),
+    ]);
+    return {
+      domicile: [lieu?.name, lieu?.organization?.name],
+      blasonDe: (adversaire) => trouverBlason(adversaire, bibliotheque),
+    };
+  }
+
   private evenementsDuLieu(venueId: string) {
     return this.prisma.event.findMany({
       where: { venueId },
@@ -176,6 +197,7 @@ export class ImportMatchsFlaixService {
         isPermanentContainer: true,
         flaixOrderUrl: true,
         opponentName: true,
+        opponentLogoUrl: true,
         posterUrl: true,
         ordersOpenAt: true,
         flaixCommandeFermeeLe: true,
@@ -195,7 +217,12 @@ export class ImportMatchsFlaixService {
     if (!flux) throw new Error('réponse illisible (pas de liste « evenements »)');
     for (const raison of flux.ecartes) this.logger.warn(`Flux Flaix « ${lieu} », écarté — ${raison}`);
 
-    const decisions = deciderImport(flux.evenements, await this.evenementsDuLieu(venueId), maintenant);
+    const decisions = deciderImport(
+      flux.evenements,
+      await this.evenementsDuLieu(venueId),
+      maintenant,
+      await this.optionsBlasons(venueId),
+    );
     const ecrire = this.mode === 'actif';
     const bilan: BilanLieu = { venueId, lieu, crees: 0, modifies: 0 };
 
@@ -274,7 +301,12 @@ export class ImportMatchsFlaixService {
     }
     const flux = lireFluxMatchs(json);
     if (!flux) throw new BadRequestException('La réponse de Flaix est illisible.');
-    const decisions = deciderImport(flux.evenements, await this.evenementsDuLieu(venueId), maintenant);
+    const decisions = deciderImport(
+      flux.evenements,
+      await this.evenementsDuLieu(venueId),
+      maintenant,
+      await this.optionsBlasons(venueId),
+    );
     return {
       lieu,
       evenements: flux.evenements.map((f, i) => {

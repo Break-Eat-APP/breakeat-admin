@@ -9,6 +9,7 @@ import {
   Users,
   UserCircle,
   Bell,
+  Shield,
   Star,
   type LucideIcon,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ const NAV: Groupe[] = [
     entrees: [
       { href: '/organizations', icon: Building2, label: 'Organisations' },
       { href: '/avis', icon: Star, label: 'Avis clients' },
+      { href: '/blasons', icon: Shield, label: 'Blasons des clubs' },
     ],
   },
   {

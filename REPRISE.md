@@ -142,6 +142,12 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   l'adversaire, le blason et l'affiche se saisissent dans « Créer un
 >   événement » (facultatifs, contrôlés comme la fiche). Serveur et Vercel.
 >   La même chose pour la création d'un club : **1.7.82**.
+> - **1.7.84 (29/11) — BLASONS AUTOMATIQUES** : back-office → « Blasons des
+>   clubs ». Chaque club adverse est saisi une fois, et ses matchs reçoivent son
+>   blason (import, création, matchs à venir). L'adversaire se lit dans le nom
+>   (« Gap vs Rouen »). Serveur et Vercel : rien à publier dans l'app.
+>   **Point ouvert** : l'affiche importée de Flaix l'emporte sur le blason dans
+>   l'app.
 > - **1.7.83 (29/11) — RÈGLE MÉTIER CHANGÉE** :
 >   - la commande d'un match Flaix se ferme aussi quand Flaix la dit fermée (`commande.ouverte`, import toutes les **5 min**), et quand le club coche **« Click & Collect indisponible »** (création ou fiche du match) ;
 >   - l'app dit « Click & Collect indisponible pour cet événement » ou « Commande fermée ».

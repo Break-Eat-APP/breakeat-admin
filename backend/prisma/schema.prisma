@@ -588,27 +588,27 @@ enum VenueOperatingMode {
 /// A time-bound ordering context. Belongs to one org and one venue.
 /// An event activates suppliers, pickup points, and slots.
 model Event {
-  id                   String          @id @default(uuid())
-  organizationId       String          @map("organization_id")
-  venueId              String          @map("venue_id")
-  name                 String
-  startAt              DateTime        @map("start_at")
-  endAt                DateTime        @map("end_at")
-  status               EventStatus     @default(DRAFT)
+  id                       String          @id @default(uuid())
+  organizationId           String          @map("organization_id")
+  venueId                  String          @map("venue_id")
+  name                     String
+  startAt                  DateTime        @map("start_at")
+  endAt                    DateTime        @map("end_at")
+  status                   EventStatus     @default(DRAFT)
   /// PHASE 22 — vrai pour le contenant unique d'un lieu PERMANENT.
   ///
   /// Ce n'est pas un événement au sens commercial : personne ne l'a créé, ne le
   /// modifie ni ne le voit. Il existe pour porter les commandes d'un lieu ouvert
   /// en continu. Le drapeau permet de le retrouver de façon fiable et de
   /// l'écarter des listes d'événements, où il n'aurait aucun sens.
-  isPermanentContainer Boolean         @default(false) @map("is_permanent_container")
-  activeFeatureFlags   Json            @default("{}") @map("active_feature_flags")
+  isPermanentContainer     Boolean         @default(false) @map("is_permanent_container")
+  activeFeatureFlags       Json            @default("{}") @map("active_feature_flags")
   /// PHASE 14 — public (everyone) or private (restricted to linked groups).
-  visibility           EventVisibility @default(PUBLIC)
+  visibility               EventVisibility @default(PUBLIC)
   /// PHASE 12.8 — Branding & content shown in mobile app
-  description          String?
-  logoUrl              String?         @map("logo_url")
-  primaryColor         String?         @map("primary_color")
+  description              String?
+  logoUrl                  String?         @map("logo_url")
+  primaryColor             String?         @map("primary_color")
   /// L'ADVERSAIRE DU JOUR — ce que le calendrier de la saison montre.
   ///
   /// Le club les saisit au même moment qu'il colle `flaixOrderUrl` : une
@@ -623,8 +623,8 @@ model Event {
   /// Les deux restent FACULTATIFS : un calendrier sans blason reste utile, et
   /// l'app rend un disque aux initiales plutôt qu'un trou. Ce qui serait pire
   /// que pas de logo, c'est un calendrier dont la moitié manque.
-  opponentName         String?         @map("opponent_name")
-  opponentLogoUrl      String?         @map("opponent_logo_url")
+  opponentName             String?         @map("opponent_name")
+  opponentLogoUrl          String?         @map("opponent_logo_url")
   /// L'AFFICHE DE L'EVENEMENT — le flyer d'un concert, en PORTRAIT.
   ///
   /// Un blason est rond et se lit a 48 pixels ; une affiche est un portrait
@@ -650,7 +650,7 @@ model Event {
   ///
   /// FACULTATIF, comme les deux precedents : un lieu qui ne recoit que des
   /// matchs ne le remplira jamais.
-  posterUrl            String?         @map("poster_url")
+  posterUrl                String?         @map("poster_url")
   /// Le lien de COMMANDE Flaix de cet événement — la page que le client
   /// ouvre quand il touche le lieu.
   ///
@@ -668,12 +668,12 @@ model Event {
   ///
   /// Nul : ce lieu n'est pas en Flaix, ou le lien n'est pas encore saisi — le
   /// parcours Break Eat reprend la main.
-  flaixOrderUrl        String?         @map("flaix_order_url")
+  flaixOrderUrl            String?         @map("flaix_order_url")
   /// Lien vers le rapport Flaix de l'événement, posé à la main après le match
   /// en attendant l'intégration Flaix. Toujours https://*.flaixlabs.com
   /// (`events/lien-flaix.ts`) : il s'affiche dans le dashboard d'un directeur,
   /// qui y saisit ses identifiants Flaix.
-  flaixReportUrl       String?         @map("flaix_report_url")
+  flaixReportUrl           String?         @map("flaix_report_url")
   /// L'IDENTIFIANT DE L'ÉVÉNEMENT DANS LE FLUX DES MATCHS FLAIX (24/11/2026).
   ///
   /// Posé par l'import automatique (`flaix/import-matchs-flaix.service.ts`) :
@@ -681,22 +681,22 @@ model Event {
   /// recréer en double. Nul : événement saisi à la main, que l'import peut
   /// ADOPTER s'il retrouve le même match (même lien, ou même heure à 3 h près).
   /// Unique par lieu — Flaix numérote ses événements, pas les nôtres.
-  flaixEventId         String?         @map("flaix_event_id")
+  flaixEventId             String?         @map("flaix_event_id")
   /// L'HEURE D'OUVERTURE DE LA COMMANDE DE CET ÉVÉNEMENT, donnée par Flaix
   /// (`commande.ouvreLe` du flux des matchs, décision de Rémi du 25/11/2026 :
   /// « on s'adapte à lui »). Remplie, elle l'emporte sur l'heure du lieu
   /// (`Venue.ordersOpenAt`) ; nulle, l'heure du lieu reprend. Voir
   /// `common/helpers/fenetre-commande.ts`.
-  ordersOpenAt         DateTime?       @map("orders_open_at")
+  ordersOpenAt             DateTime?       @map("orders_open_at")
   /// Le club a coché « Click & Collect indisponible » pour cet événement
   /// (28/11/2026) : pas de commande dans l'app, et l'app le dit. Pour un match
   /// sans assez d'affluence pour monter le service.
-  clickCollectIndisponible Boolean      @default(false) @map("click_collect_indisponible")
+  clickCollectIndisponible Boolean         @default(false) @map("click_collect_indisponible")
   /// Flaix dit la commande FERMÉE après son heure d'ouverture (`commande.ouverte`
   /// du flux, lu toutes les 5 min, 28/11/2026). Nulle = Flaix ne l'a pas fermée.
-  flaixCommandeFermeeLe DateTime?       @map("flaix_commande_fermee_le")
-  createdAt            DateTime        @default(now()) @map("created_at")
-  updatedAt            DateTime        @updatedAt @map("updated_at")
+  flaixCommandeFermeeLe    DateTime?       @map("flaix_commande_fermee_le")
+  createdAt                DateTime        @default(now()) @map("created_at")
+  updatedAt                DateTime        @updatedAt @map("updated_at")
 
   organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   venue           Venue                 @relation(fields: [venueId], references: [id])
@@ -2262,4 +2262,21 @@ model NoteCommandeFlaix {
   @@index([lieuFlaix, createdAt])
   @@index([userId])
   @@map("notes_commandes_flaix")
+}
+
+/// LA BIBLIOTHÈQUE DES BLASONS (29/11/2026) : chaque club ADVERSE saisi une
+/// fois par le super admin (nom, variantes, logo). Les matchs contre lui
+/// reçoivent ensuite son blason tout seul — import Flaix, création, et matchs
+/// déjà en place. Voir `modules/events/blasons.ts`.
+model BlasonClub {
+  id        String   @id @default(uuid())
+  /// Le nom affiché (« Rouen »).
+  nom       String   @unique
+  /// Les autres façons de l'écrire (« Dragons de Rouen », « Rouen HE »).
+  alias     String[] @default([])
+  logoUrl   String   @map("logo_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("blasons_clubs")
 }

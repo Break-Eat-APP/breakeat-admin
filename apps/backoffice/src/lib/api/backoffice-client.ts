@@ -737,6 +737,33 @@ export async function apiGetToutesLesNotes(): Promise<{ notes: AvisPlateforme[] 
   return req<{ notes: AvisPlateforme[] }>('GET', '/backoffice/avis');
 }
 
+// ─── Blasons des clubs (29/11/2026) ───────────────────────────────────────────
+
+/** Un club adverse : son nom, ses variantes, son logo. */
+export interface Blason {
+  id: string;
+  nom: string;
+  alias: string[];
+  logoUrl: string;
+}
+
+export async function apiListerBlasons(): Promise<Blason[]> {
+  return req<Blason[]>('GET', '/backoffice/blasons');
+}
+
+/** Crée le club ; `appliques` = matchs à venir complétés aussitôt. */
+export async function apiCreerBlason(data: { nom: string; alias: string[]; logoUrl: string }) {
+  return req<{ blason: Blason; appliques: number }>('POST', '/backoffice/blasons', data);
+}
+
+export async function apiModifierBlason(id: string, data: { nom?: string; alias?: string[]; logoUrl?: string }) {
+  return req<{ blason: Blason; appliques: number }>('PATCH', `/backoffice/blasons/${id}`, data);
+}
+
+export async function apiSupprimerBlason(id: string) {
+  return req<{ ok: true }>('DELETE', `/backoffice/blasons/${id}`);
+}
+
 // ─── Suppression organisation ─────────────────────────────────────────────────
 
 /**

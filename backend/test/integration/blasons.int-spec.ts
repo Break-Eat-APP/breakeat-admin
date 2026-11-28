@@ -1,0 +1,62 @@
+/**
+ * LA BIBLIOTHÈQUE DES BLASONS (29/11/2026), sur une VRAIE base.
+ *
+ * Saisir un club une fois doit compléter TOUS ses matchs à venir — et rien
+ * d'autre : ni un blason posé à la main, ni un match passé.
+ */
+import { BlasonsService } from '../../src/modules/blasons/blasons.service';
+import { monterServices, unique, creerOrganisationComplete } from './banc';
+
+const url = process.env.DATABASE_URL_TEST;
+const decrire = url ? describe : describe.skip;
+
+decrire('bibliothèque des blasons (base réelle)', () => {
+  const s = url ? monterServices(url) : (null as never);
+  const blasons = url ? new BlasonsService(s.prisma) : (null as never);
+
+  afterAll(async () => {
+    await s.prisma.$disconnect();
+  });
+
+  it('un club saisi une fois complète ses matchs à venir, sans toucher au reste', async () => {
+    const admin = (
+      await s.prisma.user.create({ data: { email: `${unique('a')}@test.fr`, passwordHash: 'x', displayName: 'A' } })
+    ).id;
+    const o = await creerOrganisationComplete(s.prisma, unique('club'), admin);
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { name: 'Les Rapaces de Gap' } });
+    // Un nom propre à ce test : la base est partagée avec les autres suites.
+    const adversaire = `Rouen ${unique('x')}`;
+    const match = (nom: string, debut: Date, extra = {}) =>
+      s.prisma.event.create({
+        data: {
+          organizationId: o.org.id,
+          venueId: o.venue.id,
+          name: nom,
+          startAt: debut,
+          endAt: new Date(debut.getTime() + 3 * 3600_000),
+          ...extra,
+        },
+      });
+    const demain = new Date(Date.now() + 86_400_000);
+    const parNom = await match(`Gap vs ${adversaire}`, demain);
+    const saisi = await match('Match amical', demain, { opponentName: adversaire });
+    const aLaMain = await match(`Gap vs ${adversaire}`, demain, { opponentLogoUrl: 'https://club.example.com/le-sien.png' });
+    const passe = await match(`Gap vs ${adversaire}`, new Date(Date.now() - 2 * 86_400_000));
+
+    const { appliques } = await blasons.creer({ nom: adversaire, logoUrl: 'https://cdn.example.com/rouen.png' });
+    expect(appliques).toBeGreaterThanOrEqual(2);
+
+    const lire = (id: string) => s.prisma.event.findUniqueOrThrow({ where: { id } });
+    expect(await lire(parNom.id)).toMatchObject({ opponentName: adversaire, opponentLogoUrl: 'https://cdn.example.com/rouen.png' });
+    expect(await lire(saisi.id)).toMatchObject({ opponentLogoUrl: 'https://cdn.example.com/rouen.png' });
+    expect((await lire(aLaMain.id)).opponentLogoUrl).toBe('https://club.example.com/le-sien.png');
+    expect((await lire(passe.id)).opponentLogoUrl).toBeNull();
+  });
+
+  it('refuse un doublon et une adresse qui n’est pas une image', async () => {
+    const nom = `Briançon ${unique('y')}`;
+    await blasons.creer({ nom, logoUrl: 'https://cdn.example.com/b.png' });
+    await expect(blasons.creer({ nom, logoUrl: 'https://cdn.example.com/b.png' })).rejects.toThrow(/déjà/);
+    await expect(blasons.creer({ nom: `${nom} 2`, logoUrl: 'pas une adresse' })).rejects.toThrow();
+  });
+});

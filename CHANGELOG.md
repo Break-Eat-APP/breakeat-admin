@@ -5,6 +5,21 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.84] — 2026-11-29 — Les blasons automatiques : l'adversaire lu dans le nom, une bibliothèque des clubs
+
+- **Pourquoi** : Rémi (29/11) : « une automatisation des logos pour chaque club ». Le flux Flaix donne `adversaire: null` et aucun logo. Chaque blason se posait match par match.
+- **L'adversaire lu dans le nom** (`modules/events/blasons.ts`, `adversaireDuNom`) :
+  - « Gap vs Rouen », « Gap – Rouen », « Gap contre Rouen » donnent « Rouen » ;
+  - l'hôte se reconnaît par l'équipe à domicile Flaix (`equipeDomicile`), le nom du lieu ou du club, même quand il est nommé en second ;
+  - un nom composé (« Saint-Étienne ») n'est pas un match.
+- **La bibliothèque des blasons** (table `blasons_clubs`, migration `20261129_blasons_clubs`) : le back-office a une page **« Blasons des clubs »** (nom, variantes, logo ; SUPER_ADMIN, routes `/backoffice/blasons`).
+  - Un club enregistré complète **tout de suite** les matchs à venir qui n'ont pas de blason.
+  - Ensuite, l'**import Flaix** (toutes les 5 min) et la **création d'un événement** posent l'adversaire et le blason tout seuls.
+  - **On complète, on ne remplace jamais** : un adversaire ou un blason posé à la main reste.
+- **À savoir** : dans l'app, une **affiche** l'emporte sur le blason. Un match importé avec l'image de couverture de Flaix montre donc l'affiche.
+- **Tests** : 6 tests purs, 3 d'import, 1 de création, 1 de garde SUPER_ADMIN, 2 d'intégration (application aux matchs à venir seulement, blason à la main intact, doublon refusé). Serveur 1255/1255, intégration 239/239, `db:verifier`, back-office 21/21 et `next build`.
+- + `backend/src/modules/blasons/`, `modules/events/blasons.ts` (+ spec), `test/integration/blasons.int-spec.ts`, back-office `blasons/page.tsx` ; ~ `flux-matchs-flaix.ts` (+ spec), `import-matchs-flaix.service.ts`, `events.service.ts` (+ spec), `schema.prisma`, `app.module.ts`, back-office `layout.tsx`, `backoffice-client.ts`
+
 ## [1.7.83] — 2026-11-29 — La commande fermée dans Flaix se ferme dans l'app ; « Click & Collect indisponible » par événement
 
 - **Pourquoi** : Rémi (28/11) :
