@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.82] — 2026-11-28 — Créer un club en une fois : logo, photo, ouverture, mots-clés, calendrier Flaix
+
+- **Pourquoi** : Rémi (28/11), après « Créer un événement » : « fais-le aussi pour le club ». La création d'un club (back-office) ne prenait que le nom, l'adresse, le GPS, le rythme, Flaix oui/non et l'accès du responsable. Le reste se réglait ensuite dans la console du club.
+- **Back-office**, nouvelle partie « Apparence et calendrier (facultatif) » :
+  - le **logo** du club et la **photo** du lieu ;
+  - **« La commande ouvre à »** et les **mots-clés** de recherche ;
+  - pour un lieu Flaix, le **lien de la page événements Flaix**. Rempli, il active le calendrier à la création : les matchs arrivent tout de suite, avec leurs liens de commande.
+- **Récapitulatif** : il dit « Calendrier Flaix activé : N matchs importés », ou pourquoi non. Un échec du calendrier ne défait jamais le club : il se règle ensuite dans « Événements & configuration ».
+- **Serveur** : `POST /backoffice/organizations` accepte `logoUrl`, avec le même contrôle que la modification. Le lieu et le calendrier passent par les routes existantes (création du lieu, `PUT …/flux-flaix`, que le SUPER_ADMIN franchit).
+- **Tests** : serveur 1238/1238 (logo à la création), back-office 21/21, typage, lint, `next build`. **Non vérifié** dans le back-office connecté.
+- ~ `backend/src/modules/backoffice/dto/create-backoffice-org.dto.ts`, `backoffice.service.ts` (+ spec), back-office `organizations/page.tsx`, `backoffice-client.ts`
+
 ## [1.7.81] — 2026-11-28 — Créer un événement en une fois : lien Flaix, adversaire, blason, affiche
 
 - **Pourquoi** : Rémi (28/11) : « pourquoi je dois revenir sur l'événement pour mettre le logo, le lien et les autres informations ? ». Le formulaire « Créer un événement » ne demandait que le nom et les dates. Tout le reste se posait ensuite sur la fiche du match.

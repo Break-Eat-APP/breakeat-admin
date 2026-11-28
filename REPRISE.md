@@ -141,8 +141,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 > - **1.7.81 (28/11) — CRÉER UN ÉVÉNEMENT EN UNE FOIS** : le lien Flaix,
 >   l'adversaire, le blason et l'affiche se saisissent dans « Créer un
 >   événement » (facultatifs, contrôlés comme la fiche). Serveur et Vercel.
->   **Proposé, non fait** : la même chose pour la création d'un club au
->   back-office (logo, photo, calendrier Flaix).
+>   La même chose pour la création d'un club : **1.7.82**.
+> - **1.7.82 (28/11) — CRÉER UN CLUB EN UNE FOIS** (back-office) : le logo, la
+>   photo, l'heure d'ouverture, les mots-clés, et le lien Flaix qui active le
+>   calendrier et importe les matchs à la création.
 > - **1.7.80 (28/11) — LIENS FLAIX COMPLÉTÉS** : `topbar=0` et les étiquettes
 >   d'identité, ajoutés à chaque lien de match (import, console, remise à
 >   l'app ; `completer-lien-flaix.ts`), sans écraser ce que le club a mis.

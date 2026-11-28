@@ -1,4 +1,5 @@
-import { IsString, MinLength, MaxLength, Matches } from 'class-validator';
+import { IsOptional, IsString, IsUrl, MinLength, MaxLength, Matches } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 /**
  * Body for POST /api/v1/backoffice/organizations
@@ -20,4 +21,14 @@ export class CreateBackofficeOrgDto {
     message: 'Slug must contain only lowercase letters, numbers and hyphens',
   })
   slug!: string;
+
+  /**
+   * Le logo du club, dès la création (28/11/2026) : « tout en une fois ». Même
+   * contrôle que la modification (`update-backoffice-org.dto.ts`).
+   */
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @IsUrl({}, { message: 'logoUrl doit être une URL valide (https://...)' })
+  @MaxLength(1000)
+  logoUrl?: string;
 }

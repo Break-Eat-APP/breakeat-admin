@@ -373,6 +373,8 @@ export async function apiGetOrganization(id: string): Promise<OrgDetail> {
 export async function apiCreateOrganization(data: {
   name: string;
   slug: string;
+  /** Le logo du club, dès la création (28/11/2026). */
+  logoUrl?: string;
 }): Promise<OrgListItem> {
   return req<OrgListItem>('POST', '/backoffice/organizations', data);
 }
@@ -470,6 +472,21 @@ export interface VenueInput {
   loyaltyPointValueCents?: number;
   operatingMode?: VenueOperatingMode;
   timezone?: string;
+  /** « HH:MM » : l'heure où la commande ouvre le jour d'un match (Flaix l'emporte, match par match). */
+  ordersOpenAt?: string;
+}
+
+/**
+ * Le calendrier Flaix d'un lieu (28/11/2026) : le lien de sa page Flaix et
+ * l'activation. Activer importe les matchs tout de suite (`bilan`). Même route
+ * que le bloc « Calendrier Flaix » de la console du club.
+ */
+export async function apiReglerFluxFlaix(
+  orgId: string,
+  venueId: string,
+  params: { lien?: string | null; actif: boolean },
+): Promise<{ lieu: string | null; actif: boolean; bilan?: { crees: number; modifies: number; erreur?: string } }> {
+  return req('PUT', `/organizations/${orgId}/venues/${venueId}/flux-flaix`, params);
 }
 
 export async function apiGetVenues(orgId: string): Promise<Venue[]> {

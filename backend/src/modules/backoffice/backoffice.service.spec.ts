@@ -222,6 +222,18 @@ describe('BackofficeService', () => {
       expect(result.id).toBe('org-1');
     });
 
+    // Tout en une fois (28/11/2026) : le logo du club dès la création.
+    it('pose le logo du club dès la création', async () => {
+      prisma.organization.findUnique.mockResolvedValue(null);
+      prisma.organization.create.mockResolvedValue({ id: 'org-1', name: 'Club X', slug: 'club-x' });
+
+      await service.createOrganization({ name: 'Club X', slug: 'club-x', logoUrl: 'https://cdn.example.com/logo.png' });
+
+      expect(prisma.organization.create).toHaveBeenCalledWith({
+        data: { name: 'Club X', slug: 'club-x', logoUrl: 'https://cdn.example.com/logo.png' },
+      });
+    });
+
     it('rejects the slug of an ACTIVE org with 409', async () => {
       prisma.organization.findUnique.mockResolvedValue({
         id: 'existing', slug: 'club-x', name: 'Club X', status: 'ACTIVE',

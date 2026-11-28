@@ -166,7 +166,7 @@ export class BackofficeService {
     await libererSlugInactif(this.prisma, dto.slug);
 
     const org = await this.prisma.organization.create({
-      data: { name: dto.name, slug: dto.slug },
+      data: { name: dto.name, slug: dto.slug, ...(dto.logoUrl ? { logoUrl: dto.logoUrl } : {}) },
     });
 
     this.logger.log(`[backoffice] Organization created: ${org.id} (${org.slug})`);

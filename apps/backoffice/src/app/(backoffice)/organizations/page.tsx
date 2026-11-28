@@ -13,6 +13,7 @@ import {
   apiDeactivateOrganization,
   apiDeleteOrganization,
   apiInviteMember,
+  apiReglerFluxFlaix,
   VENUE_MODE_OPTIONS,
   type OrgListItem,
   type VenueOperatingMode,
@@ -48,7 +49,8 @@ export default function OrganizationsPage() {
    * formulaire est réinitialisé.
    */
   const orgCreeRef = useRef<{ id: string; name: string } | null>(null);
-  const lieuCreeRef = useRef(false);
+  /** L'identifiant du lieu créé (pour le calendrier Flaix), `false` tant qu'il n'existe pas. */
+  const lieuCreeRef = useRef<string | false>(false);
 
   /*
     UN SEUL ÉCRAN, CE QUI SE DÉCIDE À LA SIGNATURE (décision de Rémi, 10/11).
@@ -66,16 +68,25 @@ export default function OrganizationsPage() {
   const [gpsErreur, setGpsErreur] = useState('');
   const [rythme, setRythme] = useState<VenueOperatingMode>('EVENT_BASED');
   const [flaix, setFlaix] = useState(true);
+  // TOUT EN UNE FOIS (28/11/2026, Rémi) : l'apparence et le calendrier Flaix
+  // se donnent à la création, au lieu d'un passage dans la console du club.
+  const [logoUrl, setLogoUrl] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [heureOuverture, setHeureOuverture] = useState('');
+  const [motsCles, setMotsCles] = useState('');
+  const [lienFlaix, setLienFlaix] = useState('');
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState(() => motDePasseProvisoire());
 
   const [formError, setFormError] = useState('');
-  const [step, setStep] = useState<'idle' | 'org' | 'venue' | 'acces'>('idle');
+  const [step, setStep] = useState<'idle' | 'org' | 'venue' | 'acces' | 'calendrier'>('idle');
   /** Ce qu'on remet au responsable — affiché UNE fois : le mot de passe est ensuite haché. */
   const [cree, setCree] = useState<{
     org: { id: string; name: string };
     email: string;
     motDePasse: string | null;
+    /** Le calendrier Flaix : combien de matchs importés, ou pourquoi pas. */
+    calendrier: { importes: number } | { erreur: string } | null;
   } | null>(null);
 
   const handleGps = useCallback((value: string) => {
@@ -107,6 +118,11 @@ export default function OrganizationsPage() {
     setGpsErreur('');
     setRythme('EVENT_BASED');
     setFlaix(true);
+    setLogoUrl('');
+    setPhotoUrl('');
+    setHeureOuverture('');
+    setMotsCles('');
+    setLienFlaix('');
     setEmail('');
     setMotDePasse(motDePasseProvisoire());
     setFormError('');
@@ -130,26 +146,36 @@ export default function OrganizationsPage() {
       if (motDePasse.trim().length < 8) {
         throw new Error('Le mot de passe doit faire au moins 8 caractères.');
       }
+      if (heureOuverture.trim() && !/^([01]\d|2[0-3]):[0-5]\d$/.test(heureOuverture.trim())) {
+        throw new Error('L’heure d’ouverture doit être au format 08:00.');
+      }
 
       let org = orgCreeRef.current;
       if (!org) {
         setStep('org');
-        const o = await apiCreateOrganization({ name: nom.trim(), slug: slugify(nom) });
+        const o = await apiCreateOrganization({
+          name: nom.trim(),
+          slug: slugify(nom),
+          ...(logoUrl.trim() ? { logoUrl: logoUrl.trim() } : {}),
+        });
         org = { id: o.id, name: o.name };
         orgCreeRef.current = org;
       }
 
       if (!lieuCreeRef.current) {
         setStep('venue');
-        await apiCreateVenue(org.id, {
+        const lieu = await apiCreateVenue(org.id, {
           name: nom.trim(),
           address: adresse.trim(),
           latitude,
           longitude,
           operatingMode: rythme,
           flaixEnabled: flaix,
+          ...(photoUrl.trim() ? { photoUrl: photoUrl.trim() } : {}),
+          ...(heureOuverture.trim() ? { ordersOpenAt: heureOuverture.trim() } : {}),
+          ...(motsCles.trim() ? { searchTerms: motsCles.trim() } : {}),
         });
-        lieuCreeRef.current = true;
+        lieuCreeRef.current = lieu.id;
       }
 
       setStep('acces');
@@ -161,10 +187,28 @@ export default function OrganizationsPage() {
       // Le mot de passe ne vaut que pour un compte NEUF : un compte existant
       // garde le sien, et l'afficher enverrait le responsable se connecter
       // avec un mot de passe qui ne marche pas.
+      // LE CALENDRIER FLAIX, EN DERNIER (28/11/2026) : activé, il importe les
+      // matchs tout de suite. Un échec ici (lien mal copié, Flaix injoignable)
+      // ne défait PAS le club : il est créé, et le calendrier se règle ensuite
+      // dans « Événements & configuration ». On le dit dans le récapitulatif.
+      let calendrier: { importes: number } | { erreur: string } | null = null;
+      if (flaix && lienFlaix.trim() && typeof lieuCreeRef.current === 'string') {
+        setStep('calendrier');
+        try {
+          const r = await apiReglerFluxFlaix(org.id, lieuCreeRef.current, { lien: lienFlaix.trim(), actif: true });
+          calendrier = r.bilan?.erreur
+            ? { erreur: r.bilan.erreur }
+            : { importes: (r.bilan?.crees ?? 0) + (r.bilan?.modifies ?? 0) };
+        } catch (e) {
+          calendrier = { erreur: e instanceof Error ? e.message : 'calendrier non activé' };
+        }
+      }
+
       return {
         org,
         email: membre.user.email,
         motDePasse: membre.accountCreated ? motDePasse.trim() : null,
+        calendrier,
       };
     },
     onSuccess: (resultat) => {
@@ -241,6 +285,18 @@ export default function OrganizationsPage() {
           <div style={{ fontSize: 14, color: BRAND.ink, lineHeight: 1.8 }}>
             <div>Tableau de bord : <code>{TABLEAU_DE_BORD_URL}</code></div>
             <div>E-mail : <code>{cree.email}</code></div>
+            {cree.calendrier && 'importes' in cree.calendrier ? (
+              <div>
+                Calendrier Flaix activé : {cree.calendrier.importes} match
+                {cree.calendrier.importes > 1 ? 's' : ''} importé{cree.calendrier.importes > 1 ? 's' : ''}.
+              </div>
+            ) : null}
+            {cree.calendrier && 'erreur' in cree.calendrier ? (
+              <div style={{ color: '#92400e' }}>
+                Calendrier Flaix non activé ({cree.calendrier.erreur}). Le club est bien créé : règle le
+                calendrier dans « Événements & configuration ».
+              </div>
+            ) : null}
             {cree.motDePasse ? (
               <div>Mot de passe : <code>{cree.motDePasse}</code></div>
             ) : (
@@ -376,6 +432,43 @@ export default function OrganizationsPage() {
 
           <div style={{ borderTop: `1px solid ${BRAND.border}`, margin: '20px 0 16px' }} />
 
+          {/* TOUT EN UNE FOIS (28/11/2026) : facultatif, modifiable ensuite dans la console du club. */}
+          <SectionTitle>Apparence et calendrier (facultatif)</SectionTitle>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
+            <Field label="Logo du club (URL de l’image)" style={{ flex: 1, minWidth: 260 }}>
+              <input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…/logo.png" style={inputStyle} />
+            </Field>
+            <Field label="Photo du lieu (URL de l’image)" style={{ flex: 1, minWidth: 260 }}>
+              <input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://…/stade.jpg" style={inputStyle} />
+            </Field>
+          </div>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
+            <Field label="La commande ouvre à (jour du match)" style={{ flex: 1, minWidth: 200 }}>
+              <input value={heureOuverture} onChange={(e) => setHeureOuverture(e.target.value)} placeholder="08:00" style={inputStyle} />
+            </Field>
+            <Field label="Mots-clés de recherche" style={{ flex: 2, minWidth: 260 }}>
+              <input value={motsCles} onChange={(e) => setMotsCles(e.target.value)} placeholder="rapaces, hockey, gap" style={inputStyle} />
+            </Field>
+          </div>
+          {flaix ? (
+            <div style={{ marginBottom: 6 }}>
+              <Field label="Lien de la page événements Flaix du lieu">
+                <input
+                  value={lienFlaix}
+                  onChange={(e) => setLienFlaix(e.target.value)}
+                  placeholder="https://commande.flaix…/l/ton-lieu"
+                  style={inputStyle}
+                />
+                <span style={{ fontSize: 12, color: BRAND.grey, marginTop: 4, display: 'block' }}>
+                  Rempli : le calendrier est activé à la création et les matchs arrivent tout de suite,
+                  avec leurs liens de commande.
+                </span>
+              </Field>
+            </div>
+          ) : null}
+
+          <div style={{ borderTop: `1px solid ${BRAND.border}`, margin: '20px 0 16px' }} />
+
           <SectionTitle>L’accès du responsable</SectionTitle>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <Field label="E-mail" style={{ flex: 2, minWidth: 220 }}>
@@ -409,7 +502,9 @@ export default function OrganizationsPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 20 }}>
             <button type="submit" disabled={pending} style={primaryBtn}>
               {pending
-                ? step === 'acces'
+                ? step === 'calendrier'
+                  ? 'Import des matchs Flaix…'
+                  : step === 'acces'
                   ? 'Création de l’accès…'
                   : step === 'venue'
                     ? 'Création du lieu…'

@@ -603,6 +603,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.82 | 2026-11-28 | Créer un club en une fois (logo, photo, ouverture, mots-clés, calendrier Flaix) |
 | 1.7.81 | 2026-11-28 | Créer un événement en une fois (lien Flaix, adversaire, blason, affiche) |
 | 1.7.80 | 2026-11-28 | Chaque lien de match Flaix reçoit topbar=0 et les étiquettes d'identité (import, console, remise à l'app) |
 | 1.7.79 | 2026-11-27 | Avis sur les stores : demande après la feuille, « Noter BreakEat » dans le profil |
