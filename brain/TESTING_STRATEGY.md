@@ -74,6 +74,8 @@ Required for:
     them through a getter if the factory runs before they exist.
   - Use `require`, not a dynamic `import()`: Jest runs without
     `--experimental-vm-modules`.
+- **A mock keeps its implementation between tests.** `mockImplementation` set in one test leaks into the next (two controller tests read a user mocked earlier, 28/11). Set what a test relies on in that test (`mockResolvedValue(null)`).
+- **Never put backticks in a shell one-liner that writes code.** Bash executes them and empties the string (twice on 28-29/11). Write the script to a file, or use the editor.
 - **Server type-check is `pnpm run typecheck`**: it also checks
   `tsconfig.tests.json` (integration tests).
 - **Integration tests on the workstation.** Use Docker:

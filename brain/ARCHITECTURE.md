@@ -1,6 +1,7 @@
 # Architecture de BreakEat — l'état réel
 
-> **Mis à jour le 26/11/2026** (lieux Flaix : commandes remontées, suivi en
+> **Mis à jour le 29/11/2026** (fermeture Flaix suivie, Click & Collect
+> indisponible, blasons automatiques, import toutes les 5 min). **Le 26/11/2026** (lieux Flaix : commandes remontées, suivi en
 > base, Live Activity, flux des matchs, ouverture par match, notes ;
 > notifications : catégorie Android, reprise). Le 17/11 : rattachement et
 > ouverture automatiques, invitations, « Au plus vite ». **Réécrit le 11/11/2026 à partir du code** (gouvernance, étape 3). La
@@ -76,6 +77,7 @@ L'**entrée réelle** de l'app mobile est `apps/mobile/App.expo.tsx`
 | Commande | `cart`, `orders` (machine à états, produits manquants), `order-splits` (« partager l'addition »), `payments` (Stripe), `webhooks` |
 | Temps réel et notifications | `realtime` (Socket.IO, file `RealtimeOutbox`, adaptateur Redis), `live-activity` (APNs + webhooks Flaix), `notifications` (Expo Push, campagnes programmées, cloche) |
 | Flaix | `flaix` : **commandes du client** lues chez Flaix (`commandes-client-flaix.service.ts`) ; **suivi en base**, « prête », Live Activity et « Note ta commande » (`surveillance-commandes-flaix.service.ts`) ; **import du flux des matchs** (`import-matchs-flaix.service.ts`, `flux-matchs-flaix.ts`, réglage par lieu dans `flux-matchs-flaix.controller.ts`) ; rapports. Le « cœur décisionnel » (rush, décisions) reste un stub sans appelant, voir REPRISE |
+| Blasons | `blasons` : bibliothèque des blasons des clubs adverses (29/11), appliquée à l'import, à la création et aux matchs à venir |
 | Favoris | `favorites` : copie serveur des lieux suivis, pour le ciblage des campagnes ([ADR-0013](DECISIONS/ADR-0013-campagnes-vers-ceux-qui-suivent-le-lieu.md)) |
 | Club | `loyalty` (fidélité), `stats`, `frequentation` (visites de l'app), `clients`, `documents` (contenu en base), `courriel`, `app-settings`, `feature-flags` |
 
@@ -193,7 +195,7 @@ Chacune est **rattrapable** (une minute ratée se refait à la suivante) et
 | **Paiements abandonnés** : paniers en attente de paiement depuis 30 min — Stripe vérifié puis annulé, points / place / stock rendus (17/11) | toutes les 5 min | `cart/paiements-abandonnes.service.ts` |
 | Fidélité : points réservés par un panier expiré, rendus | toutes les 5 min | `loyalty/loyalty.service.ts` |
 | **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
-| **Import du flux des matchs Flaix** (lieux activés, ETag) | toutes les 10 min (`@Interval`) | `flaix/import-matchs-flaix.service.ts` |
+| **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire et blason | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
 
 Hors serveur, dans GitHub Actions : sauvegarde de nuit, essai de restauration
 mensuel, audit des dépendances, mise à jour à distance (lancée à la main).

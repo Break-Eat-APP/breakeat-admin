@@ -4,6 +4,10 @@ Version: living developer handbook
 
 ## Dernière mise à jour
 
+- **29/11/2026 — 1.7.85 — Claude Code (pour Rémi)** : ajout de « Les blocs
+  livrés du 27 au 29/11/2026 » (état réel des matchs dans la console, affiches,
+  avis Flaix et plateforme, avis des stores, liens complétés, création en une
+  fois, fermeture Flaix, Click & Collect indisponible, blasons automatiques).
 - **26/11/2026 — 1.7.71 — Claude Code (pour Rémi)** : ajout de « Les blocs
   livrés du 21 au 26/11/2026 », en fin de document. Il couvre les commandes
   Flaix dans « Mes commandes », le suivi durable, la Live Activity et
@@ -9112,5 +9116,257 @@ match remontent.
    l'étape la plus proche.
 8. **Le natif ne voyage pas à distance.** Widget, permissions, scenes iOS :
    une build, une version montée, et la limite de 15 builds par mois.
+
+---
+
+## Les blocs livrés du 27 au 29/11/2026 (1.7.72 → 1.7.85)
+
+Même format que la partie précédente. Les numéros de ligne sont ceux de
+`71e18d8` : si l'un a bougé, cherchez le nom de la fonction.
+
+Le fil de ces trois jours, c'est **aller plus vite**. Tout se saisit en une fois
+(club, événement), tout ce que Flaix sait arrive tout seul (horaires,
+fermeture, liens), et la console dit la vérité sur l'état réel d'un match.
+
+---
+
+### [2026-11-27] Une commande Flaix s'ouvre dans BreakEat (1.7.73)
+
+Bloc déjà décrit plus haut (« Une commande Flaix s'ouvre dans BreakEat ») :
+- écran `apps/mobile/src/screens/suivi-flaix.screen.tsx` ;
+- table des mots Flaix dans `lib/etat-commande-flaix.ts`.
+
+---
+
+### [2026-11-27] La console dit l'état réel d'un match Flaix (1.7.74)
+
+**Ce qui a été construit.** Sur la fiche d'un match Flaix, dans la liste et
+dans le tableau de bord de la console :
+- l'état réel du match : « Ouvert à la commande », « Bientôt ouvert »,
+  « Terminé », « Suspendu », « Annulé », « Lien Flaix manquant », « Click &
+  Collect indisponible » ou « Fermé dans Flaix » ;
+- les statuts en français partout.
+
+**Pourquoi.** Un match importé de Flaix reste « DRAFT » toute sa vie, et c'est
+normal : pour un lieu Flaix, la commande ouvre à l'heure quel que soit le
+statut (ADR-0009). Rémi lisait « DRAFT » sur un match ouvert.
+
+**Références de code.**
+- `apps/admin/src/lib/statut-evenement.ts` :
+  - `etatCommandeFlaix` : les mêmes règles que le serveur ;
+  - `ouvertureDeLaCommande` : l'heure Flaix, sinon celle du lieu ;
+  - `libelleStatut` : les statuts en français.
+- Ses tests : `statut-evenement.spec.ts`.
+
+**Risque.** Ce fichier recopie les règles de
+`backend/src/common/helpers/fenetre-commande.ts` : **une règle changée là se
+change ici**. L'heure du lieu y est lue à l'heure du navigateur (les clubs sont
+en France).
+
+---
+
+### [2026-11-27] Les affiches à leur vraie forme (1.7.75), le blason d'abord pour le sport (1.7.85)
+
+**Ce qui a été construit.**
+- La carte du match montre l'affiche **pleine largeur, à la forme du fichier**
+  (`Image.getSize`), avec une hauteur bornée à 340 points.
+- La tuile du calendrier montre l'affiche **entière**.
+- Depuis la 1.7.85, **un match qui a un blason montre le blason** : l'affiche
+  ne sert plus qu'à un concert ou un spectacle.
+
+**Pourquoi.**
+- L'image de couverture Flaix est en paysage (1200 × 630), et le cadre portrait
+  d'origine n'en gardait que le centre.
+- L'import pose cette couverture sur **chaque** événement. Elle cachait le
+  blason de l'adversaire.
+
+**Références de code.**
+- `apps/mobile/src/lib/cadre-affiche.ts` (`cadreAffiche`) : la forme par défaut
+  est celle de Flaix.
+- `apps/mobile/src/lib/visuel-match.ts` (`afficheAMontrer`) : le blason
+  d'abord.
+- `components/vignette-evenement.tsx` (`AfficheEnGrand`) et
+  `screens/saison.screen.tsx`.
+
+---
+
+### [2026-11-27] Les avis : notes Flaix, vue de toute la plateforme, avis sur les stores (1.7.77 → 1.7.79)
+
+**Ce qui a été construit.**
+1. La page « Avis » d'un club lit aussi les **notes des commandes Flaix**
+   (BUG-2026-059).
+2. Le back-office montre **tous les avis de la plateforme** : filtres (club,
+   étoiles, « 1-2 ★ à traiter », avec commentaire) et repère « Nouveau » depuis
+   la dernière visite. Une carte du tableau de bord donne le nombre de
+   nouveaux avis.
+3. La demande d'avis des stores part **une seconde après** la fermeture de la
+   feuille de note. Le profil a un bouton « Noter BreakEat ».
+
+**Références de code.**
+- `backend/src/modules/stats/stats.service.ts` :
+  - `getOrgRatings` fusionne `OrderRating` et `NoteCommandeFlaix` ;
+  - `:361` `notesFlaixDuClub` : la note est rattachée par le match importé,
+    sinon par le lieu, sauf si son match appartient à un autre club ;
+  - `:241` `getToutesLesNotes` : la liste de la plateforme ;
+  - route `GET /backoffice/avis` (SUPER_ADMIN, `stats.controller.ts` + spec).
+- `apps/backoffice/src/lib/avis.ts` : filtres et souvenir de la visite
+  (`localStorage`) ; `components/tous-les-avis.tsx`.
+- `apps/mobile/src/lib/note-app-store.ts` (`demanderNoteAppStoreApresFeuille`,
+  `ouvrirFicheStore`) et `lib/fiche-store.ts` (adresses App Store et Play).
+
+**Risques.**
+- Le jeton Flaix n'est **jamais** renvoyé : la ligne porte une empreinte
+  SHA-256.
+- La fenêtre d'avis des stores ne s'affiche jamais sur TestFlight, et Apple et
+  Google la rationnent. Le bouton du profil est le seul chemin fiable.
+
+---
+
+### [2026-11-28] Les liens Flaix complétés (1.7.80)
+
+**Ce qui a été construit.** Chaque lien de commande d'un match reçoit
+`topbar=0` et les étiquettes d'identité qui manquent
+(`firstname`, `lastname`, `mail`, `phone`).
+
+**Comment ça marche.** `completerLienFlaix`
+(`backend/src/common/helpers/completer-lien-flaix.ts:35`) :
+- ajoute ce qui manque, ne remplace jamais ce que le club a mis ;
+- travaille sur le texte, parce que le « # » de `[#mail]` serait pris pour un
+  fragment d'URL.
+
+Il est appliqué à trois endroits :
+- l'import du flux ;
+- l'enregistrement dans la console ;
+- la **remise du lien à l'app** (`public-venues.controller.ts`). Les liens déjà
+  en base sont ainsi couverts sans migration.
+
+**Conséquence.** Tout lien attend maintenant une identité : un compte sans
+téléphone voit « Pour commander plus vite » une fois par visite.
+
+---
+
+### [2026-11-28] Tout en une fois : créer un événement, créer un club (1.7.81, 1.7.82)
+
+**Ce qui a été construit.**
+- **« Créer un événement »** prend aussi le lien Flaix, l'adversaire, le blason,
+  l'affiche et « Click & Collect indisponible ».
+- **La création d'un club** (back-office) prend aussi :
+  - le logo, la photo, l'heure d'ouverture et les mots-clés ;
+  - le lien de la page événements Flaix, qui active le calendrier et importe
+    les matchs tout de suite.
+
+**Références de code.**
+- `backend/src/modules/events/events.service.ts:500` `champsAffichage` : un
+  seul contrôle pour la création et pour la fiche (lien, adversaire, blason,
+  affiche), extrait de `definirLiensCommandeFlaix`. Tout est validé **avant**
+  d'écrire.
+- `dto/create-event.dto.ts`.
+- `backend/src/modules/backoffice/dto/create-backoffice-org.dto.ts`
+  (`logoUrl`).
+- Back-office `organizations/page.tsx`. Il enchaîne les écritures : club,
+  lieu, accès, puis le calendrier par `PUT …/flux-flaix`. Un échec du
+  calendrier ne défait pas le club : le récapitulatif le dit.
+
+---
+
+### [2026-11-29] La commande fermée dans Flaix, et « Click & Collect indisponible » (1.7.83)
+
+**Ce qui a été construit.**
+- L'import lit `commande.ouverte` **toutes les 5 minutes** (au lieu de 10).
+- Un match peut être déclaré **« Click & Collect indisponible »** par le club.
+- Dans les deux cas, la commande est fermée, et l'app le dit à la place de
+  l'heure d'ouverture.
+
+**Règle métier** (ADR-0018, complément du 29/11) :
+- `ouverte: false` **après** l'heure d'ouverture ferme la commande ;
+- `false` **avant** l'heure d'ouverture est l'attente normale : on ne ferme
+  rien ;
+- `true` rouvre ;
+- un champ absent ne change rien.
+
+**Références de code.**
+- `backend/src/modules/flaix/flux-matchs-flaix.ts:230` `fermetureFlaix` (pure,
+  testée) ; appliquée dans `deciderImport` (`:252`).
+- `backend/src/common/helpers/fenetre-commande.ts` :
+  - `ouvrable` exclut `clickCollectIndisponible` et `flaixCommandeFermeeLe` ;
+  - `:109` `motifIndisponible` rend `click-collect`, `fermee` ou rien.
+- `public-venues.controller.ts` : la saison rend `indisponible` par match.
+  Les trois lectures qui nourrissent la fenêtre (liste, destination, panier)
+  sélectionnent les deux champs.
+- `import-matchs-flaix.service.ts` : `INTERVALLE_MS = 5 * 60_000`.
+- Console :
+  - la coche sur la fiche (`basculerClickCollect`) et à la création ;
+  - les textes « 5 minutes ».
+- App : `saison.screen.tsx` (`phraseAttente`, sous-titre de la tuile).
+
+**Données.**
+- `events.click_collect_indisponible` (faux par défaut) ;
+- `events.flaix_commande_fermee_le` (nullable) ;
+- migration `20261128_click_collect_et_fermeture_flaix`.
+
+**Non vérifié en vrai** : que Flaix passe bien `ouverte` à `false` quand on
+ferme dans ses réglages. Les flux n'avaient aucun match à venir le 28/11.
+
+**Débogage.** Le flux public d'un lieu se lit sans clé :
+`https://flaix.bo.synertic.net/api/public/lieux/<nom-court>/evenements`.
+Regarder `commande.ouverte` du match.
+
+---
+
+### [2026-11-29] Les blasons automatiques (1.7.84)
+
+**Ce qui a été construit.**
+1. **L'adversaire lu dans le nom** : « Gap vs Rouen » donne « Rouen ». L'hôte
+   est reconnu par `equipeDomicile` (Flaix), le nom du lieu ou du club.
+2. **La bibliothèque des blasons** (back-office, « Blasons des clubs ») : un
+   club adverse, saisi une fois, complète tous ses matchs.
+
+**Comment ça marche.**
+- Un enregistrement applique aussitôt le blason aux matchs **à venir** sans
+  blason (`BlasonsService.appliquer`).
+- Ensuite, l'import (`optionsBlasons`) et la création d'un événement posent
+  adversaire et blason tout seuls.
+- **On complète, on ne remplace jamais** une saisie manuelle.
+
+**Références de code.**
+- `backend/src/modules/events/blasons.ts` (pur, testé) : `cleBlason` `:21`,
+  `adversaireDuNom` `:45`, `trouverBlason` `:73`.
+- `backend/src/modules/blasons/` :
+  - service : `creer` `:27`, `appliquer` `:64` ;
+  - routes `/backoffice/blasons` (SUPER_ADMIN) ;
+  - `bibliotheque.ts` est une **fonction**, pas un service injecté, pour ne
+    pas changer les constructeurs (banc d'essai d'intégration).
+- `flux-matchs-flaix.ts` (`OptionsBlasons`, `deciderImport`) ;
+  `import-matchs-flaix.service.ts:173` ; `events.service.ts` (`create`).
+- Back-office : `blasons/page.tsx`.
+
+**Données.** `blasons_clubs` (nom unique, variantes en `TEXT[]`, logo),
+migration `20261129_blasons_clubs`.
+
+**Tests.** `test/integration/blasons.int-spec.ts` : seulement les matchs à
+venir sans blason ; un blason à la main reste intact ; un doublon est refusé.
+
+**Risques.**
+- La recherche se fait par égalité sur la forme normalisée : une variante non
+  saisie ne trouve rien.
+- Un nom de match sans séparateur (« U2 ») n'a pas d'adversaire, et c'est
+  voulu.
+
+---
+
+### Ce que ces trois jours ont appris
+
+1. **Un statut technique n'est pas un état.** « DRAFT » était vrai en base et
+   faux pour l'humain : afficher ce que vit le client.
+2. **Ce que le partenaire sait déjà, on le lit.** `commande.ouverte` était dans
+   le flux depuis le 24/11 ; on ne le lisait pas.
+3. **Une règle, un endroit.** `champsAffichage`, `etat-commande-flaix.ts` et
+   `completerLienFlaix` sont nés d'une même logique recopiée deux ou trois
+   fois.
+4. **Compléter, jamais remplacer.** Liens, adversaires et blasons
+   automatiques n'écrasent jamais une saisie du club.
+5. **Le shell mange les backticks.** Une commande `node -e` ou un heredoc
+   contenant des backticks a vidé des chaînes de code deux fois. Écrire le
+   script dans un fichier, ou passer par l'éditeur.
 
 ---

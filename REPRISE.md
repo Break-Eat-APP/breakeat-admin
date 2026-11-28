@@ -146,8 +146,9 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   clubs ». Chaque club adverse est saisi une fois, et ses matchs reçoivent son
 >   blason (import, création, matchs à venir). L'adversaire se lit dans le nom
 >   (« Gap vs Rouen »). Serveur et Vercel : rien à publier dans l'app.
->   Le blason passe devant l'affiche (1.7.85). **À publier par mise à jour à
->   distance.**
+>   Le blason passe devant l'affiche (1.7.85). **Publiée le 29/11** (`71e18d8`) :
+>   défaut 1.1.5 (`26fe9bce`), `1.1.4 · ios` (`71d4f577`), `1.1.3 · android` (`0b7c1f32`).
+>   **La bibliothèque est VIDE au 29/11** : les clubs (Ligue Magnus, Ligue 1…) restent à saisir.
 > - **1.7.83 (29/11) — RÈGLE MÉTIER CHANGÉE** :
 >   - la commande d'un match Flaix se ferme aussi quand Flaix la dit fermée (`commande.ouverte`, import toutes les **5 min**), et quand le club coche **« Click & Collect indisponible »** (création ou fiche du match) ;
 >   - l'app dit « Click & Collect indisponible pour cet événement » ou « Commande fermée ».

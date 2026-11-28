@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.86] — 2026-11-29 — Documentation : les blocs du 27 au 29/11
+
+- **Pourquoi** : demande de Rémi (29/11), « comme d'habitude ».
+- **Manuel** : « Les blocs livrés du 27 au 29/11/2026 », au format du manuel (quoi, pourquoi, références de code, données, risques, débogage), et cinq leçons.
+- **Mis à jour** : ARCHITECTURE (import toutes les 5 min, module des blasons), CARTE_DU_CODE, TESTING_STRATEGY (deux règles), ROADMAP, REPRISE.
+- **Comptes rendus** (`brain/taches/`) : fermeture Flaix et Click & Collect ; blasons automatiques.
+- **Word** : `PHASES_DE_DEVELOPPEMENT.docx` régénéré.
+- Aucun code modifié.
+
 ## [1.7.85] — 2026-11-29 — Le blason passe devant l'affiche pour un match de sport
 
 - **Pourquoi** : Rémi (29/11) : « je préfère le blason pour les matchs de sport ». L'affiche l'emportait toujours, et l'import Flaix pose son image de couverture sur chaque événement. Un match de hockey montrait donc cette couverture au lieu du blason de l'adversaire.

@@ -1,7 +1,7 @@
 # 🗺️ Carte du code — où trouver quoi
 
 > Complément du [README](README.md). Objectif : trouver le bon fichier en 30 secondes.
-> Mise à jour : **26/11/2026** (Flaix : suivi en base, Live Activity, flux des matchs, notes ; notifications : catégorie Android, état vrai ; tri de « Mes commandes »). Le récit de chaque bloc : `brain/ENGINEERING_MANUAL.md`, « Les blocs livrés du 21 au 26/11/2026 ».
+> Mise à jour : **29/11/2026** (blasons, Click & Collect, fermeture Flaix, avis, affiches). Avant : **26/11/2026** (Flaix : suivi en base, Live Activity, flux des matchs, notes ; notifications : catégorie Android, état vrai ; tri de « Mes commandes »). Le récit de chaque bloc : `brain/ENGINEERING_MANUAL.md`, « Les blocs livrés du 21 au 26/11/2026 ».
 
 ---
 
@@ -125,6 +125,8 @@ bloqués par CORS, client renvoyé vers `localhost` après avoir payé.
   - « Noter BreakEat » du profil, qui ouvre la fiche du store (adresses dans `fiche-store.ts`, pur, testé).
 
   Les notes de commande, elles, ne vont jamais aux stores.
+- `lib/visuel-match.ts` — **fonction PURE** `afficheAMontrer` (29/11) : un match avec blason montre le blason, l'affiche ne sert qu'à ce qui n'en a pas. Testée.
+- `lib/cadre-affiche.ts` — **fonction PURE** : le cadre d'une affiche à sa vraie forme (format Flaix 1200 × 630 par défaut). Testée.
 - `lib/ordre-commandes.ts` — **fonction PURE** `plusRecentesDabord` : trie ensemble commandes BreakEat (`createdAt`) et Flaix (`passeeLe`), la plus récente en tête (BUG-2026-058). Testée.
 - `components/relais-flaix.tsx` + `relais-flaix.native.tsx` — la page de commande Flaix **dans** l'app. Deux fichiers : `react-native-webview` ne rend pas sur le web, et l'export web sert les clients sans application. Le natif ne suit que les domaines de Flaix — **même liste que `backend/src/modules/events/lien-flaix.ts`, toute modification vaut pour les deux**.
 - `lib/navigation-flaix.ts` — **ce que la page de commande Flaix intégrée a le droit d'ouvrir** : Flaix toujours, le reste en HTTPS seulement, et l'adresse affichée dès qu'on a quitté Flaix (`hoteHorsFlaix`). Même liste de domaines que `backend/src/modules/events/lien-flaix.ts`. Testée.
