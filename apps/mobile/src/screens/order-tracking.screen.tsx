@@ -26,7 +26,7 @@ import Constants from 'expo-constants';
 import { ADRESSE_SUPPORT, lienSignalement } from '@lib/support';
 import { useAuthStore } from '@store/auth.store';
 import { showAlert } from '@lib/alert';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { MissingItemsBanner, ROUGE_MANQUANT } from '@components/missing-items-banner';
 import { RemboursementBanner } from '@components/remboursement-banner';
 import { useBottomBarSpace } from '@components/app-bottom-bar';

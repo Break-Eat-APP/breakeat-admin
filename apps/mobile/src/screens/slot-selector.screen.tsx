@@ -14,7 +14,7 @@ import { apiGetPublicSlots, formatTime, type PublicSlot } from '@lib/api/mobile-
 import { rangerCreneaux, titreEtDetail } from '@lib/sections-creneaux';
 import { AU_PLUS_VITE, useCartStore } from '@store/cart.store';
 import { PageHeader } from '@components/page-header';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SlotSelector'>;
 

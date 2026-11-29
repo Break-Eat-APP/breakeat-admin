@@ -123,6 +123,23 @@ deux. Et surtout : **le coût ne grandit plus avec l'historique.** Avant, une
 quatrième saison ajoutait un tiers de lignes lues sur chaque requête, pour des
 matchs que personne ne regarde.
 
+## Campagne du 29/11 — le rayon avant la projection
+
+L'audit Codex du 29/11 trouvait un débit plat (~35 req/s quelle que soit la
+concurrence). La cause : `proche` rend 5 lieux, mais la projection (copie
+profonde, fenêtre de commande, calendrier de la saison) tournait sur les 50,
+et le rayon jetait les 45 autres APRÈS. Le rayon filtre désormais la lecture
+en cache, avant la copie.
+
+Même machine, même semis (50 lieux, 3 saisons, 1 950 matchs), 50 clients,
+15 s, port de base 15440 (les ports 55432 et suivants sont réservés par
+Windows), `LIMITE_IP_PAR_MINUTE` levée pour que le limiteur ne fausse rien :
+
+| Scénario | Avant | Après |
+|---|---|---|
+| `proche` (5 lieux, réel) | 22 req/s, p50 2,35 s | **112 req/s, p50 0,38 s** |
+| `stade` (50 lieux) | 28 req/s, p50 1,76 s | 22 req/s, p50 2,06 s — inchangé, au bruit près : la réponse porte vraiment 50 lieux |
+
 ## Ce que ces chiffres ne disent pas
 
 - **Ils sont pessimistes.** Le tireur et l'API se partagent le processeur d'une

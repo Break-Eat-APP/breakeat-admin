@@ -16,22 +16,27 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { QueryClientProvider } from '@tanstack/react-query';
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
-import {
-  Raleway_500Medium,
-  Raleway_600SemiBold,
-  Raleway_700Bold,
-  Raleway_800ExtraBold,
-} from '@expo-google-fonts/raleway';
-import { Oswald_400Regular, Oswald_500Medium, Oswald_600SemiBold } from '@expo-google-fonts/oswald';
+// POLICES ET ICÔNES : UNE GRAISSE, UN FICHIER (audit Codex du 29/11/2026).
+//
+// `import { Inter_400Regular } from '@expo-google-fonts/inter'` lit l'index
+// du paquet, qui `require` TOUTES ses graisses : Metro ne trie pas, et
+// l'export Android embarquait 61 polices (13 Mo) pour 11 utilisées. Même
+// chose pour `@expo/vector-icons`, dont l'index charge toutes les familles.
+// On importe donc chaque graisse et chaque famille par son propre chemin.
+import { useFonts } from 'expo-font';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Raleway_500Medium } from '@expo-google-fonts/raleway/500Medium';
+import { Raleway_600SemiBold } from '@expo-google-fonts/raleway/600SemiBold';
+import { Raleway_700Bold } from '@expo-google-fonts/raleway/700Bold';
+import { Raleway_800ExtraBold } from '@expo-google-fonts/raleway/800ExtraBold';
+import { Oswald_400Regular } from '@expo-google-fonts/oswald/400Regular';
+import { Oswald_500Medium } from '@expo-google-fonts/oswald/500Medium';
+import { Oswald_600SemiBold } from '@expo-google-fonts/oswald/600SemiBold';
 
 import { queryClient } from '@lib/query/query-client';
 import { useAppStore } from '@store/app.store';

@@ -226,8 +226,29 @@ export class PublicVenuesController {
     const hasLocation = userLat !== null && userLng !== null;
     const radius = parsePositiveNumber(radiusKm) ?? PublicVenuesController.DEFAULT_RADIUS_KM;
 
+    // Ni position, ni recherche : rien à montrer (voir plus bas). On le dit
+    // AVANT de lire : la projection de tout le catalogue partait sinon à la
+    // poubelle, à chaque ouverture de l'app sans localisation.
+    if (!hasLocation && !term) return [];
+
+    // LE RAYON S'APPLIQUE AVANT LA PROJECTION (audit Codex du 29/11/2026).
+    //
+    // La projection — copie profonde, fenêtre de commande, calendrier de la
+    // saison — coûte par lieu ET par match. Elle tournait sur TOUS les lieux,
+    // et le rayon n'en gardait que quelques-uns ensuite : le chemin par défaut
+    // de l'app (10 km, une poignée de lieux) payait le prix des cinquante.
+    // La distance se calcule sur la lecture en cache, sans rien y écrire ; le
+    // filtre d'après reste, pour l'arrondi et le tri.
+    const aPortee =
+      hasLocation && !term
+        ? (v: { latitude: number | null; longitude: number | null }) =>
+            v.latitude !== null &&
+            v.longitude !== null &&
+            haversineKm(userLat, userLng, v.latitude, v.longitude) <= radius + 0.05
+        : undefined;
+
     let result = await this.projeter(
-      await this.lire(where),
+      await this.lire(where, aPortee),
       user,
       hasLocation ? { lat: userLat, lng: userLng } : null,
     );
@@ -268,9 +289,13 @@ export class PublicVenuesController {
    * travaille dessus client par client — une modification, même involontaire,
    * ne doit jamais passer d'un client à l'autre.
    */
-  private async lire(where: Prisma.VenueWhereInput) {
+  private async lire(
+    where: Prisma.VenueWhereInput,
+    /** Les lieux à garder, choisis AVANT la copie : on ne copie que ceux-là. */
+    garder?: (v: { latitude: number | null; longitude: number | null }) => boolean,
+  ) {
     const lus = await this.cacheLieux.obtenir(JSON.stringify(where), () => this.lireEnBase(where));
-    return structuredClone(lus);
+    return structuredClone(garder ? lus.filter(garder) : lus);
   }
 
   private lireEnBase(where: Prisma.VenueWhereInput) {

@@ -19,7 +19,7 @@ import {
 } from '@lib/suivi-commande-flaix';
 import { navigateTo } from '@navigation/nav-ref';
 import { suivreCommandeFlaixDansLApp } from '@lib/live-activity-tracking';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { THEME, FONT } from '@lib/theme';
 

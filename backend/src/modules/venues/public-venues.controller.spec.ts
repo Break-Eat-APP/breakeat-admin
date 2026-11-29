@@ -221,6 +221,37 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     const res = await makeController().search(undefined);
 
     expect(res).toEqual([]);
+    // Et sans rien lire : la réponse est connue d'avance (29/11/2026).
+    expect(prisma.venue.findMany).not.toHaveBeenCalled();
+    expect(prisma.event.groupBy).not.toHaveBeenCalled();
+  });
+
+  // Audit Codex du 29/11/2026 : le chemin par défaut (10 km) projetait les
+  // cinquante lieux pour en garder cinq. Le rayon s'applique avant.
+  it('géoloc : seuls les lieux à portée sont projetés et comptés', async () => {
+    (prisma.venue.findMany as jest.Mock).mockResolvedValue([
+      { ...PUBLIC_VENUE, id: 'paris', latitude: 48.85, longitude: 2.35 },
+      { ...PUBLIC_VENUE, id: 'marseille', latitude: 43.3, longitude: 5.37 },
+      { ...PUBLIC_VENUE, id: 'lyon', latitude: 45.76, longitude: 4.84 },
+    ]);
+
+    const res = await makeController().search(undefined, undefined, '43.30', '5.37', '10');
+
+    expect(res.map((v) => v.id)).toEqual(['marseille']);
+    for (const [arg] of (prisma.event.groupBy as jest.Mock).mock.calls) {
+      expect(arg.where.venueId.in).toEqual(['marseille']);
+    }
+  });
+
+  it('géoloc : un lieu au bord du rayon reste, comme avant (distance arrondie au dixième)', async () => {
+    // ~10,04 km au nord : arrondi à 10,0, donc dans un rayon de 10.
+    (prisma.venue.findMany as jest.Mock).mockResolvedValue([
+      { ...PUBLIC_VENUE, id: 'bord', latitude: 43.3 + 10.04 / 111.195, longitude: 5.37 },
+    ]);
+
+    const res = await makeController().search(undefined, undefined, '43.30', '5.37', '10');
+
+    expect(res.map((v) => [v.id, v.distanceKm])).toEqual([['bord', 10]]);
   });
 
   // La PHOTO du lieu et le LOGO du club sont deux champs distincts, et l'app

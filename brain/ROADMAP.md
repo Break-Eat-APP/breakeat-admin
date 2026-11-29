@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.90 | 2026-11-29 | Audit Codex, suite : lectures reprises dans l'app, export Android 17,3 → 7,3 Mo, recherche des lieux proches ×5 |
 | 1.7.89 | 2026-11-29 | « Mot de passe oublié » dans le dashboard et le back-office (parcours serveur de l'app, déjà en place) |
 | 1.7.88 | 2026-11-29 | Audit Codex : un démarrage raté arrête le processus, Next.js 15.5.29, `effect` corrigé |
 | 1.7.87 | 2026-11-29 | Blasons : ligues (départage Ligue 1 / Magnus), import d'une liste, Ligue 1 et Ligue Magnus prêtes à coller |

@@ -5,6 +5,23 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.90] — 2026-11-29 — Audit Codex, suite : lectures reprises, app allégée de 10 Mo, recherche des lieux ×5
+
+- **Pourquoi** : les trois points laissés ouverts par la réponse à l'audit Codex du 29/11. Rémi : « à faire ».
+- **App — une lecture perdue est reprise** (`+ apps/mobile/src/lib/api/reprise-lecture.ts`, branché dans `req` de `mobile-api.ts`) :
+  - la 4G d'un stade perd des requêtes, et l'app n'en reprenait aucune. Les reprises de `query-client.ts` ne servaient à rien : aucun écran n'utilise `useQuery` ;
+  - **GET seulement**, deux reprises après ~0,5 s puis ~1,5 s (±25 % au hasard, pour ne pas faire revenir tous les téléphones au même instant). Reprises : erreur réseau, 502/503/504 ;
+  - jamais : une écriture (commande, paiement), un délai dépassé (serveur saturé : relancer ajouterait de la charge), un 429, une requête annulée par l'écran.
+- **App — 10 Mo de moins** : `App.expo.tsx` importait `@expo-google-fonts/inter` (et Raleway, Oswald) par l'index du paquet, qui `require` toutes les graisses ; `@expo/vector-icons` de même, avec toutes les familles. Metro ne trie pas. Chaque graisse et chaque famille d'icônes s'importe désormais par son propre chemin. **Export Android mesuré : 17,3 Mo → 7,3 Mo, 61 polices → 13.** Rendu vérifié sur l'export web : polices et icônes chargées.
+- **Serveur — la recherche des lieux à proximité** (`public-venues.controller.ts`) :
+  - le rayon s'applique AVANT la projection (copie profonde, fenêtre de commande, calendrier de la saison) : le chemin par défaut de l'app (10 km, une poignée de lieux) payait le prix des cinquante ;
+  - sans position ni recherche, la réponse vide part sans rien lire ;
+  - **banc de charge** (50 lieux, 1 950 matchs, 50 clients, même machine) : scénario `proche` **22 → 112 req/s, p50 2,35 s → 0,38 s**. La recherche par nom (`stade`, 50 lieux rendus) ne change pas : elle rend vraiment 50 lieux.
+- **Tests** : app 220/220 (dont 7 nouveaux, les reprises), typage ; serveur 1261/1261 (dont 2 nouveaux : rien de lu sans position, seuls les lieux à portée sont comptés, le bord du rayon reste), typage, lint.
+- **Non fait** : la mise à jour à distance de l'app (reprises et polices), qui attend l'accord de Rémi.
+
+---
+
 ## [1.7.89] — 2026-11-29 — « Mot de passe oublié » dans le dashboard et le back-office
 
 - **Pourquoi** : Rémi (29/11) : « il n'y a pas de fonction si j'ai oublié mon mot de passe sur le back-office et le super admin ». Le serveur avait le parcours depuis l'app mobile (`password-reset.service.ts` : code à six chiffres par e-mail, 15 minutes, cinq essais, réponse identique que le compte existe ou non, toutes les sessions fermées à la fin) ; les consoles n'avaient pas la page.

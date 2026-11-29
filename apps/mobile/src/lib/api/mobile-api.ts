@@ -8,7 +8,7 @@
 import { ENV } from '@lib/config/env';
 import { useAuthStore } from '@store/auth.store';
 import { Platform } from 'react-native';
-import { fetchAvecDelai } from './delai-lecture';
+import { fetchAvecReprises } from './reprise-lecture';
 
 const BASE = ENV.API_URL;
 
@@ -84,7 +84,9 @@ async function req<T>(
 
   // Un délai pour les LECTURES seulement (`delai-lecture.ts`) : au coup
   // d'envoi, un serveur saturé ne laisse plus un écran tourner une minute.
-  const res = await fetchAvecDelai(`${BASE}${path}`, {
+  // Et deux reprises si le réseau perd une LECTURE (`reprise-lecture.ts`,
+  // 29/11/2026) ; une écriture n'est jamais rejouée.
+  const res = await fetchAvecReprises(`${BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

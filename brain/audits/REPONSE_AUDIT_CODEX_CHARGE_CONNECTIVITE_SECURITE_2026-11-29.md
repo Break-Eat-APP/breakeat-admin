@@ -25,7 +25,17 @@ la production, en lecture seule (`/ready`, `GET /api/v1/public/venues`).
 | Limiteur en mémoire si Redis absent | `/ready` en production : `redis.configure: true`, `compteursPartages: true`, `plusieursInstances: true`. Fermé |
 | `trust proxy = 1` à confirmer | Railway place un seul relais devant le service : correct |
 
-## Retenu, pas encore fait
+## Fait ensuite, en 1.7.90 (même jour)
+
+| Constat | Fait | Mesure |
+|---|---|---|
+| Aucune reprise des lectures | `reprise-lecture.ts` : GET seulement, 2 reprises (~0,5 s puis ~1,5 s, ±25 %), sur erreur réseau et 502/503/504 ; jamais une écriture, un délai dépassé, un 429 | 7 tests |
+| 13 Mo de polices | Imports graisse par graisse et famille par famille | Export Android **17,3 → 7,3 Mo**, 61 → 13 polices ; rendu vérifié sur l'export web |
+| Débit plat de la recherche des lieux | Le rayon filtre AVANT la projection ; sans position ni recherche, rien n'est lu | Banc, scénario `proche` : **22 → 112 req/s, p50 2,35 s → 0,38 s** |
+
+L'app attend sa mise à jour à distance (accord de Rémi).
+
+## Retenu, pas encore fait (état d'origine, voir ci-dessus pour les trois premiers)
 
 - **Aucune reprise des lectures sur coupure (P2 dans l'audit, P1 pour nous).**
   Confirmé : `query-client.ts` règle des reprises TanStack Query, mais aucun

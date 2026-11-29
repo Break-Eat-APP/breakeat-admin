@@ -10,7 +10,7 @@ import {
   View,
   type TextStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { THEME, FONT, HEAD } from '@lib/theme';
 import { apiNoterCommande } from '@lib/api/mobile-api';

@@ -10,7 +10,7 @@
  */
 import React, { useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import { BreakEatLogo } from '@components/break-eat-logo';
 import { FRANCE_SVG_URI } from '@components/france-svg';
