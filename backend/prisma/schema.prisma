@@ -2275,6 +2275,9 @@ model BlasonClub {
   /// Les autres façons de l'écrire (« Dragons de Rouen », « Rouen HE »).
   alias     String[] @default([])
   logoUrl   String   @map("logo_url")
+  /// « Ligue 1 », « Ligue Magnus »… Départage deux clubs de même nom (Angers,
+  /// Nice, Marseille existent dans les deux) : on cherche dans la ligue de l'hôte.
+  ligue     String?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

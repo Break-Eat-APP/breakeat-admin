@@ -60,3 +60,55 @@ decrire('bibliothèque des blasons (base réelle)', () => {
     await expect(blasons.creer({ nom: `${nom} 2`, logoUrl: 'pas une adresse' })).rejects.toThrow();
   });
 });
+
+decrire('import d’une liste et ligues (base réelle)', () => {
+  const s = url ? monterServices(url) : (null as never);
+  const blasons = url ? new BlasonsService(s.prisma) : (null as never);
+
+  afterAll(async () => {
+    await s.prisma.$disconnect();
+  });
+
+  it('« Angers » prend le blason de la ligue de l’hôte, et recoller la liste met à jour', async () => {
+    const id = unique('z');
+    const ducs = `Ducs ${id}`;
+    const sco = `SCO ${id}`;
+    const gap = `Gap ${id}`;
+    const lemans = `LeMans ${id}`;
+    const angers = `Angers ${id}`;
+    const clubs = [
+      { ligue: 'Ligue Magnus', nom: ducs, alias: [angers], logoUrl: 'https://x.example.com/ducs.png' },
+      { ligue: 'Ligue 1', nom: sco, alias: [angers], logoUrl: 'https://x.example.com/sco.png' },
+      { ligue: 'Ligue Magnus', nom: gap, alias: [], logoUrl: 'https://x.example.com/gap.png' },
+      { ligue: 'Ligue 1', nom: lemans, alias: [], logoUrl: 'https://x.example.com/lm.png' },
+    ];
+
+    const admin = (
+      await s.prisma.user.create({ data: { email: `${unique('a')}@test.fr`, passwordHash: 'x', displayName: 'A' } })
+    ).id;
+    const o = await creerOrganisationComplete(s.prisma, unique('club'), admin);
+    const demain = new Date(Date.now() + 86_400_000);
+    const creer = (nom: string) =>
+      s.prisma.event.create({
+        data: {
+          organizationId: o.org.id,
+          venueId: o.venue.id,
+          name: nom,
+          startAt: demain,
+          endAt: new Date(demain.getTime() + 3 * 3600_000),
+        },
+      });
+    const hockey = await creer(`${gap} vs ${angers}`);
+    const foot = await creer(`${lemans} vs ${angers}`);
+
+    const r = await blasons.importer({ clubs });
+    expect(r).toMatchObject({ crees: 4, modifies: 0, refus: [] });
+
+    const lire = (eid: string) => s.prisma.event.findUniqueOrThrow({ where: { id: eid } });
+    expect((await lire(hockey.id)).opponentLogoUrl).toBe('https://x.example.com/ducs.png');
+    expect((await lire(foot.id)).opponentLogoUrl).toBe('https://x.example.com/sco.png');
+
+    const encore = await blasons.importer({ clubs });
+    expect(encore).toMatchObject({ crees: 0, modifies: 4 });
+  });
+});

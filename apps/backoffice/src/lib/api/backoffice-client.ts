@@ -745,6 +745,17 @@ export interface Blason {
   nom: string;
   alias: string[];
   logoUrl: string;
+  /** « Ligue 1 », « Ligue Magnus »… départage deux clubs de même nom. */
+  ligue?: string | null;
+}
+
+/** Toute une ligue d'un coup : créés, mis à jour, refusés, matchs complétés. */
+export async function apiImporterBlasons(clubs: { ligue: string; nom: string; alias: string[]; logoUrl: string }[]) {
+  return req<{ crees: number; modifies: number; refus: { nom: string; raison: string }[]; appliques: number }>(
+    'POST',
+    '/backoffice/blasons/import',
+    { clubs },
+  );
 }
 
 export async function apiListerBlasons(): Promise<Blason[]> {
@@ -752,11 +763,14 @@ export async function apiListerBlasons(): Promise<Blason[]> {
 }
 
 /** Crée le club ; `appliques` = matchs à venir complétés aussitôt. */
-export async function apiCreerBlason(data: { nom: string; alias: string[]; logoUrl: string }) {
+export async function apiCreerBlason(data: { nom: string; alias: string[]; logoUrl: string; ligue?: string }) {
   return req<{ blason: Blason; appliques: number }>('POST', '/backoffice/blasons', data);
 }
 
-export async function apiModifierBlason(id: string, data: { nom?: string; alias?: string[]; logoUrl?: string }) {
+export async function apiModifierBlason(
+  id: string,
+  data: { nom?: string; alias?: string[]; logoUrl?: string; ligue?: string },
+) {
   return req<{ blason: Blason; appliques: number }>('PATCH', `/backoffice/blasons/${id}`, data);
 }
 

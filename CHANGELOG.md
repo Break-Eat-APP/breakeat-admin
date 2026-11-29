@@ -5,6 +5,22 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.87] — 2026-11-29 — Blasons : les ligues, et la Ligue 1 et la Ligue Magnus prêtes à coller
+
+- **Pourquoi** : Rémi (29/11) : « fais de même pour la Ligue 1, pour Le Mans FC ». La bibliothèque était vide. Et « Angers », « Nice », « Marseille » existent en Ligue 1 **et** en Ligue Magnus : une simple recherche par nom aurait posé un blason de foot sur un match de hockey.
+- **La ligue** (`blasons_clubs.ligue`, migration `20261129b_ligue_blasons`) : un nom présent dans deux ligues se départage par la **ligue de l'hôte**. L'hôte est lu dans le nom du match, sinon on prend le club ou le lieu : Gap → Magnus, Le Mans → Ligue 1. Toujours ambigu : on ne devine pas. `equipesDuNom` rend l'hôte et l'adversaire ; `trouverBlason` prend les pistes de l'hôte. Appliqué à l'import, à la création et à `appliquer`.
+- **Import d'une liste** :
+  - `POST /backoffice/blasons/import` (SUPER_ADMIN) : un club existant (même nom) est mis à jour, une ligne refusée n'arrête pas les autres, et les matchs à venir sont complétés une fois à la fin ;
+  - back-office, carte « Importer une liste » : une ligne par club, `Ligue ; Nom ; variantes ; logo` (`lib/blasons-import.ts`, testé) ; un champ « Ligue » sur la fiche d'un club.
+- **La liste livrée** : `outils/blasons/ligue1-2026-2027-et-ligue-magnus-2025-2026.txt`, prête à coller.
+  - **18 clubs de Ligue 1 2026-2027**, dont Le Mans FC et l'ESTAC Troyes, promus.
+  - **12 clubs de Ligue Magnus 2025-2026**, dont les Rapaces de Gap.
+  - Compositions lues sur Wikipédia, avec les variantes de nom (« Lemans FC », « OM », « PSG »…).
+  - Logos : images des articles Wikipédia ; les SVG sont remplacés par leur rendu PNG en 330 px, parce que l'app n'affiche pas de SVG et que Wikimedia n'accepte plus que des largeurs standard.
+  - **Les 30 adresses ont été vérifiées** : chacune rend une image PNG.
+- **Tests** : 8 tests purs (dont les ligues), serveur 1257/1257, intégration 240/240 (« Angers » départagé sur une vraie base, liste recollée = mise à jour), back-office 24/24 (dont la liste livrée : 30 clubs, aucune erreur), `db:verifier`, `next build`.
+- **Non fait** : coller la liste dans le back-office, ce qui demande la session de Rémi.
+
 ## [1.7.86] — 2026-11-29 — Documentation : les blocs du 27 au 29/11
 
 - **Pourquoi** : demande de Rémi (29/11), « comme d'habitude ».

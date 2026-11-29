@@ -22,7 +22,7 @@ import type { UpdateEventStatusDto } from './dto/update-event-status.dto';
 import type { Event, EventSupplier, Supplier } from '@prisma/client';
 import { verifierLienFlaix } from './lien-flaix';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
-import { adversaireDuNom, trouverBlason } from './blasons';
+import { equipesDuNom, trouverBlason } from './blasons';
 import { lireBibliotheque } from '../blasons/bibliotheque';
 import { nettoyerNomAdversaire, verifierLogoAdversaire } from './adversaire';
 import { verifierAffiche } from './image-distante';
@@ -117,11 +117,11 @@ export class EventsService {
     // contrôlés AVANT d'écrire, avec les règles de la fiche. Vide = rien posé.
     // LES BLASONS AUTOMATIQUES (29/11/2026) : sans adversaire saisi, celui que
     // lit le nom (« Gap vs Rouen ») ; sans blason saisi, celui de la bibliothèque.
-    const adversaire =
-      dto.opponentName?.trim() || adversaireDuNom(dto.name, [venue.name]) || undefined;
+    const equipes = equipesDuNom(dto.name, [venue.name]);
+    const adversaire = dto.opponentName?.trim() || equipes?.adversaire || undefined;
     const blasonAuto =
       !dto.opponentLogoUrl?.trim() && adversaire
-        ? trouverBlason(adversaire, await lireBibliotheque(this.prisma))
+        ? trouverBlason(adversaire, await lireBibliotheque(this.prisma), [equipes?.hote, venue.name])
         : null;
 
     const affichage = this.champsAffichage(dto.name, {

@@ -413,7 +413,8 @@ Android notification channel `commandes` (high importance, sound, banner).
 The crest library of opposing clubs, kept by the SUPER_ADMIN.
 
 - Table `blasons_clubs`.
-- Fields: `id` (UUID), `nom` (unique), `alias` (TEXT[], other spellings), `logoUrl`.
+- Fields: `id` (UUID), `nom` (unique), `alias` (TEXT[], other spellings), `logoUrl`, `ligue` (nullable).
+- `ligue` resolves a name present in two leagues (Angers, Nice and Marseille exist in Ligue 1 and Ligue Magnus). The lookup uses the host's league; if it is still ambiguous, no crest is set.
 
 How it is used:
 

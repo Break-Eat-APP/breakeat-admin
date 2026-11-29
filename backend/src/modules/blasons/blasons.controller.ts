@@ -4,7 +4,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { GlobalRole } from '../../common/enums/role.enum';
 import { BlasonsService } from './blasons.service';
-import { BlasonDto, ModifierBlasonDto } from './dto/blason.dto';
+import { BlasonDto, ImporterBlasonsDto, ModifierBlasonDto } from './dto/blason.dto';
 
 /**
  * /api/v1/backoffice/blasons — la bibliothèque des blasons (29/11/2026).
@@ -24,6 +24,12 @@ export class BlasonsController {
   @Post()
   creer(@Body() dto: BlasonDto) {
     return this.blasons.creer(dto);
+  }
+
+  /** Toute une ligue d'un coup (29/11/2026). Déclarée AVANT `:id`. */
+  @Post('import')
+  importer(@Body() dto: ImporterBlasonsDto) {
+    return this.blasons.importer(dto);
   }
 
   @Patch(':id')

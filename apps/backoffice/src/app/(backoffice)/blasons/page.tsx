@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { BRAND } from '@break-eat/brand';
 import {
   apiCreerBlason,
+  apiImporterBlasons,
   apiListerBlasons,
   apiModifierBlason,
   apiSupprimerBlason,
   type Blason,
 } from '@/lib/api/backoffice-client';
 import { Carte, Page, PageHeader, TitreCarte } from '@/components/ui';
+import { lireListeBlasons } from '@/lib/blasons-import';
 
 /**
  * LES BLASONS DES CLUBS (29/11/2026, demande de Rémi : « une automatisation
@@ -21,7 +23,7 @@ import { Carte, Page, PageHeader, TitreCarte } from '@/components/ui';
  * qui n'en ont pas. L'adversaire se lit dans le nom du match (« Gap vs Rouen »).
  * Un blason posé à la main sur un match n'est jamais remplacé.
  */
-const VIDE = { nom: '', alias: '', logoUrl: '' };
+const VIDE = { nom: '', alias: '', logoUrl: '', ligue: '' };
 
 const decouper = (texte: string) =>
   texte
@@ -36,6 +38,30 @@ export default function BlasonsPage() {
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState('');
+  // L'import d'une liste (29/11/2026) : toute une ligue en un collage.
+  const [liste, setListe] = useState('');
+  const [importEnCours, setImportEnCours] = useState(false);
+  const [bilanImport, setBilanImport] = useState('');
+  const lecture = lireListeBlasons(liste);
+
+  const importer = async () => {
+    if (lecture.clubs.length === 0) return;
+    setImportEnCours(true);
+    setBilanImport('');
+    try {
+      const r = await apiImporterBlasons(lecture.clubs);
+      setBilanImport(
+        `${r.crees} club(s) ajouté(s), ${r.modifies} mis à jour, ${r.appliques} match(s) à venir complété(s).` +
+          (r.refus.length ? ` Refusés : ${r.refus.map((x) => `${x.nom} (${x.raison})`).join(' ; ')}.` : ''),
+      );
+      setListe('');
+      await charger();
+    } catch (err) {
+      setBilanImport(err instanceof Error ? err.message : 'Import impossible.');
+    } finally {
+      setImportEnCours(false);
+    }
+  };
 
   const charger = useCallback(async () => {
     try {
@@ -55,7 +81,12 @@ export default function BlasonsPage() {
     setErreur('');
     setMessage('');
     try {
-      const donnees = { nom: form.nom.trim(), alias: decouper(form.alias), logoUrl: form.logoUrl.trim() };
+      const donnees = {
+        nom: form.nom.trim(),
+        alias: decouper(form.alias),
+        logoUrl: form.logoUrl.trim(),
+        ligue: form.ligue.trim(),
+      };
       const r = enEdition ? await apiModifierBlason(enEdition, donnees) : await apiCreerBlason(donnees);
       setMessage(
         `« ${r.blason.nom} » enregistré` +
@@ -118,7 +149,16 @@ export default function BlasonsPage() {
               style={champ}
             />
           </div>
-          <div style={{ gridColumn: '1 / -1' }}>
+          <div>
+            <label style={libelle}>Ligue</label>
+            <input
+              value={form.ligue}
+              onChange={(e) => setForm((f) => ({ ...f, ligue: e.target.value }))}
+              placeholder="Ligue 1, Ligue Magnus…"
+              style={champ}
+            />
+          </div>
+          <div>
             <label style={libelle}>Logo (URL de l’image) *</label>
             <input
               value={form.logoUrl}
@@ -166,6 +206,48 @@ export default function BlasonsPage() {
 
       <Carte style={{ marginTop: 18 }}>
         <TitreCarte
+          titre="Importer une liste"
+          sous="Toute une ligue d’un coup. Une ligne par club : Ligue ; Nom ; variantes séparées par des virgules ; adresse du logo. Un club déjà présent (même nom) est mis à jour."
+        />
+        <textarea
+          value={liste}
+          onChange={(e) => setListe(e.target.value)}
+          rows={8}
+          placeholder={'Ligue 1 ; Le Mans FC ; Le Mans, Lemans FC ; https://…/le-mans.png\nLigue Magnus ; Rapaces de Gap ; Gap ; https://…/gap.png'}
+          style={{ ...champ, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 12.5 }}
+        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
+          <button
+            type="button"
+            disabled={importEnCours || lecture.clubs.length === 0}
+            onClick={() => void importer()}
+            style={{
+              background: lecture.clubs.length === 0 ? BRAND.border : BRAND.orange,
+              color: '#fff',
+              border: 'none',
+              borderRadius: 8,
+              padding: '10px 20px',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: importEnCours ? 'wait' : 'pointer',
+              fontFamily: 'inherit',
+            }}
+          >
+            {importEnCours ? 'Import…' : `Importer ${lecture.clubs.length} club(s)`}
+          </button>
+          {bilanImport ? <span style={{ fontSize: 13, color: BRAND.ink }}>{bilanImport}</span> : null}
+        </div>
+        {lecture.erreurs.length > 0 ? (
+          <ul style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: 12.5, color: '#b45309' }}>
+            {lecture.erreurs.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        ) : null}
+      </Carte>
+
+      <Carte style={{ marginTop: 18 }}>
+        <TitreCarte
           titre={`La bibliothèque${blasons ? ` · ${blasons.length} club${blasons.length > 1 ? 's' : ''}` : ''}`}
           sous="Un blason posé à la main sur un match n’est jamais remplacé."
         />
@@ -193,7 +275,10 @@ export default function BlasonsPage() {
                 style={{ borderRadius: 999, objectFit: 'cover', border: `1px solid ${BRAND.border}`, background: '#fff' }}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, color: BRAND.ink }}>{b.nom}</div>
+                <div style={{ fontWeight: 700, color: BRAND.ink }}>
+                  {b.nom}
+                  {b.ligue ? <span style={{ fontWeight: 500, color: BRAND.grey }}> · {b.ligue}</span> : null}
+                </div>
                 {b.alias.length > 0 ? (
                   <div style={{ fontSize: 12.5, color: BRAND.grey }}>aussi : {b.alias.join(', ')}</div>
                 ) : null}
@@ -202,7 +287,7 @@ export default function BlasonsPage() {
                 type="button"
                 onClick={() => {
                   setEnEdition(b.id);
-                  setForm({ nom: b.nom, alias: b.alias.join(', '), logoUrl: b.logoUrl });
+                  setForm({ nom: b.nom, alias: b.alias.join(', '), logoUrl: b.logoUrl, ligue: b.ligue ?? '' });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 style={{ background: 'none', border: `1px solid ${BRAND.border}`, borderRadius: 8, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit' }}

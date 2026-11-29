@@ -180,7 +180,7 @@ export class ImportMatchsFlaixService {
     ]);
     return {
       domicile: [lieu?.name, lieu?.organization?.name],
-      blasonDe: (adversaire) => trouverBlason(adversaire, bibliotheque),
+      blasonDe: (adversaire, hote) => trouverBlason(adversaire, bibliotheque, hote),
     };
   }
 

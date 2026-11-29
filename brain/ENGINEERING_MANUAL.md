@@ -9354,6 +9354,40 @@ venir sans blason ; un blason à la main reste intact ; un doublon est refusé.
 
 ---
 
+### [2026-11-29] Blasons : les ligues et l'import d'une liste (1.7.87)
+
+**Le piège.** « Angers », « Nice » et « Marseille » existent en Ligue 1 **et**
+en Ligue Magnus. Une recherche par nom seule aurait mis le blason d'Angers SCO
+sur « Gap vs Angers ».
+
+**La règle.** `trouverBlason(adversaire, bibliotheque, hote)`
+(`backend/src/modules/events/blasons.ts`) :
+- un seul candidat : c'est lui ;
+- plusieurs : on garde celui de la **ligue de l'hôte**. Cette ligue est la
+  première piste (l'hôte lu dans le nom par `equipesDuNom`, puis le club, puis
+  le lieu) qui désigne un seul club de la bibliothèque ;
+- sinon : rien. On ne devine pas.
+
+**L'import d'une liste.**
+- `BlasonsService.importer` crée ou met à jour (par nom) ; une ligne refusée
+  n'arrête pas les autres ; `appliquer` tourne une fois à la fin.
+- Format de collage : `apps/backoffice/src/lib/blasons-import.ts`.
+- La liste livrée est dans `outils/blasons/`. Un test du back-office vérifie
+  qu'elle se lit en 30 clubs sans erreur.
+
+**Les logos Wikimedia.**
+- Un SVG ne s'affiche pas dans l'app (composant `Image`) : on prend son rendu
+  PNG, de la forme `/thumb/…/<fichier>.svg/330px-<fichier>.svg.png`.
+- Wikimedia n'accepte que des **largeurs standard** : 250 et 330 passent,
+  400 rend 400, 500 rend 429.
+
+**Tests.**
+- `blasons.spec.ts` (ligues).
+- `test/integration/blasons.int-spec.ts` : « Angers » départagé sur une vraie
+  base ; une liste recollée est mise à jour.
+
+---
+
 ### Ce que ces trois jours ont appris
 
 1. **Un statut technique n'est pas un état.** « DRAFT » était vrai en base et

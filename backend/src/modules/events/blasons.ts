@@ -13,6 +13,10 @@ import { nettoyerNomAdversaire } from './adversaire';
  *     super admin) : chaque club adverse est saisi UNE fois, avec ses variantes
  *     de nom ; chaque match contre lui reçoit ensuite son blason tout seul.
  *
+ * LA LIGUE (29/11/2026) : « Angers », « Nice » et « Marseille » existent en
+ * Ligue 1 ET en Ligue Magnus. Le blason se cherche donc dans la ligue de
+ * l'HÔTE (Gap → Magnus, Le Mans → Ligue 1). Toujours ambigu : on ne devine pas.
+ *
  * Règle commune : on COMPLÈTE, on ne remplace jamais. Un adversaire ou un
  * blason posé à la main par le club reste le sien.
  */
@@ -33,16 +37,18 @@ export function cleBlason(nom: string | null | undefined): string {
 const SEPARATEUR = /\s+(?:vs\.?|v\.?|contre|–|—|-|\/|x)\s+/i;
 
 /**
- * L'adversaire d'après le nom du match, ou `null` si le nom ne se lit pas
- * comme « équipe A <séparateur> équipe B ».
+ * Les deux équipes d'après le nom du match : l'hôte et l'adversaire, ou `null`
+ * si le nom ne se lit pas comme « équipe A <séparateur> équipe B ».
  *
- * Laquelle des deux ? Celle qui n'est PAS l'équipe à domicile. `domicile`
- * porte les noms connus de l'hôte (l'équipe à domicile donnée par Flaix, le nom
- * du lieu, du club) : une partie qui y figure (« Gap » dans « Les Rapaces de
- * Gap ») est l'hôte. Sans indice, la convention du sport : l'hôte est nommé en
- * premier, l'adversaire en second.
+ * L'hôte est la partie qui figure dans les noms connus du lieu (l'équipe à
+ * domicile donnée par Flaix, le nom du lieu, du club : « Gap » dans « Les
+ * Rapaces de Gap »). Sans indice, la convention du sport : l'hôte est nommé en
+ * premier.
  */
-export function adversaireDuNom(nom: string, domicile: (string | null | undefined)[] = []): string | null {
+export function equipesDuNom(
+  nom: string,
+  domicile: (string | null | undefined)[] = [],
+): { hote: string; adversaire: string } | null {
   const parties = nom.split(SEPARATEUR).map((p) => p.trim()).filter(Boolean);
   if (parties.length !== 2) return null;
 
@@ -53,9 +59,14 @@ export function adversaireDuNom(nom: string, domicile: (string | null | undefine
   };
 
   const [a, b] = parties;
-  if (estHote(a) && !estHote(b)) return nettoyerNomAdversaire(b);
-  if (estHote(b) && !estHote(a)) return nettoyerNomAdversaire(a);
-  return nettoyerNomAdversaire(b);
+  const [hote, adversaire] = estHote(b) && !estHote(a) ? [b, a] : [a, b];
+  const net = nettoyerNomAdversaire(adversaire);
+  return net ? { hote, adversaire: net } : null;
+}
+
+/** L'adversaire seul (voir `equipesDuNom`). */
+export function adversaireDuNom(nom: string, domicile: (string | null | undefined)[] = []): string | null {
+  return equipesDuNom(nom, domicile)?.adversaire ?? null;
 }
 
 /** Une entrée de la bibliothèque, telle que la recherche en a besoin. */
@@ -63,18 +74,49 @@ export interface BlasonConnu {
   nom: string;
   alias: string[];
   logoUrl: string;
+  /** « Ligue 1 », « Ligue Magnus »… : départage deux clubs de même nom. */
+  ligue?: string | null;
+}
+
+const correspond = (b: BlasonConnu, cle: string) =>
+  cleBlason(b.nom) === cle || b.alias.some((a) => cleBlason(a) === cle);
+
+/**
+ * La ligue de l'hôte : la première des pistes (l'hôte lu dans le nom, puis les
+ * noms du lieu et du club) qui désigne UN seul club de la bibliothèque.
+ */
+function ligueDeLHote(pistes: (string | null | undefined)[], bibliotheque: readonly BlasonConnu[]): string | null {
+  for (const piste of pistes) {
+    const cle = cleBlason(piste);
+    if (!cle) continue;
+    const trouves = bibliotheque.filter((b) => correspond(b, cle));
+    const ligues = [...new Set(trouves.map((b) => b.ligue).filter((l): l is string => !!l))];
+    if (ligues.length === 1) return ligues[0];
+  }
+  return null;
 }
 
 /**
- * Le blason d'un adversaire, par son nom ou l'une de ses variantes — en
- * comparant les formes normalisées (accents, casse et ponctuation ignorés).
- * `null` si le club n'est pas dans la bibliothèque.
+ * Le blason d'un adversaire, par son nom ou l'une de ses variantes (formes
+ * normalisées : accents, casse et ponctuation ignorés). `null` s'il n'est pas
+ * dans la bibliothèque — ou s'il est AMBIGU (deux clubs de même nom) et que la
+ * ligue de l'hôte ne permet pas de choisir.
+ *
+ * `hote` : les noms qui désignent l'équipe qui reçoit (l'hôte lu dans le nom
+ * du match, le club, le lieu), dans l'ordre de confiance.
  */
-export function trouverBlason(adversaire: string | null | undefined, bibliotheque: readonly BlasonConnu[]): string | null {
+export function trouverBlason(
+  adversaire: string | null | undefined,
+  bibliotheque: readonly BlasonConnu[],
+  hote: (string | null | undefined)[] = [],
+): string | null {
   const cle = cleBlason(adversaire);
   if (!cle) return null;
-  for (const b of bibliotheque) {
-    if (cleBlason(b.nom) === cle || b.alias.some((a) => cleBlason(a) === cle)) return b.logoUrl;
-  }
-  return null;
+  const candidats = bibliotheque.filter((b) => correspond(b, cle));
+  if (candidats.length === 0) return null;
+  if (candidats.length === 1) return candidats[0].logoUrl;
+
+  const ligue = ligueDeLHote(hote, bibliotheque);
+  const dansLaLigue = ligue ? candidats.filter((b) => b.ligue === ligue) : [];
+  return dansLaLigue.length === 1 ? dansLaLigue[0].logoUrl : null;
 }

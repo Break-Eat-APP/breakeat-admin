@@ -8,5 +8,5 @@ import type { BlasonConnu } from '../events/blasons';
  * construit à la main).
  */
 export async function lireBibliotheque(prisma: PrismaService): Promise<BlasonConnu[]> {
-  return prisma.blasonClub.findMany({ select: { nom: true, alias: true, logoUrl: true } });
+  return prisma.blasonClub.findMany({ select: { nom: true, alias: true, logoUrl: true, ligue: true } });
 }

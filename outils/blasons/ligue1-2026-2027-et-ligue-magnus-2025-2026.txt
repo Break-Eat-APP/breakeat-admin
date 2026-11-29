@@ -1,0 +1,44 @@
+# BLASONS — Ligue 1 2026-2027 et Ligue Magnus 2025-2026 (préparé le 29/11/2026).
+#
+# À coller dans le back-office → « Blasons des clubs » → « Importer une liste ».
+# Une ligne par club : Ligue ; Nom ; variantes ; adresse du logo.
+# Compositions lues sur Wikipédia (« Championnat de France de football 2026-2027 »,
+# « Championnat de France de hockey sur glace 2025-2026 »). Logos : images des
+# articles Wikipédia (rendus PNG pour les fichiers SVG), toutes vérifiées le 29/11.
+# Les blasons sont des marques des clubs : usage décidé par Rémi.
+# Recoller la liste met à jour les clubs déjà présents (même nom).
+
+
+# Ligue 1
+Ligue 1 ; AJ Auxerre ; Auxerre, AJA ; https://upload.wikimedia.org/wikipedia/fr/thumb/8/8e/Logo_AJ_Auxerre_%28Pantone%29_1997.svg/330px-Logo_AJ_Auxerre_%28Pantone%29_1997.svg.png
+Ligue 1 ; Stade brestois 29 ; Brest, Stade Brestois, SB29 ; https://upload.wikimedia.org/wikipedia/fr/thumb/4/4c/Logo_SB29_2010.svg/330px-Logo_SB29_2010.svg.png
+Ligue 1 ; Le Havre AC ; Le Havre, HAC, Havre AC ; https://upload.wikimedia.org/wikipedia/fr/thumb/e/e6/Logo_Havre_AC_2012.svg/330px-Logo_Havre_AC_2012.svg.png
+Ligue 1 ; Angers SCO ; Angers, SCO Angers, SCO ; https://upload.wikimedia.org/wikipedia/fr/thumb/5/59/Logo_Angers_SCO_2021.svg/330px-Logo_Angers_SCO_2021.svg.png
+Ligue 1 ; RC Lens ; Lens, Racing Club de Lens ; https://upload.wikimedia.org/wikipedia/fr/thumb/b/b4/Logo_RC_Lens_2024.svg/330px-Logo_RC_Lens_2024.svg.png
+Ligue 1 ; ESTAC Troyes ; Troyes, ESTAC ; https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/ESTAC_Troyes_Logo.svg/330px-ESTAC_Troyes_Logo.svg.png
+Ligue 1 ; Le Mans FC ; Le Mans, Lemans, Lemans FC ; https://upload.wikimedia.org/wikipedia/fr/thumb/0/06/Logo_Le_Mans_FC_-_2010.svg/330px-Logo_Le_Mans_FC_-_2010.svg.png
+Ligue 1 ; LOSC Lille ; Lille, LOSC ; https://upload.wikimedia.org/wikipedia/fr/thumb/6/62/Logo_LOSC_Lille_2018.svg/330px-Logo_LOSC_Lille_2018.svg.png
+Ligue 1 ; FC Lorient ; Lorient ; https://upload.wikimedia.org/wikipedia/fr/thumb/1/1d/Logo_FC_Lorient_Bretagne-Sud.svg/330px-Logo_FC_Lorient_Bretagne-Sud.svg.png
+Ligue 1 ; Olympique lyonnais ; Lyon, OL ; https://upload.wikimedia.org/wikipedia/fr/thumb/a/a5/Logo_Olympique_Lyonnais_-_2022.svg/330px-Logo_Olympique_Lyonnais_-_2022.svg.png
+Ligue 1 ; Olympique de Marseille ; Marseille, OM ; https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Olympique_de_Marseille_2026_logo.svg/330px-Olympique_de_Marseille_2026_logo.svg.png
+Ligue 1 ; AS Monaco ; Monaco, ASM ; https://upload.wikimedia.org/wikipedia/fr/thumb/1/1d/Logo_AS_Monaco_FC_2021.svg/330px-Logo_AS_Monaco_FC_2021.svg.png
+Ligue 1 ; OGC Nice ; Nice ; https://upload.wikimedia.org/wikipedia/fr/thumb/7/70/Logo_OGC_Nice_-_2013.svg/330px-Logo_OGC_Nice_-_2013.svg.png
+Ligue 1 ; Paris FC ; PFC ; https://upload.wikimedia.org/wikipedia/fr/thumb/e/ef/Logo_Paris_FC_2024.svg/330px-Logo_Paris_FC_2024.svg.png
+Ligue 1 ; Paris Saint-Germain ; PSG, Paris SG, Paris ; https://upload.wikimedia.org/wikipedia/fr/thumb/f/ff/Logo_Paris_Saint-Germain_2024.svg/330px-Logo_Paris_Saint-Germain_2024.svg.png
+Ligue 1 ; Stade rennais FC ; Rennes, Stade Rennais, SRFC ; https://upload.wikimedia.org/wikipedia/fr/thumb/e/e9/Logo_Stade_Rennais_FC.svg/330px-Logo_Stade_Rennais_FC.svg.png
+Ligue 1 ; RC Strasbourg Alsace ; Strasbourg, RC Strasbourg, RCSA ; https://upload.wikimedia.org/wikipedia/fr/thumb/7/70/Racing_Club_de_Strasbourg_Alsace_%28RC_Strasbourg_-_RCS_-_RCSA%29_logo_officiel.svg/330px-Racing_Club_de_Strasbourg_Alsace_%28RC_Strasbourg_-_RCS_-_RCSA%29_logo_officiel.svg.png
+Ligue 1 ; Toulouse FC ; Toulouse, TFC ; https://upload.wikimedia.org/wikipedia/fr/thumb/5/58/Toulouse_FC_logo_2021.svg/330px-Toulouse_FC_logo_2021.svg.png
+
+# Ligue Magnus
+Ligue Magnus ; Gothiques d'Amiens ; Amiens, Amiens Hockey Élite ; https://upload.wikimedia.org/wikipedia/fr/a/af/Amiens_hockey_%C3%A9lite.png
+Ligue Magnus ; Ducs d'Angers ; Angers ; https://upload.wikimedia.org/wikipedia/fr/7/73/Ducs_d%27Angers_2016.png
+Ligue Magnus ; Hormadi Anglet ; Anglet, Anglet Hormadi ; https://upload.wikimedia.org/wikipedia/fr/9/99/Anglet_hormadi_Pays_basque_2021.png
+Ligue Magnus ; Boxers de Bordeaux ; Bordeaux ; https://upload.wikimedia.org/wikipedia/fr/0/04/Logo_Boxers_de_Bordeaux_2014.png
+Ligue Magnus ; Diables rouges de Briançon ; Briançon, Diables Rouges ; https://upload.wikimedia.org/wikipedia/fr/1/11/Logo_Diables_Rouges_2026.png
+Ligue Magnus ; Jokers de Cergy-Pontoise ; Cergy, Cergy-Pontoise, Jokers ; https://upload.wikimedia.org/wikipedia/fr/7/7a/HC_Cergy-Pontoise_2021.png
+Ligue Magnus ; Pionniers de Chamonix ; Chamonix, Chamonix Mont-Blanc ; https://upload.wikimedia.org/wikipedia/fr/2/2b/Pionniers_de_Chamonix.png
+Ligue Magnus ; Rapaces de Gap ; Gap ; https://upload.wikimedia.org/wikipedia/fr/f/f3/Rapaces_de_Gap_logo.png
+Ligue Magnus ; Brûleurs de loups de Grenoble ; Grenoble, BDL ; https://upload.wikimedia.org/wikipedia/fr/2/20/Br%C3%BBleurs_de_Loups_de_Grenoble.png
+Ligue Magnus ; Spartiates de Marseille ; Marseille, Marseille Hockey Club, MHC ; https://upload.wikimedia.org/wikipedia/fr/5/54/MHC_logo_2016.png
+Ligue Magnus ; Aigles de Nice ; Nice, Nice Hockey Élite ; https://upload.wikimedia.org/wikipedia/fr/5/5c/Logo_2025_Nice_hockey_%C3%A9lite.png
+Ligue Magnus ; Dragons de Rouen ; Rouen, Rouen Hockey Élite ; https://upload.wikimedia.org/wikipedia/fr/3/3c/RHE_2015.png

@@ -2,9 +2,9 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { EventStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { verifierLogoAdversaire } from '../events/adversaire';
-import { adversaireDuNom, cleBlason, trouverBlason } from '../events/blasons';
+import { cleBlason, equipesDuNom, trouverBlason } from '../events/blasons';
 import { lireBibliotheque } from './bibliotheque';
-import type { BlasonDto, ModifierBlasonDto } from './dto/blason.dto';
+import type { BlasonDto, ImporterBlasonsDto, ModifierBlasonDto } from './dto/blason.dto';
 
 /**
  * LA BIBLIOTHÈQUE DES BLASONS (29/11/2026) — tenue par le super admin.
@@ -28,7 +28,12 @@ export class BlasonsService {
     const data = this.valider(dto);
     try {
       const blason = await this.prisma.blasonClub.create({
-        data: { nom: data.nom as string, alias: data.alias ?? [], logoUrl: data.logoUrl as string },
+        data: {
+          nom: data.nom as string,
+          alias: data.alias ?? [],
+          logoUrl: data.logoUrl as string,
+          ligue: data.ligue ?? null,
+        },
       });
       return { blason, appliques: await this.appliquer() };
     } catch (e) {
@@ -44,6 +49,41 @@ export class BlasonsService {
     } catch (e) {
       throw this.traduire(e);
     }
+  }
+
+  /**
+   * TOUTE UNE LIGUE D'UN COUP (29/11/2026) : chaque club est créé, ou mis à
+   * jour s'il existe déjà (même nom). Une ligne refusée (logo invalide) n'arrête
+   * pas les autres : elle est rendue avec sa raison. Les matchs à venir sont
+   * complétés une seule fois, à la fin.
+   */
+  async importer(dto: ImporterBlasonsDto) {
+    let crees = 0;
+    let modifies = 0;
+    const refus: { nom: string; raison: string }[] = [];
+    for (const club of dto.clubs) {
+      try {
+        const data = this.valider(club);
+        const existant = await this.prisma.blasonClub.findUnique({ where: { nom: data.nom as string } });
+        if (existant) {
+          await this.prisma.blasonClub.update({ where: { id: existant.id }, data });
+          modifies += 1;
+        } else {
+          await this.prisma.blasonClub.create({
+            data: {
+              nom: data.nom as string,
+              alias: data.alias ?? [],
+              logoUrl: data.logoUrl as string,
+              ligue: data.ligue ?? null,
+            },
+          });
+          crees += 1;
+        }
+      } catch (e) {
+        refus.push({ nom: club.nom, raison: e instanceof Error ? e.message : 'refusé' });
+      }
+    }
+    return { crees, modifies, refus, appliques: await this.appliquer() };
   }
 
   /** Retire le club de la bibliothèque. Les blasons déjà posés sur des matchs restent. */
@@ -81,8 +121,12 @@ export class BlasonsService {
     });
     let appliques = 0;
     for (const m of matchs) {
-      const adversaire = m.opponentName ?? adversaireDuNom(m.name, [m.venue?.name, m.organization?.name]);
-      const logo = trouverBlason(adversaire, bibliotheque);
+      const domicile = [m.venue?.name, m.organization?.name];
+      const equipes = equipesDuNom(m.name, domicile);
+      const adversaire = m.opponentName ?? equipes?.adversaire ?? null;
+      // L'hôte d'abord (lu dans le nom), puis le club et le lieu : c'est sa
+      // ligue qui départage « Angers » (Ligue 1) et « Angers » (Magnus).
+      const logo = trouverBlason(adversaire, bibliotheque, [equipes?.hote, m.organization?.name, m.venue?.name]);
       if (!logo) continue;
       await this.prisma.event.update({
         where: { id: m.id },
@@ -96,7 +140,8 @@ export class BlasonsService {
 
   /** Nom et variantes nettoyés, logo vérifié comme sur un match. */
   private valider(dto: ModifierBlasonDto) {
-    const data: { nom?: string; alias?: string[]; logoUrl?: string } = {};
+    const data: { nom?: string; alias?: string[]; logoUrl?: string; ligue?: string | null } = {};
+    if (dto.ligue !== undefined) data.ligue = dto.ligue.trim() || null;
     if (dto.nom !== undefined) {
       const nom = dto.nom.trim();
       if (!cleBlason(nom)) throw new BadRequestException('Donne le nom du club.');

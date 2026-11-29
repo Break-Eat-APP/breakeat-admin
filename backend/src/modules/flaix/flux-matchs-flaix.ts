@@ -3,7 +3,7 @@ import { verifierLienFlaix } from '../events/lien-flaix';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { verifierAffiche } from '../events/image-distante';
 import { nettoyerNomAdversaire } from '../events/adversaire';
-import { adversaireDuNom } from '../events/blasons';
+import { equipesDuNom } from '../events/blasons';
 
 /**
  * LE FLUX DES MATCHS FLAIX — LECTURE ET DÉCISIONS (24/11/2026).
@@ -212,8 +212,11 @@ export interface ChampsEvenement {
 export interface OptionsBlasons {
   /** Les noms de l'équipe qui reçoit (lieu, club) : elle n'est pas l'adversaire. */
   domicile?: (string | null | undefined)[];
-  /** Le blason d'un adversaire d'après la bibliothèque, ou null. */
-  blasonDe?: (adversaire: string) => string | null;
+  /**
+   * Le blason d'un adversaire d'après la bibliothèque, ou null. `hote` : les
+   * noms de l'équipe qui reçoit, pour départager deux clubs de même nom.
+   */
+  blasonDe?: (adversaire: string, hote: (string | null | undefined)[]) => string | null;
 }
 
 /**
@@ -256,9 +259,12 @@ export function deciderImport(
   options: OptionsBlasons = {},
 ): Decision[] {
   // L'adversaire : celui de Flaix, sinon celui que lit le nom (29/11/2026).
-  const adversaireDe = (f: EvenementFlux) =>
-    f.adversaire ?? adversaireDuNom(f.nom, [f.domicile, ...(options.domicile ?? [])]);
-  const blasonDe = (adversaire: string | null) => (adversaire && options.blasonDe ? options.blasonDe(adversaire) : null);
+  const equipesDe = (f: EvenementFlux) => equipesDuNom(f.nom, [f.domicile, ...(options.domicile ?? [])]);
+  const adversaireDe = (f: EvenementFlux) => f.adversaire ?? equipesDe(f)?.adversaire ?? null;
+  const hoteDe = (f: EvenementFlux) => [equipesDe(f)?.hote, f.domicile, ...(options.domicile ?? [])];
+  let courant: EvenementFlux | null = null;
+  const blasonDe = (adversaire: string | null) =>
+    adversaire && options.blasonDe && courant ? options.blasonDe(adversaire, hoteDe(courant)) : null;
   const parCle = new Map<string, EvenementExistant>();
   for (const e of existants) if (e.flaixEventId) parCle.set(e.flaixEventId, e);
   // Un événement saisi à la main ne s'adopte qu'une fois par passage.
@@ -266,6 +272,7 @@ export function deciderImport(
   const decisions: Decision[] = [];
 
   for (const f of flux) {
+    courant = f;
     let ev = parCle.get(f.cle);
     let adopte = false;
 
