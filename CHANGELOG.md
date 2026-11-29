@@ -5,6 +5,20 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.89] — 2026-11-29 — « Mot de passe oublié » dans le dashboard et le back-office
+
+- **Pourquoi** : Rémi (29/11) : « il n'y a pas de fonction si j'ai oublié mon mot de passe sur le back-office et le super admin ». Le serveur avait le parcours depuis l'app mobile (`password-reset.service.ts` : code à six chiffres par e-mail, 15 minutes, cinq essais, réponse identique que le compte existe ou non, toutes les sessions fermées à la fin) ; les consoles n'avaient pas la page.
+- **Fait** (admin et back-office, aucun changement serveur) :
+  - `+ app/mot-de-passe-oublie/page.tsx` : l'adresse → le code et le nouveau mot de passe (deux fois). Hors du groupe de routes protégé : la page s'ouvre sans être connecté ;
+  - un lien « Mot de passe oublié ? » sous le mot de passe de `login/page.tsx` ;
+  - `apiReinitialisationDisponible`, `apiDemanderCode`, `apiChoisirMotDePasse` dans les clients ;
+  - `+ lib/mot-de-passe-oublie.ts` : les contrôles du serveur faits avant l'envoi (six chiffres, 8 à 72 caractères), plus la confirmation, pour ne pas gâcher un des cinq essais.
+- **Même compte partout** : le nouveau mot de passe vaut pour l'app, le dashboard et le back-office.
+- **Tests** : admin 36/36, back-office 27/27 (3 nouveaux chacun), lint, les deux `next build` ; rendu vérifié dans le navigateur (connexion, étape adresse, étape code avec une réponse serveur simulée).
+- **Non fait** : la console opérateur, non demandée.
+
+---
+
 ## [1.7.88] — 2026-11-29 — Audit Codex : démarrage raté, Next.js 15.5.29, effect
 
 - **Pourquoi** : l'audit Codex du 29/11 (charge, connectivité, sécurité). Réponse point par point dans `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.

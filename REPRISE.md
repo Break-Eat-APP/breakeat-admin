@@ -142,6 +142,11 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   l'adversaire, le blason et l'affiche se saisissent dans « Créer un
 >   événement » (facultatifs, contrôlés comme la fiche). Serveur et Vercel.
 >   La même chose pour la création d'un club : **1.7.82**.
+> - **1.7.89 (29/11) — « MOT DE PASSE OUBLIÉ » DANS LES CONSOLES** : lien
+>   sous le mot de passe du dashboard et du back-office →
+>   `/mot-de-passe-oublie` (code par e-mail, le parcours serveur de l'app).
+>   Vercel seulement. Même compte partout. Pas encore dans la console
+>   opérateur.
 > - **1.7.88 (29/11) — AUDIT CODEX (charge, connectivité, sécurité)** :
 >   un démarrage raté (base injoignable) arrête désormais le serveur en
 >   code 1 au lieu de le laisser vivant sans écouter (BUG-2026-060) ;

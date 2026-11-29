@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { BRAND, BreakEatLogo } from '@break-eat/brand';
 import {
   apiLogin,
@@ -175,6 +176,14 @@ export default function LoginPage() {
             }}
           />
         </div>
+
+        {/* Mot de passe oublié (29/11/2026) : page publique, hors du groupe protégé. */}
+        <Link
+          href="/mot-de-passe-oublie"
+          style={{ alignSelf: 'flex-end', marginTop: -8, fontSize: 13, color: BRAND.orange, textDecoration: 'none' }}
+        >
+          Mot de passe oublié ?
+        </Link>
 
         {/* Error */}
         {error && (

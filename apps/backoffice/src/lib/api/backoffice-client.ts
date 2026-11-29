@@ -328,6 +328,22 @@ export async function apiLogin(email: string, password: string): Promise<AuthRes
   return req<AuthResponse>('POST', '/auth/login', { email, password }, true);
 }
 
+// « Mot de passe oublié » (29/11/2026) : le parcours de l'app, déjà en place
+// côté serveur (`password-reset.service.ts`) — un code à six chiffres par
+// courriel, valable 15 minutes. Mêmes comptes que l'app et le dashboard.
+export async function apiReinitialisationDisponible(): Promise<boolean> {
+  const r = await req<{ available: boolean }>('GET', '/auth/password-reset/available', undefined, true);
+  return r.available;
+}
+
+export async function apiDemanderCode(email: string) {
+  return req<{ message: string }>('POST', '/auth/password-reset/request', { email }, true);
+}
+
+export async function apiChoisirMotDePasse(email: string, code: string, nouveauMotDePasse: string) {
+  return req<{ message: string }>('POST', '/auth/password-reset/confirm', { email, code, nouveauMotDePasse }, true);
+}
+
 // ─── Liens de commande Flaix (routes d'ORGANISATION) ─────────────────────────
 //
 // Ce ne sont pas des routes `/backoffice/…` : ce sont celles du dashboard du
