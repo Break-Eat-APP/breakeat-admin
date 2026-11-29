@@ -5,6 +5,20 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.88] — 2026-11-29 — Audit Codex : démarrage raté, Next.js 15.5.29, effect
+
+- **Pourquoi** : l'audit Codex du 29/11 (charge, connectivité, sécurité). Réponse point par point dans `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+- **Un démarrage raté arrête le processus** (BUG-2026-060) :
+  - le filet `unhandledRejection` de `main.ts` avalait aussi l'échec du démarrage. La base se connecte pendant `listen`, hors de la zone où Nest arrête le processus. Base injoignable au redémarrage ⇒ un processus vivant qui n'écoute rien, et que Railway ne relance pas ;
+  - `+ backend/src/common/helpers/demarrage.ts` (`demarrerOuQuitter`) : journalise, puis sort en code 1. Railway relance.
+- **Dépendances** : Next.js 15.5.29 (admin, back-office, opérateur : trois avis modérés) ; `effect` forcé en `^3.22.1` (avis high, tiré par `@prisma/config`). `pnpm audit --prod` : 23 → 19 avis, plus aucun high non ignoré.
+- **Ménage** : les 12 assertions non nulles de `flux-matchs-flaix.spec.ts` ; le commentaire de tête de `App.expo.tsx`, qui disait que la production passait par `App.tsx` (faux, CLAUDE.md § 7).
+- **Réfuté en production** : la compression (Railway gzippe déjà) et Redis (`/ready` : compteurs partagés).
+- **Tests** : serveur 1259/1259, typage, lint ; essai réel du serveur compilé sur une base injoignable → code de sortie 1 ; admin 33/33, back-office 24/24, opérateur 34/34, et les trois `next build`.
+- **Non fait, retenu** : reprises des lectures sur coupure (mise à jour à distance, accord de Rémi), polices allégées, profilage de `/public/venues`.
+
+---
+
 ## [1.7.87] — 2026-11-29 — Blasons : les ligues, et la Ligue 1 et la Ligue Magnus prêtes à coller
 
 - **Pourquoi** : Rémi (29/11) : « fais de même pour la Ligue 1, pour Le Mans FC ». La bibliothèque était vide. Et « Angers », « Nice », « Marseille » existent en Ligue 1 **et** en Ligue Magnus : une simple recherche par nom aurait posé un blason de foot sur un match de hockey.

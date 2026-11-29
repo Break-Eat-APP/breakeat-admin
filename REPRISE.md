@@ -142,6 +142,14 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   l'adversaire, le blason et l'affiche se saisissent dans « Créer un
 >   événement » (facultatifs, contrôlés comme la fiche). Serveur et Vercel.
 >   La même chose pour la création d'un club : **1.7.82**.
+> - **1.7.88 (29/11) — AUDIT CODEX (charge, connectivité, sécurité)** :
+>   un démarrage raté (base injoignable) arrête désormais le serveur en
+>   code 1 au lieu de le laisser vivant sans écouter (BUG-2026-060) ;
+>   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
+>   **Reste ouvert** : reprises des lectures sur coupure (2 essais, GET
+>   seulement — mise à jour à distance, accord de Rémi), polices allégées
+>   (13 Mo), profilage de `/public/venues`. Détail :
+>   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.84 (29/11) — BLASONS AUTOMATIQUES** : back-office → « Blasons des
 >   clubs ». Chaque club adverse est saisi une fois, et ses matchs reçoivent son
 >   blason (import, création, matchs à venir). L'adversaire se lit dans le nom

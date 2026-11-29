@@ -11,6 +11,13 @@ import {
   fermetureFlaix,
 } from './flux-matchs-flaix';
 
+/** Le flux lu, ou l'échec du test : pas d'assertion non nulle (lint). */
+const lu = (reponse: unknown) => {
+  const flux = lireFluxMatchs(reponse);
+  if (!flux) throw new Error('flux illisible');
+  return flux;
+};
+
 /** La réponse réelle du flux, lue le 24/11/2026 (lieu de test). */
 const REPONSE = {
   version: 1,
@@ -71,7 +78,7 @@ function existant(p: Partial<EvenementExistant> = {}): EvenementExistant {
 
 describe('flux des matchs Flaix — lecture', () => {
   it('lit la réponse réelle', () => {
-    const flux = lireFluxMatchs(REPONSE)!;
+    const flux = lu(REPONSE);
     expect(flux.lieu).toBe('guillaume-stadium');
     expect(flux.evenements).toHaveLength(1);
     const e = flux.evenements[0];
@@ -91,26 +98,26 @@ describe('flux des matchs Flaix — lecture', () => {
   });
 
   it('écarte un événement sans début, et un lien hors de Flaix', () => {
-    const flux = lireFluxMatchs({
+    const flux = lu({
       evenements: [
         { idInterne: 1, nom: 'Sans date' },
         { idInterne: 2, nom: 'Piège', debut: '2026-12-01T20:00:00+01:00', commande: { lien: 'https://pirate.fr/o/x' } },
       ],
-    })!;
+    });
     expect(flux.evenements.map((e) => e.cle)).toEqual(['2']);
     expect(flux.evenements[0].lien).toBeNull();
     expect(flux.ecartes).toHaveLength(2);
   });
 
   it('donne 3 h à un événement sans fin', () => {
-    const e = lireFluxMatchs({ evenements: [{ idInterne: 3, nom: 'X', debut: '2026-12-01T20:00:00Z' }] })!.evenements[0];
+    const e = lu({ evenements: [{ idInterne: 3, nom: 'X', debut: '2026-12-01T20:00:00Z' }] }).evenements[0];
     expect(e.fin.toISOString()).toBe('2026-12-01T23:00:00.000Z');
   });
 
   it('reconnaît un statut annulé', () => {
-    const e = lireFluxMatchs({
+    const e = lu({
       evenements: [{ idInterne: 4, nom: 'X', debut: '2026-12-01T20:00:00Z', statut: 'annule' }],
-    })!.evenements[0];
+    }).evenements[0];
     expect(e.annule).toBe(true);
   });
 });
@@ -130,7 +137,7 @@ describe('flux des matchs Flaix — liens', () => {
 });
 
 describe('flux des matchs Flaix — décisions', () => {
-  const flux = lireFluxMatchs(REPONSE)!.evenements;
+  const flux = lu(REPONSE).evenements;
 
   it('crée un événement inconnu, avec lien étiqueté et affiche', () => {
     const [d] = deciderImport(flux, [], MAINTENANT);
@@ -147,9 +154,9 @@ describe('flux des matchs Flaix — décisions', () => {
     const [d1] = deciderImport(flux, [existant({ ...base, ordersOpenAt: null })], MAINTENANT);
     expect(d1).toMatchObject({ type: 'modifier', data: { ordersOpenAt: flux[0].ouvreLe } });
 
-    const sansHeure = lireFluxMatchs({
+    const sansHeure = lu({
       evenements: [{ ...REPONSE.evenements[0], commande: { ...REPONSE.evenements[0].commande, ouvreLe: null } }],
-    })!.evenements;
+    }).evenements;
     const [d2] = deciderImport(sansHeure, [existant(base)], MAINTENANT);
     expect(d2).toMatchObject({ type: 'modifier', data: { ordersOpenAt: null } });
   });
@@ -200,15 +207,15 @@ describe('flux des matchs Flaix — décisions', () => {
   });
 
   it('annule chez nous un événement annulé chez Flaix', () => {
-    const annule = lireFluxMatchs({
+    const annule = lu({
       evenements: [{ ...REPONSE.evenements[0], statut: 'annule' }],
-    })!.evenements;
+    }).evenements;
     const [d] = deciderImport(annule, [existant({ flaixEventId: '108' })], MAINTENANT);
     expect(d).toMatchObject({ type: 'modifier', data: { status: EventStatus.CANCELLED } });
   });
 
   it('ne crée ni un événement annulé, ni un événement passé', () => {
-    const annule = lireFluxMatchs({ evenements: [{ ...REPONSE.evenements[0], statut: 'annule' }] })!.evenements;
+    const annule = lu({ evenements: [{ ...REPONSE.evenements[0], statut: 'annule' }] }).evenements;
     expect(deciderImport(annule, [], MAINTENANT)[0].type).toBe('ignorer');
     expect(deciderImport(flux, [], new Date('2026-12-01T00:00:00Z'))[0].type).toBe('ignorer');
   });
@@ -242,9 +249,9 @@ describe('flux des matchs Flaix — le lien que le club colle (25/11/2026)', () 
   });
 
   it('traduit chaque décision pour l’écran d’aperçu', () => {
-    const [creer] = deciderImport(lireFluxMatchs(REPONSE)!.evenements, [], MAINTENANT);
+    const [creer] = deciderImport(lu(REPONSE).evenements, [], MAINTENANT);
     expect(actionApercu(creer)).toBe('creer');
-    const [adopter] = deciderImport(lireFluxMatchs(REPONSE)!.evenements, [existant({ startAt: new Date('2026-11-25T21:00:00+01:00') })], MAINTENANT);
+    const [adopter] = deciderImport(lu(REPONSE).evenements, [existant({ startAt: new Date('2026-11-25T21:00:00+01:00') })], MAINTENANT);
     expect(actionApercu(adopter)).toBe('adopter');
   });
 });
@@ -271,7 +278,7 @@ describe('la commande fermée dans Flaix (28/11/2026)', () => {
   });
 
   it('l’import écrit la fermeture, puis la réouverture', () => {
-    const f = { ...lireFluxMatchs(REPONSE)!.evenements[0], ouverte: false };
+    const f = { ...lu(REPONSE).evenements[0], ouverte: false };
     const ev = existant({ flaixEventId: f.cle, flaixOrderUrl: 'https://commande.flaix.bo.synertic.net/o/u2?topbar=0' });
     const [d] = deciderImport([f], [ev], apres);
     expect(d).toMatchObject({ type: 'modifier', data: { flaixCommandeFermeeLe: apres } });
@@ -293,7 +300,7 @@ describe('les blasons automatiques à l’import (29/11/2026)', () => {
     domicile: ['Les Rapaces de Gap'],
     blasonDe: (a: string) => (a === 'Rouen' ? 'https://cdn.example.com/rouen.png' : null),
   };
-  const match = () => ({ ...lireFluxMatchs(REPONSE)!.evenements[0], nom: 'Gap vs Rouen', adversaire: null });
+  const match = () => ({ ...lu(REPONSE).evenements[0], nom: 'Gap vs Rouen', adversaire: null });
 
   it('un match neuf reçoit l’adversaire lu dans le nom et son blason', () => {
     const [d] = deciderImport([match()], [], maintenant, options);

@@ -1,13 +1,14 @@
 /**
- * App.expo — entrée de PRÉVISUALISATION Expo Go / web (Netlify) : voir le visuel
- * sur navigateur / iPhone / iPad sans build natif.
+ * App.expo — L'APPLICATION RÉELLE, sur TOUTES les plateformes : web, iOS et
+ * Android (`"main": "index.expo.js"` dans `package.json`, qui charge ce
+ * fichier). Builds EAS et mises à jour à distance partent d'ici.
  *
- * Reproduit l'architecture de production (cf. root-navigator) : un SEUL Stack
- * surmonté de la barre du bas PERSISTANTE (AppBottomBar). Tous les écrans réels
- * sont utilisés SAUF ceux à dépendance native (caméra) ou nécessitant un backend
- * d'événement live, remplacés par des stubs.
+ * Un SEUL Stack surmonté de la barre du bas PERSISTANTE (AppBottomBar). Le
+ * scanner QR y est encore remplacé par un écran d'attente (`QRScannerStub`).
  *
- * Entrée native de production = index.js / App.tsx (root-navigator complet).
+ * `App.tsx` et `root-navigator.tsx` ne sont JAMAIS livrés : y corriger un bug
+ * ne change rien (CLAUDE.md § 7). Ce commentaire disait l'inverse jusqu'au
+ * 29/11/2026 (relevé par l'audit Codex).
  */
 import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';

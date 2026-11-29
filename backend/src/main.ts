@@ -7,6 +7,7 @@ import { optionsHelmet } from './common/securite/entetes';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { estEnLigne, secretJwtFaible } from './common/helpers/est-en-ligne';
+import { demarrerOuQuitter } from './common/helpers/demarrage';
 import { originesCors } from './common/helpers/origines-cors';
 import { AdaptateurRedis } from './modules/realtime/adaptateur-redis';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -226,9 +227,14 @@ function verifierConfigurationProduction(logger: LoggerService): void {
  *
  * On journalise et on reste debout. Ce filet ne dispense pas d'attraper à la
  * source : il évite qu'un oubli ne coûte une soirée.
+ *
+ * Il ne couvre PAS le démarrage : un démarrage raté (base injoignable pendant
+ * `listen`…) arrête le processus en code 1, pour que Railway le relance au
+ * lieu de garder un processus vivant qui n'écoute rien (`demarrerOuQuitter`,
+ * audit Codex du 29/11/2026).
  */
 process.on('unhandledRejection', (raison) => {
   console.error('[Break Eat] Promesse rejetée sans gestionnaire :', raison);
 });
 
-void bootstrap();
+void demarrerOuQuitter(bootstrap);
