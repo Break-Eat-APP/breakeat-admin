@@ -18,7 +18,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
   - sans position ni recherche, la réponse vide part sans rien lire ;
   - **banc de charge** (50 lieux, 1 950 matchs, 50 clients, même machine) : scénario `proche` **22 → 112 req/s, p50 2,35 s → 0,38 s**. La recherche par nom (`stade`, 50 lieux rendus) ne change pas : elle rend vraiment 50 lieux.
 - **Tests** : app 220/220 (dont 7 nouveaux, les reprises), typage ; serveur 1261/1261 (dont 2 nouveaux : rien de lu sans position, seuls les lieux à portée sont comptés, le bord du rayon reste), typage, lint.
-- **Non fait** : la mise à jour à distance de l'app (reprises et polices), qui attend l'accord de Rémi.
+- **Publié le 29/11** avec l'accord de Rémi (mise à jour à distance de `203835b`) : 1.1.5 `951fc6d1`, `1.1.4 · ios` `21e2aeb7`, `1.1.3 · android` `248f51a5`.
 
 ---
 

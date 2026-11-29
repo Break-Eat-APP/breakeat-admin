@@ -156,10 +156,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 > - **1.7.90 (29/11) — AUDIT CODEX, SUITE** : l'app reprend une lecture
 >   perdue (GET seulement, 2 fois) ; export Android 17,3 → 7,3 Mo (polices
 >   importées graisse par graisse) ; recherche des lieux proches ×5 au banc
->   (le rayon filtre avant la projection). **Serveur en ligne ; APP PAS
->   ENCORE PUBLIÉE** : mise à jour à distance à faire avec l'accord de Rémi
->   (trois publications, comme d'habitude). Les polices ne touchent pas au
->   natif : pas de build.
+>   (le rayon filtre avant la projection). Serveur en ligne. **App : publiée
+>   le 29/11** (`203835b`) : défaut 1.1.5 (`951fc6d1`), `1.1.4 · ios`
+>   (`21e2aeb7`), `1.1.3 · android` (`248f51a5`). Les polices ne touchent pas
+>   au natif : pas de build.
 > - **1.7.84 (29/11) — BLASONS AUTOMATIQUES** : back-office → « Blasons des
 >   clubs ». Chaque club adverse est saisi une fois, et ses matchs reçoivent son
 >   blason (import, création, matchs à venir). L'adversaire se lit dans le nom
