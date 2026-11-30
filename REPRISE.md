@@ -153,13 +153,24 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.99 (30/11) — AUDIT CODEX « CAPACITÉ DE POLLING »** : Live
+>   Activities toutes rattrapées au-delà de 200 actives ; « Mes commandes » :
+>   une lecture par compte, cache sans vague, 50 appels simultanés au plus vers
+>   Flaix ; suivi en file, « Suivi Flaix EN RETARD » au journal Railway.
+>   **LIMITE À CONNAÎTRE** : une instance suit sans retard ~300 commandes Flaix
+>   en préparation à la fois (~1 200 prêtes). Au-delà, rien ne se perd mais
+>   « prête » arrive en retard. Pour 1 000-5 000 : **à voir avec Flaix** —
+>   lecture groupée des états (le plus simple), webhook, ou débit convenu puis
+>   `FLAIX_SUIVI_PAR_TOUR` (Railway). Réponse :
+>   `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`.
+>   Serveur seulement (Railway au push), pas de mise à jour de l'app.
 > - **1.7.98 (30/11) — UN LOGO DANS LA PHOTO DU LIEU** : la carte « près de
 >   toi » lit les proportions de la photo ; presque carrée = un logo, montré
 >   entier et centré sur fond blanc (Le Mans FC). Un logo serré aux
 >   proportions d'une photo (les Rapaces) ne se reconnaît pas : le mettre
 >   dans « URL du logo » (Branding) et laisser la photo vide — conseil écrit
->   dans le dashboard. **Vercel au push ; app : mise à jour à distance avec
->   l'accord de Rémi.**
+>   dans le dashboard. **App publiée le 30/11** (`f6ed21a`) : défaut 1.1.5
+>   (`c54a6a4d`), `1.1.4 · ios` (`3831553d`), `1.1.3 · android` (`b55160e7`).
 > - **1.7.97 (30/11) — AUDIT CHIRURGICAL CODEX** : faux « prête » rouvert
 >   (le client est prévenu au vrai passage — **règle nouvelle** : « prête »
 >   peut donc arriver deux fois si l'opérateur Flaix s'est trompé) ;
@@ -1137,7 +1148,7 @@ cette liste à jour : elle est le premier endroit à relire en reprenant.**
 | **Sortie 1.1.3 (iOS build 46, Android code 7)** | En examen chez Apple et Google depuis le 17/11, publication manuelle (ADR-0012) | ✅ « Burger King » supprimée, ✅ mise à jour à distance du 17/11 publiée ; reste : validations, puis Stripe en production, puis Rémi publie. Détail : « Ce qui reste », point 1 |
 | **Stripe en production** | ⚠️ Production en **mode test** | Clés live + webhook live sur Railway (Rémi), « Encaissement » refait en live par chaque club, Apple Pay live, un vrai paiement vérifié. AVANT toute publication sur les stores |
 | **Ouverture automatique (ADR-0009)** | En ligne depuis le 16/11 (`7ce410e`) | À observer sur un vrai événement d'un lieu BreakEat : journaux Railway « Ouverture automatique : … » à l'heure d'ouverture, « Fermeture automatique : … » à la fin |
-| **Capacité** (audit Codex du 17/11) | **Non certifiée** : aucun test au-delà de 500 utilisateurs / 20 tableaux. Les défauts de code relevés sont corrigés (1.7.41) | Pilote sur un lieu BreakEat, journaux sous les yeux ; puis banc de charge progressif sur une préproduction (BUG-2026-014). Tableau opérateur sans pagination (BUG-2026-037). **N'annoncer aucun chiffre de capacité au lancement** |
+| **Capacité** (audit Codex du 17/11) | **Non certifiée** : aucun test au-delà de 500 utilisateurs / 20 tableaux. Les défauts de code relevés sont corrigés (1.7.41) | Pilote sur un lieu BreakEat, journaux sous les yeux ; puis banc de charge progressif sur une préproduction (BUG-2026-014). Tableau opérateur sans pagination (BUG-2026-037). **N'annoncer aucun chiffre de capacité au lancement**. Commandes Flaix (30/11, 1.7.99) : ~300 suivies en préparation par instance sans retard ; au-delà, voir avec Flaix (lecture groupée, webhook ou débit convenu) |
 | **Connexion par SMS** | Le téléphone est facultatif et **non vérifié** ; la connexion se fait par e-mail, Apple ou Google | Question produit pour Rémi : la connexion par SMS est-elle exigée ? (audit Codex, pas un défaut) |
 | **Interrupteurs de la console** | Seul « Partager l'addition » est réellement branché | Ne pas s'en servir comme coupe-circuit ; brancher module par module si besoin |
 | **Messages partagés personnel / client** | Le client est tutoyé dans l'app (1.7.39) ; certains messages du serveur servent aussi les consoles (compte archivé, code de réinitialisation, courriels) et restent vouvoyés | Trancher avec Rémi : un message par public, ou tutoiement partout |

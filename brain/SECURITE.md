@@ -37,6 +37,7 @@
 | En-têtes | `helmet`, politique de contenu écrite à la main ; `trust proxy` | `common/securite/entetes.ts` |
 | CORS | Liste fermée d'origines, la même pour l'API et le WebSocket | `common/helpers/origines-cors.ts` |
 | Webhooks Stripe | Signature vérifiée (`constructEvent`) | `modules/payments/stripe.service.ts` |
+| Appels vers Flaix (30/11) | Délai de 5 s par appel, **50 appels simultanés au plus par instance** (`flaix/limiteur.ts`), une lecture en vol par compte : un pic de clients ne se transforme pas en rafale illimitée vers Flaix | `modules/flaix/` |
 | Webhooks Flaix | HMAC-SHA256 du corps brut, comparaison à temps constant, anti-rejeu (5 min), idempotence par `eventId`, journal | `modules/live-activity/flaix-webhook.service.ts` |
 | Liens Flaix | Seuls les domaines Flaix autorisés, en HTTPS, sans identifiants dans l'adresse | `modules/events/lien-flaix.ts` |
 | Reçu partagé | Lien signé, à durée limitée (15 min), qui n'ouvre que ce reçu | `modules/orders/orders.controller.ts` (`recu/lien`) |

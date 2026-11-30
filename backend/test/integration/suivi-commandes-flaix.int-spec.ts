@@ -311,6 +311,50 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
       await Promise.all([a.tourner(T0), b.tourner(T0)]);
       expect(envois).toBe(1);
     });
+
+    it('plus de 200 activités actives : celles en retard sont toutes rattrapées (audit Codex du 30/11/2026)', async () => {
+      const svc = service();
+      const n = 250;
+      const jetons = Array.from({ length: n }, () => unique('jetonla').replace(/[^A-Za-z0-9_-]/g, ''));
+      await s.prisma.suiviCommandeFlaix.createMany({
+        data: jetons.map((jeton) => ({
+          jeton,
+          userId,
+          numero: '2001',
+          passeeLe: T0,
+          etat: 'assigned',
+          prochaineLecture: plus(3600_000),
+        })),
+      });
+      // 245 déjà à jour (PREPARING reçu), 5 en retard, glissées n'importe où.
+      const enRetard = new Set([3, 77, 150, 201, 249]);
+      const jeton = (i: number) => `${(i + 1).toString(16).padStart(4, '0')}${'c'.repeat(60)}`;
+      await s.prisma.liveActivityFlaix.createMany({
+        data: jetons.map((j, i) => ({
+          jeton: j,
+          userId,
+          activityId: `act-${i}`,
+          pushToken: jeton(i),
+          etatEnvoye: enRetard.has(i) ? null : 'PREPARING',
+        })),
+      });
+
+      await svc.rattraperActivites(T0);
+      const attendus = [...enRetard].map(jeton);
+      expect(apns.filter((x) => attendus.includes(x.token)).map((x) => x.token).sort()).toEqual(attendus.sort());
+      expect(apns.filter((x) => x.token.endsWith('c'.repeat(60))).length).toBe(5);
+
+      // À jour : plus rien ne repart.
+      apns = [];
+      await svc.rattraperActivites(plus(15_000));
+      expect(apns.filter((x) => x.token.endsWith('c'.repeat(60)))).toEqual([]);
+
+      // La base est partagée : ces activités ne doivent pas peser sur la suite.
+      await s.prisma.liveActivityFlaix.updateMany({
+        where: { jeton: { in: jetons } },
+        data: { status: LiveActivityStatus.ENDED },
+      });
+    });
   });
 
   describe('« Note ta commande » (26/11/2026)', () => {

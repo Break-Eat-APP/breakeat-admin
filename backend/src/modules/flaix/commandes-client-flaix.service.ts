@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Limiteur, entierEnv } from './limiteur';
 
 /**
  * Les commandes Flaix d'un client, pour « Mes commandes » (21/11/2026).
@@ -30,6 +31,8 @@ import { ConfigService } from '@nestjs/config';
 const DELAI_MS = 5_000;
 /** Une même liste n'est redemandée à Flaix qu'au-delà de ce délai. */
 const CACHE_MS = 5_000;
+/** Clients gardés en cache, au plus ; au-delà, les lectures les plus anciennes partent. */
+const TAILLE_MAX_CACHE = 5_000;
 /** Commandes rendues à l'app, au plus (les plus récentes). */
 const MAX_COMMANDES = 50;
 /** Lectures d'état en direct par liste, au plus (les plus récentes en cours). */
@@ -238,6 +241,13 @@ export class CommandesClientFlaixService {
   private readonly origine: string;
   private readonly cle: string;
   private readonly cache = new Map<string, { a: number; valeur: CommandeFlaix[] }>();
+  private readonly lecturesEnVol = new Map<string, Promise<ReponseCommandesFlaix>>();
+  /**
+   * Tous les appels de CETTE instance vers Flaix (listes et états, le suivi
+   * compris) passent par ce plafond (audit Codex du 30/11/2026).
+   * `FLAIX_APPELS_SIMULTANES`, 50 par défaut.
+   */
+  private readonly appels = new Limiteur(entierEnv('FLAIX_APPELS_SIMULTANES', 50, 1, 500));
 
   constructor(config: ConfigService) {
     this.origine = origineSure(config.get<string>('app.flaix.commandesUrl') ?? '', this.logger);
@@ -255,15 +265,43 @@ export class CommandesClientFlaixService {
     if (enCache && maintenant.getTime() - enCache.a < CACHE_MS) {
       return { active: true, commandes: enCache.valeur };
     }
+    // UNE SEULE LECTURE EN VOL PAR CLIENT (audit Codex du 30/11/2026) : deux
+    // ouvertures simultanées du même compte relisaient deux fois Flaix avant
+    // que la première réponse soit en cache. La seconde attend la première.
+    const enVol = this.lecturesEnVol.get(cleCache);
+    if (enVol) return enVol;
+    const lecture = this.lireChezFlaix(cleCache, maintenant).finally(() => {
+      this.lecturesEnVol.delete(cleCache);
+    });
+    this.lecturesEnVol.set(cleCache, lecture);
+    return lecture;
+  }
 
+  /** Garde une liste en cache ; au-delà de la taille maximale, les plus anciennes partent. */
+  private mettreEnCache(cle: string, a: number, valeur: CommandeFlaix[]): void {
+    // Réinsérée à la fin : l'ordre de la Map est celui des lectures.
+    this.cache.delete(cle);
+    this.cache.set(cle, { a, valeur });
+    // Avant : `clear()` de tout le cache au-delà de 5 000 — une vague de
+    // relectures chez Flaix juste après (audit Codex du 30/11/2026).
+    while (this.cache.size > TAILLE_MAX_CACHE) {
+      const plusAncienne = this.cache.keys().next().value;
+      if (plusAncienne === undefined) break;
+      this.cache.delete(plusAncienne);
+    }
+  }
+
+  private async lireChezFlaix(cleCache: string, maintenant: Date): Promise<ReponseCommandesFlaix> {
     let brutes: CommandeBrute[];
     try {
-      const res = await fetch(`${this.origine}/api/public/clients/commandes`, {
-        method: 'POST',
-        headers: { 'X-Api-Key': this.cle, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleCache }),
-        signal: AbortSignal.timeout(DELAI_MS),
-      });
+      const res = await this.appels.executer(() =>
+        fetch(`${this.origine}/api/public/clients/commandes`, {
+          method: 'POST',
+          headers: { 'X-Api-Key': this.cle, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleCache }),
+          signal: AbortSignal.timeout(DELAI_MS),
+        }),
+      );
       if (!res.ok) {
         this.logger.warn(`Commandes Flaix : réponse ${res.status}`);
         return { active: true, indisponible: true, commandes: [] };
@@ -292,8 +330,7 @@ export class CommandesClientFlaixService {
         .map((c) => this.lireSuivi(c)),
     );
 
-    this.cache.set(cleCache, { a: maintenant.getTime(), valeur: commandes });
-    if (this.cache.size > 5_000) this.cache.clear();
+    this.mettreEnCache(cleCache, maintenant.getTime(), commandes);
     return { active: true, commandes };
   }
 
@@ -360,9 +397,11 @@ export class CommandesClientFlaixService {
   async lireEtat(jeton: string): Promise<EtatFlaix | null> {
     if (!this.active || !/^[A-Za-z0-9_-]{8,128}$/.test(jeton)) return null;
     try {
-      const res = await fetch(`${this.origine}/api/public/orders/${encodeURIComponent(jeton)}/status`, {
-        signal: AbortSignal.timeout(DELAI_MS),
-      });
+      const res = await this.appels.executer(() =>
+        fetch(`${this.origine}/api/public/orders/${encodeURIComponent(jeton)}/status`, {
+          signal: AbortSignal.timeout(DELAI_MS),
+        }),
+      );
       if (!res.ok) return null;
       const s = (await res.json()) as SuiviBrut;
       const etat = texte(s.status);

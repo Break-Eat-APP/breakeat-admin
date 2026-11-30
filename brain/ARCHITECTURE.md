@@ -211,7 +211,7 @@ Chacune est **rattrapable** (une minute ratée se refait à la suivante) et
 | « Partager l'addition » : envois interrompus remboursés, l'addition rouverte | toutes les 5 min | `order-splits/order-splits.service.ts` |
 | **Paiements abandonnés** : paniers en attente de paiement depuis 30 min — Stripe vérifié puis annulé, points / place / stock rendus (17/11) | toutes les 5 min | `cart/paiements-abandonnes.service.ts` |
 | Fidélité : points réservés par un panier expiré, rendus | toutes les 5 min | `loyalty/loyalty.service.ts` |
-| **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
+| **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement. Au plus 300 lectures par tour et par instance, en file de 10 (réglable : `FLAIX_SUIVI_PAR_TOUR`, `FLAIX_SUIVI_CONCURRENCE`) ; au-delà, « Suivi Flaix EN RETARD » au journal. Tous les appels vers Flaix d'une instance : 50 simultanés au plus (`flaix/limiteur.ts`) | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
 | **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire, blason et compétition | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
 
 Le suivi Flaix fait trois étapes par tour — lecture, Live Activities,

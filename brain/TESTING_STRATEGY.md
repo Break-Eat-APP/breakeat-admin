@@ -60,7 +60,13 @@ Required for:
     polling restored; an unknown word after "ready" reopens nothing (30/11);
   - a hand-over read in the list counts only for an order placed in the last
     24 h, and not in the future (5 min clock tolerance) (30/11);
+  - more than 200 active Live Activities: every late one is caught up in one
+    tour, wherever it sits; nothing is pushed again once up to date (30/11);
   - the live state is scoped to its own customer.
+- Load caps on Flaix calls (`limiteur.spec.ts`, `commandes-client-flaix.service.spec.ts`,
+  30/11): never more than N calls at once, one list read in flight per
+  account, the cache drops its oldest reads instead of emptying. These are
+  logic tests: **no real load test** has been run (no Flaix staging).
 - **The integration base is shared between tests of a file.** A test that
   leaves a reminder due (or failed and pending) changes the counts of the
   next ones: each reminder test ends with nothing pending (30/11).

@@ -54,6 +54,55 @@ describe('CommandesClientFlaixService', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  describe('la charge vers Flaix (audit Codex du 30/11/2026)', () => {
+    const ancienne = () => reponse({ commandes: [commandeBrute({ passeeLe: '2026-08-11T17:36:00+02:00' })] });
+
+    it('deux ouvertures simultanées du même compte : une seule lecture chez Flaix', async () => {
+      let repondre: (r: Response) => void = () => undefined;
+      fetchMock.mockReturnValueOnce(new Promise<Response>((r) => (repondre = r)));
+      const svc = service();
+      const a = svc.pourEmail('client@exemple.fr', MAINTENANT);
+      const b = svc.pourEmail(' Client@Exemple.fr ', MAINTENANT);
+      repondre(ancienne());
+      const [ra, rb] = await Promise.all([a, b]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(rb).toEqual(ra);
+      // Plus en vol, et en cache : toujours une seule lecture.
+      await svc.pourEmail('client@exemple.fr', MAINTENANT);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('jamais plus de 50 appels simultanés vers Flaix', async () => {
+      let enVol = 0;
+      let pic = 0;
+      fetchMock.mockImplementation(async () => {
+        enVol += 1;
+        pic = Math.max(pic, enVol);
+        await new Promise((r) => setTimeout(r, 1));
+        enVol -= 1;
+        return ancienne();
+      });
+      const svc = service();
+      await Promise.all(Array.from({ length: 120 }, (_, i) => svc.pourEmail(`c${i}@exemple.fr`, MAINTENANT)));
+      expect(fetchMock).toHaveBeenCalledTimes(120);
+      expect(pic).toBe(50);
+    });
+
+    it('cache plein : les lectures les plus anciennes partent, pas tout le cache', async () => {
+      fetchMock.mockImplementation(async () => ancienne());
+      const svc = service();
+      for (let i = 0; i <= 5_000; i += 1) await svc.pourEmail(`c${i}@exemple.fr`, MAINTENANT);
+      expect(fetchMock).toHaveBeenCalledTimes(5_001);
+      // La plus récente est encore en cache…
+      await svc.pourEmail('c5000@exemple.fr', MAINTENANT);
+      await svc.pourEmail('c1@exemple.fr', MAINTENANT);
+      expect(fetchMock).toHaveBeenCalledTimes(5_001);
+      // … la toute première est partie.
+      await svc.pourEmail('c0@exemple.fr', MAINTENANT);
+      expect(fetchMock).toHaveBeenCalledTimes(5_002);
+    });
+  });
+
   it("n'appelle pas Flaix sans e-mail", async () => {
     const r = await service().pourEmail(null, MAINTENANT);
     expect(r).toEqual({ active: true, commandes: [] });

@@ -5,12 +5,22 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.99] — 2026-11-30 — Audit Codex « capacité de polling » : Live Activities toutes rattrapées, charge vers Flaix plafonnée
+
+- **Pourquoi** : audit Codex du 30/11 (`brain/audits/AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`) — il confirme 1.7.97 et pose la question de 1 000 à 5 000 commandes Flaix en cours. Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`.
+- **Live Activities au-delà de 200** (BUG-2026-067, `surveillance-commandes-flaix.service.ts`) : le rattrapage lisait 200 activités actives sans ordre ; à jour, elles gardaient ces places jusqu'à une heure après la fin de la commande et la 201e n'était jamais examinée. Il lit maintenant toutes les actives, page après page ; seuls les envois sont bornés (200 par tour), 10 à la fois.
+- **« Mes commandes » sous un pic** (`commandes-client-flaix.service.ts`, `+ flaix/limiteur.ts`) : une seule lecture Flaix en vol par compte ; le cache retire les plus anciennes au lieu de se vider d'un coup au-delà de 5 000 ; **50 appels simultanés au plus vers Flaix par instance** (listes, états et suivi).
+- **Le suivi** : les paquets de dix attendus l'un après l'autre deviennent une file ; le journal dit « Suivi Flaix EN RETARD » (combien, depuis quand) quand les commandes dues dépassent les lectures d'un tour ; plafonds réglables sans code (`FLAIX_SUIVI_PAR_TOUR`, `FLAIX_SUIVI_CONCURRENCE`, `FLAIX_APPELS_SIMULTANES`, documentés dans `backend/.env.example`) — **valeurs par défaut inchangées** : les monter attend l'accord de Flaix.
+- **La limite, dite** : une instance suit sans retard ~300 commandes Flaix en préparation (ou ~1 200 prêtes). Pour 1 000 à 5 000 en cours : lecture groupée des états, webhook, ou débit convenu avec Flaix — à décider avec eux.
+- **Tests** : serveur (dont `limiteur.spec.ts` et 3 tests de charge logique sur « Mes commandes »), intégration 247/247 (nouveau : 250 Live Activities actives, 5 en retard glissées n'importe où, toutes rattrapées), typage, lint. **Aucun test de charge réel** (ni Flaix, ni recette).
+
 ## [1.7.98] — 2026-11-30 — Un logo mis dans la photo du lieu : entier, centré, sans déborder
 
 - **Pourquoi** : Rémi (30/11) : « lorsque je mets un logo dans la photo du lieu, elle grossit, elle n'est pas centrée, tout déborde ». Constaté sur Le Mans FC : sa « photo » est un écusson carré (474 × 474), cadré en `cover` dans la carte « près de toi » (256 × 168) — agrandi à la largeur et coupé en haut et en bas.
 - **App** (`lib/visuel-lieu.ts` → `cadrageDeLaPhoto`, `lib/hooks/use-ratio-image.ts`, `venue-discovery.screen.tsx`) : la carte lit les PROPORTIONS réelles de la photo. Presque carrée (entre 4:5 et 5:4) = un logo : montré entier, centré, avec de l'air, sur fond blanc (plus de carré blanc sur le rose). Beaucoup plus large ou plus haute que la carte : entière aussi. Une vraie photo de stade remplit toujours la carte. Rien n'est dessiné avant de connaître les proportions (pas de logo géant qui rétrécit). Même règle pour la tuile d'un favori (un logo n'est plus coupé par le rond). `ImageDuLieu` (saison) passe par le même hook.
 - **Limite** : un logo SERRÉ aux proportions d'une photo (les Rapaces : 474 × 311, comme la carte) ne se distingue pas d'une photo. Rien n'y est rogné, mais il touche les bords et le rond du favori le coupe. **Le bon geste** : le logo dans « URL du logo » (Branding), la photo vide — l'app montre alors le logo entier, centré, avec de l'air. Le dashboard le dit désormais sous « Photo du lieu ».
 - **Tests** : app 238/238 (5 nouveaux sur `cadrageDeLaPhoto`), `tsc`, lint ; dashboard 36/36, `tsc`, lint. Rendu vérifié à l'aperçu web avec les vraies images des lieux (Le Mans FC, Rapaces, Spartiates, Palais des Sports). **Non vu sur un téléphone.**
+- **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `f6ed21a`, après CI verte) : 1.1.5 `c54a6a4d`, `1.1.4 · ios` `3831553d`, `1.1.3 · android` `b55160e7` (ce dernier republié : le premier essai a échoué, des fichiers non suivis étaient apparus pendant la publication).
 
 ## [1.7.97] — 2026-11-30 — Audit chirurgical Codex : faux « prête », rappel de note retenté, compétition bornée, ticket accessible
 

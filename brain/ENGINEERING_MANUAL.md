@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.98)
+## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.99)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9462,5 +9462,20 @@ Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENT
     rognés. Les PROPORTIONS de l'image disent ce qu'elle est le plus souvent
     (`cadrageDeLaPhoto`) ; le cas qu'elles ne disent pas (un logo serré au
     format photo) se règle par un conseil à l'endroit où l'on saisit.
+
+### L'audit Codex « capacité de polling » (1.7.99)
+
+Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`.
+
+15. **Un `take: N` sans ordre ni curseur sur des lignes qui restent est une
+    famine en attente.** Les N premières, à jour, gardent leur place pour
+    toujours. Paginer de façon stable, et ne borner que le TRAVAIL (les
+    envois), pas la lecture.
+16. **Un délai par appel ne borne pas le nombre d'appels.** Pour une API
+    tierce : un plafond d'appels simultanés (`Limiteur`), une seule lecture en
+    vol par clé, un cache qui évince au lieu de se vider.
+17. **Une capacité se dit en chiffres, et se règle sans code.** Le suivi Flaix
+    tient ~300 commandes en préparation par instance ; au-delà, il le dit au
+    journal, et le débit se règle par variable — après accord du fournisseur.
 
 ---

@@ -204,6 +204,11 @@ Au 26/11/2026 :
 - **Un démarrage raté arrête le serveur** (code 1) : Railway le relance au
   lieu de garder un processus vivant qui n'écoute rien. Une migration en échec
   reste, elle, bloquante comme avant (`P3009`, voir REPRISE).
+- **Capacité vers Flaix** (30/11, 1.7.99) : `FLAIX_SUIVI_PAR_TOUR`,
+  `FLAIX_SUIVI_CONCURRENCE` et `FLAIX_APPELS_SIMULTANES` (Railway → Variables)
+  règlent le débit vers Flaix **par instance** ; vides = 300 / 10 / 50. Ne les
+  monter, ou ajouter une instance, **qu'après accord de Flaix** sur le débit.
+  Le journal « Suivi Flaix EN RETARD » dit quand le suivi ne suit plus.
 - **Le téléphone applique une mise à jour au lancement SUIVANT** : fermer
   complètement l'app et la rouvrir deux fois pour la voir.
 

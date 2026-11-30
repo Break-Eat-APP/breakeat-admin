@@ -21,6 +21,7 @@ import {
   rangEtat,
   type CommandeFlaix,
 } from './commandes-client-flaix.service';
+import { entierEnv, traiterEnParallele } from './limiteur';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
 
 /**
@@ -56,10 +57,28 @@ const RYTHME_AVANT_PRETE_MS = 15_000;
 const RYTHME_APRES_PRETE_MS = 60_000;
 /** Au-delà, une commande n'est plus suivie, quel que soit son état. */
 const DUREE_MAX_MS = 12 * 60 * 60 * 1000;
-/** Commandes relues par tour, au plus. */
-const PAR_TOUR = 300;
-/** Appels simultanés vers Flaix, au plus. */
-const PAR_PAQUET = 10;
+/**
+ * LA CAPACITÉ DU SUIVI (audit Codex du 30/11/2026). Au plus `PAR_TOUR`
+ * commandes relues par tour de 15 s et par instance — 20 lectures/s : de quoi
+ * suivre ~300 commandes en préparation à 15 s, ~1 200 prêtes à 60 s. Au-delà,
+ * les commandes attendent leur tour (les plus en retard d'abord) et le journal
+ * le dit (« Suivi Flaix EN RETARD »).
+ *
+ * Réglables SANS code (variables Railway), mais **seulement après accord de
+ * Flaix sur le débit** : chaque lecture est un appel chez eux.
+ * `FLAIX_SUIVI_PAR_TOUR` (300 par défaut, 10 à 5 000) ;
+ * `FLAIX_SUIVI_CONCURRENCE` (10 par défaut, 1 à 100).
+ */
+const PAR_TOUR = entierEnv('FLAIX_SUIVI_PAR_TOUR', 300, 10, 5_000);
+/** Appels simultanés vers Flaix, au plus, pour le suivi. */
+const CONCURRENCE = entierEnv('FLAIX_SUIVI_CONCURRENCE', 10, 1, 100);
+/** Live Activities lues par page, et poussées par tour, au plus. */
+const ACTIVITES_PAR_PAGE = 200;
+const ENVOIS_APNS_PAR_TOUR = 200;
+/** Envois APNs simultanés (HTTP/2 : Apple les accepte sur une connexion). */
+const CONCURRENCE_APNS = 10;
+/** Le retard du suivi n'est dit qu'une fois par minute au plus. */
+const JOURNAL_RETARD_MS = 60_000;
 /** Essais d'envoi de la notification « prête », au plus (un par tour). */
 const MAX_ESSAIS_ENVOI = 3;
 /** Une Live Activity terminée reste visible une minute. */
@@ -100,6 +119,7 @@ interface Suivi {
 export class SurveillanceCommandesFlaixService {
   private readonly logger = new Logger(SurveillanceCommandesFlaixService.name);
   private tourEnCours = false;
+  private retardDitLe = 0;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -495,9 +515,10 @@ export class SurveillanceCommandesFlaixService {
         orderBy: { prochaineLecture: 'asc' },
         take: PAR_TOUR,
       });
-      for (let i = 0; i < dus.length; i += PAR_PAQUET) {
-        await Promise.all(dus.slice(i, i + PAR_PAQUET).map((s) => this.reserverPuisVerifier(s, maintenant)));
-      }
+      if (dus.length === PAR_TOUR) await this.direLeRetard(maintenant, dus[0].prochaineLecture);
+      // Une FILE, plus des paquets de dix attendus l'un après l'autre : une
+      // lecture lente chez Flaix ne fait plus attendre les neuf autres places.
+      await traiterEnParallele(dus, CONCURRENCE, (s) => this.reserverPuisVerifier(s, maintenant));
     } catch (e: unknown) {
       this.logger.error(`Surveillance Flaix : tour interrompu (${String(e)})`);
     }
@@ -516,6 +537,23 @@ export class SurveillanceCommandesFlaixService {
     } finally {
       this.tourEnCours = false;
     }
+  }
+
+  /**
+   * LE SUIVI EST EN RETARD : plus de commandes dues que de lectures par tour
+   * (audit Codex du 30/11/2026). Dit dans le journal Railway, une fois par
+   * minute : combien attendent, et depuis quand la plus ancienne.
+   */
+  private async direLeRetard(maintenant: Date, plusAncienne: Date): Promise<void> {
+    if (maintenant.getTime() - this.retardDitLe < JOURNAL_RETARD_MS) return;
+    this.retardDitLe = maintenant.getTime();
+    const enAttente = await this.prisma.suiviCommandeFlaix.count({
+      where: { termine: false, prochaineLecture: { lte: maintenant } },
+    });
+    const secondes = Math.round((maintenant.getTime() - plusAncienne.getTime()) / 1000);
+    this.logger.warn(
+      `Suivi Flaix EN RETARD : ${enAttente} commande(s) dues pour ${PAR_TOUR} lectures par tour ; la plus ancienne attend depuis ${secondes} s`,
+    );
   }
 
   /**
@@ -621,54 +659,81 @@ export class SurveillanceCommandesFlaixService {
    */
   async rattraperActivites(maintenant: Date): Promise<number> {
     if (!this.apns) return 0;
-    const actives = await this.prisma.liveActivityFlaix.findMany({
-      where: { status: LiveActivityStatus.ACTIVE },
-      include: { suivi: true },
-      take: 200,
-    });
-    let poussees = 0;
-    for (const a of actives) {
-      const s = a.suivi;
-      if (s.termine && maintenant.getTime() - s.updatedAt.getTime() > ABANDON_APRES_FIN_MS) {
-        await this.prisma.liveActivityFlaix.update({
-          where: { id: a.id },
-          data: { status: LiveActivityStatus.ENDED, endedAt: maintenant },
-        });
-        continue;
+    // TOUTES LES ACTIVES, PAGE APRÈS PAGE (audit Codex du 30/11/2026). Avant :
+    // les 200 premières, sans ordre ; à jour, elles restaient actives jusqu'à
+    // une heure après la fin de la commande et occupaient toujours les mêmes
+    // places — la 201e n'était jamais examinée. Une activité à jour ne coûte
+    // plus qu'une lecture ; seuls les ENVOIS sont bornés par tour.
+    const aPousser: { a: { id: string; pushToken: string }; s: Suivi; etat: EtatLiveActivityFlaix }[] = [];
+    let apres: string | undefined;
+    for (;;) {
+      const page = await this.prisma.liveActivityFlaix.findMany({
+        where: { status: LiveActivityStatus.ACTIVE, ...(apres ? { id: { gt: apres } } : {}) },
+        include: { suivi: true },
+        orderBy: { id: 'asc' },
+        take: ACTIVITES_PAR_PAGE,
+      });
+      for (const a of page) {
+        const s = a.suivi;
+        if (s.termine && maintenant.getTime() - s.updatedAt.getTime() > ABANDON_APRES_FIN_MS) {
+          await this.prisma.liveActivityFlaix.update({
+            where: { id: a.id },
+            data: { status: LiveActivityStatus.ENDED, endedAt: maintenant },
+          });
+          continue;
+        }
+        const etat = etatLiveActivity(s, maintenant);
+        if (a.etatEnvoye === etat.status) continue;
+        if (aPousser.length < ENVOIS_APNS_PAR_TOUR) aPousser.push({ a, s, etat });
       }
-      const etat = etatLiveActivity(s, maintenant);
-      if (a.etatEnvoye === etat.status) continue;
-
-      const finale = etat.status === 'COLLECTED' || etat.status === 'CANCELLED';
-      const r = await this.apns.sendLiveActivityUpdate(
-        a.pushToken,
-        finale ? 'end' : 'update',
-        etat as unknown as Record<string, unknown>,
-        finale
-          ? { dismissalDate: new Date(maintenant.getTime() + VISIBLE_APRES_FIN_MS) }
-          : { staleDate: new Date(maintenant.getTime() + PEREMPTION_MS) },
-      );
-      if (r.ok) {
-        poussees += 1;
-        this.logger.log(`Live Activity Flaix n° ${s.numero} → ${etat.status}`);
-        await this.prisma.liveActivityFlaix.update({
-          where: { id: a.id },
-          data: {
-            etatEnvoye: etat.status,
-            ...(finale ? { status: LiveActivityStatus.ENDED, endedAt: maintenant } : {}),
-          },
-        });
-      } else if (r.tokenInvalid) {
-        await this.prisma.liveActivityFlaix.update({
-          where: { id: a.id },
-          data: { status: LiveActivityStatus.STALE, endedAt: maintenant },
-        });
-      } else {
-        // Passager : repris au tour suivant.
-        this.logger.warn(`Live Activity Flaix n° ${s.numero} : APNs ${r.status} ${r.reason ?? ''}, nouvel essai au tour suivant`);
-      }
+      if (page.length < ACTIVITES_PAR_PAGE || aPousser.length >= ENVOIS_APNS_PAR_TOUR) break;
+      apres = page[page.length - 1].id;
     }
+    let poussees = 0;
+    await traiterEnParallele(aPousser, CONCURRENCE_APNS, async (x) => {
+      if (await this.pousserActivite(x.a, x.s, x.etat, maintenant)) poussees += 1;
+    });
     return poussees;
+  }
+
+  /** Un envoi APNs à une Live Activity ; `true` s'il est arrivé. */
+  private async pousserActivite(
+    a: { id: string; pushToken: string },
+    s: Suivi,
+    etat: EtatLiveActivityFlaix,
+    maintenant: Date,
+  ): Promise<boolean> {
+    const apns = this.apns as ApnsService;
+    const finale = etat.status === 'COLLECTED' || etat.status === 'CANCELLED';
+    const r = await apns.sendLiveActivityUpdate(
+      a.pushToken,
+      finale ? 'end' : 'update',
+      etat as unknown as Record<string, unknown>,
+      finale
+        ? { dismissalDate: new Date(maintenant.getTime() + VISIBLE_APRES_FIN_MS) }
+        : { staleDate: new Date(maintenant.getTime() + PEREMPTION_MS) },
+    );
+    if (r.ok) {
+      this.logger.log(`Live Activity Flaix n° ${s.numero} → ${etat.status}`);
+      await this.prisma.liveActivityFlaix.update({
+        where: { id: a.id },
+        data: {
+          etatEnvoye: etat.status,
+          ...(finale ? { status: LiveActivityStatus.ENDED, endedAt: maintenant } : {}),
+        },
+      });
+      return true;
+    }
+    if (r.tokenInvalid) {
+      await this.prisma.liveActivityFlaix.update({
+        where: { id: a.id },
+        data: { status: LiveActivityStatus.STALE, endedAt: maintenant },
+      });
+    } else {
+      // Passager : repris au tour suivant.
+      this.logger.warn(`Live Activity Flaix n° ${s.numero} : APNs ${r.status} ${r.reason ?? ''}, nouvel essai au tour suivant`);
+    }
+    return false;
   }
 
   /** Plus rien à envoyer à ces activités : on les clôt côté serveur. */
