@@ -34,7 +34,8 @@ Required fields:
 - createdAt
 - updatedAt
 
-Optional, since 30/11/2026: `sport` (« Football », « Hockey sur glace »…) and
+Optional, since 30/11/2026 (consistent since 01/12: a known league of
+another sport is refused): `sport` (« Football », « Hockey sur glace »…) and
 `ligue` (« Ligue 1 », « Ligue Magnus »…). They pick the crest of an opponent
 with an ambiguous name and rule out clubs of another sport
 (`events/blasons.ts`, `LIGUES_CONNUES` maps a league to its sport).

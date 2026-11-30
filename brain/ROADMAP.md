@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.106 | 2026-12-01 | Audit Codex : droits avant le fichier et limite par compte au dépôt d'images, images malformées refusées, sport/ligue cohérents, blason manuel protégé |
 | 1.7.105 | 2026-12-01 | Favoris : la photo garde sa forme (cadre à ses proportions), plus coupée en rond |
 | 1.7.104 | 2026-11-30 | « À ne pas manquer » : blasons sans rond, lieu en orange foncé (proposition A choisie par Rémi) ; blason cassé → initiales |
 | 1.7.103 | 2026-11-30 | Logo déposé : fond uni retiré, marges rognées — seul le logo reste |

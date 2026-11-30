@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.103)
+## Les blocs livrés du 29/11 au soir au 01/12/2026 (1.7.88 → 1.7.106)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9505,5 +9505,18 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 24. **Retirer un fond, c'est partir des bords.** Effacer toute couleur
     « blanche » trouerait l'écusson ; effacer ce qui est RELIÉ au bord ne
     touche que le fond.
+
+### Audit Codex 1.7.99 → 1.7.105 (1.7.106)
+
+25. **Dans Nest, les gardes passent avant les intercepteurs** : un droit
+    vérifié dans le service arrive APRÈS que `FileInterceptor` a lu le
+    fichier. Un téléversement se protège par un garde.
+26. **Lire un en-tête ne prouve pas un fichier.** Vérifier la structure : les
+    longueurs dans les bornes, les sommes de contrôle, la marque de fin.
+27. **Deux champs liés se valident ensemble, sur leurs valeurs APRÈS
+    l'écriture** (sport et ligue), et le plus sûr des deux l'emporte quand
+    l'ancien état les laisse se contredire.
+28. **Compléter sans écraser = écrire sous condition** (`updateMany` avec
+    l'état attendu dans le `where`).
 
 ---

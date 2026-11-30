@@ -20,3 +20,17 @@ export const LIGUES_PAR_SPORT: Record<string, readonly string[]> = {
 export function liguesProposees(sport: string): readonly string[] {
   return LIGUES_PAR_SPORT[sport] ?? Object.values(LIGUES_PAR_SPORT).flat();
 }
+
+/**
+ * La ligue saisie est-elle une ligue CONNUE d'un autre sport ? (audit Codex du
+ * 01/12/2026) — changer le sport la vide alors, et le serveur refuserait la
+ * paire. Une ligue hors liste (texte libre) n'est jamais vidée.
+ */
+export function ligueDUnAutreSport(sport: string, ligue: string): boolean {
+  const l = ligue.trim().toLowerCase();
+  if (!sport || !l) return false;
+  const sportDeLaLigue = Object.entries(LIGUES_PAR_SPORT).find(([, ligues]) =>
+    ligues.some((x) => x.toLowerCase() === l),
+  )?.[0];
+  return !!sportDeLaLigue && sportDeLaLigue !== sport;
+}

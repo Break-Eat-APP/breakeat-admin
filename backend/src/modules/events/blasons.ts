@@ -144,6 +144,17 @@ export function sportDeLaLigue(ligue: string | null | undefined): string | null 
   return LIGUES_CONNUES.find((l) => cleBlason(l.ligue) === cle)?.sport ?? null;
 }
 
+/**
+ * UN SPORT ET UNE LIGUE QUI SE CONTREDISENT (audit Codex du 01/12/2026) :
+ * « Hockey sur glace » et « Ligue 1 ». Le message à rendre, ou `null` si les
+ * deux s'accordent — ou si la ligue n'est pas connue (texte libre permis).
+ */
+export function contradictionSportLigue(sport: string | null | undefined, ligue: string | null | undefined): string | null {
+  const deLaLigue = sportDeLaLigue(ligue);
+  if (!sport?.trim() || !deLaLigue || cleBlason(deLaLigue) === cleBlason(sport)) return null;
+  return `La ligue « ${ligue?.trim()} » est une ligue de ${deLaLigue.toLowerCase()}, pas de ${sport.trim().toLowerCase()}.`;
+}
+
 /** Ce que le club a dit de lui-même : sa ligue, son sport (facultatifs). */
 export interface EquipeHote {
   ligue?: string | null;
@@ -180,7 +191,10 @@ export function trouverBlason(
   const candidats = bibliotheque.filter((b) => correspond(b, cle));
   if (candidats.length === 0) return null;
 
-  const ligue = equipe.ligue?.trim() || ligueDeLHote(hote, bibliotheque);
+  // Une ligue saisie qui contredit le sport saisi est ignorée : le SPORT gagne
+  // (audit Codex du 01/12/2026 ; le serveur refuse désormais cette paire).
+  const ligueSaisie = equipe.ligue?.trim() && !contradictionSportLigue(equipe.sport, equipe.ligue) ? equipe.ligue.trim() : null;
+  const ligue = ligueSaisie || ligueDeLHote(hote, bibliotheque);
   if (ligue) {
     const dansLaLigue = candidats.filter((b) => cleBlason(b.ligue) === cleBlason(ligue));
     if (dansLaLigue.length === 1) return dansLaLigue[0].logoUrl;

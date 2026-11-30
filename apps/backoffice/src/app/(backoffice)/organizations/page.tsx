@@ -22,7 +22,7 @@ import {
   type VenueOperatingMode,
 } from '@/lib/api/backoffice-client';
 import { lienTableauDeBord, motDePasseProvisoire, TABLEAU_DE_BORD_URL } from '@/lib/acces-lieu';
-import { SPORTS, liguesProposees } from '@/lib/sport-ligue';
+import { SPORTS, liguesProposees, ligueDUnAutreSport } from '@/lib/sport-ligue';
 import { ChoisirImage } from '@/components/depot-image';
 import type { ImagePreparee } from '@/lib/preparer-image';
 import { StatusBadge } from '@/components/status-badge';
@@ -474,7 +474,14 @@ export default function OrganizationsPage() {
           <SectionTitle>Sport et ligue (facultatif)</SectionTitle>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 6 }}>
             <Field label="Sport" style={{ flex: 1, minWidth: 200 }}>
-              <select value={sport} onChange={(e) => setSport(e.target.value)} style={inputStyle}>
+              <select
+                value={sport}
+                onChange={(e) => {
+                  setSport(e.target.value);
+                  if (ligueDUnAutreSport(e.target.value, ligue)) setLigue('');
+                }}
+                style={inputStyle}
+              >
                 <option value="">—</option>
                 {SPORTS.map((s) => (
                   <option key={s} value={s}>

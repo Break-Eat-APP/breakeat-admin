@@ -153,6 +153,14 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.106 (01/12) — AUDIT CODEX 1.7.99 → 1.7.105** : dépôt d'images
+>   durci (droits AVANT la lecture du fichier, 30 dépôts / 10 min par compte,
+>   structure de l'image vérifiée — le faux JPEG de l'audit est refusé) ; sport
+>   et ligue cohérents ; blason manuel jamais écrasé ; favori jamais vide.
+>   Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`.
+>   Serveur au push ; **l'app (favori) attend une mise à jour à distance**.
+>   **Avant d'ouvrir le dépôt d'images** : l'essai réel sur R2 (dépôt, lecture
+>   anonyme de l'adresse, type, cache) — liste dans DEPLOIEMENT.
 > - **1.7.105 (01/12) — FAVORIS** : la photo d'un lieu garde sa forme dans la
 >   tuile (cadre à ses proportions), au lieu d'être coupée en rond.
 >   **App publiée le 01/12** (`5019d28`, 1.7.104 + 1.7.105) : défaut 1.1.5

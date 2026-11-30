@@ -16,6 +16,7 @@ import { tauxMoyenBps, type TrancheTva } from '../../common/helpers/tva';
 import { ventilationCommandes } from '../../common/helpers/ventilation-commandes';
 import { adresseTemoin, libererSlugInactif } from '../../common/helpers/liberation-archives';
 import { completerLesBlasons } from '../blasons/bibliotheque';
+import { contradictionSportLigue } from '../events/blasons';
 import type { CreateBackofficeOrgDto } from './dto/create-backoffice-org.dto';
 import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
@@ -167,6 +168,8 @@ export class BackofficeService {
     // Une organisation suspendue ou archivée rend son slug ; une active le
     // garde, et le refus le dit en clair.
     await libererSlugInactif(this.prisma, dto.slug);
+    const contradiction = contradictionSportLigue(dto.sport, dto.ligue);
+    if (contradiction) throw new BadRequestException(contradiction);
 
     const org = await this.prisma.organization.create({
       data: {
@@ -193,6 +196,12 @@ export class BackofficeService {
     if (dto.slug && dto.slug !== org.slug) {
       await libererSlugInactif(this.prisma, dto.slug);
     }
+    // Le sport et la ligue, tels qu'ils seront APRÈS l'écriture.
+    const contradiction = contradictionSportLigue(
+      dto.sport !== undefined ? dto.sport : org.sport,
+      dto.ligue !== undefined ? dto.ligue : org.ligue,
+    );
+    if (contradiction) throw new BadRequestException(contradiction);
 
     const updated = await this.prisma.organization.update({
       where: { id },

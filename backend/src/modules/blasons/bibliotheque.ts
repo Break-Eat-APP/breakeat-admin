@@ -57,11 +57,13 @@ export async function completerLesBlasons(
         ligue: m.organization?.ligue,
       });
       if (!logo) continue;
-      await prisma.event.update({
-        where: { id: m.id },
+      // CONDITIONNELLE (audit Codex du 01/12/2026) : un blason posé à la main
+      // entre la lecture et l'écriture n'est jamais remplacé.
+      const ecrit = await prisma.event.updateMany({
+        where: { id: m.id, opponentLogoUrl: null },
         data: { opponentLogoUrl: logo, ...(m.opponentName ? {} : { opponentName: adversaire }) },
       });
-      appliques += 1;
+      appliques += ecrit.count;
     }
     if (appliques > 0) logger?.log(`Blasons : ${appliques} match(s) complété(s)`);
     return appliques;

@@ -188,6 +188,9 @@ export async function preparerImage(
         fondRetire = retirerLeFond(pixels.data, travail.largeur, travail.hauteur);
         c.putImageData(pixels, 0, 0);
         const utile = cadreUtile(pixels.data, travail.largeur, travail.hauteur);
+        // Tout effacé (logo de la couleur de son fond, ou PNG vide) : on le dit,
+        // plutôt que de déposer une image vide (audit Codex du 01/12/2026).
+        if (!utile) throw new Error('Il ne reste rien du logo une fois le fond retiré : décoche « Retirer le fond ».');
         image = t;
         zone = utile ?? { x: 0, y: 0, largeur: travail.largeur, hauteur: travail.hauteur };
       }

@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.106] — 2026-12-01 — Audit Codex 1.7.99 → 1.7.105 : dépôt d'images durci, sport et ligue cohérents, blason manuel protégé
+
+- **Pourquoi** : audit chirurgical Codex du 01/12 (`brain/audits/AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`). Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`.
+- **Les droits avant le fichier** (P1, BUG-2026-070, `images/gestionnaire-du-club.guard.ts`) : le rôle du club était vérifié après la lecture du fichier (5 Mo en mémoire pour n'importe quel compte connecté). Un garde, exécuté avant l'intercepteur, le vérifie d'abord ; 30 dépôts par 10 minutes par compte.
+- **Images malformées refusées** (P2, BUG-2026-071, `images/lire-image.ts`) : un faux JPEG de 12 octets passait. Le serveur vérifie désormais la structure entière (segments JPEG dans les bornes et marque de fin, CRC de chaque bloc PNG et IEND final, taille RIFF des WebP) — toujours sans bibliothèque d'images.
+- **Sport et ligue cohérents** (P2) : une ligue connue d'un autre sport est refusée (« La ligue « Ligue 1 » est une ligue de football, pas de hockey sur glace ») ; si la paire existe déjà, le sport l'emporte dans le choix du blason ; les consoles vident la ligue quand le sport change.
+- **Blason manuel protégé** (P2) : la complétion n'écrit que si le match n'a toujours pas de blason (`updateMany` conditionnel).
+- **Détourage** : un logo qui disparaît entièrement au retrait du fond donne une erreur claire au lieu d'une image vide.
+- **App** : favori — l'initiale du lieu pendant la mesure de l'image et si elle ne charge pas (plus de tuile vide).
+- **Tests** : serveur 1316/1316, intégration 248/248, typage, lint ; dashboard 50/50, back-office 41/41 ; app 238/238. **Toujours aucun dépôt réel** (pas de compartiment).
+
 ## [1.7.105] — 2026-12-01 — Favoris : la photo garde sa forme, plus coupée en rond
 
 - **Pourquoi** : Rémi (01/12) : « les images club ou lieux dans les favoris s'affichent en rond et mangent la photo ». Le rond de 46 px ne gardait que le centre d'une photo de stade en largeur.

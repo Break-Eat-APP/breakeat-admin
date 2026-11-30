@@ -17,7 +17,7 @@ import {
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
 import { parseCoordsString, parseSingleCoord, fmtCoord } from '@/lib/coords';
-import { SPORTS, liguesProposees } from '@/lib/sport-ligue';
+import { SPORTS, liguesProposees, ligueDUnAutreSport } from '@/lib/sport-ligue';
 import { DeposerImage } from '@/components/depot-image';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -774,7 +774,10 @@ export default function OrganizationDetailPage() {
               <label style={{ fontSize: 12, fontWeight: 600, color: BRAND.inkSoft }}>Sport</label>
               <select
                 value={sport}
-                onChange={(e) => setSport(e.target.value)}
+                onChange={(e) => {
+                  setSport(e.target.value);
+                  if (ligueDUnAutreSport(e.target.value, ligue)) setLigue('');
+                }}
                 style={{ padding: '8px 12px', borderRadius: 6, border: `1px solid ${BRAND.border}`, fontSize: 13, fontFamily: 'inherit', background: '#fff' }}
               >
                 <option value="">—</option>

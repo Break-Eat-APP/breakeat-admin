@@ -505,7 +505,7 @@ export function VenueDiscoveryScreen() {
                   comme le logo du bandeau de l'écran du lieu.
                 */}
                 {visuel.type === 'image' ? (
-                  <ImageDeFavori uri={visuel.uri} cadrage={visuel.cadrage} />
+                  <ImageDeFavori uri={visuel.uri} cadrage={visuel.cadrage} nom={v.name} />
                 ) : (
                   <View style={[styles.favLogo, styles.favLogoRond]}>
                     <Text style={styles.favLogoFallback}>{visuel.lettre}</Text>
@@ -667,14 +667,22 @@ function ImageDeCarte({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'conta
  * est montrée entière dans ce cadre.
  */
 const HAUTEUR_PHOTO_FAVORI = 40;
-function ImageDeFavori({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'contain' }) {
+function ImageDeFavori({ uri, cadrage, nom }: { uri: string; cadrage: 'cover' | 'contain'; nom: string }) {
   const ratio = useRatioImage(cadrage === 'cover' ? uri : null);
-  if (cadrage === 'cover' && ratio === undefined) return <View style={styles.favLogo} />;
+  const [casse, setCasse] = useState<string | null>(null);
+  // PENDANT LA MESURE, OU SI L'IMAGE NE CHARGE PAS (audit Codex du
+  // 01/12/2026) : l'initiale du lieu dans son rond, plutôt qu'un vide.
+  const initiale = (
+    <View style={[styles.favLogo, styles.favLogoRond]}>
+      <Text style={styles.favLogoFallback}>{nom.trim().charAt(0).toUpperCase() || '?'}</Text>
+    </View>
+  );
+  if (casse === uri || (cadrage === 'cover' && ratio === undefined)) return initiale;
   const logo = cadrage === 'contain' || (ratio ? cadrageDeLaPhoto(ratio) === 'contain' : false);
   if (logo) {
     return (
       <View style={styles.favLogo}>
-        <Image source={{ uri }} style={styles.fillImg} resizeMode="contain" />
+        <Image source={{ uri }} style={styles.fillImg} resizeMode="contain" onError={() => setCasse(uri)} />
       </View>
     );
   }
@@ -687,7 +695,12 @@ function ImageDeFavori({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'cont
         { width: Math.round(HAUTEUR_PHOTO_FAVORI * borne), height: HAUTEUR_PHOTO_FAVORI },
       ]}
     >
-      <Image source={{ uri }} style={styles.fillImg} resizeMode={reel === borne ? 'cover' : 'contain'} />
+      <Image
+        source={{ uri }}
+        style={styles.fillImg}
+        resizeMode={reel === borne ? 'cover' : 'contain'}
+        onError={() => setCasse(uri)}
+      />
     </View>
   );
 }

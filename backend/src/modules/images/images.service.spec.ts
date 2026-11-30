@@ -1,17 +1,31 @@
 import { ForbiddenException } from '@nestjs/common';
 import { ImagesService, type DepotFichiers } from './images.service';
 import { adressePublique, creerDepotS3 } from './depot-s3';
+import { crc32 } from './lire-image';
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 
+/** Un PNG bien formé (signature, IHDR, IDAT, IEND, CRC justes). */
+function bloc(type: string, donnees: Buffer): Buffer {
+  const corps = Buffer.concat([Buffer.from(type, 'latin1'), donnees]);
+  const longueur = Buffer.alloc(4);
+  longueur.writeUInt32BE(donnees.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(corps), 0);
+  return Buffer.concat([longueur, corps, crc]);
+}
 function png(l: number, h: number): Buffer {
-  const b = Buffer.alloc(64);
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0);
-  b.writeUInt32BE(13, 8);
-  b.write('IHDR', 12, 'latin1');
-  b.writeUInt32BE(l, 16);
-  b.writeUInt32BE(h, 20);
-  return b;
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(l, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    bloc('IHDR', ihdr),
+    bloc('IDAT', Buffer.from([0x78, 0x9c, 0x63, 0, 0, 0, 1, 0, 1])),
+    bloc('IEND', Buffer.alloc(0)),
+  ]);
 }
 const fichier = (buffer: Buffer) => ({ buffer, size: buffer.length, mimetype: 'image/png' });
 
@@ -41,7 +55,7 @@ describe('le dépôt d’images (30/11/2026)', () => {
     const r = await service().deposer(ORG, 'u1', 'logo-club', fichier(png(512, 512)));
     expect(r.url).toMatch(new RegExp(`^https://images\\.exemple\\.test/organisations/${ORG}/logo-club/[0-9a-f]{32}\\.png$`));
     expect(r).toMatchObject({ largeur: 512, hauteur: 512 });
-    expect(envoyes).toEqual([{ cle: r.url.replace('https://images.exemple.test/', ''), type: 'image/png', taille: 64 }]);
+    expect(envoyes).toEqual([{ cle: r.url.replace('https://images.exemple.test/', ''), type: 'image/png', taille: png(512, 512).length }]);
     // La même image : la même adresse.
     const encore = await service().deposer(ORG, 'u1', 'logo-club', fichier(png(512, 512)));
     expect(encore.url).toBe(r.url);

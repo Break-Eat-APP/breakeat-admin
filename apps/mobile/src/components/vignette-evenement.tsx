@@ -98,7 +98,9 @@ export function VignetteEvenement({
    * LE BLASON SEUL, SANS ROND (Rémi, 30/11/2026, proposition A) : ni cercle,
    * ni bordure, ni fond — le logo flotte, comme dans les apps de club. Pour
    * une liste (l'accueil) ; le calendrier garde son rond, qui porte l'anneau
-   * du match choisi.
+   * du match choisi. Le REPLI (pas de blason, ou blason qui ne charge pas)
+   * garde son disque gris aux initiales, exprès : une lettre seule, sans fond,
+   * se perdrait dans la liste (audit Codex du 01/12/2026).
    */
   sansRond?: boolean;
 }) {

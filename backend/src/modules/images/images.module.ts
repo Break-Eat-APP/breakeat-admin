@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ImagesController, ImagesEtatController } from './images.controller';
+import { GestionnaireDuClubGuard } from './gestionnaire-du-club.guard';
 import { ADRESSE_PUBLIQUE_IMAGES, DEPOT_FICHIERS, ImagesService } from './images.service';
 import { adressePublique, creerDepotS3, type ReglagesStockage } from './depot-s3';
 
@@ -14,6 +15,7 @@ import { adressePublique, creerDepotS3, type ReglagesStockage } from './depot-s3
   controllers: [ImagesController, ImagesEtatController],
   providers: [
     ImagesService,
+    GestionnaireDuClubGuard,
     {
       provide: DEPOT_FICHIERS,
       inject: [ConfigService],

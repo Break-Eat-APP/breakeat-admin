@@ -12,6 +12,7 @@ import { GlobalRole, OrgRole } from '../../common/enums/role.enum';
 import type { CreateOrganizationDto } from './dto/create-organization.dto';
 import type { UpdateOrgBrandingDto } from './dto/update-org-branding.dto';
 import { completerLesBlasons } from '../blasons/bibliotheque';
+import { contradictionSportLigue } from '../events/blasons';
 import type { Organization, OrganizationMember } from '@prisma/client';
 import { Prisma, StripeAccountStatus } from '@prisma/client';
 import { StripeService } from '../payments/stripe.service';
@@ -785,6 +786,12 @@ export class OrganizationsService {
 
     const org = await this.prisma.organization.findUnique({ where: { id: organizationId } });
     if (!org) throw new NotFoundException('Organization not found');
+    // Le sport et la ligue, tels qu'ils seront APRÈS l'écriture (audit Codex du 01/12/2026).
+    const contradiction = contradictionSportLigue(
+      dto.sport !== undefined ? dto.sport : org.sport,
+      dto.ligue !== undefined ? dto.ligue : org.ligue,
+    );
+    if (contradiction) throw new BadRequestException(contradiction);
 
     const updated = await this.prisma.organization.update({
       where: { id: organizationId },

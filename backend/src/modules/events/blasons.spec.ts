@@ -1,4 +1,4 @@
-import { adversaireDuNom, cleBlason, equipesDuNom, sportDeLaLigue, trouverBlason } from './blasons';
+import { adversaireDuNom, cleBlason, contradictionSportLigue, equipesDuNom, sportDeLaLigue, trouverBlason } from './blasons';
 
 describe('l’adversaire lu dans le nom du match (29/11/2026)', () => {
   it('lit les séparateurs courants', () => {
@@ -89,6 +89,15 @@ describe('le blason trouvé dans la bibliothèque', () => {
 
     it('un club de la liste sans ligue connue n’est pas écarté', () => {
       expect(trouverBlason('Mystere', avecLens, [], { sport: 'Football' })).toBe('https://x/mystere.png');
+    });
+
+    it('un sport et une ligue qui se contredisent : le sport gagne (audit Codex du 01/12/2026)', () => {
+      expect(contradictionSportLigue('Hockey sur glace', 'Ligue 1')).toMatch(/ligue de football, pas de hockey/);
+      expect(contradictionSportLigue('Football', 'Ligue 1')).toBeNull();
+      expect(contradictionSportLigue('Football', 'Ligue des copains')).toBeNull();
+      expect(contradictionSportLigue(null, 'Ligue 1')).toBeNull();
+      // « Angers » en hockey, même si la ligue saisie dit Ligue 1 : les Ducs.
+      expect(trouverBlason('Angers', avecLens, [], { sport: 'Hockey sur glace', ligue: 'Ligue 1' })).toBe('https://x/ducs.png');
     });
 
     it('le sport d’une ligue connue, quelle que soit l’écriture', () => {

@@ -149,7 +149,8 @@ BreakEat and Flaix orders).
   centred, 72 % of the frame, on WHITE (most logos have a white background).
 - A favourite tile: a logo (or a logo-shaped photo) sits free; a photo keeps
   ITS shape — a 40 px high frame at its proportions (3:4 to 16:10), rounded
-  corners — never cut into a circle (01/12/2026, 1.7.105).
+  corners — never cut into a circle (01/12/2026, 1.7.105). While the picture is measured,
+  or if it fails to load, the venue's initial in its round (1.7.106).
 - A tight logo with a photo's proportions cannot be told from a photo: the
   club puts it in « URL du logo » and leaves the photo empty.
 - **Logos stand alone** (1.7.103): an uploaded logo loses its plain

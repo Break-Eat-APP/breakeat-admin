@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { ImagesService, type FichierImage } from './images.service';
+import { GestionnaireDuClubGuard } from './gestionnaire-du-club.guard';
 
 /**
  * Le dépôt d'images d'un club (30/11/2026). Réservé à ceux qui gèrent le club
@@ -36,6 +37,9 @@ export class ImagesController {
    * est arrêté pendant l'envoi, pas après.
    */
   @Post()
+  // Les droits AVANT la lecture du fichier (audit Codex du 01/12/2026) : un
+  // garde passe avant l'intercepteur. Le service les revérifie.
+  @UseGuards(GestionnaireDuClubGuard)
   @UseInterceptors(FileInterceptor('fichier', { limits: { fileSize: ImagesService.TAILLE_MAX, files: 1 } }))
   deposer(
     @Param('orgId', ParseUUIDPipe) orgId: string,

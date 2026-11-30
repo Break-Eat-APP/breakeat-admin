@@ -182,7 +182,8 @@ par REST. Contrats : `brain/REALTIME_CONTRACTS.md`.
 ### 4.3 bis Les images déposées (30/11/2026, ADR-0019)
 La console recadre, réduit et compresse l'image dans le navigateur, puis
 l'envoie à `POST /organizations/:orgId/images`. Le serveur la reconnaît par
-son en-tête (sans bibliothèque d'images), vérifie forme, taille et droits, et
+sa structure (sans bibliothèque d'images), vérifie forme, taille et droits —
+les droits par un garde, AVANT la lecture du fichier (1.7.106) — et
 la range dans un compartiment S3 / Cloudflare R2 sous l'empreinte de son
 contenu. L'adresse publique rendue va dans le champ habituel (`photoUrl`,
 `logoUrl`) : l'app ne change pas. Sans compartiment configuré, éteint.

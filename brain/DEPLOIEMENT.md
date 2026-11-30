@@ -211,6 +211,11 @@ Au 26/11/2026 :
   `STORAGE_ENDPOINT=https://<compte>.r2.cloudflarestorage.com`,
   `STORAGE_REGION=auto`. Vérifier : `GET /api/v1/images/disponible` →
   `true` (connecté), puis un dépôt depuis le dashboard.
+  **Essai d'ouverture** (audit Codex du 01/12) : un dépôt réel ; l'adresse
+  rendue s'ouvre SANS être connecté (navigateur privé) ; `Content-Type` juste
+  (image/jpeg ou image/png) ; en-tête de cache d'un an ; un faux fichier est
+  refusé ; après une rotation de clé sur R2, mettre les deux variables à jour
+  sur Railway et refaire un dépôt.
 - **Capacité vers Flaix** (30/11, 1.7.99) : `FLAIX_SUIVI_PAR_TOUR`,
   `FLAIX_SUIVI_CONCURRENCE` et `FLAIX_APPELS_SIMULTANES` (Railway → Variables)
   règlent le débit vers Flaix **par instance** ; vides = 300 / 10 / 50 ;
