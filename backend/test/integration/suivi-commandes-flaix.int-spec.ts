@@ -53,6 +53,8 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
   let reussite: boolean;
   let apns: { token: string; event: string; status: string }[];
   let apnsEnPanne: boolean;
+  /** Des jetons dont l'envoi échoue toujours (revue Codex du 30/11/2026). */
+  let jetonsEnPanne: Set<string>;
 
   const lireEtat = async (jeton: string) =>
     etats[jeton] == null ? null : { etat: etats[jeton] as string, libelle: null, detail: null, retraitAffiche: null };
@@ -69,7 +71,9 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
       { tokensForUsers: async () => ['ExponentPushToken[x]'], purgeInvalid: async () => undefined } as never,
       {
         sendLiveActivityUpdate: async (token: string, event: string, etat: { status: string }) => {
-          if (apnsEnPanne) return { ok: false, status: 503, reason: 'ServiceUnavailable', tokenInvalid: false };
+          if (apnsEnPanne || jetonsEnPanne.has(token)) {
+            return { ok: false, status: 503, reason: 'ServiceUnavailable', tokenInvalid: false };
+          }
           apns.push({ token, event, status: etat.status });
           return { ok: true, status: 200, tokenInvalid: false };
         },
@@ -83,6 +87,7 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     reussite = true;
     apns = [];
     apnsEnPanne = false;
+    jetonsEnPanne = new Set();
     userId = (
       await s.prisma.user.create({
         data: { email: `${unique('client')}@test.fr`, passwordHash: 'x', displayName: 'Client' },
@@ -350,6 +355,43 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
       expect(apns.filter((x) => x.token.endsWith('c'.repeat(60)))).toEqual([]);
 
       // La base est partagée : ces activités ne doivent pas peser sur la suite.
+      await s.prisma.liveActivityFlaix.updateMany({
+        where: { jeton: { in: jetons } },
+        data: { status: LiveActivityStatus.ENDED },
+      });
+    });
+
+    it('plus de 200 activités en échec permanent ne bloquent pas les suivantes (revue Codex du 30/11/2026)', async () => {
+      const svc = service();
+      const n = 206;
+      const jetons = Array.from({ length: n }, () => unique('jetonpanne').replace(/[^A-Za-z0-9_-]/g, ''));
+      await s.prisma.suiviCommandeFlaix.createMany({
+        data: jetons.map((jeton) => ({
+          jeton,
+          userId,
+          numero: '2002',
+          passeeLe: T0,
+          etat: 'assigned',
+          prochaineLecture: plus(3600_000),
+        })),
+      });
+      // Identifiants choisis pour l'ordre : les 205 premières échouent toujours,
+      // la dernière marche.
+      const id = (i: number) => `00000000-0000-4000-8000-${(i + 1).toString().padStart(12, '0')}`;
+      const jetonPush = (i: number) => `${(i + 1).toString(16).padStart(4, '0')}${'d'.repeat(60)}`;
+      await s.prisma.liveActivityFlaix.createMany({
+        data: jetons.map((j, i) => ({ id: id(i), jeton: j, userId, activityId: `panne-${i}`, pushToken: jetonPush(i) })),
+      });
+      for (let i = 0; i < n - 1; i += 1) jetonsEnPanne.add(jetonPush(i));
+      const bonne = jetonPush(n - 1);
+
+      // Premier tour : 200 activités en échec prennent toutes les places.
+      await svc.rattraperActivites(T0);
+      expect(apns.some((x) => x.token === bonne)).toBe(false);
+      // Tour suivant : elles sont en pause, la dernière passe.
+      await svc.rattraperActivites(plus(5_000));
+      expect(apns.filter((x) => x.token === bonne)).toHaveLength(1);
+
       await s.prisma.liveActivityFlaix.updateMany({
         where: { jeton: { in: jetons } },
         data: { status: LiveActivityStatus.ENDED },

@@ -2251,6 +2251,8 @@ model LiveActivityFlaix {
   @@unique([jeton, activityId])
   @@index([jeton, status])
   @@index([userId])
+  /// Le rattrapage parcourt les actives par identifiant (revue Codex du 30/11/2026).
+  @@index([status, id])
   @@map("live_activities_flaix")
 }
 

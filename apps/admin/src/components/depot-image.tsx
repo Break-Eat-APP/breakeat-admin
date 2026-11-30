@@ -44,14 +44,18 @@ export function ChoisirImage({
   const [position, setPosition] = useState(0.5);
   const [apercu, setApercu] = useState<string | null>(null);
   const [erreur, setErreur] = useState('');
+  // Logo : son fond uni retiré par défaut (Rémi, 30/11/2026 : « seulement le logo »).
+  const [sansFond, setSansFond] = useState(true);
+  const [fondRetire, setFondRetire] = useState(false);
 
   useEffect(() => {
     if (!fichier) return;
     let actif = true;
     let adresse: string | null = null;
-    preparerImage(fichier, usage, position)
+    preparerImage(fichier, usage, position, { sansFond })
       .then((p) => {
         if (!actif) return;
+        setFondRetire(p.fondRetire);
         adresse = URL.createObjectURL(p.blob);
         setApercu(adresse);
         setErreur('');
@@ -68,7 +72,7 @@ export function ChoisirImage({
       if (adresse) URL.revokeObjectURL(adresse);
     };
     // onPret volontairement hors des dépendances : seul le fichier ou le cadrage relancent.
-  }, [fichier, position, usage]);
+  }, [fichier, position, usage, sansFond]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -109,7 +113,19 @@ export function ChoisirImage({
             style={
               usage === 'photo-lieu'
                 ? { width: 256, height: 160, objectFit: 'cover', borderRadius: 10, border: `1px solid ${BRAND.border}` }
-                : { width: 96, height: 96, objectFit: 'contain', borderRadius: 10, border: `1px solid ${BRAND.border}`, background: '#fff' }
+                : {
+                    width: 96,
+                    height: 96,
+                    objectFit: 'contain',
+                    borderRadius: 10,
+                    border: `1px solid ${BRAND.border}`,
+                    // Un damier : la transparence se voit.
+                    backgroundColor: '#fff',
+                    backgroundImage:
+                      'linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%)',
+                    backgroundSize: '12px 12px',
+                    backgroundPosition: '0 0,6px 6px',
+                  }
             }
           />
           {usage === 'photo-lieu' ? (
@@ -124,7 +140,19 @@ export function ChoisirImage({
                 onChange={(e) => setPosition(Number(e.target.value))}
               />
             </label>
-          ) : null}
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label style={{ fontSize: 12, color: BRAND.inkSoft, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input type="checkbox" checked={sansFond} onChange={(e) => setSansFond(e.target.checked)} />
+                Retirer le fond autour du logo
+              </label>
+              {sansFond && !fondRetire ? (
+                <span style={{ fontSize: 11.5, color: BRAND.grey, maxWidth: 260 }}>
+                  Pas de fond uni à retirer (déjà transparent, ou fond bariolé) : le logo est gardé tel quel.
+                </span>
+              ) : null}
+            </div>
+          )}
         </div>
       ) : null}
       {erreur ? <span style={{ fontSize: 12, color: '#b91c1c' }}>{erreur}</span> : null}

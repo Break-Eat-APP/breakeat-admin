@@ -612,6 +612,8 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.103 | 2026-11-30 | Logo déposé : fond uni retiré, marges rognées — seul le logo reste |
+| 1.7.102 | 2026-11-30 | Revue Codex : file d'appels Flaix bornée (500, 5 s), « EN RETARD » juste, Live Activities en échec en pause, index |
 | 1.7.101 | 2026-11-30 | Dépôt d'images (photo du lieu, logo du club) : recadrées dans la console, rangées dans un compartiment S3/R2 — éteint jusqu'au compartiment (ADR-0019) |
 | 1.7.100 | 2026-11-30 | Sport et ligue de chaque club : ils choisissent les blasons ; jamais un blason d'un autre sport |
 | 1.7.99 | 2026-11-30 | Audit capacité Codex : Live Activities toutes rattrapées (> 200), lecture partagée et plafond d'appels vers Flaix, suivi en file et « EN RETARD » au journal |

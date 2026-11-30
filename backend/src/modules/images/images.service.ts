@@ -36,7 +36,9 @@ export const REGLES_IMAGES: Record<
   // La carte de l'app est en largeur (256 × 168) : une photo en hauteur y
   // serait réduite à une bande.
   'photo-lieu': { ratioMin: 1.2, ratioMax: 2.4, coteMin: 400, coteMax: 6000, forme: 'en largeur (paysage)' },
-  'logo-club': { ratioMin: 0.5, ratioMax: 2.5, coteMin: 64, coteMax: 4000, forme: 'à peu près carré' },
+  // Un logo rogné au plus près peut être un mot (« JOKERS ») : jusqu'à 4 fois
+  // plus large que haut, ou l'inverse (30/11/2026).
+  'logo-club': { ratioMin: 0.25, ratioMax: 4, coteMin: 32, coteMax: 4000, forme: 'ni une bande, ni une colonne' },
 };
 
 /** Où l'on range les fichiers — un compartiment S3 en production, un double en test. */

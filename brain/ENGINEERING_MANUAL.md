@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.101)
+## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.103)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9492,5 +9492,18 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 20. **Une fonction prête mais éteinte vaut mieux qu'une fonction à moitié
     branchée.** Sans compartiment, `GET /images/disponible` dit non et les
     boutons n'apparaissent pas.
+
+### Revue Codex de 1.7.99, logos sans fond (1.7.102, 1.7.103)
+
+21. **Une file d'attente a TROIS bornes : le nombre d'appels en cours, sa
+    longueur, et la durée d'attente.** Sans les deux dernières, un plafond
+    déplace la surcharge en mémoire au lieu de la refuser. Refuser vite
+    (« indisponible pour le moment ») vaut mieux que répondre trop tard.
+22. **Un « tour plein » n'est pas un retard** : compter avant d'alerter.
+23. **Un envoi qui échoue toujours doit céder sa place** : pause croissante
+    par élément, sinon les mêmes échecs occupent chaque tour.
+24. **Retirer un fond, c'est partir des bords.** Effacer toute couleur
+    « blanche » trouerait l'écusson ; effacer ce qui est RELIÉ au bord ne
+    touche que le fond.
 
 ---

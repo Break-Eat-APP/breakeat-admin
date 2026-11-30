@@ -45,6 +45,14 @@ Required for:
   rights are checked before anything is stored, the crop maths. **Not run**:
   a real upload to a bucket, the canvas drawing in a real browser.
 
+- Flaix call queue (`limiteur.spec.ts`, 30/11): a full queue refuses at once,
+  an expired wait is removed and refused, a request served in time is never
+  refused afterwards. Live Activities failing for good (integration): 205
+  failing ones do not keep a later one waiting beyond one round.
+- logo background removal (`preparer-image.spec.ts`): the edge background is
+  removed, the white INSIDE the crest stays, a photo-like edge or an already
+  transparent logo is left untouched.
+
 ## Integration Tests
 
 Required for:

@@ -47,6 +47,10 @@ describe('le dépôt d’images (30/11/2026)', () => {
     expect(encore.url).toBe(r.url);
   });
 
+  it('un logo-mot rogné au plus près (3 fois plus large que haut) passe', async () => {
+    await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(480, 160)))).resolves.toMatchObject({ largeur: 480 });
+  });
+
   it('la photo du lieu doit être en largeur', async () => {
     await expect(service().deposer(ORG, 'u1', 'photo-lieu', fichier(png(1000, 1000)))).rejects.toThrow(/en largeur/);
     await expect(service().deposer(ORG, 'u1', 'photo-lieu', fichier(png(1600, 1000)))).resolves.toMatchObject({ largeur: 1600 });
@@ -55,7 +59,8 @@ describe('le dépôt d’images (30/11/2026)', () => {
 
   it('refuse ce qui n’est pas une image, une image trop petite ou un usage inconnu', async () => {
     await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(Buffer.from('%PDF-1.7')))).rejects.toThrow(/pas une image/);
-    await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(32, 32)))).rejects.toThrow(/trop petite/);
+    await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(16, 16)))).rejects.toThrow(/trop petite/);
+    await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(2000, 400)))).rejects.toThrow(/ni une bande/);
     await expect(service().deposer(ORG, 'u1', 'affiche', fichier(png(512, 512)))).rejects.toThrow(/Usage inconnu/);
     await expect(service().deposer(ORG, 'u1', 'logo-club', undefined)).rejects.toThrow(/Aucune image/);
     expect(envoyes).toEqual([]);

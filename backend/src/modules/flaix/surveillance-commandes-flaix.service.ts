@@ -77,6 +77,9 @@ const ACTIVITES_PAR_PAGE = 200;
 const ENVOIS_APNS_PAR_TOUR = 200;
 /** Envois APNs simultanés (HTTP/2 : Apple les accepte sur une connexion). */
 const CONCURRENCE_APNS = 10;
+/** Pause après un échec APNs : 15 s, doublée à chaque échec, 5 min au plus. */
+const PAUSE_APNS_MS = 15_000;
+const PAUSE_APNS_MAX_MS = 5 * 60_000;
 /** Le retard du suivi n'est dit qu'une fois par minute au plus. */
 const JOURNAL_RETARD_MS = 60_000;
 /** Essais d'envoi de la notification « prête », au plus (un par tour). */
@@ -120,6 +123,13 @@ export class SurveillanceCommandesFlaixService {
   private readonly logger = new Logger(SurveillanceCommandesFlaixService.name);
   private tourEnCours = false;
   private retardDitLe = 0;
+  /**
+   * Les Live Activities dont l'envoi APNs échoue, et quand les réessayer
+   * (revue Codex du 30/11/2026) : sans pause, 200 activités en échec
+   * permanent reprenaient toutes les places de chaque tour. Par instance, en
+   * mémoire : au pire, un redémarrage les réessaie un peu plus tôt.
+   */
+  private readonly pausesActivites = new Map<string, { essais: number; apres: number }>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -546,10 +556,13 @@ export class SurveillanceCommandesFlaixService {
    */
   private async direLeRetard(maintenant: Date, plusAncienne: Date): Promise<void> {
     if (maintenant.getTime() - this.retardDitLe < JOURNAL_RETARD_MS) return;
-    this.retardDitLe = maintenant.getTime();
     const enAttente = await this.prisma.suiviCommandeFlaix.count({
       where: { termine: false, prochaineLecture: { lte: maintenant } },
     });
+    // Un tour PLEIN n'est pas un retard (revue Codex du 30/11/2026) : 300
+    // commandes dues pour 300 lectures, c'est juste. Seulement au-delà.
+    if (enAttente <= PAR_TOUR) return;
+    this.retardDitLe = maintenant.getTime();
     const secondes = Math.round((maintenant.getTime() - plusAncienne.getTime()) / 1000);
     this.logger.warn(
       `Suivi Flaix EN RETARD : ${enAttente} commande(s) dues pour ${PAR_TOUR} lectures par tour ; la plus ancienne attend depuis ${secondes} s`,
@@ -684,6 +697,8 @@ export class SurveillanceCommandesFlaixService {
         }
         const etat = etatLiveActivity(s, maintenant);
         if (a.etatEnvoye === etat.status) continue;
+        // En pause après des échecs : elle ne prend pas la place des suivantes.
+        if ((this.pausesActivites.get(a.id)?.apres ?? 0) > maintenant.getTime()) continue;
         if (aPousser.length < ENVOIS_APNS_PAR_TOUR) aPousser.push({ a, s, etat });
       }
       if (page.length < ACTIVITES_PAR_PAGE || aPousser.length >= ENVOIS_APNS_PAR_TOUR) break;
@@ -714,6 +729,7 @@ export class SurveillanceCommandesFlaixService {
         : { staleDate: new Date(maintenant.getTime() + PEREMPTION_MS) },
     );
     if (r.ok) {
+      this.pausesActivites.delete(a.id);
       this.logger.log(`Live Activity Flaix n° ${s.numero} → ${etat.status}`);
       await this.prisma.liveActivityFlaix.update({
         where: { id: a.id },
@@ -725,13 +741,21 @@ export class SurveillanceCommandesFlaixService {
       return true;
     }
     if (r.tokenInvalid) {
+      this.pausesActivites.delete(a.id);
       await this.prisma.liveActivityFlaix.update({
         where: { id: a.id },
         data: { status: LiveActivityStatus.STALE, endedAt: maintenant },
       });
     } else {
-      // Passager : repris au tour suivant.
-      this.logger.warn(`Live Activity Flaix n° ${s.numero} : APNs ${r.status} ${r.reason ?? ''}, nouvel essai au tour suivant`);
+      // Passager : repris plus tard, après une pause qui double à chaque
+      // échec (15 s, 30 s, 1 min… 5 min au plus).
+      const essais = (this.pausesActivites.get(a.id)?.essais ?? 0) + 1;
+      const pause = Math.min(PAUSE_APNS_MS * 2 ** (essais - 1), PAUSE_APNS_MAX_MS);
+      if (this.pausesActivites.size >= 10_000) this.pausesActivites.clear();
+      this.pausesActivites.set(a.id, { essais, apres: maintenant.getTime() + pause });
+      this.logger.warn(
+        `Live Activity Flaix n° ${s.numero} : APNs ${r.status} ${r.reason ?? ''}, essai ${essais}, nouvel essai dans ${Math.round(pause / 1000)} s`,
+      );
     }
     return false;
   }

@@ -39,7 +39,9 @@ Optional, since 30/11/2026: `sport` (« Football », « Hockey sur glace »…) 
 with an ambiguous name and rule out clubs of another sport
 (`events/blasons.ts`, `LIGUES_CONNUES` maps a league to its sport).
 `logoUrl` (and `Venue.photoUrl`) may now point to an image uploaded to the
-bucket (ADR-0019): same field, the app does not tell the difference.
+bucket (ADR-0019): same field, the app does not tell the difference. An
+uploaded logo has its plain background removed and its empty margins
+trimmed by the console (1.7.103): only the crest itself remains.
 
 ### Venue
 

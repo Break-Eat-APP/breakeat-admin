@@ -151,6 +151,13 @@ BreakEat and Flaix orders).
   sits free, never cut by the round.
 - A tight logo with a photo's proportions cannot be told from a photo: the
   club puts it in « URL du logo » and leaves the photo empty.
+- **Logos stand alone** (1.7.103): an uploaded logo loses its plain
+  background and empty margins — no white square, no frame, only the crest
+  (like a crest library PNG). Proposals for « À ne pas manquer » without the
+  white ring around crests, and with a readable venue line in orange, are on
+  the private board « Accueil — logos sans fond et lieu lisible » (pending
+  Rémi's choice). Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
+  the bright #FD4000 is only 3.6:1 on white.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole
   (512 px PNG); the preview shows exactly what the card will show.

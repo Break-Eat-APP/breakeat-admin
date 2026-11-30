@@ -53,6 +53,97 @@ export function zoneGardee(usage: UsageImage, largeur: number, hauteur: number, 
     : { x: 0, y: 0, largeur, hauteur };
 }
 
+/**
+ * RETIRER LE FOND UNI D'UN LOGO (Rémi, 30/11/2026 : « que seulement le logo
+ * apparaisse, rien autour »).
+ *
+ * Le fond, c'est la couleur du BORD de l'image (souvent du blanc). S'il est
+ * uni — au moins 85 % du bord dans la tolérance — on l'efface en partant des
+ * bords : seul ce qui TOUCHE le bord disparaît, le blanc À L'INTÉRIEUR de
+ * l'écusson reste. Les pixels de lisière, à peine différents du fond,
+ * deviennent semi-transparents (bord adouci). Un bord bariolé (une photo) ou
+ * déjà transparent : on ne touche à rien.
+ *
+ * Travaille sur des pixels RVBA (`ImageData.data`) ; rend `true` si le fond
+ * a été retiré.
+ */
+export function retirerLeFond(px: Uint8ClampedArray, largeur: number, hauteur: number, tolerance = 32): boolean {
+  const n = largeur * hauteur;
+  if (n === 0) return false;
+  const bord: number[] = [];
+  for (let x = 0; x < largeur; x += 1) bord.push(x, (hauteur - 1) * largeur + x);
+  for (let y = 1; y < hauteur - 1; y += 1) bord.push(y * largeur, y * largeur + largeur - 1);
+
+  const transparents = bord.filter((i) => px[i * 4 + 3] < 16).length;
+  if (transparents > bord.length / 2) return false;
+
+  // La couleur du fond : la plus fréquente du bord (par paliers de 16).
+  const comptes = new Map<number, number>();
+  for (const i of bord) {
+    const k = ((px[i * 4] >> 4) << 8) | ((px[i * 4 + 1] >> 4) << 4) | (px[i * 4 + 2] >> 4);
+    comptes.set(k, (comptes.get(k) ?? 0) + 1);
+  }
+  let cle = 0;
+  let max = -1;
+  for (const [k, c] of comptes) if (c > max) [cle, max] = [k, c];
+  const ref = bord.find(
+    (i) => ((px[i * 4] >> 4) << 8 | (px[i * 4 + 1] >> 4) << 4 | (px[i * 4 + 2] >> 4)) === cle,
+  ) as number;
+  const [r0, g0, b0] = [px[ref * 4], px[ref * 4 + 1], px[ref * 4 + 2]];
+  const ecart = (i: number) =>
+    Math.max(Math.abs(px[i * 4] - r0), Math.abs(px[i * 4 + 1] - g0), Math.abs(px[i * 4 + 2] - b0));
+
+  if (bord.filter((i) => ecart(i) <= tolerance).length < bord.length * 0.85) return false;
+
+  // Remplissage depuis le bord : seul le fond relié au bord part.
+  const vu = new Uint8Array(n);
+  const pile: number[] = [];
+  for (const i of bord) {
+    if (!vu[i] && ecart(i) <= tolerance) {
+      vu[i] = 1;
+      pile.push(i);
+    }
+  }
+  while (pile.length > 0) {
+    const i = pile.pop() as number;
+    const e = ecart(i);
+    // Fond franc : effacé ; lisière : adoucie, et on ne va pas plus loin.
+    if (e <= tolerance / 2) px[i * 4 + 3] = 0;
+    else {
+      px[i * 4 + 3] = Math.min(px[i * 4 + 3], Math.round((255 * (e - tolerance / 2)) / (tolerance / 2)));
+      continue;
+    }
+    const x = i % largeur;
+    const voisins = [x > 0 ? i - 1 : -1, x < largeur - 1 ? i + 1 : -1, i - largeur, i + largeur];
+    for (const v of voisins) {
+      if (v >= 0 && v < n && !vu[v] && ecart(v) <= tolerance) {
+        vu[v] = 1;
+        pile.push(v);
+      }
+    }
+  }
+  return true;
+}
+
+/** Le plus petit rectangle qui contient tout ce qui n'est pas transparent, ou `null` (image vide). */
+export function cadreUtile(px: Uint8ClampedArray, largeur: number, hauteur: number, seuil = 12): Rectangle | null {
+  let x0 = largeur;
+  let y0 = hauteur;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < hauteur; y += 1) {
+    for (let x = 0; x < largeur; x += 1) {
+      if (px[(y * largeur + x) * 4 + 3] > seuil) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, largeur: x1 - x0 + 1, hauteur: y1 - y0 + 1 };
+}
+
 export interface ImagePreparee {
   blob: Blob;
   nom: string;
@@ -60,8 +151,17 @@ export interface ImagePreparee {
   hauteur: number;
 }
 
-/** Dessine, recadre, réduit et compresse. Lève une erreur lisible si le fichier ne se lit pas. */
-export async function preparerImage(fichier: File, usage: UsageImage, position = 0.5): Promise<ImagePreparee> {
+/**
+ * Dessine, recadre, réduit et compresse. Lève une erreur lisible si le fichier
+ * ne se lit pas. `sansFond` (logo seulement) : retire le fond uni et rogne les
+ * marges vides — il ne reste que le logo.
+ */
+export async function preparerImage(
+  fichier: File,
+  usage: UsageImage,
+  position = 0.5,
+  options: { sansFond?: boolean } = {},
+): Promise<ImagePreparee & { fondRetire: boolean }> {
   let source: ImageBitmap;
   try {
     // `from-image` : une photo de téléphone tournée par ses métadonnées
@@ -71,7 +171,28 @@ export async function preparerImage(fichier: File, usage: UsageImage, position =
     throw new Error('Ce fichier ne se lit pas comme une image (JPEG, PNG ou WebP).');
   }
   try {
-    const zone = zoneGardee(usage, source.width, source.height, position);
+    let image: CanvasImageSource = source;
+    let zone = zoneGardee(usage, source.width, source.height, position);
+    let fondRetire = false;
+
+    if (usage === 'logo-club' && options.sansFond) {
+      // Travail à 1 024 px au plus : assez pour un bord net, sans geler l'onglet.
+      const travail = tailleDeSortie(source.width, source.height, 1024);
+      const t = document.createElement('canvas');
+      t.width = travail.largeur;
+      t.height = travail.hauteur;
+      const c = t.getContext('2d', { willReadFrequently: true });
+      if (c) {
+        c.drawImage(source, 0, 0, travail.largeur, travail.hauteur);
+        const pixels = c.getImageData(0, 0, travail.largeur, travail.hauteur);
+        fondRetire = retirerLeFond(pixels.data, travail.largeur, travail.hauteur);
+        c.putImageData(pixels, 0, 0);
+        const utile = cadreUtile(pixels.data, travail.largeur, travail.hauteur);
+        image = t;
+        zone = utile ?? { x: 0, y: 0, largeur: travail.largeur, hauteur: travail.hauteur };
+      }
+    }
+
     const sortie = tailleDeSortie(zone.largeur, zone.hauteur, COTE_MAX[usage]);
     const toile = document.createElement('canvas');
     toile.width = sortie.largeur;
@@ -79,11 +200,11 @@ export async function preparerImage(fichier: File, usage: UsageImage, position =
     const ctx = toile.getContext('2d');
     if (!ctx) throw new Error('Le navigateur ne sait pas dessiner l’image.');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(source, zone.x, zone.y, zone.largeur, zone.hauteur, 0, 0, sortie.largeur, sortie.hauteur);
+    ctx.drawImage(image, zone.x, zone.y, zone.largeur, zone.hauteur, 0, 0, sortie.largeur, sortie.hauteur);
     const type = usage === 'photo-lieu' ? 'image/jpeg' : 'image/png';
     const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, type, 0.85));
     if (!blob) throw new Error('L’image n’a pas pu être préparée.');
-    return { blob, nom: usage === 'photo-lieu' ? 'photo.jpg' : 'logo.png', ...sortie };
+    return { blob, nom: usage === 'photo-lieu' ? 'photo.jpg' : 'logo.png', ...sortie, fondRetire };
   } finally {
     source.close();
   }

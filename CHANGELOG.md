@@ -5,6 +5,24 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.103] — 2026-11-30 — Un logo déposé : son fond retiré, rien autour
+
+- **Pourquoi** : Rémi (30/11), capture d'une autre app à l'appui : « faire disparaître les fonds ou les formes du contour de l'image — seulement le logo apparaît, rien autour ».
+- **Consoles** (`lib/preparer-image.ts` → `retirerLeFond`, `cadreUtile` ; `components/depot-image.tsx`) : au dépôt d'un logo, case « Retirer le fond autour du logo » (cochée par défaut). Le fond = la couleur du BORD de l'image ; s'il est uni (85 % du bord), il est effacé en partant des bords — le blanc à l'intérieur de l'écusson reste —, la lisière est adoucie, puis les marges vides sont rognées. Un bord bariolé (une photo) ou déjà transparent n'est pas touché, et l'aperçu (sur damier) le dit.
+- **Serveur** : un logo rogné au plus près peut être un mot (« JOKERS ») : forme acceptée jusqu'à 4 fois plus large que haut (avant : 2,5), 32 px au moins.
+- **Limite** : ne vaut que pour un logo DÉPOSÉ (dépôt éteint jusqu'au compartiment, 1.7.101) ; un logo donné par adresse reste tel quel. Dessin vérifié par tests de calcul, **pas dans un vrai navigateur**.
+- **Tests** : 5 sur le retrait du fond (dashboard et back-office), 1 serveur (logo-mot) ; dashboard 47/47, back-office 38/38, serveur 1304/1304, `tsc`, lint.
+- **Propositions visuelles** (non codées) : « À ne pas manquer » sans rond autour des blasons, lieu lisible en orange — planche privée « Accueil — logos sans fond et lieu lisible », en attente du choix de Rémi.
+
+## [1.7.102] — 2026-11-30 — Revue Codex de 1.7.99 : file d'appels Flaix bornée, retard juste, Live Activities en échec mises en pause
+
+- **Pourquoi** : revue Codex du 30/11 (`brain/audits/REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md`) : cinq points, tous confirmés. Réponse : `brain/audits/REPONSE_REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md`.
+- **File d'appels bornée** (P1, BUG-2026-069, `flaix/limiteur.ts`) : 500 demandes en attente au plus, 5 s d'attente au plus (`FLAIX_FILE_MAX`, `FLAIX_ATTENTE_MAX_MS`) ; au-delà, refus immédiat → « Flaix indisponible pour le moment ». Avant, la file grossissait sans fin et une requête pouvait attendre des minutes après que le téléphone avait abandonné. Journal : « Appels Flaix SATURÉS » toutes les 10 s au plus.
+- **« EN RETARD » juste** : dit seulement quand les commandes dues dépassent les lectures d'un tour (300 pour 300 n'est pas un retard).
+- **Live Activities en échec** : pause de 15 s doublée à chaque échec (5 min au plus) ; elles ne prennent plus les places des suivantes.
+- **Index** `(status, id)` sur `live_activities_flaix` (migration `20261130d_index_live_activities_flaix`).
+- **Tests** : 3 sur la file bornée, 1 d'intégration (205 activités en échec avant une bonne) ; serveur 1303/1303, intégration 248/248, `db:verifier`, typage, lint.
+
 ## [1.7.101] — 2026-11-30 — Le dépôt d'images (photo du lieu, logo du club) — éteint jusqu'au compartiment
 
 - **Pourquoi** : Rémi (30/11) : « prépare ce chantier de dépôt d'images, ce sera mieux que des liens ». Les images données par adresse (miniatures Bing, autres sites) peuvent disparaître ; leur forme et leur poids n'étaient pas maîtrisés. Décision : ADR-0019.

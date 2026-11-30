@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 30/11/2026** (version 1.7.101). Ce fichier se met à jour avec
+> **Mis à jour le 30/11/2026** (version 1.7.103). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -114,8 +114,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 53 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 55 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/audits/REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md`](brain/audits/REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md) | La dernière revue Codex (1.7.99 : file d'appels, retard, Live Activities), et [sa réponse](brain/audits/REPONSE_REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md) (1.7.102) |
 | [`brain/audits/AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`](brain/audits/AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md) | Le dernier audit Codex : capacité du suivi Flaix (1 000-5 000 commandes), et [sa réponse](brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md) (1.7.99) |
 | [`brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`](brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md) | L'audit chirurgical (1.7.90 → 1.7.96), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md) (corrigée en 1.7.97) |
 | [`brain/CODEX_AUDIT_PROMPT.md`](brain/CODEX_AUDIT_PROMPT.md) | Le texte à envoyer à Codex pour un audit |

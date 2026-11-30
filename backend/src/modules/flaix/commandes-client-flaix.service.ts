@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Limiteur, entierEnv } from './limiteur';
+import { FileSaturee, Limiteur, entierEnv } from './limiteur';
 
 /**
  * Les commandes Flaix d'un client, pour « Mes commandes » (21/11/2026).
@@ -247,7 +247,26 @@ export class CommandesClientFlaixService {
    * compris) passent par ce plafond (audit Codex du 30/11/2026).
    * `FLAIX_APPELS_SIMULTANES`, 50 par défaut.
    */
-  private readonly appels = new Limiteur(entierEnv('FLAIX_APPELS_SIMULTANES', 50, 1, 500));
+  private readonly appels = new Limiteur(
+    entierEnv('FLAIX_APPELS_SIMULTANES', 50, 1, 500),
+    // La file d'attente, BORNÉE (revue Codex du 30/11/2026, P1) : 500 demandes
+    // au plus, 5 s d'attente au plus — au-delà, « Flaix indisponible pour le
+    // moment », tout de suite. `FLAIX_FILE_MAX`, `FLAIX_ATTENTE_MAX_MS`.
+    entierEnv('FLAIX_FILE_MAX', 500, 0, 50_000),
+    entierEnv('FLAIX_ATTENTE_MAX_MS', 5_000, 100, 60_000),
+  );
+  private saturationDiteLe = 0;
+
+  /** Une file saturée se dit une fois toutes les 10 s, pas à chaque demande refusée. */
+  private direSaturation(): void {
+    const maintenant = Date.now();
+    if (maintenant - this.saturationDiteLe < 10_000) return;
+    this.saturationDiteLe = maintenant;
+    const { enCours, enAttente, refusees } = this.appels.etat;
+    this.logger.warn(
+      `Appels Flaix SATURÉS : ${enCours} en cours, ${enAttente} en attente, ${refusees} refusé(s) depuis le démarrage`,
+    );
+  }
 
   constructor(config: ConfigService) {
     this.origine = origineSure(config.get<string>('app.flaix.commandesUrl') ?? '', this.logger);
@@ -309,7 +328,8 @@ export class CommandesClientFlaixService {
       const corps = (await res.json()) as { commandes?: unknown };
       brutes = Array.isArray(corps?.commandes) ? (corps.commandes as CommandeBrute[]) : [];
     } catch (e: unknown) {
-      this.logger.warn(`Commandes Flaix injoignables : ${String(e)}`);
+      if (e instanceof FileSaturee) this.direSaturation();
+      else this.logger.warn(`Commandes Flaix injoignables : ${String(e)}`);
       return { active: true, indisponible: true, commandes: [] };
     }
 
@@ -420,7 +440,8 @@ export class CommandesClientFlaixService {
         retraitAffiche: texte(s.pickup_str),
       };
     } catch (e: unknown) {
-      this.logger.warn(`Suivi Flaix ${jeton.slice(0, 6)}… illisible (${String(e)})`);
+      if (e instanceof FileSaturee) this.direSaturation();
+      else this.logger.warn(`Suivi Flaix ${jeton.slice(0, 6)}… illisible (${String(e)})`);
       return null;
     }
   }

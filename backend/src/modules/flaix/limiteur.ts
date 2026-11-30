@@ -4,28 +4,72 @@
  * Chaque appel à Flaix avait son délai (5 s), mais rien ne bornait leur
  * NOMBRE : des milliers de clients ouvrant « Mes commandes » au coup de sifflet
  * lançaient autant de requêtes à la fois vers Flaix. Au-delà du plafond, un
- * appel attend son tour (file d'attente, premier arrivé premier servi) au lieu
- * de partir.
+ * appel attend son tour (file d'attente, premier arrivé premier servi).
+ *
+ * LA FILE EST BORNÉE (revue Codex du 30/11/2026, P1) : en longueur
+ * (`fileMax`) et en durée (`attenteMaxMs`). Une demande qui ne trouve pas de
+ * place, ou qui attend trop, est REFUSÉE tout de suite (`FileSaturee`) :
+ * l'appelant répond « Flaix indisponible pour le moment » au lieu de garder
+ * la requête en mémoire de longues minutes après que le client a abandonné.
+ * Le délai total d'un appel vaut donc au plus attente + délai réseau.
  *
  * Par instance du serveur : à deux instances, le plafond vers Flaix double.
- * Fonction PURE (aucune dépendance), testée dans `limiteur.spec.ts`.
+ * PUR (aucune dépendance), testé dans `limiteur.spec.ts`.
  */
+export class FileSaturee extends Error {
+  constructor(raison: 'pleine' | 'attente') {
+    super(raison === 'pleine' ? 'File d’appels Flaix pleine' : 'Attente trop longue avant un appel Flaix');
+    this.name = 'FileSaturee';
+  }
+}
+
+interface Attente {
+  servir: () => void;
+  refuser: (e: Error) => void;
+  minuteur: ReturnType<typeof setTimeout>;
+}
+
 export class Limiteur {
   private enCours = 0;
-  private readonly file: (() => void)[] = [];
+  private readonly file: Attente[] = [];
+  private refusees = 0;
 
-  constructor(readonly plafond: number) {
+  constructor(
+    readonly plafond: number,
+    readonly fileMax = Number.POSITIVE_INFINITY,
+    readonly attenteMaxMs = Number.POSITIVE_INFINITY,
+  ) {
     if (!(plafond >= 1)) throw new Error('Le plafond doit valoir au moins 1');
   }
 
-  /** Appels en cours et en attente, pour le journal. */
-  get etat(): { enCours: number; enAttente: number } {
-    return { enCours: this.enCours, enAttente: this.file.length };
+  /** Appels en cours, en attente, et refusés depuis le démarrage (pour le journal). */
+  get etat(): { enCours: number; enAttente: number; refusees: number } {
+    return { enCours: this.enCours, enAttente: this.file.length, refusees: this.refusees };
   }
 
   async executer<T>(tache: () => Promise<T>): Promise<T> {
     if (this.enCours >= this.plafond) {
-      await new Promise<void>((tour) => this.file.push(tour));
+      if (this.file.length >= this.fileMax) {
+        this.refusees += 1;
+        throw new FileSaturee('pleine');
+      }
+      await new Promise<void>((servir, refuser) => {
+        const attente: Attente = {
+          servir: () => {
+            clearTimeout(attente.minuteur);
+            servir();
+          },
+          refuser,
+          minuteur: setTimeout(() => {
+            // Trop attendu : retirée de la file, refusée.
+            const i = this.file.indexOf(attente);
+            if (i >= 0) this.file.splice(i, 1);
+            this.refusees += 1;
+            refuser(new FileSaturee('attente'));
+          }, Math.min(this.attenteMaxMs, 2_147_000_000)),
+        };
+        this.file.push(attente);
+      });
     } else {
       this.enCours += 1;
     }
@@ -34,7 +78,7 @@ export class Limiteur {
     } finally {
       const suivant = this.file.shift();
       // La place passe directement au suivant : `enCours` ne bouge pas.
-      if (suivant) suivant();
+      if (suivant) suivant.servir();
       else this.enCours -= 1;
     }
   }

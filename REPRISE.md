@@ -153,6 +153,19 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.103 (30/11) — LOGO SANS FOND** : au dépôt d'un logo, son fond uni
+>   est retiré et ses marges rognées (case cochée par défaut). Ne vaut qu'une
+>   fois le dépôt allumé (compartiment R2).
+>   **EN ATTENTE DE RÉMI** : choisir une proposition pour « À ne pas manquer »
+>   (blasons sans rond, lieu en orange) sur la planche privée « Accueil — logos
+>   sans fond et lieu lisible » ; c'est un changement de l'app (mise à jour à
+>   distance). Et la fenêtre de note d'Apple (« Enjoying … ? ») : possible avec
+>   `expo-store-review`, module natif → **build 1.1.6** nécessaire.
+> - **1.7.102 (30/11) — REVUE CODEX DE 1.7.99** : file d'appels Flaix bornée
+>   (500 demandes, 5 s d'attente : au-delà « indisponible pour le moment »),
+>   « EN RETARD » dit seulement au-delà d'un tour, Live Activities en échec
+>   mises en pause, index. Réponse :
+>   `brain/audits/REPONSE_REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md`.
 > - **1.7.101 (30/11) — DÉPÔT D'IMAGES** (ADR-0019) : photo du lieu et logo du
 >   club se déposent depuis les consoles (recadrage 16:10 pour la photo, PNG
 >   pour le logo), rangés dans un compartiment S3 / Cloudflare R2.

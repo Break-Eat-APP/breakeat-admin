@@ -213,7 +213,9 @@ Au 26/11/2026 :
   `true` (connecté), puis un dépôt depuis le dashboard.
 - **Capacité vers Flaix** (30/11, 1.7.99) : `FLAIX_SUIVI_PAR_TOUR`,
   `FLAIX_SUIVI_CONCURRENCE` et `FLAIX_APPELS_SIMULTANES` (Railway → Variables)
-  règlent le débit vers Flaix **par instance** ; vides = 300 / 10 / 50. Ne les
+  règlent le débit vers Flaix **par instance** ; vides = 300 / 10 / 50 ;
+  `FLAIX_FILE_MAX` (500) et `FLAIX_ATTENTE_MAX_MS` (5000) bornent la file
+  d'attente (journal « Appels Flaix SATURÉS » quand elle refuse). Ne les
   monter, ou ajouter une instance, **qu'après accord de Flaix** sur le débit.
   Le journal « Suivi Flaix EN RETARD » dit quand le suivi ne suit plus.
 - **Le téléphone applique une mise à jour au lancement SUIVANT** : fermer
