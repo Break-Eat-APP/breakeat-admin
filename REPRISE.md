@@ -157,7 +157,16 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   (migration `20261130_competition_evenements`), case « Compétition » dans
 >   le dashboard (création, fiche), lue dans le nom (« … - Coupe de France »)
 >   et complétée par l'import Flaix sans jamais écraser ; affichée sous
->   l'adversaire dans le calendrier de l'app. **App PAS ENCORE PUBLIÉE**.
+>   l'adversaire dans le calendrier de l'app. **App : publiée le 30/11**
+>   (`8993c49`) : défaut 1.1.5 (`4b08d065`), `1.1.4 · ios` (`aa4f4c2b`),
+>   `1.1.3 · android` (`9b68d966`).
+> - **SUJET OUVERT (30/11) — LE MOT « REÇUE »** : Rémi craint qu'un client lise
+>   « Reçue » comme « j'ai reçu ma commande ». Mis de côté à sa demande. Où il
+>   vit : ticket (`order-history.screen.tsx`, mise à jour à distance), phrase
+>   longue de la Live Activity (`WIDGET_LABELS` du serveur + `etat-widget-flaix.ts`
+>   + `live-activity-tracking.ts`), mot court de la Dynamic Island
+>   (`BreakEatLiveActivity.swift`, `etapeCourte` : **build native**). Piste
+>   proposée : « Validée » / « Commande validée ».
 > - **1.7.93 (30/11) — BLASONS, HÔTE RECONNU** : « Les Rapaces de Gap » =
 >   « Rapaces de Gap » (article ignoré) ; variantes « Spartiates », « Rapaces ».
 >   Serveur seulement. **Rémi doit (re)coller la liste** `outils/blasons/…`

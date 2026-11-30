@@ -14,7 +14,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Dashboard** : case « Compétition » dans « Créer un événement » et sur la fiche de chaque match ; affichée dans la liste.
 - **App** : sous le nom de l'adversaire, sur la tuile du calendrier de la saison et sur sa carte. Une tuile du mois en a une : toutes gardent la ligne, pour rester alignées. Aussi transmise par « À ne pas manquer » (pas encore affichée là).
 - **Tests** : 6 sur la lecture du nom, 1 sur la création, 1 sur l'import Flaix ; serveur 1273/1273, intégration 240/240, `db:verifier`, typage ; dashboard 36/36 et `next build` ; app 233/233, `tsc`, lint.
-- **Non fait** : la mise à jour à distance de l'app (accord de Rémi). Les matchs déjà créés à la main ne sont pas complétés : leur case se remplit sur la fiche.
+- **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `8993c49`, après CI verte) : 1.1.5 `4b08d065`, `1.1.4 · ios` `aa4f4c2b`, `1.1.3 · android` `9b68d966`. Les matchs déjà créés à la main ne sont pas complétés : leur case se remplit sur la fiche.
 
 ## [1.7.93] — 2026-11-30 — Blasons : l'hôte reconnu malgré « Les », variantes Spartiates et Rapaces
 
