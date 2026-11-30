@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.93] — 2026-11-30 — Blasons : l'hôte reconnu malgré « Les », variantes Spartiates et Rapaces
+
+- **Pourquoi** : Rémi (30/11) : « si je prends Marseille, tu me fais apparaître l'OM au lieu des Spartiates ? ». En relisant avec les noms RÉELS des lieux : « Les Rapaces de Gap » et « Les Spartiates de Marseille » ne correspondaient pas à « Rapaces de Gap » et « Spartiates de Marseille » de la bibliothèque (comparaison exacte). L'hôte n'était pas reconnu, la ligue restait inconnue, et « Spartiates vs Angers » ou « Marseille - Nice » ne recevaient **aucun** blason. Jamais un faux — un absent.
+- **Fait** :
+  - `cleBlason` (`backend/src/modules/events/blasons.ts`) ignore l'article du début (« Le », « La », « Les », « L' ») ; seulement en tête ;
+  - la liste `outils/blasons/…` gagne les variantes « Spartiates » et « Rapaces » ;
+  - 4 tests sur les vrais cas : aux Spartiates, Angers et Nice → clubs de hockey ; chez les Rapaces, « Marseille » → Spartiates ; au Mans, « Marseille » → OM, « Angers » → SCO.
+- **Tests** : serveur 1265/1265, typage, lint ; back-office : la liste livrée se lit toujours en 30 clubs.
+- **À faire par Rémi** : coller la liste (ou la recoller si c'est déjà fait : les clubs existants sont mis à jour) ; les matchs à venir sans blason sont complétés à l'import.
+
 ## [1.7.92] — 2026-11-30 — « Mes commandes » : le nouveau ticket, deux onglets, le talon arraché
 
 - **Pourquoi** : Rémi (30/11) a choisi et validé un nouveau ticket sur une planche de propositions (privée, « Mes commandes — design final ») : plus lisible au comptoir, plus « billet ».

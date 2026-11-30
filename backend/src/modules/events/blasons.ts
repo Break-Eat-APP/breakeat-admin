@@ -21,12 +21,22 @@ import { nettoyerNomAdversaire } from './adversaire';
  * blason posé à la main par le club reste le sien.
  */
 
-/** Un nom ramené à sa forme comparable : « Dragons de Rouen » = « dragonsderouen ». */
+/**
+ * L'ARTICLE DU DÉBUT NE COMPTE PAS (30/11/2026) : « Les Rapaces de Gap » (le
+ * nom du lieu) et « Rapaces de Gap » (la bibliothèque) sont le même club. Sans
+ * cela, l'hôte d'un match des Spartiates ou des Rapaces n'était pas reconnu,
+ * la ligue restait inconnue, et un adversaire ambigu (« Angers », « Nice »,
+ * « Marseille ») ne recevait aucun blason.
+ */
+const ARTICLE_DE_TETE = /^\s*(?:(?:les|le|la)\s+|l['’]\s*)/;
+
+/** Un nom ramené à sa forme comparable : « Les Dragons de Rouen » = « dragonsderouen ». */
 export function cleBlason(nom: string | null | undefined): string {
   return (nom ?? '')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
+    .replace(ARTICLE_DE_TETE, '')
     .replace(/[^a-z0-9]/g, '');
 }
 

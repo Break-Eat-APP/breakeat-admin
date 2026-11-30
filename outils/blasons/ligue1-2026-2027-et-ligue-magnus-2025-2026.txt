@@ -7,6 +7,8 @@
 # articles Wikipédia (rendus PNG pour les fichiers SVG), toutes vérifiées le 29/11.
 # Les blasons sont des marques des clubs : usage décidé par Rémi.
 # Recoller la liste met à jour les clubs déjà présents (même nom).
+# 30/11/2026 : variantes « Spartiates » et « Rapaces » ajoutées (l'article « Les »
+# du début est ignoré à la comparaison) — à recoller si la liste l'a déjà été.
 
 
 # Ligue 1
@@ -37,8 +39,8 @@ Ligue Magnus ; Boxers de Bordeaux ; Bordeaux ; https://upload.wikimedia.org/wiki
 Ligue Magnus ; Diables rouges de Briançon ; Briançon, Diables Rouges ; https://upload.wikimedia.org/wikipedia/fr/1/11/Logo_Diables_Rouges_2026.png
 Ligue Magnus ; Jokers de Cergy-Pontoise ; Cergy, Cergy-Pontoise, Jokers ; https://upload.wikimedia.org/wikipedia/fr/7/7a/HC_Cergy-Pontoise_2021.png
 Ligue Magnus ; Pionniers de Chamonix ; Chamonix, Chamonix Mont-Blanc ; https://upload.wikimedia.org/wikipedia/fr/2/2b/Pionniers_de_Chamonix.png
-Ligue Magnus ; Rapaces de Gap ; Gap ; https://upload.wikimedia.org/wikipedia/fr/f/f3/Rapaces_de_Gap_logo.png
+Ligue Magnus ; Rapaces de Gap ; Gap, Rapaces ;https://upload.wikimedia.org/wikipedia/fr/f/f3/Rapaces_de_Gap_logo.png
 Ligue Magnus ; Brûleurs de loups de Grenoble ; Grenoble, BDL ; https://upload.wikimedia.org/wikipedia/fr/2/20/Br%C3%BBleurs_de_Loups_de_Grenoble.png
-Ligue Magnus ; Spartiates de Marseille ; Marseille, Marseille Hockey Club, MHC ; https://upload.wikimedia.org/wikipedia/fr/5/54/MHC_logo_2016.png
+Ligue Magnus ; Spartiates de Marseille ; Marseille, Spartiates, Marseille Hockey Club, MHC ;https://upload.wikimedia.org/wikipedia/fr/5/54/MHC_logo_2016.png
 Ligue Magnus ; Aigles de Nice ; Nice, Nice Hockey Élite ; https://upload.wikimedia.org/wikipedia/fr/5/5c/Logo_2025_Nice_hockey_%C3%A9lite.png
 Ligue Magnus ; Dragons de Rouen ; Rouen, Rouen Hockey Élite ; https://upload.wikimedia.org/wikipedia/fr/3/3c/RHE_2015.png

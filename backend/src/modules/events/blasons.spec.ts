@@ -58,4 +58,56 @@ describe('le blason trouvé dans la bibliothèque', () => {
     expect(cleBlason('Dragons de Rouen !')).toBe('dragonsderouen');
     expect(cleBlason('Briançon')).toBe('briancon');
   });
+
+  it('… et l’article du début (30/11/2026) : « Les Rapaces de Gap » = « Rapaces de Gap »', () => {
+    expect(cleBlason('Les Rapaces de Gap')).toBe(cleBlason('Rapaces de Gap'));
+    expect(cleBlason('Les Spartiates de Marseille')).toBe(cleBlason('Spartiates de Marseille'));
+    expect(cleBlason('L’Olympique')).toBe('olympique');
+    expect(cleBlason('Le Mans FC')).toBe(cleBlason('Le Mans FC'));
+    // Seulement en tête : « Bourg-la-Reine » garde son « la ».
+    expect(cleBlason('Bourg la Reine')).toBe('bourglareine');
+  });
+});
+
+/**
+ * LES VRAIS CAS DE BREAKEAT (Rémi, 30/11/2026) : « si je prends Marseille, tu
+ * me fais apparaître l'OM au lieu des Spartiates ? » — avec les noms RÉELS des
+ * lieux en production et la liste livrée (`outils/blasons`).
+ */
+describe('Marseille, Angers, Nice : le bon club, d’après l’hôte réel', () => {
+  const bibliotheque = [
+    { nom: 'Olympique de Marseille', alias: ['Marseille', 'OM'], logoUrl: 'https://x/om.png', ligue: 'Ligue 1' },
+    { nom: 'Spartiates de Marseille', alias: ['Marseille', 'Spartiates', 'Marseille Hockey Club', 'MHC'], logoUrl: 'https://x/mhc.png', ligue: 'Ligue Magnus' },
+    { nom: 'Angers SCO', alias: ['Angers', 'SCO Angers', 'SCO'], logoUrl: 'https://x/sco.png', ligue: 'Ligue 1' },
+    { nom: 'Ducs d’Angers', alias: ['Angers'], logoUrl: 'https://x/ducs.png', ligue: 'Ligue Magnus' },
+    { nom: 'OGC Nice', alias: ['Nice'], logoUrl: 'https://x/ogcn.png', ligue: 'Ligue 1' },
+    { nom: 'Aigles de Nice', alias: ['Nice', 'Nice Hockey Élite'], logoUrl: 'https://x/aigles.png', ligue: 'Ligue Magnus' },
+    { nom: 'Rapaces de Gap', alias: ['Gap', 'Rapaces'], logoUrl: 'https://x/gap.png', ligue: 'Ligue Magnus' },
+    { nom: 'Le Mans FC', alias: ['Le Mans', 'Lemans FC'], logoUrl: 'https://x/lemans.png', ligue: 'Ligue 1' },
+  ];
+  /** Comme le serveur : l'hôte lu dans le nom, puis le club, puis le lieu. */
+  const blasonDuMatch = (nomDuMatch: string, club: string, lieu: string) => {
+    const equipes = equipesDuNom(nomDuMatch, [lieu, club]);
+    return trouverBlason(equipes?.adversaire, bibliotheque, [equipes?.hote, club, lieu]);
+  };
+
+  it('aux Spartiates : Angers, Nice → les clubs de hockey', () => {
+    const s = (nom: string) => blasonDuMatch(nom, 'Les Spartiates de Marseille', 'Le Palais des Sports de Marseille');
+    expect(s('Spartiates vs Angers')).toBe('https://x/ducs.png');
+    expect(s('Marseille - Nice')).toBe('https://x/aigles.png');
+    expect(s('Les Spartiates contre Angers')).toBe('https://x/ducs.png');
+  });
+
+  it('chez les Rapaces : « Marseille » → les Spartiates, jamais l’OM', () => {
+    const g = (nom: string) => blasonDuMatch(nom, 'Les Rapaces de Gap', 'Les Rapaces de Gap');
+    expect(g('Gap vs Marseille')).toBe('https://x/mhc.png');
+    expect(g('Rapaces vs Marseille')).toBe('https://x/mhc.png');
+    expect(g('Les Rapaces de Gap - Angers')).toBe('https://x/ducs.png');
+  });
+
+  it('au Mans : « Marseille » → l’OM, « Angers » → le SCO', () => {
+    const m = (nom: string) => blasonDuMatch(nom, 'Le Mans FC', 'Le Mans FC');
+    expect(m('Le Mans FC vs Marseille')).toBe('https://x/om.png');
+    expect(m('Le Mans vs Angers')).toBe('https://x/sco.png');
+  });
 });

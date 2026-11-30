@@ -153,6 +153,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.93 (30/11) — BLASONS, HÔTE RECONNU** : « Les Rapaces de Gap » =
+>   « Rapaces de Gap » (article ignoré) ; variantes « Spartiates », « Rapaces ».
+>   Serveur seulement. **Rémi doit (re)coller la liste** `outils/blasons/…`
+>   pour que les nouvelles variantes entrent en base.
 > - **1.7.92 (30/11) — « MES COMMANDES », NOUVEAU TICKET** (validé par Rémi
 >   sur la planche « Mes commandes — design final ») : talon coloré avec le
 >   numéro, ligne de découpe, talon arraché une fois récupérée, liens dans le
