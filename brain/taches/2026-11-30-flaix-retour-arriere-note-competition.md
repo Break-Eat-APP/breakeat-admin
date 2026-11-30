@@ -4,7 +4,7 @@
 - **Agent / développeur :** Claude Code (Opus 5.5)
 - **Commit(s) :** `8993c49` (1.7.94), `00f595f` (1.7.95), lot 1.7.96
 - **Bug / décision liés :** BUG-2026-061, BUG-2026-062
-- **Statut :** PARTIEL — serveur en ligne ; app à publier ; repli du rappel de note à décider par Rémi.
+- **Statut :** PARTIEL — serveur et app publiés jusqu’à 1.7.96 ; 1.7.97 (audit Codex) : serveur au push, app à publier ; rendu natif à vérifier sur téléphone.
 
 ## Objectif
 Qu'une commande Flaix remise en préparation après « récupérée » soit suivie ;
@@ -45,3 +45,20 @@ serveur 1273/1273, app 233/233.
 ## Suite
 Publier l'app (1.7.95 + 1.7.96) ; décider du repli du rappel ; rappel de note
 pour les commandes BreakEat ; vérifier sur téléphone.
+
+## Suite du 30/11 au soir — audit chirurgical Codex (1.7.97)
+
+- **Bugs :** BUG-2026-063 (faux « prête »), BUG-2026-064 (rappel perdu sur
+  échec), BUG-2026-065 (compétition trop gourmande). Réponse :
+  `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.
+- **Base :** migration `20261130b_relance_note_reprises` — deux colonnes sur
+  `suivis_commandes_flaix` (`essais_relance_note INTEGER NOT NULL DEFAULT 0`,
+  `relance_note_apres TIMESTAMP(3)`), défaut constant, aucune ligne réécrite.
+  Rejouée sur base vierge (`db:verifier`).
+- **Règle nouvelle (dite à Rémi) :** après un faux « prête » corrigé dans
+  Flaix, le client reçoit de nouveau « prête » au vrai passage.
+- **Tests :** intégration 246/246 (4 nouveaux), serveur 1274/1274, app 233/233.
+- **Décidé (Rémi, 30/11) :** pas de repli du rappel de note — la remise est
+  toujours marquée pendant un événement.
+- **Suite :** mise à jour à distance de l'app (accord de Rémi) ; VoiceOver,
+  TalkBack et marges des blasons à voir sur un téléphone.

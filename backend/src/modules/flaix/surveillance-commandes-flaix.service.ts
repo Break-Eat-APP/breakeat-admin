@@ -18,6 +18,7 @@ import {
   CommandesClientFlaixService,
   estPrete,
   estTerminal,
+  rangEtat,
   type CommandeFlaix,
 } from './commandes-client-flaix.service';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
@@ -34,6 +35,7 @@ import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './et
  * À chaque changement :
  *  · la Live Activity du client avance (même widget qu'une commande BreakEat) ;
  *  · au passage à « prête », la notification part, une fois (3 essais au plus) ;
+ *    une « prête » retirée dans Flaix (retour en préparation) rouvre l'annonce ;
  *  · à la remise ou à l'annulation, la Live Activity se ferme et le suivi
  *    s'arrête ; la date de remise est gardée (« Note ta commande », à venir).
  *
@@ -70,6 +72,12 @@ const ABANDON_APRES_FIN_MS = 60 * 60_000;
 const DELAI_RELANCE_NOTE_MS = 10 * 60_000;
 /** Au-delà, la relance n'a plus de sens : on ne l'envoie plus. */
 const RELANCE_NOTE_MAX_MS = 24 * 60 * 60_000;
+/** « Note ta commande » : 3 essais au plus (audit Codex du 30/11/2026)… */
+const MAX_ESSAIS_RELANCE_NOTE = 3;
+/** …espacés : une panne d'Expo dure rarement 15 s, souvent quelques minutes. */
+const PAUSES_RELANCE_NOTE_MS = [2 * 60_000, 10 * 60_000];
+/** Une commande « passée » dans le futur : l'horloge de Flaix peut avancer un peu, pas plus. */
+const AVANCE_HORLOGE_TOLEREE_MS = 5 * 60_000;
 /** Combien de temps une commande récupérée se note encore dans l'app. */
 const NOTABLE_PENDANT_MS = 48 * 60 * 60_000;
 /** Sans nouvelle, iOS grise l'activité au bout d'une heure. */
@@ -179,20 +187,31 @@ export class SurveillanceCommandesFlaixService {
    * — le lien et le rappel — ne s'ouvraient que si le suivi avait VU la remise.
    * Une commande dont le suivi l'a manquée (jamais suivie, ou lue pour la
    * première fois déjà récupérée) n'était jamais notable. La liste de Flaix
-   * fait foi : remise dans les dernières 24 h, on la retient maintenant.
+   * fait foi : on la retient maintenant.
+   *
+   * LA FENÊTRE EST CELLE DE LA COMMANDE, PAS DE LA REMISE (audit Codex du
+   * 30/11/2026) : la liste Flaix ne donne pas l'heure de la remise, seulement
+   * `passeeLe`. On retient donc une commande PASSÉE il y a moins de 24 h (et
+   * pas dans le futur, à 5 min près). Une commande passée la veille et remise
+   * le lendemain ne serait pas retenue ici — hors des usages d'un événement,
+   * où l'on commande et récupère le même jour ; si le suivi actif voit la
+   * remise, elle reste notable de toute façon.
    */
   private async retenirLesRemisesVuesDansLaListe(
     userId: string,
     commandes: CommandeFlaix[],
     maintenant: Date,
   ): Promise<void> {
-    const remises = commandes.filter(
-      (c) =>
+    const remises = commandes.filter((c) => {
+      const age = maintenant.getTime() - new Date(c.passeeLe).getTime();
+      return (
         c.id &&
         !c.enCours &&
         statutWidget(c.etat) === 'COLLECTED' &&
-        maintenant.getTime() - new Date(c.passeeLe).getTime() < RELANCE_NOTE_MAX_MS,
-    );
+        age >= -AVANCE_HORLOGE_TOLEREE_MS &&
+        age < RELANCE_NOTE_MAX_MS
+      );
+    });
     if (remises.length === 0) return;
     const cree = await this.prisma.suiviCommandeFlaix.createMany({
       data: remises.map((c) => ({
@@ -343,48 +362,95 @@ export class SurveillanceCommandesFlaixService {
           lte: new Date(maintenant.getTime() - DELAI_RELANCE_NOTE_MS),
           gt: new Date(maintenant.getTime() - RELANCE_NOTE_MAX_MS),
         },
+        essaisRelanceNote: { lt: MAX_ESSAIS_RELANCE_NOTE },
+        OR: [{ relanceNoteApres: null }, { relanceNoteApres: { lte: maintenant } }],
       },
       take: 100,
     });
     let envoyees = 0;
     for (const s of dues) {
-      // Marquée AVANT l'envoi : un échec ne relance pas en boucle, et deux tours
-      // n'envoient jamais deux fois.
+      // RÉSERVÉE avant l'envoi : deux tours (ou deux instances) n'envoient
+      // jamais deux fois. Mais un envoi raté RELÂCHE la réservation, pour un
+      // nouvel essai plus tard (audit Codex du 30/11/2026) : avant, une panne
+      // passagère d'Expo ou un appareil pas encore inscrit perdait le rappel.
       const pris = await this.prisma.suiviCommandeFlaix.updateMany({
         where: { jeton: s.jeton, relanceNoteLe: null },
         data: { relanceNoteLe: maintenant },
       });
       if (pris.count === 0) continue;
+      let issue: string;
       try {
-        const jetons = await this.pushTokens.tokensForUsers([s.userId]);
-        if (jetons.length === 0) {
-          // Abandonné SANS TRACE jusqu'au 30/11/2026 : on ne savait pas pourquoi
-          // un client ne recevait rien.
-          this.logger.warn(`Commande Flaix n° ${s.numero} : « Note ta commande » non envoyée (aucun appareil inscrit)`);
-          continue;
-        }
-        const canaux = (await this.pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
-        const r = await this.expoPush.send(
-          jetons.map((to) => ({
-            to,
-            ...(canaux.has(to) ? { channelId: CANAL_COMMANDES } : {}),
-            title: 'Note ta commande',
-            body:
-              `Commande n° ${s.numero}` +
-              (s.pointDeRetrait ? ` chez ${s.pointDeRetrait}` : '') +
-              ' : dis-nous comment ça s’est passé.',
-            sound: 'default' as const,
-            data: { type: 'noter_commande', source: 'flaix', jeton: s.jeton },
-          })),
-        );
-        if (r.invalidTokens.length > 0) await this.pushTokens.purgeInvalid(r.invalidTokens);
-        if (r.sent > 0) envoyees += 1;
-        this.logger.log(`Commande Flaix n° ${s.numero} : « Note ta commande » envoyée (${r.sent} appareil(s))`);
+        issue = await this.envoyerRelanceNote(s);
       } catch (e: unknown) {
-        this.logger.error(`Commande Flaix n° ${s.numero} : « Note ta commande » non envoyée (${String(e)})`);
+        issue = `erreur ${String(e)}`;
+      }
+      if (issue === 'envoyee') {
+        envoyees += 1;
+        continue;
+      }
+      const essais = s.essaisRelanceNote + 1;
+      if (essais < MAX_ESSAIS_RELANCE_NOTE) {
+        await this.prisma.suiviCommandeFlaix.update({
+          where: { jeton: s.jeton },
+          data: {
+            relanceNoteLe: null,
+            essaisRelanceNote: essais,
+            relanceNoteApres: new Date(maintenant.getTime() + PAUSES_RELANCE_NOTE_MS[essais - 1]),
+          },
+        });
+        this.logger.warn(
+          `Commande Flaix n° ${s.numero} : « Note ta commande » non envoyée (${issue}), essai ${essais}/${MAX_ESSAIS_RELANCE_NOTE}, nouvel essai prévu`,
+        );
+      } else {
+        // La réservation reste posée : c'est fini pour ce rappel. Un journal
+        // en ERREUR, à chercher sous « Note ta commande » ABANDONNÉE.
+        await this.prisma.suiviCommandeFlaix.update({
+          where: { jeton: s.jeton },
+          data: { essaisRelanceNote: essais },
+        });
+        this.logger.error(
+          `Commande Flaix n° ${s.numero} : « Note ta commande » ABANDONNÉE après ${essais} essais (${issue}) — la commande reste notable dans l’app`,
+        );
       }
     }
     return envoyees;
+  }
+
+  /** Un envoi de « Note ta commande ». `envoyee` si au moins un appareil l'a reçue. */
+  private async envoyerRelanceNote(s: {
+    jeton: string;
+    userId: string;
+    numero: string;
+    pointDeRetrait: string | null;
+  }): Promise<string> {
+    const pushTokens = this.pushTokens as PushTokensService;
+    const expoPush = this.expoPush as ExpoPushService;
+    const jetons = await pushTokens.tokensForUsers([s.userId]);
+    if (jetons.length === 0) return 'aucun appareil inscrit';
+    const canaux = (await pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
+    const r = await expoPush.send(
+      jetons.map((to) => ({
+        to,
+        ...(canaux.has(to) ? { channelId: CANAL_COMMANDES } : {}),
+        title: 'Note ta commande',
+        body:
+          `Commande n° ${s.numero}` +
+          (s.pointDeRetrait ? ` chez ${s.pointDeRetrait}` : '') +
+          ' : dis-nous comment ça s’est passé.',
+        sound: 'default' as const,
+        data: { type: 'noter_commande', source: 'flaix', jeton: s.jeton },
+      })),
+    );
+    // Le ménage des jetons morts ne doit pas faire croire à un envoi raté :
+    // un rappel déjà parti ne repart pas.
+    if (r.invalidTokens.length > 0) {
+      await pushTokens.purgeInvalid(r.invalidTokens).catch((e: unknown) => {
+        this.logger.warn(`Jetons push morts non purgés (${String(e)})`);
+      });
+    }
+    if (r.sent === 0) return 'aucun appareil joint';
+    this.logger.log(`Commande Flaix n° ${s.numero} : « Note ta commande » envoyée (${r.sent} appareil(s))`);
+    return 'envoyee';
   }
 
   /** L'app a démarré une Live Activity pour une commande Flaix qu'elle suit. */
@@ -492,6 +558,17 @@ export class SurveillanceCommandesFlaixService {
 
       let preteAnnoncee = s.preteAnnoncee;
       let essaisAnnonce = s.essaisAnnonce;
+      // « PRÊTE » PAR ERREUR, PUIS REMISE EN PRÉPARATION (audit Codex du
+      // 30/11/2026) : l'annonce était consommée pour de bon — rythme lent, et
+      // aucune notification quand la commande était VRAIMENT prête. Un retour
+      // à une étape connue d'avant « prête » rouvre l'annonce : le client sera
+      // prévenu au vrai passage. Un mot inconnu ne rouvre rien (pas de double
+      // notification sur un état qu'on ne comprend pas).
+      if (!prete && !fini && preteAnnoncee && (rangEtat(etat) === 0 || rangEtat(etat) === 1)) {
+        preteAnnoncee = false;
+        essaisAnnonce = 0;
+        this.logger.log(`Commande Flaix n° ${s.numero} : « prête » retirée dans Flaix (${s.etat} → ${etat}), annonce rouverte`);
+      }
       if (prete && !preteAnnoncee) {
         const issue = await this.annoncer(s);
         if (issue === 'echec') {

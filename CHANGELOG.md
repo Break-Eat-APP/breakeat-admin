@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.97] — 2026-11-30 — Audit chirurgical Codex : faux « prête », rappel de note retenté, compétition bornée, ticket accessible
+
+- **Pourquoi** : audit Codex du 30/11 sur 1.7.90 → 1.7.96 (`brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`) ; Rémi : « vois ce qui va et ce qui ne va pas, et corrige ». Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.
+- **Faux « prête »** (BUG-2026-063, `surveillance-commandes-flaix.service.ts`) : après une commande dite « prête » par erreur puis remise en préparation dans Flaix, l'annonce restait consommée — rythme d'une minute, et AUCUNE notification au vrai passage à « prête ». Un retour à une étape connue d'avant « prête » rouvre l'annonce. **Règle nouvelle** : le client peut alors recevoir « prête » deux fois.
+- **« Note ta commande » retenté** (BUG-2026-064) : le rappel était marqué envoyé AVANT l'envoi ; une panne d'Expo ou un appareil pas encore inscrit le perdait. Désormais 3 essais (+2 min, +10 min), puis abandon journalisé en ERREUR. Migration `20261130b_relance_note_reprises` (`essais_relance_note`, `relance_note_apres`).
+- **Remise lue dans la liste** : la fenêtre de 24 h reste celle de la COMMANDE (Flaix ne donne pas l'heure de la remise), désormais dite dans le code ; une date à plus de 5 min dans le futur est refusée.
+- **Compétition** (BUG-2026-065, `events/competition.ts`) : « Le Mans FC - Coupe de France - Lens » donnait la compétition « Coupe de France - Lens » et perdait l'adversaire. Le complément ne franchit plus un séparateur ni un « vs ». Une virgule après la compétition est acceptée.
+- **Ticket accessible** (`order-history.screen.tsx`) : VoiceOver lisait le ticket récupéré comme un seul bouton, sans accès à « Note ta commande » ni « Voir le reçu ». Ce sont désormais des actions du ticket ; la note donnée est lue ; les décorations sont cachées au lecteur d'écran. Au doigt, rien ne change.
+- **Tests** : serveur 1274/1274, intégration 246/246 (4 nouveaux : faux « prête », rappel retenté, rappel abandonné, fenêtre de 24 h), `db:verifier`, typage, lint ; app 233/233, `tsc`, lint. **Non vu sur un téléphone** : VoiceOver, TalkBack, geste dans le ticket.
+
 ## [1.7.96] — 2026-11-30 — Blasons entiers, rappel de note consolidé, auto-audit
 
 - **Pourquoi** : Rémi (30/11) : « les logos des blasons sont trop gros, ne s'affichent pas correctement » ; « la notification pour noter ne part pas 10 min après » ; « fais une audite de tout ce qu'on a fait ».

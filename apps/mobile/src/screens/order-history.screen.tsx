@@ -12,6 +12,8 @@ import {
   StyleSheet,
   Text,
   View,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -863,22 +865,25 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
         </View>
         {/* LA LIGNE DE DÉCOUPE, PAR LE CENTRE DES ENCOCHES (Rémi, 30/11) :
             des tirets dessinés un par un, identiques sur iOS et Android. */}
-        <View pointerEvents="none" style={[styles.perforation, { right: largeur - 1 }]}>
+        <View pointerEvents="none" {...DECOR} style={[styles.perforation, { right: largeur - 1 }]}>
           {TIRETS.map((i) => (
             <View key={i} style={styles.tiret} />
           ))}
         </View>
-        <View pointerEvents="none" style={[styles.encoche, styles.encocheHaut, { right: largeur - ENCOCHE / 2 }]} />
-        <View pointerEvents="none" style={[styles.encoche, styles.encocheBas, { right: largeur - ENCOCHE / 2 }]} />
+        <View pointerEvents="none" {...DECOR} style={[styles.encoche, styles.encocheHaut, { right: largeur - ENCOCHE / 2 }]} />
+        <View pointerEvents="none" {...DECOR} style={[styles.encoche, styles.encocheBas, { right: largeur - ENCOCHE / 2 }]} />
       </View>
     </Pressable>
   );
 }
 
+/** Une décoration (tirets, encoches, dents) : jamais parcourue au lecteur d'écran. */
+const DECOR = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const;
+
 /** Un bord dentelé : des carrés du fond de page, tournés et à moitié hors du morceau. */
 function Dents({ cote }: { cote: 'gauche' | 'droite' }) {
   return (
-    <View pointerEvents="none" style={[styles.dents, cote === 'droite' ? styles.dentsDroite : styles.dentsGauche]}>
+    <View pointerEvents="none" {...DECOR} style={[styles.dents, cote === 'droite' ? styles.dentsDroite : styles.dentsGauche]}>
       {DENTS.map((i) => (
         <View key={i} style={styles.dentCase}>
           <View style={styles.dent} />
@@ -886,6 +891,32 @@ function Dents({ cote }: { cote: 'gauche' | 'droite' }) {
       ))}
     </View>
   );
+}
+
+/**
+ * LES LIENS DU TICKET POUR VOICEOVER ET TALKBACK (audit Codex du 30/11/2026).
+ * Le ticket entier est un bouton (il ouvre le détail) : iOS lit alors le
+ * ticket comme UN élément, et « Note ta commande » / « Voir le reçu », à
+ * l'intérieur, n'étaient plus atteignables au lecteur d'écran. Ils sont
+ * offerts comme ACTIONS du ticket (balayage vertical sur iOS, menu des
+ * actions sur Android) ; au doigt, rien ne change.
+ */
+function actionsAccessibles(gestes: GestesTicket): {
+  liste: AccessibilityActionInfo[];
+  faire: (e: AccessibilityActionEvent) => void;
+} {
+  const liste: AccessibilityActionInfo[] = [{ name: 'activate', label: 'Voir le détail' }];
+  if (gestes.onNoter) liste.push({ name: 'noter', label: 'Note ta commande' });
+  if (gestes.onRecu && !gestes.recuEnCours) liste.push({ name: 'recu', label: 'Voir le reçu' });
+  return {
+    liste,
+    faire: (e) => {
+      const nom = e.nativeEvent.actionName;
+      if (nom === 'activate') gestes.onOuvrir();
+      else if (nom === 'noter') gestes.onNoter?.();
+      else if (nom === 'recu') gestes.onRecu?.();
+    },
+  };
 }
 
 /** Le talon penche d'un côté ou de l'autre, toujours le même pour une même commande. */
@@ -901,12 +932,17 @@ function inclinaison(numero: string): string {
  * dentelés, le talon de travers, blanc, numéro en noir.
  */
 function TicketArrache({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTicket }) {
+  const actions = actionsAccessibles(gestes);
   return (
     <Pressable
       style={({ pressed }) => [styles.arrache, pressed && styles.pressed]}
       onPress={gestes.onOuvrir}
       accessibilityRole="button"
-      accessibilityLabel={contenu.accessibilityLabel}
+      accessibilityLabel={
+        contenu.note != null ? `${contenu.accessibilityLabel} Ta note : ${contenu.note} sur 5.` : contenu.accessibilityLabel
+      }
+      accessibilityActions={actions.liste}
+      onAccessibilityAction={actions.faire}
     >
       <View style={[styles.ombre, shadowCard, styles.morceauPrincipal]}>
         <View style={[styles.morceau, styles.morceauGauche]}>

@@ -2205,6 +2205,11 @@ model SuiviCommandeFlaix {
   evenementFlaix   String?   @map("evenement_flaix")
   /// « Note ta commande » envoyée 10 min après la remise (une fois).
   relanceNoteLe    DateTime? @map("relance_note_le")
+  /// Essais d'envoi de « Note ta commande » ratés (audit Codex du 30/11/2026) :
+  /// 3 au plus, espacés, avant d'abandonner.
+  essaisRelanceNote Int      @default(0) @map("essais_relance_note")
+  /// Pas de nouvel essai avant cette heure (null : dès que dû).
+  relanceNoteApres DateTime? @map("relance_note_apres")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 

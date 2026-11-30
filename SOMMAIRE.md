@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 30/11/2026** (version 1.7.96). Ce fichier se met à jour avec
+> **Mis à jour le 30/11/2026** (version 1.7.97). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -114,8 +114,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 48 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 51 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`](brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md) | Le dernier audit Codex (1.7.90 → 1.7.96), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md) (corrigée en 1.7.97) |
 | [`brain/CODEX_AUDIT_PROMPT.md`](brain/CODEX_AUDIT_PROMPT.md) | Le texte à envoyer à Codex pour un audit |
 
 ## 11. Comptes rendus de tâches

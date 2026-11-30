@@ -380,7 +380,14 @@ customer's app asked to follow.
   - `remiseLe` (when we saw it handed over) ;
   - `termine`, `prochaineLecture` (next poll) ;
   - `lieuFlaix`, `evenementFlaix`, `relanceNoteLe` ("Note ta commande"
-    sent once, 10 min after hand-over).
+    sent once, 10 min after hand-over; also the claim that stops a second
+    send) ;
+  - `essaisRelanceNote`, `relanceNoteApres` (30/11/2026, migration
+    `20261130b_relance_note_reprises`): a failed reminder releases its claim
+    and is retried at most 3 times (+2 min, +10 min), then given up.
+- `preteAnnoncee` goes back to `false` when Flaix moves a "ready" order back
+  to a known earlier step (queue or preparation): the real "ready" is
+  announced again (30/11/2026).
 - Index `(termine, prochaineLecture)` drives the 15-second loop.
 
 **LiveActivityFlaix** (`live_activities_flaix`): one iOS Live Activity of a

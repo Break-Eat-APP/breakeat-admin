@@ -38,6 +38,22 @@ describe('la compétition lue dans le nom du match (30/11/2026)', () => {
     expect(extraireCompetition('Le Mans vs Ligue 12 étoiles').competition).toBeNull();
   });
 
+  it('n’avale jamais l’adversaire derrière la compétition (audit Codex du 30/11/2026)', () => {
+    // Deux séparateurs : on ne devine pas — le nom reste entier, l'équipe aussi.
+    expect(extraireCompetition('Le Mans FC - Coupe de France - Lens')).toEqual({
+      nom: 'Le Mans FC - Coupe de France - Lens',
+      competition: null,
+    });
+    expect(extraireCompetition('Coupe de France - Le Mans FC - Lens')).toEqual({
+      nom: 'Le Mans FC - Lens',
+      competition: 'Coupe de France',
+    });
+    expect(extraireCompetition('Le Mans FC - Coupe de France vs Lens').competition).toBeNull();
+    expect(extraireCompetition('Ligue 1 | Gap vs Lens').competition).toBe('Ligue 1');
+    // Le complément sans séparateur reste permis.
+    expect(extraireCompetition('Gap vs Rouen (Ligue Magnus, 2e journée)').competition).toBe('Ligue Magnus, 2e journée');
+  });
+
   it('l’adversaire et le blason se retrouvent : le tiret de la compétition ne coupe plus le nom', () => {
     expect(equipesDuNom('Le Mans FC vs Lens - Coupe de France', ['Le Mans FC'])).toEqual({
       hote: 'Le Mans FC',

@@ -64,6 +64,10 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
   (`brain/audits/AUTO_AUDIT_CLAUDE_…`) : livraisons, tests réellement
   lancés, limites connues, et les points où un second regard a le plus de
   valeur.
+- **Exemple** : l'audit « chirurgical » du 30/11 (1.7.90 → 1.7.96) a relevé
+  quatre défauts confirmés dans le code (faux « prête », rappel de note perdu
+  sur échec, compétition trop gourmande, ticket muet pour VoiceOver) ;
+  réponse et corrections en 1.7.97, le jour même.
 - **Mettre les documents à jour, c'est TOUS les documents** (CLAUDE.md § 3) :
   y compris ARCHITECTURE, TESTING_STRATEGY, ce fichier, DEPLOIEMENT, SECURITE,
   DESIGN_SYSTEM, le Word des phases et `SOMMAIRE.md`.

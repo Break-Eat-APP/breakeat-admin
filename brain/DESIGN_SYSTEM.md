@@ -133,6 +133,12 @@ BreakEat and Flaix orders).
   (empty star) and « Voir le reçu »; once rated, the given stars replace
   « Note ta commande ». « Je suis arrivé » and « Y aller » are not in the list
   (the plan stays in the order detail).
+- **Screen readers** (Codex audit, 30/11): the whole ticket is one button
+  (it opens the detail), so iOS reads it as ONE element. The links inside a
+  collected ticket are therefore also offered as **accessibility actions**
+  (« Note ta commande », « Voir le reçu »), and the given rating is in the
+  label. Dashes, notches and teeth are hidden from screen readers. To check on
+  a phone with VoiceOver and TalkBack.
 - **Open topic**: the word « Reçue » may read as « I got my order » (REPRISE).
 
 ## Crests and the season calendar (30/11/2026)

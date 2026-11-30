@@ -50,7 +50,16 @@ Required for:
   - Live Activity updates are retried after an APNs error and pushed to a
     late-registered activity;
   - "Note ta commande" goes out once, 10 min after hand-over;
+  - a failed reminder is retried after its pause, then sent; after 3 failed
+    tries it is given up and never sent again (30/11);
+  - "ready" by mistake → preparation → ready again: announced twice, fast
+    polling restored; an unknown word after "ready" reopens nothing (30/11);
+  - a hand-over read in the list counts only for an order placed in the last
+    24 h, and not in the future (5 min clock tolerance) (30/11);
   - the live state is scoped to its own customer.
+- **The integration base is shared between tests of a file.** A test that
+  leaves a reminder due (or failed and pending) changes the counts of the
+  next ones: each reminder test ends with nothing pending (30/11).
 - Flaix match feed import (`import-matchs-flaix.int-spec.ts`):
   - the preview writes nothing;
   - activation is venue by venue;

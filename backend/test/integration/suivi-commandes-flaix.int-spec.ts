@@ -151,6 +151,45 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     expect(l.remiseLe).not.toBeNull();
   });
 
+  it('la fenêtre de 24 h est celle de la commande, sans date future (audit Codex du 30/11/2026)', async () => {
+    const svc = service();
+    const ancienne = commande({ enCours: false, etat: 'delivered', passeeLe: plus(-25 * 3600_000).toISOString() });
+    const future = commande({ enCours: false, etat: 'delivered', passeeLe: plus(3600_000).toISOString() });
+    const horlogeEnAvance = commande({ enCours: false, etat: 'delivered', passeeLe: plus(2 * 60_000).toISOString() });
+    await svc.surveiller(userId, [ancienne, future, horlogeEnAvance], T0);
+    const jetons = (await s.prisma.suiviCommandeFlaix.findMany({ where: { userId } })).map((x) => x.jeton);
+    expect(jetons).toEqual([horlogeEnAvance.id]);
+  });
+
+  it('« prête » par erreur, remise en préparation, puis vraiment prête : prévenu deux fois (audit Codex du 30/11/2026)', async () => {
+    const svc = service();
+    const c = commande();
+    await svc.surveiller(userId, [c]);
+    etats[c.id] = 'ready';
+    await svc.tourner(T0);
+    expect(envois).toBe(1);
+    expect((await suivi(c.id)).preteAnnoncee).toBe(true);
+
+    // L'opérateur Flaix se reprend : retour en préparation, rythme rapide.
+    etats[c.id] = 'preparing';
+    await svc.tourner(plus(60_000));
+    let l = await suivi(c.id);
+    expect(l).toMatchObject({ etat: 'preparing', preteAnnoncee: false, essaisAnnonce: 0 });
+    expect(l.prochaineLecture.getTime()).toBe(plus(75_000).getTime());
+
+    // Vraiment prête : une seconde notification.
+    etats[c.id] = 'ready';
+    await svc.tourner(plus(75_000));
+    l = await suivi(c.id);
+    expect(envois).toBe(2);
+    expect(l.preteAnnoncee).toBe(true);
+
+    // Un mot inconnu après « prête » ne rouvre rien.
+    etats[c.id] = 'mot_inconnu';
+    await svc.tourner(plus(135_000));
+    expect((await suivi(c.id)).preteAnnoncee).toBe(true);
+  });
+
   it('annonce « prête » une fois, passe au rythme lent, puis clôt à la remise avec la Live Activity', async () => {
     const svc = service();
     const c = commande();
@@ -323,6 +362,50 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
         await s.prisma.user.create({ data: { email: `${unique('autre')}@test.fr`, passwordHash: 'x', displayName: 'Autre' } })
       ).id;
       await expect(svc.noter(autre, c.id, { stars: 1 })).rejects.toThrow(/introuvable/);
+    });
+
+    // AUDIT CODEX DU 30/11/2026 : le rappel était marqué avant l'envoi, et
+    // perdu sur un échec. Chaque test finit sans rappel en attente : la base
+    // est partagée, un rappel dû fausserait le compte des tests suivants.
+    it('un envoi raté est retenté plus tard, puis part', async () => {
+      const svc = service();
+      const c = await remise(svc);
+      reussite = false;
+      await svc.relancerNotes(plus(11 * 60_000));
+      let l = await suivi(c.id);
+      expect(l).toMatchObject({ relanceNoteLe: null, essaisRelanceNote: 1 });
+      expect(l.relanceNoteApres?.getTime()).toBe(plus(13 * 60_000).getTime());
+
+      // Pas avant la pause.
+      reussite = true;
+      envois = 0;
+      await svc.relancerNotes(plus(12 * 60_000));
+      expect((await suivi(c.id)).relanceNoteLe).toBeNull();
+
+      await svc.relancerNotes(plus(13 * 60_000));
+      l = await suivi(c.id);
+      expect(l.relanceNoteLe?.getTime()).toBe(plus(13 * 60_000).getTime());
+      expect(envois).toBeGreaterThan(0);
+      await svc.relancerNotes(plus(60 * 60_000));
+    });
+
+    it('abandonne après 3 essais ratés, sans relancer ensuite', async () => {
+      const svc = service();
+      const c = await remise(svc);
+      reussite = false;
+      await svc.relancerNotes(plus(11 * 60_000));
+      await svc.relancerNotes(plus(13 * 60_000));
+      await svc.relancerNotes(plus(23 * 60_000));
+      const l = await suivi(c.id);
+      expect(l.essaisRelanceNote).toBe(3);
+      expect(l.relanceNoteLe?.getTime()).toBe(plus(23 * 60_000).getTime());
+
+      reussite = true;
+      await svc.relancerNotes(plus(60 * 60_000));
+      expect(await suivi(c.id)).toMatchObject({ essaisRelanceNote: 3, relanceNoteLe: plus(23 * 60_000) });
+      // La commande reste notable dans l'app.
+      const [vue] = (await svc.mesSuivis(userId, plus(60 * 60_000))).filter((x) => x.id === c.id);
+      expect(vue.notable).toBe(true);
     });
   });
 

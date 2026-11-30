@@ -54,8 +54,15 @@ export const COMPETITIONS_CONNUES = [
 
 const echapper = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ALTERNATIVES = COMPETITIONS_CONNUES.map(echapper).join('|');
-/** Une compétition connue, éventuellement suivie d'un complément (« Coupe de France 8e de finale »). */
-const COMPETITION = `(?:${ALTERNATIVES})(?=$|[\\s)])[^()]*?`;
+/**
+ * Le complément d'une compétition (« Coupe de France 8e de finale ») : des
+ * mots, mais JAMAIS un nouveau séparateur ni un « vs » (audit Codex du
+ * 30/11/2026). Sans cette borne, « Le Mans FC - Coupe de France - Lens »
+ * donnait la compétition « Coupe de France - Lens » et perdait l'adversaire.
+ */
+const COMPLEMENT = `(?:(?!\\s+(?:[-–—|·:,]|vs\\.?|v\\.?|contre)\\s)[^()])*?`;
+/** Une compétition connue, éventuellement suivie d'un complément. */
+const COMPETITION = `(?:${ALTERNATIVES})(?=$|[\\s),])${COMPLEMENT}`;
 
 /** À la fin, entre parenthèses : « … (Ligue Europa) ». */
 const FIN_PARENTHESES = new RegExp(`^(.*?\\S)\\s*\\(\\s*(${COMPETITION})\\s*\\)\\s*$`, 'i');

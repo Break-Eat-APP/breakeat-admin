@@ -137,15 +137,21 @@ on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)
 3. Le serveur suit la commande **en base** (`SuiviCommandeFlaix`) :
    - il lit son état toutes les 15 s, puis toutes les 60 s après « prête » ;
    - il pousse chaque étape à la Live Activity (APNs) ;
-   - il envoie « Ta commande est prête » (Expo, avec son) ;
-   - 10 min après la remise, il envoie « Note ta commande ».
+   - il envoie « Ta commande est prête » (Expo, avec son) ; une « prête »
+     retirée dans Flaix (retour en préparation) rouvre l'annonce, et le vrai
+     passage à « prête » notifie de nouveau (30/11, BUG-2026-063) ;
+   - 10 min après la remise, il envoie « Note ta commande » — réservé avant
+     l'envoi (jamais deux fois), mais **retenté** sur échec : 3 essais, à
+     +2 min puis +10 min, puis abandon journalisé (30/11, BUG-2026-064).
 4. L'app lit l'état en direct dans **notre** base (`GET /flaix/mes-suivis`),
    jamais chez Flaix en boucle ; elle le relit juste après la liste, à
    l'ouverture de « Mes commandes » (30/11).
 5. **La liste lue chez Flaix fait foi pour corriger le suivi** (30/11,
    BUG-2026-061/062) : une commande que Flaix remet en arrière après
    « récupérée » voit son suivi repris ; une remise vue seulement dans la
-   liste (24 h) est retenue, ce qui ouvre « Note ta commande » et son rappel.
+   liste est retenue, ce qui ouvre « Note ta commande » et son rappel. La
+   fenêtre de 24 h est celle de la **commande** (`passeeLe`) : Flaix ne
+   donne pas l'heure de la remise ; une date future (> 5 min) est refusée.
    Le rappel part **10 min après la remise** marquée par l'opérateur Flaix —
    pas de repli sans remise (décision de Rémi, 30/11).
 

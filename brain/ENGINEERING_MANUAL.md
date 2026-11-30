@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.96)
+## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.97)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9436,5 +9436,23 @@ et `brain/audits/REPONSE_AUDIT_SUIVI_CORRECTIONS_CLAUDE_PERFORMANCE_2026-11-29.m
    convenait qu'aux logos entourés de leur propre marge.
 9. **Une phrase avec une valeur facultative** ne se dit pas sans elle
    (« ouvre à null »).
+
+### L'audit chirurgical Codex du 30/11 (1.7.97)
+
+Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.
+
+10. **Un drapeau « déjà fait » doit pouvoir se défaire quand l'état recule.**
+    `preteAnnoncee` restait vrai après un faux « prête » : plus de
+    notification au vrai passage. Un retour à une étape CONNUE d'avant le
+    rouvre ; un mot inconnu, non.
+11. **Réserver avant d'envoyer, oui ; marquer « envoyé » avant d'envoyer,
+    non.** La réservation évite le double envoi ; un échec doit la relâcher,
+    avec un nombre d'essais borné et une pause (`essaisRelanceNote`,
+    `relanceNoteApres`). Le ménage qui suit un envoi réussi ne doit pas le
+    faire passer pour raté.
+12. **Un motif « mot connu + n'importe quoi » avale la suite.** Un complément
+    libre doit s'arrêter au premier séparateur (`events/competition.ts`).
+13. **Un bouton qui contient des boutons est un seul élément pour VoiceOver.**
+    Offrir les gestes intérieurs comme `accessibilityActions` du conteneur.
 
 ---

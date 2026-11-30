@@ -153,6 +153,19 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.97 (30/11) — AUDIT CHIRURGICAL CODEX** : faux « prête » rouvert
+>   (le client est prévenu au vrai passage — **règle nouvelle** : « prête »
+>   peut donc arriver deux fois si l'opérateur Flaix s'est trompé) ;
+>   « Note ta commande » retenté 3 fois (+2 min, +10 min) au lieu d'être
+>   perdu sur un échec — migration `20261130b_relance_note_reprises` ;
+>   compétition bornée (n'avale plus l'adversaire) ; ticket récupéré
+>   accessible à VoiceOver / TalkBack (actions « Note ta commande », « Voir le
+>   reçu »). Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.
+>   **Serveur : Railway au push (migration). App : mise à jour à distance
+>   à lancer avec l'accord de Rémi.** Journal Railway d'un rappel raté :
+>   chercher « Note ta commande » (essai n/3, ou ABANDONNÉE).
+>   **À vérifier sur téléphone** : VoiceOver et TalkBack sur un ticket
+>   récupéré ; un appui sur « Note ta commande » n'ouvre pas le détail.
 > - **30/11 — DOCUMENTATION** : tous les documents à jour jusqu'à 1.7.96, et **`SOMMAIRE.md`** à la racine (classement + ordre de lecture). Règle (CLAUDE.md § 3) : mettre à jour TOUS les documents à chaque livraison.
 > - **1.7.96 (30/11) — BLASONS ENTIERS, RAPPEL CONSOLIDÉ, AUTO-AUDIT** :
 >   blasons montrés entiers (contain + marge) ; « Note ta commande » relancé
