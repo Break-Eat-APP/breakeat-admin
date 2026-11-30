@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.91] — 2026-11-30 — Audit de suivi Codex : la dernière recherche gagne, reprises affinées
+
+- **Pourquoi** : l'audit de suivi Codex du 29/11 (aucune régression) laissait trois finitions. Réponse : `brain/audits/REPONSE_AUDIT_SUIVI_CORRECTIONS_CLAUDE_PERFORMANCE_2026-11-29.md`.
+- **Seule la dernière recherche s'affiche** (`+ apps/mobile/src/lib/derniere-requete.ts`, écran des lieux) : la réponse de « ga » arrivée après celle de « gap » l'écrasait. Lancer une recherche annule la précédente et la numérote ; une réponse périmée est ignorée ; l'écran quitté annule tout. `apiSearchVenues` accepte un signal.
+- **Reprises affinées** (`reprise-lecture.ts`) : la réponse 502/503/504 abandonnée est libérée ; la pause entre deux essais s'arrête si l'écran annule ; seule l'erreur réseau de `fetch` (`TypeError`) est reprise.
+- **Trouvé en corrigeant** : `fetchAvecDelai` abandonnait le délai de 15 s dès qu'une lecture portait son propre signal. Les deux coupent maintenant la même requête.
+- **Failles ignorées** : raisons, décideur et date de réexamen (au plus tard le 01/03/2027) écrits à côté de la liste, dans `pnpm-workspace.yaml`.
+- **Tests** : app 228/228 (8 nouveaux), `tsc`, lint.
+- **Non fait** : la mise à jour à distance de l'app, qui attend l'accord de Rémi.
+
 ## [1.7.90] — 2026-11-29 — Audit Codex, suite : lectures reprises, app allégée de 10 Mo, recherche des lieux ×5
 
 - **Pourquoi** : les trois points laissés ouverts par la réponse à l'audit Codex du 29/11. Rémi : « à faire ».

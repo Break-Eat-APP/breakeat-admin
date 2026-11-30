@@ -153,6 +153,13 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.91 (30/11) — AUDIT DE SUIVI CODEX** : seule la dernière recherche
+>   des lieux s'affiche ; reprises affinées (corps libéré, pause annulable,
+>   `TypeError` seulement) ; raisons des failles ignorées dans
+>   `pnpm-workspace.yaml`. **App PAS ENCORE PUBLIÉE** (accord de Rémi).
+>   Retenu pour plus tard : filtre de proximité en SQL (banc à 500 lieux),
+>   temps d'ouverture mesuré sur téléphone. Détail :
+>   `brain/audits/REPONSE_AUDIT_SUIVI_CORRECTIONS_CLAUDE_PERFORMANCE_2026-11-29.md`.
 > - **1.7.90 (29/11) — AUDIT CODEX, SUITE** : l'app reprend une lecture
 >   perdue (GET seulement, 2 fois) ; export Android 17,3 → 7,3 Mo (polices
 >   importées graisse par graisse) ; recherche des lieux proches ×5 au banc

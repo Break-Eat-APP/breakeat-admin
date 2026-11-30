@@ -720,19 +720,23 @@ export interface PublicVenue {
   distanceKm: number | null;
 }
 
-export const apiSearchVenues = (params: {
-  q?: string;
-  lat?: number;
-  lng?: number;
-  radiusKm?: number;
-} = {}) => {
+export const apiSearchVenues = (
+  params: {
+    q?: string;
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+  } = {},
+  /** Pour annuler la recherche quand une plus récente part (30/11/2026). */
+  signal?: AbortSignal,
+) => {
   const parts: string[] = [];
   if (params.q) parts.push(`q=${encodeURIComponent(params.q)}`);
   if (params.lat !== undefined) parts.push(`lat=${params.lat}`);
   if (params.lng !== undefined) parts.push(`lng=${params.lng}`);
   if (params.radiusKm !== undefined) parts.push(`radiusKm=${params.radiusKm}`);
   const suffix = parts.length ? `?${parts.join('&')}` : '';
-  return req<PublicVenue[]>(`/public/venues${suffix}`);
+  return req<PublicVenue[]>(`/public/venues${suffix}`, signal ? { signal } : {});
 };
 
 /**

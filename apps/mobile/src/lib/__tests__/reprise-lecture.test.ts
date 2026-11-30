@@ -67,6 +67,39 @@ describe('fetchAvecReprises — une lecture perdue est reprise (29/11/2026)', ()
     expect(appels).toHaveLength(1);
   });
 
+  // Audit de suivi du 29/11 : seule l'erreur réseau de `fetch` (TypeError)
+  // est une coupure. Une autre erreur est un défaut : la rejouer le cacherait.
+  it('une erreur qui n’est pas une coupure réseau n’est pas rejouée', async () => {
+    const appels: string[] = [];
+    await expect(
+      fetchAvecReprises('/venues', {}, { ...sansAttente, fetchFn: fetchSuite([new Error('bogue'), 200], appels) }),
+    ).rejects.toThrow('bogue');
+    expect(appels).toHaveLength(1);
+  });
+
+  it('la réponse 503 abandonnée est libérée avant de réessayer', async () => {
+    const cancel = jest.fn(async () => undefined);
+    let n = 0;
+    const fetchFn = (async () =>
+      n++ === 0 ? ({ status: 503, ok: false, body: { cancel } } as unknown as Response) : ({ status: 200, ok: true } as Response)) as unknown as typeof fetch;
+    const res = await fetchAvecReprises('/venues', {}, { ...sansAttente, fetchFn });
+    expect(res.status).toBe(200);
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('l’écran quitté PENDANT la pause : la pause s’arrête et rien ne repart', async () => {
+    const controle = new AbortController();
+    const appels: string[] = [];
+    const p = fetchAvecReprises('/venues', { signal: controle.signal }, {
+      fetchFn: fetchSuite([reseau(), 200], appels),
+      hasard: () => 0.5,
+    });
+    await new Promise<void>((r) => setTimeout(r, 20)); // en pleine pause (500 ms)
+    controle.abort();
+    await expect(p).rejects.toMatchObject({ name: 'AbortError' });
+    expect(appels).toHaveLength(1);
+  });
+
   it('les pauses grandissent et varient : entre 75 % et 125 % de 0,5 s puis 1,5 s', async () => {
     const pauses: number[] = [];
     let n = 0;

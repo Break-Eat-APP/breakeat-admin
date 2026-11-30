@@ -20,8 +20,12 @@ export class DelaiDepasse extends Error {
 }
 
 /**
- * `fetch`, avec un délai pour les lectures. Une requête qui porte déjà son
- * propre signal d'annulation le garde : on ne remplace pas celui de l'appelant.
+ * `fetch`, avec un délai pour les lectures.
+ *
+ * Une lecture qui porte son propre signal d'annulation (un écran qui annule
+ * sa recherche précédente, 30/11/2026) garde CE signal ET le délai : les deux
+ * coupent la même requête. Avant, le signal de l'appelant remplaçait le
+ * délai — une recherche annulable pouvait tourner une minute.
  */
 export async function fetchAvecDelai(
   url: string,
@@ -30,16 +34,27 @@ export async function fetchAvecDelai(
   fetchFn: typeof fetch = fetch,
 ): Promise<Response> {
   const methode = (init.method ?? 'GET').toUpperCase();
-  if (methode !== 'GET' || init.signal) return fetchFn(url, init);
+  if (methode !== 'GET') return fetchFn(url, init);
 
   const controle = new AbortController();
-  const minuterie = setTimeout(() => controle.abort(), delaiMs);
+  let delaiEcoule = false;
+  const minuterie = setTimeout(() => {
+    delaiEcoule = true;
+    controle.abort();
+  }, delaiMs);
+  const appelant = init.signal;
+  const relayer = () => controle.abort();
+  if (appelant?.aborted) controle.abort();
+  else appelant?.addEventListener('abort', relayer);
   try {
     return await fetchFn(url, { ...init, signal: controle.signal });
   } catch (e: unknown) {
-    if (controle.signal.aborted) throw new DelaiDepasse();
+    // Seul le délai devient `DelaiDepasse` ; l'annulation de l'appelant
+    // remonte telle quelle (une AbortError, que l'écran ignore).
+    if (delaiEcoule) throw new DelaiDepasse();
     throw e;
   } finally {
     clearTimeout(minuterie);
+    appelant?.removeEventListener('abort', relayer);
   }
 }

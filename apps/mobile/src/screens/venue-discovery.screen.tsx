@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -26,6 +26,7 @@ import {
   type PublicVenue,
 } from '@lib/api/mobile-api';
 import { ecrireFavoris, lireFavoris } from '@lib/favoris';
+import { creerDerniereRequete } from '@lib/derniere-requete';
 import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { showAlert } from '@lib/alert';
@@ -161,19 +162,31 @@ export function VenueDiscoveryScreen() {
 
   const granted = locStatus === 'granted';
 
-  const loadVenues = useCallback(async (q: string, lat?: number, lng?: number) => {
-    setLoading(true);
-    setError(null);
-    try {
-      setVenues(await apiSearchVenues({ q: q || undefined, lat, lng, radiusKm: 10 }));
-    } catch (e: unknown) {
-      // Détail en console pour le debug ; message clair et neutre à l'écran.
-      console.warn('apiSearchVenues a échoué:', e);
-      setError('Impossible de charger les lieux pour le moment. Réessaie plus tard.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Seule la DERNIÈRE recherche s'affiche (`derniere-requete.ts`, 30/11/2026) :
+  // la réponse d'une recherche plus ancienne, arrivée en retard, est ignorée.
+  const requetes = useRef(creerDerniereRequete()).current;
+  useEffect(() => () => requetes.abandonner(), [requetes]);
+
+  const loadVenues = useCallback(
+    async (q: string, lat?: number, lng?: number) => {
+      const r = requetes.lancer();
+      setLoading(true);
+      setError(null);
+      try {
+        const lus = await apiSearchVenues({ q: q || undefined, lat, lng, radiusKm: 10 }, r.signal);
+        if (r.estCourante()) setVenues(lus);
+      } catch (e: unknown) {
+        // Annulée par une recherche plus récente, ou écran quitté : rien à dire.
+        if (!r.estCourante()) return;
+        // Détail en console pour le debug ; message clair et neutre à l'écran.
+        console.warn('apiSearchVenues a échoué:', e);
+        setError('Impossible de charger les lieux pour le moment. Réessaie plus tard.');
+      } finally {
+        if (r.estCourante()) setLoading(false);
+      }
+    },
+    [requetes],
+  );
 
   // Position demandée au montage (silencieux).
   useEffect(() => {

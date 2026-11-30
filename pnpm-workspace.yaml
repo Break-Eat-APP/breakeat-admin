@@ -103,6 +103,19 @@ overrides:
   'effect@<3.22.1': '^3.22.1'
 
 auditConfig:
+  # RISQUES ACCEPTÉS — pourquoi, qui, jusqu'à quand (audit de suivi Codex
+  # du 29/11/2026, qui ne voyait pas ces raisons : elles vivaient seulement
+  # dans .github/workflows/audit-dependances.yml et BUG-2026-016).
+  #   - sharp 0.34, 3 avis (libvips, libheif, librsvg) : imposé par Next.js 15,
+  #     non utilisé sur Vercel (optimisation d'images hors sharp). Se lève avec
+  #     la montée de Next qui embarque sharp 0.35.
+  #   - decode-uri-component 0.2, via React Navigation (`query-string`) : la
+  #     version corrigée est un module ES que `query-string` ne charge pas.
+  #     Effet possible : figer l'app sur une adresse piégée ; aucun accès aux
+  #     données. Se lève avec la montée de React Navigation.
+  # Décision : Rémi (12/11/2026). Réexamen : à chaque audit, et au plus tard
+  # le 01/03/2027. La même liste est dans le workflow : retirer un identifiant
+  # ici, c'est le retirer là-bas aussi (et le noter dans BUGS_ET_INCIDENTS).
   ignoreGhsas:
     - GHSA-f88m-g3jw-g9cj
     - GHSA-rgj7-g3m4-5g8c

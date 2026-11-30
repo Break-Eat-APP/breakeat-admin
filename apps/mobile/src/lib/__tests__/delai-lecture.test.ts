@@ -43,6 +43,23 @@ describe('fetchAvecDelai', () => {
     await expect(fetchAvecDelai('/x', {}, 20, rapide)).resolves.toBe(reponse);
   });
 
+  // 30/11/2026 : une recherche annulable par son écran gardait son signal
+  // mais PERDAIT le délai. Les deux coupent maintenant la même requête.
+  it('une lecture qui porte son signal garde AUSSI le délai', async () => {
+    const controle = new AbortController();
+    await expect(
+      fetchAvecDelai('/x', { signal: controle.signal }, 20, fetchQuiPend([])),
+    ).rejects.toBeInstanceOf(DelaiDepasse);
+  });
+
+  it('l’annulation par l’appelant coupe la requête, sans se faire passer pour un délai', async () => {
+    const controle = new AbortController();
+    const p = fetchAvecDelai('/x', { signal: controle.signal }, 1000, fetchQuiPend([]));
+    controle.abort();
+    await expect(p).rejects.toThrow('aborted');
+    await expect(p).rejects.not.toBeInstanceOf(DelaiDepasse);
+  });
+
   it('une erreur réseau qui n’est pas un délai remonte telle quelle', async () => {
     const enPanne = (async () => {
       throw new Error('réseau coupé');
