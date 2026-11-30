@@ -159,7 +159,8 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   ticket, date sur chaque ticket ; onglets « En cours » (par défaut) et
 >   « Récupérées » (les annulées en bas). **RÈGLE D'INTERFACE CHANGÉE** :
 >   « Je suis arrivé » et « Y aller » ne sont plus dans la liste (le plan
->   reste dans le suivi). **App PAS ENCORE PUBLIÉE** (accord de Rémi).
+>   reste dans le suivi). **App : publiée le 30/11** (`170b140`) : défaut
+>   1.1.5 (`6f7c0897`), `1.1.4 · ios` (`be2a460e`), `1.1.3 · android` (`56dbf1a0`).
 > - **1.7.91 (30/11) — AUDIT DE SUIVI CODEX** : seule la dernière recherche
 >   des lieux s'affiche ; reprises affinées (corps libéré, pause annulable,
 >   `TypeError` seulement) ; raisons des failles ignorées dans

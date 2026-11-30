@@ -20,7 +20,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Deux onglets** : « Toutes » est supprimé ; l'écran **s'ouvre sur « En cours »** ; « Récupérées » se termine par les commandes annulées ou restituées, sous leur titre — rien ne disparaît (`+ lib/onglets-commandes.ts`, testé). Rien en cours : « Aucune commande en cours », « Trouver un lieu », « Voir mes commandes récupérées ».
 - **Libellés** : « Commande reçue » devient « Reçue » sur le ticket (il était coupé) ; une commande COMPLETED s'y lit « Récupérée ».
 - **Vérifié** : app 233/233 (5 nouveaux), `tsc`, lint ; rendu réel sur l'export web avec des commandes simulées dans la page (en cours, récupérées, notée, annulée, rien en cours).
-- **Non fait** : la mise à jour à distance, qui attend l'accord de Rémi.
+- **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `170b140`, après CI verte) : 1.1.5 `6f7c0897`, `1.1.4 · ios` `be2a460e`, `1.1.3 · android` `56dbf1a0`.
 
 ## [1.7.91] — 2026-11-30 — Audit de suivi Codex : la dernière recherche gagne, reprises affinées
 
