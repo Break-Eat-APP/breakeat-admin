@@ -155,9 +155,11 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.105 (01/12) — FAVORIS** : la photo d'un lieu garde sa forme dans la
 >   tuile (cadre à ses proportions), au lieu d'être coupée en rond.
+>   **App publiée le 01/12** (`5019d28`, 1.7.104 + 1.7.105) : défaut 1.1.5
+>   (`4a92ea97`), `1.1.4 · ios` (`4f9cf994`), `1.1.3 · android` (`4c30cd17`).
 > - **1.7.104 (30/11) — « À NE PAS MANQUER », PROPOSITION A** (choisie par
 >   Rémi) : blasons sans rond, lieu en orange foncé, blason cassé → initiales.
->   App seulement : **mise à jour à distance à publier avec l'accord de Rémi**.
+>   App : publiée le 01/12 avec 1.7.105.
 > - **1.7.103 (30/11) — LOGO SANS FOND** : au dépôt d'un logo, son fond uni
 >   est retiré et ses marges rognées (case cochée par défaut). Ne vaut qu'une
 >   fois le dépôt allumé (compartiment R2).

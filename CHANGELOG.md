@@ -10,6 +10,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi** : Rémi (01/12) : « les images club ou lieux dans les favoris s'affichent en rond et mangent la photo ». Le rond de 46 px ne gardait que le centre d'une photo de stade en largeur.
 - **App** (`venue-discovery.screen.tsx`, `ImageDeFavori`) : une photo prend un cadre à SES proportions (40 px de haut, de 3:4 à 16:10, coins arrondis) ; au-delà, elle est montrée entière dans ce cadre. Un logo reste posé tel quel. La tuile passe de 176 à 196 px de large, pour que le nom reste lisible.
 - **Tests** : app 238/238, `tsc`, lint ; aperçu web avec les vraies photos (Rapaces 61 × 40, Spartiates et Palais des Sports 64 × 40). **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (mise à jour à distance de `5019d28`, 1.7.104 + 1.7.105, après CI verte) : 1.1.5 `4a92ea97`, `1.1.4 · ios` `4f9cf994`, `1.1.3 · android` `4c30cd17`.
 
 ## [1.7.104] — 2026-11-30 — « À ne pas manquer » : blasons sans rond, lieu en orange (proposition A)
 
