@@ -13,7 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Trouvé en corrigeant** : `fetchAvecDelai` abandonnait le délai de 15 s dès qu'une lecture portait son propre signal. Les deux coupent maintenant la même requête.
 - **Failles ignorées** : raisons, décideur et date de réexamen (au plus tard le 01/03/2027) écrits à côté de la liste, dans `pnpm-workspace.yaml`.
 - **Tests** : app 228/228 (8 nouveaux), `tsc`, lint.
-- **Non fait** : la mise à jour à distance de l'app, qui attend l'accord de Rémi.
+- **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `2a92d72`, après CI verte) : 1.1.5 `4f063abd`, `1.1.4 · ios` `68d2cc09`, `1.1.3 · android` `9c292255`.
 
 ## [1.7.90] — 2026-11-29 — Audit Codex, suite : lectures reprises, app allégée de 10 Mo, recherche des lieux ×5
 

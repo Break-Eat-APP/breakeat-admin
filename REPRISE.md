@@ -156,7 +156,8 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 > - **1.7.91 (30/11) — AUDIT DE SUIVI CODEX** : seule la dernière recherche
 >   des lieux s'affiche ; reprises affinées (corps libéré, pause annulable,
 >   `TypeError` seulement) ; raisons des failles ignorées dans
->   `pnpm-workspace.yaml`. **App PAS ENCORE PUBLIÉE** (accord de Rémi).
+>   `pnpm-workspace.yaml`. **App : publiée le 30/11** (`2a92d72`) : défaut
+>   1.1.5 (`4f063abd`), `1.1.4 · ios` (`68d2cc09`), `1.1.3 · android` (`9c292255`).
 >   Retenu pour plus tard : filtre de proximité en SQL (banc à 500 lieux),
 >   temps d'ouverture mesuré sur téléphone. Détail :
 >   `brain/audits/REPONSE_AUDIT_SUIVI_CORRECTIONS_CLAUDE_PERFORMANCE_2026-11-29.md`.
