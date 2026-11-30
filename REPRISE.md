@@ -153,6 +153,13 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.98 (30/11) — UN LOGO DANS LA PHOTO DU LIEU** : la carte « près de
+>   toi » lit les proportions de la photo ; presque carrée = un logo, montré
+>   entier et centré sur fond blanc (Le Mans FC). Un logo serré aux
+>   proportions d'une photo (les Rapaces) ne se reconnaît pas : le mettre
+>   dans « URL du logo » (Branding) et laisser la photo vide — conseil écrit
+>   dans le dashboard. **Vercel au push ; app : mise à jour à distance avec
+>   l'accord de Rémi.**
 > - **1.7.97 (30/11) — AUDIT CHIRURGICAL CODEX** : faux « prête » rouvert
 >   (le client est prévenu au vrai passage — **règle nouvelle** : « prête »
 >   peut donc arriver deux fois si l'opérateur Flaix s'est trompé) ;

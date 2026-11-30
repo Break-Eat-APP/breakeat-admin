@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.98] — 2026-11-30 — Un logo mis dans la photo du lieu : entier, centré, sans déborder
+
+- **Pourquoi** : Rémi (30/11) : « lorsque je mets un logo dans la photo du lieu, elle grossit, elle n'est pas centrée, tout déborde ». Constaté sur Le Mans FC : sa « photo » est un écusson carré (474 × 474), cadré en `cover` dans la carte « près de toi » (256 × 168) — agrandi à la largeur et coupé en haut et en bas.
+- **App** (`lib/visuel-lieu.ts` → `cadrageDeLaPhoto`, `lib/hooks/use-ratio-image.ts`, `venue-discovery.screen.tsx`) : la carte lit les PROPORTIONS réelles de la photo. Presque carrée (entre 4:5 et 5:4) = un logo : montré entier, centré, avec de l'air, sur fond blanc (plus de carré blanc sur le rose). Beaucoup plus large ou plus haute que la carte : entière aussi. Une vraie photo de stade remplit toujours la carte. Rien n'est dessiné avant de connaître les proportions (pas de logo géant qui rétrécit). Même règle pour la tuile d'un favori (un logo n'est plus coupé par le rond). `ImageDuLieu` (saison) passe par le même hook.
+- **Limite** : un logo SERRÉ aux proportions d'une photo (les Rapaces : 474 × 311, comme la carte) ne se distingue pas d'une photo. Rien n'y est rogné, mais il touche les bords et le rond du favori le coupe. **Le bon geste** : le logo dans « URL du logo » (Branding), la photo vide — l'app montre alors le logo entier, centré, avec de l'air. Le dashboard le dit désormais sous « Photo du lieu ».
+- **Tests** : app 238/238 (5 nouveaux sur `cadrageDeLaPhoto`), `tsc`, lint ; dashboard 36/36, `tsc`, lint. Rendu vérifié à l'aperçu web avec les vraies images des lieux (Le Mans FC, Rapaces, Spartiates, Palais des Sports). **Non vu sur un téléphone.**
+
 ## [1.7.97] — 2026-11-30 — Audit chirurgical Codex : faux « prête », rappel de note retenté, compétition bornée, ticket accessible
 
 - **Pourquoi** : audit Codex du 30/11 sur 1.7.90 → 1.7.96 (`brain/audits/AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`) ; Rémi : « vois ce qui va et ce qui ne va pas, et corrige ». Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.

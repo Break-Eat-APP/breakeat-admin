@@ -63,6 +63,33 @@ export function visuelDeLieu(lieu: LieuVisuel, prefere: 'photo' | 'logo' = 'phot
 }
 
 /**
+ * UN LOGO POSÉ DANS LA PHOTO DU LIEU (Rémi, 30/11/2026 : « elle grossit, elle
+ * n'est pas centrée, tout déborde »).
+ *
+ * La photo se cadrait toujours en `cover` : un écusson carré, mis dans le
+ * champ « photo », était agrandi à la largeur de la carte et rogné en haut et
+ * en bas. On ne sait pas ce que le club a déposé — mais ses PROPORTIONS le
+ * disent :
+ *  - presque carrée (entre 4:5 et 5:4) : c'est un logo, pas une photo de
+ *    stade — elle se montre entière (`contain`), comme un logo ;
+ *  - dans un grand cadre (`ratioCadre` donné), une image beaucoup plus large
+ *    ou plus haute que lui serait trop rognée : entière aussi ;
+ *  - sinon, une vraie photo : elle remplit le cadre (`cover`).
+ *
+ * Sans `ratioCadre` (une petite tuile ronde), seule la première règle joue :
+ * une photo y remplit toujours son rond.
+ */
+export function cadrageDeLaPhoto(ratioImage: number, ratioCadre?: number): 'cover' | 'contain' {
+  if (!(ratioImage > 0)) return 'cover';
+  if (ratioImage >= 0.8 && ratioImage <= 1.25) return 'contain';
+  if (ratioCadre && ratioCadre > 0) {
+    const ecart = ratioImage / ratioCadre;
+    if (ecart < 0.7 || ecart > 1.45) return 'contain';
+  }
+  return 'cover';
+}
+
+/**
  * L'initiale, ou `?`.
  *
  * Un nom vide donnerait une pastille vide, qu'on prendrait pour un

@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.97)
+## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.98)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9454,5 +9454,13 @@ Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENT
     libre doit s'arrêter au premier séparateur (`events/competition.ts`).
 13. **Un bouton qui contient des boutons est un seul élément pour VoiceOver.**
     Offrir les gestes intérieurs comme `accessibilityActions` du conteneur.
+
+### Un logo mis dans la photo du lieu (1.7.98)
+
+14. **Ce qu'un club dépose dans un champ n'est pas toujours ce que le champ
+    attend.** La « photo du lieu » recevait des logos, cadrés en `cover` et
+    rognés. Les PROPORTIONS de l'image disent ce qu'elle est le plus souvent
+    (`cadrageDeLaPhoto`) ; le cas qu'elles ne disent pas (un logo serré au
+    format photo) se règle par un conseil à l'endroit où l'on saisit.
 
 ---

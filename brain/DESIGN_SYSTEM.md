@@ -141,6 +141,17 @@ BreakEat and Flaix orders).
   a phone with VoiceOver and TalkBack.
 - **Open topic**: the word « Reçue » may read as « I got my order » (REPRISE).
 
+## A venue's picture (30/11/2026)
+
+- The venue PHOTO fills the « près de toi » card (`cover`) — unless its real
+  proportions say it is a logo (between 4:5 and 5:4) or are far from the card
+  (`cadrageDeLaPhoto`, `lib/visuel-lieu.ts`): then it is shown whole,
+  centred, 72 % of the frame, on WHITE (most logos have a white background).
+- A favourite tile: a photo fills its round; a logo (or a logo-shaped photo)
+  sits free, never cut by the round.
+- A tight logo with a photo's proportions cannot be told from a photo: the
+  club puts it in « URL du logo » and leaves the photo empty.
+
 ## Crests and the season calendar (30/11/2026)
 
 - A crest is shown **whole** in its circle (`contain`, 14 % padding, white

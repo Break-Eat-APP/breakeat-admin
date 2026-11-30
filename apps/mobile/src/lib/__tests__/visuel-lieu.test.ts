@@ -6,7 +6,7 @@
  * cadrage de chaque visuel, et surtout les replis : ce sont eux qui lâchent
  * en silence le jour où un club n'a pas encore mis sa photo.
  */
-import { visuelDeLieu, type LieuVisuel } from '../visuel-lieu';
+import { cadrageDeLaPhoto, visuelDeLieu, type LieuVisuel } from '../visuel-lieu';
 
 const lieu = (over: Partial<LieuVisuel> = {}): LieuVisuel => ({
   name: 'Stade Vélodrome',
@@ -79,5 +79,37 @@ describe('le visuel d’un lieu', () => {
     // L'API peut ne pas renvoyer la clé du tout (favori enregistré avant que
     // le champ existe) : ce cas ne doit pas lever.
     expect(visuelDeLieu({ name: 'Zénith' })).toEqual({ type: 'lettre', lettre: 'Z' });
+  });
+});
+
+describe('un logo posé dans la photo du lieu (Rémi, 30/11/2026)', () => {
+  // La carte « près de toi » : 256 × 168.
+  const CARTE = 256 / 168;
+
+  it('presque carrée : c’est un logo, montré entier', () => {
+    expect(cadrageDeLaPhoto(1, CARTE)).toBe('contain');
+    expect(cadrageDeLaPhoto(0.85, CARTE)).toBe('contain');
+    expect(cadrageDeLaPhoto(1.2)).toBe('contain');
+  });
+
+  it('une vraie photo de stade remplit la carte', () => {
+    expect(cadrageDeLaPhoto(4 / 3, CARTE)).toBe('cover');
+    expect(cadrageDeLaPhoto(3 / 2, CARTE)).toBe('cover');
+    expect(cadrageDeLaPhoto(16 / 9, CARTE)).toBe('cover');
+  });
+
+  it('beaucoup plus large ou plus haute que la carte : entière, sinon trop rognée', () => {
+    expect(cadrageDeLaPhoto(3, CARTE)).toBe('contain');
+    expect(cadrageDeLaPhoto(0.6, CARTE)).toBe('contain');
+  });
+
+  it('dans une tuile ronde (sans cadre donné), une photo remplit toujours son rond', () => {
+    expect(cadrageDeLaPhoto(3)).toBe('cover');
+    expect(cadrageDeLaPhoto(0.6)).toBe('cover');
+  });
+
+  it('des proportions inconnues gardent le cadrage d’une photo', () => {
+    expect(cadrageDeLaPhoto(0, CARTE)).toBe('cover');
+    expect(cadrageDeLaPhoto(Number.NaN, CARTE)).toBe('cover');
   });
 });

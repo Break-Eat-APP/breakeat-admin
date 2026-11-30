@@ -451,7 +451,7 @@ export default function OrganizationDetailPage() {
                 style={venueFieldInput}
               />
               <span style={{ color: BRAND.grey, fontSize: 12 }}>
-                Photo du stade ou de la salle, telle que les clients la verront en haut de ta carte dans l’app. C’est elle qui fait reconnaître le lieu d’un coup d’œil. Sans photo, l’app affiche le logo du club.
+                Photo du stade ou de la salle, telle que les clients la verront en haut de ta carte dans l’app. C’est elle qui fait reconnaître le lieu d’un coup d’œil. Sans photo, l’app affiche le logo du club. <strong>Un logo ?</strong> Mets-le plutôt dans « URL du logo » (section Branding) et laisse ce champ vide : l’app le montre entier, centré, avec de l’air autour.
               </span>
             </div>
             <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 4 }}>

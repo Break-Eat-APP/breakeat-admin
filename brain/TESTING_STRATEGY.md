@@ -33,6 +33,10 @@ Required for:
 - organization isolation and invitations (`organizations.service.spec.ts`);
 - Flaix decision mapping.
 
+- venue picture framing (`lib/__tests__/visuel-lieu.test.ts`, 30/11): a
+  logo-shaped photo is shown whole, a stadium photo fills the card, a photo
+  always fills a favourite's round.
+
 ## Integration Tests
 
 Required for:

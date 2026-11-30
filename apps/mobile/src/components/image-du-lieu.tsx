@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { visuelDeLieu } from '@lib/visuel-lieu';
+import { useRatioImage } from '@lib/hooks/use-ratio-image';
 
 /**
  * L'IMAGE D'UN LIEU, À LA FORME DE L'IMAGE — un seul composant pour toute l'app.
@@ -38,21 +39,8 @@ export function ImageDuLieu({
   const visuel = visuelDeLieu({ name: nom, imageUrl: logoUrl, photoUrl }, 'logo');
   const uri = visuel.type === 'image' ? visuel.uri : null;
   // Carré tant que les proportions ne sont pas connues : c'est le cas courant.
-  const [ratio, setRatio] = useState(1);
-  useEffect(() => {
-    if (!uri) return;
-    let actif = true;
-    Image.getSize(
-      uri,
-      (l, h) => {
-        if (actif && l > 0 && h > 0) setRatio(Math.min(Math.max(l / h, 0.6), 1.8));
-      },
-      () => undefined,
-    );
-    return () => {
-      actif = false;
-    };
-  }, [uri]);
+  const mesure = useRatioImage(uri);
+  const ratio = mesure ? Math.min(Math.max(mesure, 0.6), 1.8) : 1;
 
   if (visuel.type !== 'image') return null;
   return (

@@ -31,7 +31,8 @@ import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandLaCommandeOuvre } from '@lib/ouverture-lieu';
-import { visuelDeLieu } from '@lib/visuel-lieu';
+import { cadrageDeLaPhoto, visuelDeLieu } from '@lib/visuel-lieu';
+import { useRatioImage } from '@lib/hooks/use-ratio-image';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { BuvettePlanViewer } from '@components/buvette-plan-viewer';
 import { THEME, shadowCard, HEAD } from '@lib/theme';
@@ -383,14 +384,7 @@ export function VenueDiscoveryScreen() {
                   {/* La photo porte la carte : elle occupe les deux tiers. */}
                   <View style={styles.cardPhoto}>
                     {visuel.type === 'image' ? (
-                      <Image
-                        source={{ uri: visuel.uri }}
-                        // Une photo remplit le cadre ; un logo reste entier et
-                        // respire sur le fond. Le style suit le cadrage, sinon
-                        // l'écusson touche les bords.
-                        style={visuel.cadrage === 'cover' ? styles.fillImg : styles.logoCarte}
-                        resizeMode={visuel.cadrage}
-                      />
+                      <ImageDeCarte uri={visuel.uri} cadrage={visuel.cadrage} />
                     ) : (
                       <Text style={styles.logoFallback}>{visuel.lettre}</Text>
                     )}
@@ -510,24 +504,13 @@ export function VenueDiscoveryScreen() {
                   besoin d'une forme — un rond qu'elle remplit entièrement,
                   comme le logo du bandeau de l'écran du lieu.
                 */}
-                <View
-                  style={[
-                    styles.favLogo,
-                    visuel.type === 'image' && visuel.cadrage === 'contain'
-                      ? styles.favLogoLibre
-                      : styles.favLogoRond,
-                  ]}
-                >
-                  {visuel.type === 'image' ? (
-                    <Image
-                      source={{ uri: visuel.uri }}
-                      style={styles.fillImg}
-                      resizeMode={visuel.cadrage}
-                    />
-                  ) : (
+                {visuel.type === 'image' ? (
+                  <ImageDeFavori uri={visuel.uri} cadrage={visuel.cadrage} />
+                ) : (
+                  <View style={[styles.favLogo, styles.favLogoRond]}>
                     <Text style={styles.favLogoFallback}>{visuel.lettre}</Text>
-                  )}
-                </View>
+                  </View>
+                )}
                 <Text style={styles.favName} numberOfLines={2}>{v.name}</Text>
                 {/* Le cœur garde son propre geste : retirer un favori ne doit
                     pas ouvrir le lieu au passage. */}
@@ -640,6 +623,48 @@ function SectionHeader({
         <Text style={styles.sectionTitle}>{title}</Text>
       </View>
       {action ? <Text style={styles.sectionAction}>{action} ›</Text> : null}
+    </View>
+  );
+}
+
+/** La carte « près de toi » : 256 × 168 (largeur 272, marge 8 de chaque côté). */
+const RATIO_PHOTO_CARTE = 256 / 168;
+
+/**
+ * L'IMAGE DE LA CARTE D'UN LIEU (Rémi, 30/11/2026 : un logo mis dans la photo
+ * du lieu « grossit, n'est pas centré, tout déborde »). Une photo dont les
+ * proportions sont celles d'un logo, ou trop éloignées de la carte, se montre
+ * entière et centrée, avec de l'air (`cadrageDeLaPhoto`). Rien n'est dessiné
+ * avant de connaître ses proportions : pas de logo géant qui rétrécit.
+ */
+function ImageDeCarte({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'contain' }) {
+  const ratio = useRatioImage(cadrage === 'cover' ? uri : null);
+  if (cadrage === 'cover' && ratio === undefined) return null;
+  const final = cadrage === 'cover' && ratio ? cadrageDeLaPhoto(ratio, RATIO_PHOTO_CARTE) : cadrage;
+  if (final === 'cover') {
+    return <Image source={{ uri }} style={styles.fillImg} resizeMode="cover" />;
+  }
+  // Un logo reste entier et respire, sur un fond BLANC : la plupart des
+  // logos ont un fond blanc, qui faisait un carré sur le rose de la carte.
+  return (
+    <View style={styles.fondLogoCarte}>
+      <Image source={{ uri }} style={styles.logoCarte} resizeMode="contain" />
+    </View>
+  );
+}
+
+/**
+ * L'IMAGE D'UNE TUILE DE FAVORI. Une photo remplit un rond ; un logo — ou une
+ * « photo » qui a les proportions d'un logo — se pose tel quel, sans rond qui
+ * lui couperait les coins.
+ */
+function ImageDeFavori({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'contain' }) {
+  const ratio = useRatioImage(cadrage === 'cover' ? uri : null);
+  const pret = !(cadrage === 'cover' && ratio === undefined);
+  const final = cadrage === 'cover' && ratio ? cadrageDeLaPhoto(ratio) : cadrage;
+  return (
+    <View style={[styles.favLogo, final === 'contain' ? styles.favLogoLibre : styles.favLogoRond]}>
+      {pret ? <Image source={{ uri }} style={styles.fillImg} resizeMode={final} /> : null}
     </View>
   );
 }
@@ -786,6 +811,16 @@ const styles = StyleSheet.create({
   fillImg: { width: '100%', height: '100%' },
   // Un logo dans le grand cadre de la carte : entier, et de l'air autour.
   logoCarte: { width: '72%', height: '72%' },
+  fondLogoCarte: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   logoImg: { width: '92%', height: '92%' },
   logoFallback: { fontSize: 30, fontFamily: HEAD.bold, color: THEME.orange },
   nearbyName: { color: THEME.ink, fontSize: 13.5, fontFamily: HEAD.bold, lineHeight: 17, height: 34 },
