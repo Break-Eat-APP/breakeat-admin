@@ -153,6 +153,8 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.105 (01/12) — FAVORIS** : la photo d'un lieu garde sa forme dans la
+>   tuile (cadre à ses proportions), au lieu d'être coupée en rond.
 > - **1.7.104 (30/11) — « À NE PAS MANQUER », PROPOSITION A** (choisie par
 >   Rémi) : blasons sans rond, lieu en orange foncé, blason cassé → initiales.
 >   App seulement : **mise à jour à distance à publier avec l'accord de Rémi**.

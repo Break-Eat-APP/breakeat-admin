@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 30/11/2026** (version 1.7.104). Ce fichier se met à jour avec
+> **Mis à jour le 01/12/2026** (version 1.7.105). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux

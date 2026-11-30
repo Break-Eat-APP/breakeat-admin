@@ -657,17 +657,37 @@ function ImageDeCarte({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'conta
 }
 
 /**
- * L'IMAGE D'UNE TUILE DE FAVORI. Une photo remplit un rond ; un logo — ou une
- * « photo » qui a les proportions d'un logo — se pose tel quel, sans rond qui
- * lui couperait les coins.
+ * L'IMAGE D'UNE TUILE DE FAVORI. Un logo — ou une « photo » qui a les
+ * proportions d'un logo — se pose tel quel, sans cadre.
+ *
+ * UNE PHOTO GARDE SA FORME (Rémi, 01/12/2026 : « elle s'affiche en rond et
+ * mange la photo »). Le rond de 46 px coupait les deux côtés d'une photo de
+ * stade en largeur : il n'en restait que le centre. Elle prend maintenant un
+ * cadre à SES proportions (de 3:4 à 16:10), coins arrondis ; au-delà, elle
+ * est montrée entière dans ce cadre.
  */
+const HAUTEUR_PHOTO_FAVORI = 40;
 function ImageDeFavori({ uri, cadrage }: { uri: string; cadrage: 'cover' | 'contain' }) {
   const ratio = useRatioImage(cadrage === 'cover' ? uri : null);
-  const pret = !(cadrage === 'cover' && ratio === undefined);
-  const final = cadrage === 'cover' && ratio ? cadrageDeLaPhoto(ratio) : cadrage;
+  if (cadrage === 'cover' && ratio === undefined) return <View style={styles.favLogo} />;
+  const logo = cadrage === 'contain' || (ratio ? cadrageDeLaPhoto(ratio) === 'contain' : false);
+  if (logo) {
+    return (
+      <View style={styles.favLogo}>
+        <Image source={{ uri }} style={styles.fillImg} resizeMode="contain" />
+      </View>
+    );
+  }
+  const reel = ratio ?? 1.5;
+  const borne = Math.min(Math.max(reel, 0.75), 1.6);
   return (
-    <View style={[styles.favLogo, final === 'contain' ? styles.favLogoLibre : styles.favLogoRond]}>
-      {pret ? <Image source={{ uri }} style={styles.fillImg} resizeMode={final} /> : null}
+    <View
+      style={[
+        styles.favPhoto,
+        { width: Math.round(HAUTEUR_PHOTO_FAVORI * borne), height: HAUTEUR_PHOTO_FAVORI },
+      ]}
+    >
+      <Image source={{ uri }} style={styles.fillImg} resizeMode={reel === borne ? 'cover' : 'contain'} />
     </View>
   );
 }
@@ -836,7 +856,7 @@ const styles = StyleSheet.create({
   badgeText: { color: THEME.orange, fontSize: 11, fontFamily: HEAD.semibold },
 
   favCard: {
-    width: 176, flexDirection: 'row', alignItems: 'center', gap: 10,
+    width: 196, flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: THEME.surface, borderRadius: 14, padding: 10,
   },
   // Pendant la lecture du lieu, la tuile s'efface un peu : sans ce signe, une
@@ -844,8 +864,8 @@ const styles = StyleSheet.create({
   // on touchait deux fois.
   favCardOuvre: { opacity: 0.55 },
   favLogo: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
-  // Le logo, tel quel : ni fond, ni bordure, ni marge.
-  favLogoLibre: {},
+  // Une photo à sa forme, coins arrondis (01/12/2026).
+  favPhoto: { borderRadius: 8, overflow: 'hidden', backgroundColor: '#fff' },
   // La photo (ou l'initiale) : un rond qu'elle remplit.
   favLogoRond: { borderRadius: 23, overflow: 'hidden', backgroundColor: THEME.orangeTint },
   favLogoFallback: { fontSize: 18, fontFamily: HEAD.bold, color: THEME.orange },
