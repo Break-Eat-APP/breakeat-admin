@@ -39,6 +39,8 @@ interface CreateForm {
   /** Tout en une fois (28/11/2026) : facultatifs, modifiables ensuite sur la fiche. */
   flaixOrderUrl: string;
   opponentName: string;
+  /** « Coupe de France »… (30/11/2026) : sinon lue dans le nom du match. */
+  competition: string;
   opponentLogoUrl: string;
   posterUrl: string;
   /** « Click & Collect indisponible » dès la création (28/11/2026). */
@@ -52,6 +54,7 @@ const EMPTY_FORM: CreateForm = {
   endAt: '',
   flaixOrderUrl: '',
   opponentName: '',
+  competition: '',
   opponentLogoUrl: '',
   posterUrl: '',
   clickCollectIndisponible: false,
@@ -187,6 +190,7 @@ ${msg}`);
         endAt: new Date(form.endAt).toISOString(),
         flaixOrderUrl: estFlaix ? facultatif(form.flaixOrderUrl) : undefined,
         opponentName: facultatif(form.opponentName),
+        competition: facultatif(form.competition),
         opponentLogoUrl: facultatif(form.opponentLogoUrl),
         posterUrl: facultatif(form.posterUrl),
         ...(form.clickCollectIndisponible ? { clickCollectIndisponible: true } : {}),
@@ -321,6 +325,7 @@ ${msg}`);
                 minute: '2-digit',
               })}
               {ev.opponentName ? ` · contre ${ev.opponentName}` : ''}
+              {ev.competition ? ` · ${ev.competition}` : ''}
             </div>
           </div>
 
@@ -563,6 +568,19 @@ ${msg}`);
                 placeholder="Briançon"
                 style={inputStyle}
               />
+            </div>
+            <div>
+              <label style={labelStyle}>Compétition</label>
+              <input
+                value={form.competition}
+                onChange={(e) => setForm((f) => ({ ...f, competition: e.target.value }))}
+                placeholder="Coupe de France, Ligue Europa…"
+                maxLength={40}
+                style={inputStyle}
+              />
+              <div style={{ fontSize: 12, color: BRAND.grey, marginTop: 4 }}>
+                Affichée sous l&apos;adversaire dans l&apos;app. Vide : lue dans le nom (« … - Coupe de France »).
+              </div>
             </div>
             <div>
               <label style={labelStyle}>Blason de l&apos;adversaire (URL de l&apos;image)</label>

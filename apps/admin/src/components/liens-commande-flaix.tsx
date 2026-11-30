@@ -105,6 +105,8 @@ export function LiensCommandeFlaix({
   // seul, et l'enregistrement n'envoie que ce qui a bougé — réécrire un lien
   // ancien devenu invalide ferait refuser tout le lot.
   const [noms, setNoms] = useState<Record<string, string>>({});
+  /** La compétition par match (30/11/2026) : « Coupe de France »… */
+  const [competitions, setCompetitions] = useState<Record<string, string>>({});
   const [logos, setLogos] = useState<Record<string, string>>({});
   /**
    * L'AFFICHE — le flyer d'un concert, en portrait.
@@ -128,12 +130,14 @@ export function LiensCommandeFlaix({
 
   const valeur = (e: AdminEvent) => saisies[e.id] ?? e.flaixOrderUrl ?? '';
   const valeurNom = (e: AdminEvent) => noms[e.id] ?? e.opponentName ?? '';
+  const valeurCompetition = (e: AdminEvent) => competitions[e.id] ?? e.competition ?? '';
   const valeurLogo = (e: AdminEvent) => logos[e.id] ?? e.opponentLogoUrl ?? '';
   const valeurAffiche = (e: AdminEvent) => affiches[e.id] ?? e.posterUrl ?? '';
 
   const aChange = (e: AdminEvent) =>
     valeur(e).trim() !== (e.flaixOrderUrl ?? '') ||
     valeurNom(e).trim() !== (e.opponentName ?? '') ||
+    valeurCompetition(e).trim() !== (e.competition ?? '') ||
     valeurLogo(e).trim() !== (e.opponentLogoUrl ?? '') ||
     valeurAffiche(e).trim() !== (e.posterUrl ?? '');
   const modifie = aVenir.some(aChange);
@@ -188,6 +192,9 @@ export function LiensCommandeFlaix({
         ...(valeurNom(e).trim() !== (e.opponentName ?? '')
           ? { opponentName: valeurNom(e).trim() || null }
           : {}),
+        ...(valeurCompetition(e).trim() !== (e.competition ?? '')
+          ? { competition: valeurCompetition(e).trim() || null }
+          : {}),
         ...(valeurLogo(e).trim() !== (e.opponentLogoUrl ?? '')
           ? { opponentLogoUrl: valeurLogo(e).trim() || null }
           : {}),
@@ -201,6 +208,7 @@ export function LiensCommandeFlaix({
       onSaved(maj);
       setSaisies({});
       setNoms({});
+      setCompetitions({});
       setLogos({});
       setAffiches({});
       setEnregistre(true);
@@ -471,6 +479,27 @@ export function LiensCommandeFlaix({
                     }}
                     placeholder="Adversaire (ex. Racing 92)"
                     aria-label={`Adversaire du match ${e.name}`}
+                    style={{
+                      flex: '1 1 150px',
+                      minWidth: 140,
+                      padding: '8px 11px',
+                      borderRadius: 9,
+                      border: `1px solid ${BRAND.border}`,
+                      fontSize: 13,
+                      fontFamily: 'inherit',
+                    }}
+                  />
+                  {/* LA COMPÉTITION (30/11/2026) : sous l'adversaire dans l'app. */}
+                  <input
+                    value={valeurCompetition(e)}
+                    onChange={(ev) => {
+                      setCompetitions((s) => ({ ...s, [e.id]: ev.target.value }));
+                      setErreur('');
+                      setEnregistre(false);
+                    }}
+                    placeholder="Compétition (ex. Coupe de France)"
+                    aria-label={`Compétition du match ${e.name}`}
+                    maxLength={40}
                     style={{
                       flex: '1 1 150px',
                       minWidth: 140,

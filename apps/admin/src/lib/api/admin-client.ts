@@ -398,6 +398,8 @@ export interface AdminEvent {
    */
   opponentName?: string | null;
   opponentLogoUrl?: string | null;
+  /** « Coupe de France », « Ligue Europa »… sous l'adversaire dans l'app (30/11/2026). */
+  competition?: string | null;
   /**
    * L'AFFICHE DE L'EVENEMENT — le flyer d'un concert, en PORTRAIT.
    *
@@ -574,6 +576,7 @@ export interface LigneMatchFlaix {
   id: string;
   flaixOrderUrl?: string | null;
   opponentName?: string | null;
+  competition?: string | null;
   opponentLogoUrl?: string | null;
   posterUrl?: string | null;
 }
@@ -634,6 +637,7 @@ export async function apiDefinirLiensCommandeFlaix(
     eventId: string;
     url?: string | null;
     opponentName?: string | null;
+    competition?: string | null;
     opponentLogoUrl?: string | null;
     posterUrl?: string | null;
   }[],
@@ -741,6 +745,7 @@ export async function apiCreateEvent(
     /** Facultatifs, dès la création (28/11/2026) : mêmes contrôles que la fiche. */
     flaixOrderUrl?: string;
     opponentName?: string;
+    competition?: string;
     opponentLogoUrl?: string;
     posterUrl?: string;
     clickCollectIndisponible?: boolean;

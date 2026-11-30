@@ -54,6 +54,12 @@ export class CreateEventDto {
   @MaxLength(200)
   opponentName?: string;
 
+  /** « Coupe de France », « Ligue Europa »… — lue dans le nom si absente (30/11/2026). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  competition?: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(1000)

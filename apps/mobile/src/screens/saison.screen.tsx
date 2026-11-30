@@ -336,6 +336,12 @@ export function SaisonScreen({ route, navigation }: Props) {
           <Text style={styles.carteNom} numberOfLines={2}>
             {selection.opponentName ?? selection.name}
           </Text>
+          {/* LA COMPÉTITION, SOUS L'ADVERSAIRE (Rémi, 30/11/2026). */}
+          {selection.competition ? (
+            <Text style={styles.carteCompetition} numberOfLines={1}>
+              {selection.competition}
+            </Text>
+          ) : null}
           <Text style={styles.carteDate} numberOfLines={1}>
             {libelleDateLongue(selection.startAt)}
           </Text>
@@ -512,6 +518,7 @@ export function SaisonScreen({ route, navigation }: Props) {
                       match={match}
                       selectionne={match.id === selectionId}
                       onPress={() => setChoisi(match.id)}
+                      ligneCompetition={m.matchs.some((x) => !!x.competition)}
                     />
                   ))}
                 </View>
@@ -604,10 +611,16 @@ function TuileMatch({
   match,
   selectionne,
   onPress,
+  ligneCompetition = false,
 }: {
   match: EvenementDeSaison;
   selectionne: boolean;
   onPress: () => void;
+  /**
+   * Une tuile du mois a une compétition : toutes lui gardent sa ligne, pour
+   * que deux tuiles côte à côte restent alignées.
+   */
+  ligneCompetition?: boolean;
 }) {
   const attente = libelleAttente(match.startAt, new Date());
   const jour = attente === "aujourd'hui" || attente === 'demain' ? attente : libelleJour(match.startAt);
@@ -664,6 +677,12 @@ function TuileMatch({
       <Text style={styles.tuileNom} numberOfLines={1}>
         {match.opponentName ?? match.name}
       </Text>
+      {/* LA COMPÉTITION, SOUS L'ADVERSAIRE (Rémi, 30/11/2026). */}
+      {ligneCompetition ? (
+        <Text style={styles.tuileCompetition} numberOfLines={1}>
+          {match.competition ?? ' '}
+        </Text>
+      ) : null}
       <Text style={[styles.tuileJour, match.ouvert && styles.tuileJourOuvert]} numberOfLines={1}>
         {sousTitre}
       </Text>
@@ -794,6 +813,8 @@ const styles = StyleSheet.create({
   carteTextes: { flex: 1 },
   carteNom: { color: THEME.ink, fontSize: 16, fontFamily: HEAD.bold },
   carteDate: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: FONT.medium, marginTop: 3 },
+  carteCompetition: { color: THEME.orangeDark, fontSize: 12.5, fontFamily: FONT.semibold, marginTop: 2 },
+  tuileCompetition: { color: THEME.orangeDark, fontSize: 11.5, fontFamily: FONT.semibold, textAlign: 'center', marginTop: 1 },
 
   bouton: {
     flexDirection: 'row',

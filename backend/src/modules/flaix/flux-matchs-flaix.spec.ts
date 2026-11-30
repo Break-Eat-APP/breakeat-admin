@@ -323,4 +323,22 @@ describe('les blasons automatiques à l’import (29/11/2026)', () => {
     const [r] = deciderImport([f], [main], maintenant, options);
     expect(r.type === 'modifier' ? r.data : {}).not.toHaveProperty('opponentLogoUrl');
   });
+
+  // LA COMPÉTITION (30/11/2026) : lue dans le nom Flaix, complétée, jamais écrasée.
+  it('« Gap vs Rouen - Coupe de France » : compétition, adversaire et blason, tous trois', () => {
+    const f = { ...match(), nom: 'Gap vs Rouen - Coupe de France' };
+    const [d] = deciderImport([f], [], maintenant, options);
+    expect(d).toMatchObject({
+      type: 'creer',
+      data: { competition: 'Coupe de France', opponentName: 'Rouen', opponentLogoUrl: 'https://cdn.example.com/rouen.png' },
+    });
+
+    const sans = existant({ flaixEventId: f.cle, name: f.nom, opponentName: 'Rouen', opponentLogoUrl: 'https://x/r.png' });
+    const [c] = deciderImport([f], [sans], maintenant, options);
+    expect(c.type === 'modifier' ? c.data : {}).toMatchObject({ competition: 'Coupe de France' });
+
+    const saisie = existant({ ...sans, competition: 'Coupe de France 8e de finale' });
+    const [r] = deciderImport([f], [saisie], maintenant, options);
+    expect(r.type === 'modifier' ? r.data : {}).not.toHaveProperty('competition');
+  });
 });

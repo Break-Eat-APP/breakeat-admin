@@ -624,6 +624,8 @@ export interface EvenementDeSaison {
   opponentName: string | null;
   /** Son blason. Nul : l'écran rend un disque aux initiales, jamais un trou. */
   opponentLogoUrl: string | null;
+  /** « Coupe de France », « Ligue Europa »… sous l'adversaire (30/11/2026). Absente d'un serveur plus ancien. */
+  competition?: string | null;
   /**
    * L'AFFICHE de l'événement — le flyer d'un concert, en portrait.
    *
@@ -771,6 +773,7 @@ export interface EvenementANePasManquer {
   startAt: string;
   opponentName: string | null;
   opponentLogoUrl: string | null;
+  competition?: string | null;
   /** L'affiche d'un concert : la vignette passe alors en portrait. */
   posterUrl: string | null;
   venueId: string;

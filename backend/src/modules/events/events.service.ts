@@ -25,6 +25,7 @@ import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { equipesDuNom, trouverBlason } from './blasons';
 import { lireBibliotheque } from '../blasons/bibliotheque';
 import { nettoyerNomAdversaire, verifierLogoAdversaire } from './adversaire';
+import { extraireCompetition, nettoyerCompetition } from './competition';
 import { verifierAffiche } from './image-distante';
 
 /**
@@ -39,6 +40,7 @@ export interface LigneMatchFlaix {
   id: string;
   flaixOrderUrl?: string | null;
   opponentName?: string | null;
+  competition?: string | null;
   opponentLogoUrl?: string | null;
   posterUrl?: string | null;
 }
@@ -127,6 +129,8 @@ export class EventsService {
     const affichage = this.champsAffichage(dto.name, {
       url: dto.flaixOrderUrl?.trim() || undefined,
       opponentName: adversaire,
+      // Saisie, sinon lue dans le nom (« … - Coupe de France », 30/11/2026).
+      competition: dto.competition?.trim() || extraireCompetition(dto.name).competition || undefined,
       opponentLogoUrl: dto.opponentLogoUrl?.trim() || blasonAuto || undefined,
       posterUrl: dto.posterUrl?.trim() || undefined,
     });
@@ -420,6 +424,7 @@ export class EventsService {
       eventId: string;
       url?: string | null;
       opponentName?: string | null;
+      competition?: string | null;
       opponentLogoUrl?: string | null;
       posterUrl?: string | null;
     }[],
@@ -499,7 +504,13 @@ export class EventsService {
    */
   private champsAffichage(
     nom: string,
-    l: { url?: string | null; opponentName?: string | null; opponentLogoUrl?: string | null; posterUrl?: string | null },
+    l: {
+      url?: string | null;
+      opponentName?: string | null;
+      competition?: string | null;
+      opponentLogoUrl?: string | null;
+      posterUrl?: string | null;
+    },
   ): { data: ChampsAffichage; champs: Omit<LigneMatchFlaix, 'id'> } {
     const data: ChampsAffichage = {};
     const retour: Omit<LigneMatchFlaix, 'id'> = {};
@@ -527,6 +538,13 @@ export class EventsService {
       const nom = nettoyerNomAdversaire(l.opponentName);
       data.opponentName = nom;
       retour.opponentName = nom;
+    }
+
+    // La compétition (30/11/2026) : une ligne sous l'adversaire. Vide = effacée.
+    if (l.competition !== undefined) {
+      const competition = nettoyerCompetition(l.competition);
+      data.competition = competition;
+      retour.competition = competition;
     }
 
     if (l.opponentLogoUrl !== undefined) {

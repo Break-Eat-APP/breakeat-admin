@@ -49,6 +49,7 @@ type EvenementLu = {
   startAt: Date;
   opponentName: string | null;
   opponentLogoUrl: string | null;
+  competition: string | null;
   posterUrl: string | null;
   venueId: string;
   venue: { name: string };
@@ -185,6 +186,7 @@ export class PublicEventsController {
         startAt: true,
         opponentName: true,
         opponentLogoUrl: true,
+        competition: true,
         posterUrl: true,
         venueId: true,
         venue: { select: { name: true } },
@@ -213,6 +215,7 @@ export class PublicEventsController {
         startAt: e.startAt.toISOString(),
         opponentName: e.opponentName,
         opponentLogoUrl: e.opponentLogoUrl,
+        competition: e.competition,
         posterUrl: e.posterUrl,
       });
     }

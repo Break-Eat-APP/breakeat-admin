@@ -198,6 +198,7 @@ export class ImportMatchsFlaixService {
         flaixOrderUrl: true,
         opponentName: true,
         opponentLogoUrl: true,
+        competition: true,
         posterUrl: true,
         ordersOpenAt: true,
         flaixCommandeFermeeLe: true,

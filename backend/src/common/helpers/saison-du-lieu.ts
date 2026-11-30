@@ -50,6 +50,7 @@ export interface EvenementDeSaisonSource {
   isPermanentContainer?: boolean;
   opponentName?: string | null;
   opponentLogoUrl?: string | null;
+  competition?: string | null;
   posterUrl?: string | null;
 }
 
@@ -64,6 +65,8 @@ export interface EvenementDeSaison {
   opponentName: string | null;
   /** Son blason. Nul : l'app rend un disque aux initiales, jamais un trou. */
   opponentLogoUrl: string | null;
+  /** « Coupe de France », « Ligue Europa »… sous le nom de l'adversaire (30/11/2026). */
+  competition: string | null;
   /**
    * L'AFFICHE de l'événement — le flyer d'un concert, en portrait.
    *
@@ -146,6 +149,7 @@ export function saisonDuLieu(
     endAt: ev.endAt.toISOString(),
     opponentName: ev.opponentName ?? null,
     opponentLogoUrl: ev.opponentLogoUrl ?? null,
+    competition: ev.competition ?? null,
     posterUrl: ev.posterUrl ?? null,
     passe: ev.endAt.getTime() <= t,
     ouvert: estOuvert(ev),

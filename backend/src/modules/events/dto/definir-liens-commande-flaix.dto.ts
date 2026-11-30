@@ -35,6 +35,12 @@ export class LienCommandeFlaixDto {
   @MaxLength(200)
   opponentName?: string | null;
 
+  /** La compétition, sous le nom de l'adversaire (30/11/2026). Vide = effacée. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  competition?: string | null;
+
   /** L'adresse du blason (https, voir `events/adversaire.ts`). */
   @IsOptional()
   @IsString()

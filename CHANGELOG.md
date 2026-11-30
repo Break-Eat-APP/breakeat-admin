@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.94] — 2026-11-30 — La compétition d'un match, sous le nom de l'adversaire
+
+- **Pourquoi** : Rémi (30/11) : « en dessous du nom de l'équipe adverse, je veux mettre Coupe de France, Ligue Europa… ». Aucune case n'existait, et Flaix ne transmet que le nom de l'événement. Et un piège : « Le Mans FC vs Lens - Coupe de France » coupait le nom en trois morceaux — l'adversaire n'était plus reconnu, le blason ne s'affichait pas.
+- **Base** : `Event.competition` (TEXT, nullable), migration `20261130_competition_evenements` (une colonne, aucune ligne réécrite ; rejouée sur base vierge).
+- **Lue dans le nom** (`+ backend/src/modules/events/competition.ts`, pur, testé) : à la fin (« … - Coupe de France », « … (Ligue Europa) ») ou au début (« Coupe de France : … »), parmi les compétitions CONNUES seulement — un morceau inconnu après un tiret reste une équipe. `equipesDuNom` lit le nom SANS elle : l'adversaire et le blason sont retrouvés.
+- **Où elle se remplit** : à la création (saisie, sinon lue dans le nom) ; sur la fiche du match (vide = effacée) ; à l'import Flaix, lue dans le nom Flaix et **complétée seulement**, jamais écrasée.
+- **Dashboard** : case « Compétition » dans « Créer un événement » et sur la fiche de chaque match ; affichée dans la liste.
+- **App** : sous le nom de l'adversaire, sur la tuile du calendrier de la saison et sur sa carte. Une tuile du mois en a une : toutes gardent la ligne, pour rester alignées. Aussi transmise par « À ne pas manquer » (pas encore affichée là).
+- **Tests** : 6 sur la lecture du nom, 1 sur la création, 1 sur l'import Flaix ; serveur 1273/1273, intégration 240/240, `db:verifier`, typage ; dashboard 36/36 et `next build` ; app 233/233, `tsc`, lint.
+- **Non fait** : la mise à jour à distance de l'app (accord de Rémi). Les matchs déjà créés à la main ne sont pas complétés : leur case se remplit sur la fiche.
+
 ## [1.7.93] — 2026-11-30 — Blasons : l'hôte reconnu malgré « Les », variantes Spartiates et Rapaces
 
 - **Pourquoi** : Rémi (30/11) : « si je prends Marseille, tu me fais apparaître l'OM au lieu des Spartiates ? ». En relisant avec les noms RÉELS des lieux : « Les Rapaces de Gap » et « Les Spartiates de Marseille » ne correspondaient pas à « Rapaces de Gap » et « Spartiates de Marseille » de la bibliothèque (comparaison exacte). L'hôte n'était pas reconnu, la ligue restait inconnue, et « Spartiates vs Angers » ou « Marseille - Nice » ne recevaient **aucun** blason. Jamais un faux — un absent.

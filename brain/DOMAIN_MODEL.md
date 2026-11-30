@@ -105,6 +105,12 @@ automatically** every minute: `DRAFT` (with at least one attached supplier) →
 start if earlier); `ACTIVE`/`PAUSED` → `ENDED` at `endAt` (ADR-0009). `ENDED`
 only stops NEW orders; paid orders stay at the counter.
 
+**Competition (30/11/2026).** `competition` (TEXT, nullable): « Coupe de
+France », « Ligue Europa »…, shown under the opponent in the app. Typed by
+the club, or read from the match name (`events/competition.ts`: known
+competitions only, at the end or the start of the name); the Flaix import
+fills it when empty and never overwrites it.
+
 **Flaix-imported events (24-25/11/2026, ADR-0018).**
 
 - `flaixEventId` (TEXT, the external Flaix id; unique per venue): set when

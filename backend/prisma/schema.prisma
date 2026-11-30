@@ -625,6 +625,11 @@ model Event {
   /// que pas de logo, c'est un calendrier dont la moitié manque.
   opponentName             String?         @map("opponent_name")
   opponentLogoUrl          String?         @map("opponent_logo_url")
+  /// LA COMPETITION DU MATCH (30/11/2026) : « Coupe de France », « Ligue
+  /// Europa »… affichee sous le nom de l'adversaire dans l'app. Facultative ;
+  /// saisie par le club, ou lue dans le nom du match (`events/competition.ts`),
+  /// jamais ecrasee par l'import Flaix.
+  competition              String?         @map("competition")
   /// L'AFFICHE DE L'EVENEMENT — le flyer d'un concert, en PORTRAIT.
   ///
   /// Un blason est rond et se lit a 48 pixels ; une affiche est un portrait

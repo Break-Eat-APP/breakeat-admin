@@ -45,6 +45,8 @@ export interface EvenementANePasManquer {
   startAt: string;
   opponentName: string | null;
   opponentLogoUrl: string | null;
+  /** « Coupe de France »… sous le nom de l'adversaire (30/11/2026). */
+  competition?: string | null;
   /** L'affiche d'un concert. Remplie, l'app montre un portrait, pas un rond. */
   posterUrl: string | null;
   /** Le lieu, pour la ligne du dessous — et pour y naviguer. */

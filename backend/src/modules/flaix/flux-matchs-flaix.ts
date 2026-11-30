@@ -4,6 +4,7 @@ import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { verifierAffiche } from '../events/image-distante';
 import { nettoyerNomAdversaire } from '../events/adversaire';
 import { equipesDuNom } from '../events/blasons';
+import { extraireCompetition } from '../events/competition';
 
 /**
  * LE FLUX DES MATCHS FLAIX — LECTURE ET DÉCISIONS (24/11/2026).
@@ -186,6 +187,8 @@ export interface EvenementExistant {
   flaixOrderUrl: string | null;
   opponentName: string | null;
   opponentLogoUrl: string | null;
+  /** La compétition (30/11/2026) : complétée d'après le nom, jamais écrasée. */
+  competition?: string | null;
   posterUrl: string | null;
   ordersOpenAt: Date | null;
   flaixCommandeFermeeLe: Date | null;
@@ -200,6 +203,7 @@ export interface ChampsEvenement {
   flaixOrderUrl?: string;
   opponentName?: string;
   opponentLogoUrl?: string;
+  competition?: string;
   posterUrl?: string;
   ordersOpenAt?: Date | null;
   flaixCommandeFermeeLe?: Date | null;
@@ -313,6 +317,9 @@ export function deciderImport(
           ...(f.lien ? { flaixOrderUrl: lienAvecEtiquettes(f.lien) } : {}),
           ...(adversaireDe(f) ? { opponentName: adversaireDe(f) as string } : {}),
           ...(blasonDe(adversaireDe(f)) ? { opponentLogoUrl: blasonDe(adversaireDe(f)) as string } : {}),
+          ...(extraireCompetition(f.nom).competition
+            ? { competition: extraireCompetition(f.nom).competition as string }
+            : {}),
           ...(f.affiche ? { posterUrl: f.affiche } : {}),
           ...(f.ouvreLe ? { ordersOpenAt: f.ouvreLe } : {}),
           ...(fermetureFlaix(f, null, maintenant) ? { flaixCommandeFermeeLe: maintenant } : {}),
@@ -343,6 +350,9 @@ export function deciderImport(
       if (!ev.opponentName && !data.opponentName && adversaire) data.opponentName = adversaire;
       const blason = ev.opponentLogoUrl ? null : blasonDe(adversaire);
       if (blason) data.opponentLogoUrl = blason;
+      // La compétition lue dans le nom : on COMPLÈTE seulement (30/11/2026).
+      const competition = extraireCompetition(f.nom).competition;
+      if (!ev.competition && competition) data.competition = competition;
       if (f.affiche && ev.posterUrl !== f.affiche) data.posterUrl = f.affiche;
       // L'heure d'ouverture suit Flaix, y compris quand il la retire.
       if ((ev.ordersOpenAt?.getTime() ?? null) !== (f.ouvreLe?.getTime() ?? null)) {

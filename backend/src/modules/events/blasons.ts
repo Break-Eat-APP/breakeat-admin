@@ -1,4 +1,5 @@
 import { nettoyerNomAdversaire } from './adversaire';
+import { extraireCompetition } from './competition';
 
 /**
  * LES BLASONS AUTOMATIQUES (29/11/2026, demande de Rémi : « une automatisation
@@ -59,7 +60,9 @@ export function equipesDuNom(
   nom: string,
   domicile: (string | null | undefined)[] = [],
 ): { hote: string; adversaire: string } | null {
-  const parties = nom.split(SEPARATEUR).map((p) => p.trim()).filter(Boolean);
+  // Sans sa compétition (30/11/2026) : le tiret de « … - Coupe de France »
+  // coupait le nom en trois, et l'adversaire n'était pas reconnu.
+  const parties = extraireCompetition(nom).nom.split(SEPARATEUR).map((p) => p.trim()).filter(Boolean);
   if (parties.length !== 2) return null;
 
   const hotes = domicile.map(cleBlason).filter((c) => c.length >= 3);

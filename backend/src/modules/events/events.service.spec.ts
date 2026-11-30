@@ -176,6 +176,24 @@ describe('EventsService', () => {
       expect(data.opponentLogoUrl).toBe('https://cdn.example.com/rouen.png');
     });
 
+    it('la compétition : lue dans le nom, ou saisie — et l’adversaire est retrouvé quand même (30/11/2026)', async () => {
+      (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
+      (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID, name: 'Les Rapaces de Gap' });
+      (prisma.event.create as jest.Mock).mockResolvedValue(mockEvent());
+      ((prisma as unknown as { blasonClub: { findMany: jest.Mock } }).blasonClub.findMany).mockResolvedValue([
+        { nom: 'Rouen', alias: ['Dragons de Rouen'], logoUrl: 'https://cdn.example.com/rouen.png' },
+      ]);
+      const base = { venueId: VENUE_ID, startAt: '2026-12-01T19:00:00Z', endAt: '2026-12-01T22:00:00Z' };
+
+      await service.create(ORG_ID, USER_ID, { ...base, name: 'Gap vs Rouen - Coupe de France' });
+      const lue = (prisma.event.create as jest.Mock).mock.calls.at(-1)[0].data;
+      expect(lue).toMatchObject({ competition: 'Coupe de France', opponentName: 'Rouen', opponentLogoUrl: 'https://cdn.example.com/rouen.png' });
+
+      await service.create(ORG_ID, USER_ID, { ...base, name: 'Gap vs Rouen', competition: '  Ligue   Magnus ' });
+      expect((prisma.event.create as jest.Mock).mock.calls.at(-1)[0].data.competition).toBe('Ligue Magnus');
+      ((prisma as unknown as { blasonClub: { findMany: jest.Mock } }).blasonClub.findMany).mockResolvedValue([]);
+    });
+
     it('des champs vides à la création ne posent rien', async () => {
       (prisma.organizationMember.findUnique as jest.Mock).mockResolvedValue(mockMember());
       (prisma.venue.findFirst as jest.Mock).mockResolvedValue({ id: VENUE_ID });
