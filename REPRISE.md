@@ -153,6 +153,13 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.92 (30/11) — « MES COMMANDES », NOUVEAU TICKET** (validé par Rémi
+>   sur la planche « Mes commandes — design final ») : talon coloré avec le
+>   numéro, ligne de découpe, talon arraché une fois récupérée, liens dans le
+>   ticket, date sur chaque ticket ; onglets « En cours » (par défaut) et
+>   « Récupérées » (les annulées en bas). **RÈGLE D'INTERFACE CHANGÉE** :
+>   « Je suis arrivé » et « Y aller » ne sont plus dans la liste (le plan
+>   reste dans le suivi). **App PAS ENCORE PUBLIÉE** (accord de Rémi).
 > - **1.7.91 (30/11) — AUDIT DE SUIVI CODEX** : seule la dernière recherche
 >   des lieux s'affiche ; reprises affinées (corps libéré, pause annulable,
 >   `TypeError` seulement) ; raisons des failles ignorées dans

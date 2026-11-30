@@ -26,7 +26,6 @@ import {
   apiGetMesCommandesFlaix,
   apiGetMesSuivisFlaix,
   apiNoterCommandeFlaix,
-  apiMarkArrived,
   formatPrice,
   formatTime,
   type CommandeFlaix,
@@ -35,9 +34,8 @@ import {
 import { NoterCommande } from '@components/noter-commande';
 import { useAuthStore } from '@store/auth.store';
 import { showAlert } from '@lib/alert';
-import { THEME, shadowCard, HEAD } from '@lib/theme';
+import { THEME, shadowCard, HEAD, BLOC } from '@lib/theme';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
-import { BuvettePlanViewer } from '@components/buvette-plan-viewer';
 import { endTrackingForFinishedOrders } from '@lib/live-activity-tracking';
 import { EVT_COMMANDES_A_RECHARGER } from '@lib/hooks/use-deep-links';
 import { useCartStore } from '@store/cart.store';
@@ -45,9 +43,15 @@ import { useSuiviStore } from '@store/suivi.store';
 import { JAUNE_FOND, JAUNE_TEXTE } from '@lib/suivi-commande';
 import { plusRecentesDabord } from '@lib/ordre-commandes';
 import { avecEtatEnDirect, statutCommandeFlaix } from '@lib/etat-commande-flaix';
+import {
+  ONGLET_PAR_DEFAUT,
+  compteDeLOnglet,
+  sectionsDeLOnglet,
+  titreDesAutres,
+  type Onglet,
+} from '@lib/onglets-commandes';
 import { MissingItemsBanner } from '@components/missing-items-banner';
 import { RemboursementBanner } from '@components/remboursement-banner';
-import { ImageDuLieu } from '@components/image-du-lieu';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -58,24 +62,46 @@ const GREEN = '#16a34a';
 const GREEN_TINT = 'rgba(22, 163, 74, 0.10)';
 const RED = '#dc2626';
 const RED_TINT = 'rgba(220, 38, 38, 0.10)';
+
 /*
- * LE VIOLET DU REÇU A ÉTÉ RETIRÉ (03/11/2026).
+ * LE TICKET DU 30/11/2026, D'APRÈS LA PLANCHE VALIDÉE PAR RÉMI.
  *
- * Il donnait au reçu une couleur à lui, distincte de l'orange de la marque.
- * L'intention était juste ; le résultat ne l'était plus une fois la carte
- * passée en ticket blanc : sur un fond clair, un bouton violet plein tirait
- * l'œil PLUS FORT que le numéro de commande — c'est-à-dire plus fort que la
- * seule chose qu'on vient chercher.
+ * Un ticket blanc sur un fond beige crème, un talon à droite qui porte le
+ * numéro, séparé par une ligne de tirets qui passe PAR LE CENTRE des deux
+ * encoches — une vraie ligne de découpe. Le talon dit l'état d'un coup d'œil :
+ * jaune « reçue », orange « en préparation », vert « prête », toujours avec
+ * « Au comptoir · Montre ce numéro ». Une fois la commande récupérée, le talon
+ * est ARRACHÉ le long des pointillés : deux morceaux, des bords dentelés, le
+ * talon de travers, blanc, numéro en noir. Annulée : talon gris, numéro barré.
  *
- * Le reçu et la note sont désormais deux boutons à bordure fine, tous deux
- * secondaires, et « Y aller » est le seul bouton plein de la carte. Une seule
- * couleur pleine, donc une seule hiérarchie.
+ * Les gestes sont des liens (une icône, un intitulé orange) DANS le ticket :
+ * « Voir le détail » en cours ; « Note ta commande » et « Voir le reçu » une
+ * fois récupérée — et les étoiles données à la place de « Note ta commande ».
+ * « Je suis arrivé » est retiré de la liste : il ne servait pas (Rémi).
  */
 
+/** Le fond de page : les encoches et les dents du ticket en prennent la couleur. */
+const FOND_PAGE = '#F5EEE4';
+/** Le fond du sélecteur d'onglets. */
+const FOND_ONGLETS = '#EADFD0';
+/** Les tirets de la ligne de découpe : visibles, sans voler la vedette. */
+const COULEUR_TIRETS = '#CDB89E';
+/** Le talon d'une commande annulée ou restituée. */
+const TALON_GRIS = '#F1ECE6';
+const GRIS_TEXTE = '#8A817B';
+/** Diamètre des encoches haut et bas, centrées sur la ligne de découpe. */
+const ENCOCHE = 22;
+/** Largeur du talon : en cours (il porte trois lignes), puis terminé. */
+const TALON_EN_COURS = 112;
+const TALON_TERMINE = 96;
+/** Assez de tirets et de dents pour le plus haut des tickets ; le surplus est rogné. */
+const TIRETS = Array.from({ length: 40 }, (_, i) => i);
+const DENTS = Array.from({ length: 40 }, (_, i) => i);
+
 /**
- * Parcours client résumé en 3 étapes visibles : reçue → en préparation → prête.
- * Les statuts backend PAID et ACCEPTED partagent l'étape « reçue » (l'acceptation
- * par le stand n'est pas une information actionnable pour le client).
+ * Parcours client : reçue → en préparation → prête, puis terminée.
+ * Les statuts PAID et ACCEPTED partagent l'étape « reçue » (l'acceptation par
+ * le stand n'est pas une information actionnable pour le client).
  */
 type Phase = 'received' | 'preparing' | 'ready' | 'done' | 'cancelled';
 
@@ -87,44 +113,16 @@ interface StatusUi {
   icon: React.ComponentProps<typeof Ionicons>['name'];
 }
 
-/**
- * LE DIAMETRE D'UNE ENCOCHE DE TICKET.
- *
- * Partage par les trois (haut, gauche, droite) : trois valeurs voisines
- * mais distinctes se verraient, et c'est exactement ce qui fait qu'un
- * ticket dessine a la main a l'air dessine a la main.
- */
-/**
- * Les encoches de la DÉCHIRURE, plus grandes que celle du haut (demande du
- * 09/11 : « plus imposantes »). Ce sont elles qui font lire « ticket » : à
- * 18 px elles passaient pour un défaut du bord.
- */
-const ENCOCHE_COTE = 34;
-/** Les encoches en demi-cercle du haut et du bas, au centre (maquette du 09/11). */
-const ENCOCHE_CENTRE = 56;
-/**
- * LE FOND DE PAGE EST ORANGE PÂLE (demande de Rémi, 10/11). Il était orange
- * vif comme l'en-tête du ticket, et orange sur orange ne se lisait pas.
- * OPAQUE, pas une transparence : les encoches en prennent la couleur — ce
- * sont des trous dans le ticket, on doit voir le fond à travers.
- */
-const FOND_PAGE = '#FFE9DF';
-/** Le beige des pointillés de la déchirure. */
-const BEIGE_DECHIRURE = '#D9BF98';
-/** Assez de tirets pour le plus large des téléphones ; le surplus est rogné. */
-const TIRETS = Array.from({ length: 34 }, (_, i) => i);
-/** Le violet du reçu : distinct de l'orange des gestes, et du gris du reste. */
-const VIOLET = '#6D28D9';
-
 const STATUS_UI: Record<string, StatusUi> = {
-  PAID: { phase: 'received', label: 'Commande reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
-  ACCEPTED: { phase: 'received', label: 'Commande reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
+  // « Reçue », court : « Commande reçue » était coupé à côté du prix.
+  PAID: { phase: 'received', label: 'Reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
+  ACCEPTED: { phase: 'received', label: 'Reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
   PREPARING: { phase: 'preparing', label: 'En préparation', color: THEME.orange, tint: THEME.orangeTint, icon: 'flame-outline' },
-  READY: { phase: 'ready', label: 'Prête à retirer', color: GREEN, tint: GREEN_TINT, icon: 'checkmark-circle-outline' },
-  PICKED_UP: { phase: 'done', label: 'Récupérée', color: GREEN, tint: GREEN_TINT, icon: 'bag-check-outline' },
-  COMPLETED: { phase: 'done', label: 'Terminée', color: GREEN, tint: GREEN_TINT, icon: 'bag-check-outline' },
+  READY: { phase: 'ready', label: 'Prête à retirer', color: GREEN, tint: GREEN_TINT, icon: 'ellipse' },
+  PICKED_UP: { phase: 'done', label: 'Récupérée', color: GREEN, tint: GREEN_TINT, icon: 'checkmark-circle' },
+  COMPLETED: { phase: 'done', label: 'Récupérée', color: GREEN, tint: GREEN_TINT, icon: 'checkmark-circle' },
   RECOVERED: { phase: 'done', label: 'Restituée', color: THEME.grey, tint: THEME.bgSubtle, icon: 'refresh-outline' },
-  CANCELLED: { phase: 'cancelled', label: 'Annulée', color: RED, tint: RED_TINT, icon: 'close-circle-outline' },
+  CANCELLED: { phase: 'cancelled', label: 'Annulée', color: RED, tint: RED_TINT, icon: 'close-circle' },
 };
 
 const FALLBACK_UI: StatusUi = {
@@ -137,51 +135,17 @@ const FALLBACK_UI: StatusUi = {
 
 const ui = (status: string): StatusUi => STATUS_UI[status] ?? FALLBACK_UI;
 
-/**
- * Les trois pastilles, dans l'ordre ou on les lit.
- *
- * Une LISTE plutot que trois blocs recopies : trois boutons ecrits a la main
- * finissent par diverger d'un pixel ou d'une graisse, et c'est toujours le
- * troisieme qu'on oublie.
- */
-const FILTRES: { cle: 'toutes' | 'encours' | 'terminees'; libelle: string }[] = [
-  { cle: 'toutes', libelle: 'Toutes' },
-  { cle: 'encours', libelle: 'En cours' },
-  { cle: 'terminees', libelle: 'Récupérées' },
-];
 const isLive = (status: string): boolean => {
   const p = ui(status).phase;
   return p === 'received' || p === 'preparing' || p === 'ready';
 };
 
 /**
- * Étapes de la barre de progression (dans l'ordre du parcours) — les MÊMES
- * couleurs que l'anneau de la pastille : le client lit la même chose en bas de
- * l'écran et sur sa commande.
- *
- * `texte` à part pour la réception : le jaune vif se voit sur un trait, mais
- * écrit sur fond blanc il ne se lit presque pas.
- */
-/**
- * LES TROIS PHASES VISIBLES, ET RIEN D'AUTRE.
- *
- * Ce tableau portait aussi un libelle et deux couleurs par etape, du temps ou
- * la carte affichait trois traits LEGENDES. La barre actuelle ne lit que
- * l'ordre : des donnees qu'aucun code ne touche finissent par mentir, et
- * personne ne s'en apercoit puisque personne ne les lit.
- */
-const STEPS: Phase[] = ['received', 'preparing', 'ready'];
-
-/**
  * RÉCUPÉRÉE, et pas seulement « terminée ».
  *
  * Une commande annulée ou restituée est terminée aussi, mais le client ne l'a
- * pas eue entre les mains. Deux conséquences, qui avaient été manquées :
- *  · seule une commande RÉCUPÉRÉE se note — le serveur refuse les autres
- *    (`noterCommande`), et le client lisait alors « pas encore récupérée »
- *    sous une commande annulée ;
- *  · la pastille « Récupérées » ne montre qu'elles. Les annulées restent
- *    visibles sous « Toutes », dans la section « Terminées ».
+ * pas eue entre les mains : elle ne se note pas (le serveur refuse), et elle
+ * ferme l'onglet « Récupérées » sous son propre titre.
  */
 const estRecuperee = (status: string): boolean => status === 'PICKED_UP' || status === 'COMPLETED';
 
@@ -197,7 +161,6 @@ const ETATS_FLAIX_RECUPERES = new Set(['collected', 'picked_up', 'delivered', 'd
 
 export function OrderHistoryScreen() {
   // Espace sous le contenu : la barre flottante ne doit rien recouvrir.
-  // Calcule a l'execution car il depend de la zone sure de l'appareil.
   const espaceBas = useBottomBarSpace();
   const navigation = useNavigation<Nav>();
   const { token } = useAuthStore();
@@ -207,11 +170,10 @@ export function OrderHistoryScreen() {
    *  jamais les commandes BreakEat. */
   const [flaixLu, setFlaix] = useState<CommandeFlaix[]>([]);
   /**
-   * L'ÉTAT EN DIRECT DES COMMANDES FLAIX (25/11/2026). La liste ci-dessus n'est
-   * lue chez Flaix qu'à l'ouverture de l'écran (le contrat Flaix interdit de
-   * l'interroger en boucle) : « en préparation » n'apparaissait donc qu'en
-   * rouvrant l'écran. La flamme relit toutes les 10 s l'état que NOTRE serveur
-   * tient à jour (`/flaix/mes-suivis`) ; on le pose ici sur chaque ticket.
+   * L'ÉTAT EN DIRECT DES COMMANDES FLAIX (25/11/2026) : la liste n'est lue chez
+   * Flaix qu'à l'ouverture de l'écran (son contrat interdit de l'interroger en
+   * boucle) ; la flamme relit toutes les 10 s l'état que NOTRE serveur tient à
+   * jour, posé ici sur chaque ticket.
    */
   const suivisFlaix = useSuiviStore((e) => e.commandesFlaix);
   const suivisParId = useMemo(() => new Map(suivisFlaix.map((s) => [s.id, s])), [suivisFlaix]);
@@ -222,8 +184,8 @@ export function OrderHistoryScreen() {
     return flaixLu.map((c) => avecEtatEnDirect(c, suivisParId.get(c.id)));
   }, [flaixLu, suivisParId]);
 
-  // « Note ta commande » touchée : la feuille s'ouvre dès que la commande est
-  // dans la liste (elle peut se charger juste après l'ouverture de l'écran).
+  // « Note ta commande » touchée dans une notification : la feuille s'ouvre dès
+  // que la commande est dans la liste.
   useEffect(() => {
     if (!jetonANoter) return;
     const c = flaixLu.find((x) => x.id === jetonANoter);
@@ -231,23 +193,14 @@ export function OrderHistoryScreen() {
     useSuiviStore.getState().demanderNote(null);
     if (suivisParId.get(c.id)?.notable !== false) setFlaixANoter(c);
   }, [jetonANoter, flaixLu, suivisParId]);
-  // Commande dont on regarde le plan — porte le plan ET le nom de la buvette,
-  // pour que le titre dise devant laquelle se presenter.
-  const [planAffiche, setPlanAffiche] = useState<Order | null>(null);
-  /** La commande dont on demande la note. Porte le nom de la buvette : on
-   *  note quelqu'un, pas « une commande ». */
+  // Le plan des buvettes (« Y aller ») ne s'ouvre plus d'ici : « Voir le
+  // détail » mène au suivi, qui le montre (30/11/2026).
+  /** La commande dont on demande la note. */
   const [commandeANoter, setCommandeANoter] = useState<Order | null>(null);
   /**
-   * Le client arrive-t-il de la page de paiement ?
-   *
-   * Sur le WEB, Stripe renvoie vers `/commandes?paye=1` : la page se recharge
-   * entierement, et le code qui attendait la commande cote application a
-   * disparu avec elle. Sans ce relais, la liste s'affiche vide pendant que le
-   * webhook cree la commande — le client vient de payer et croit avoir perdu
-   * son argent.
-   *
-   * `window` n'existe pas en natif : on le lit via globalThis plutot que
-   * d'elargir les types du projet pour trois mots.
+   * Le client arrive-t-il de la page de paiement ? Sur le WEB, Stripe renvoie
+   * vers `/commandes?paye=1` et la page se recharge entièrement : sans ce
+   * relais, la liste s'affiche vide pendant que le webhook crée la commande.
    */
   const [vientDePayer, setVientDePayer] = useState(() => {
     const g = globalThis as { location?: { search?: string } };
@@ -262,14 +215,11 @@ export function OrderHistoryScreen() {
       return;
     }
     setError(null);
-    // En parallèle, et sans jamais faire échouer l'écran : le serveur rend
-    // déjà une liste vide quand Flaix ne répond pas ; ceci couvre une
-    // version du serveur qui n'aurait pas encore la route.
+    // En parallèle, et sans jamais faire échouer l'écran.
     void apiGetMesCommandesFlaix()
       .then((r) => {
         setFlaix(r.commandes ?? []);
-        // Une commande Flaix terminée ferme aussi sa Live Activity, sans
-        // dépendre d'une poussée APNs qui peut manquer (24/11/2026).
+        // Une commande Flaix terminée ferme aussi sa Live Activity (24/11/2026).
         void endTrackingForFinishedOrders(
           (r.commandes ?? [])
             .filter((c) => !c.enCours)
@@ -280,11 +230,9 @@ export function OrderHistoryScreen() {
     try {
       const recues = await apiGetMyOrders();
       setOrders(recues);
-      // La pastille de la barre du bas lit ces mêmes commandes : on les lui
-      // donne plutôt que de la laisser refaire l'appel.
+      // La pastille de la barre du bas lit ces mêmes commandes.
       useSuiviStore.getState().publier(recues);
-      // Une commande remise n'a plus rien a suivre : on ferme sa carte sur
-      // l'ecran verrouille, sans dependre d'une poussee APNs qui peut manquer.
+      // Une commande remise n'a plus rien à suivre sur l'écran verrouillé.
       void endTrackingForFinishedOrders(recues);
     } catch (e: unknown) {
       console.warn('apiGetMyOrders a échoué:', e);
@@ -294,81 +242,53 @@ export function OrderHistoryScreen() {
     }
   }, [token]);
 
-  /** « Je suis arrivé » — prévient la buvette que le client attend au retrait. */
-  const markArrived = useCallback(async (orderId: string) => {
-    // Mise à jour optimiste : le retour visuel doit être immédiat même en réseau
-    // dégradé (stade bondé). Rollback si l'appel échoue.
-    const stamp = new Date().toISOString();
-    setOrders((cur) => cur.map((o) => (o.id === orderId ? { ...o, customerArrivedAt: stamp } : o)));
-    try {
-      await apiMarkArrived(orderId);
-    } catch (e: unknown) {
-      console.warn('apiMarkArrived a échoué:', e);
-      setOrders((cur) => cur.map((o) => (o.id === orderId ? { ...o, customerArrivedAt: null } : o)));
-      showAlert('Signalement impossible', "Ta présence n'a pas pu être envoyée. Réessaie dans un instant.");
-    }
-  }, []);
-
-  // Suivi live : on ne sonde que s'il reste une commande en cours (économie
-  // batterie/réseau — une liste 100 % terminée est figée).
+  // Suivi live : on ne sonde que s'il reste une commande en cours.
   const hasLive = orders.some((o) => isLive(o.status)) || flaix.some((c) => c.enCours);
   const nombreTotal = orders.length + flaix.length;
 
-  /**
-   * LES PASTILLES ET LES SECTIONS FONT DEUX TRAVAUX DIFFERENTS.
-   *
-   * Les sections RANGENT — ce qui attend le client, puis ce qui est derriere
-   * lui. Les commandes arrivaient melangees, la plus recente en tete : une
-   * commande recuperee hier pouvait passer devant celle qu'on attend au
-   * comptoir.
-   *
-   * Les pastilles REDUISENT. Elles ne servent a rien sur trois commandes ;
-   * elles servent quand l'historique d'une saison s'est accumule et qu'on
-   * cherche celle de ce soir.
-   */
-  const [filtre, setFiltre] = useState<'toutes' | 'encours' | 'terminees'>('toutes');
+  /** L'écran s'ouvre sur « En cours » (Rémi, 30/11/2026). */
+  const [onglet, setOnglet] = useState<Onglet>(ONGLET_PAR_DEFAUT);
 
-  const sections = useMemo(() => {
+  const rangement = useMemo(() => {
     const enCours = plusRecentesDabord<Entree>(
       [...flaix.filter((c) => c.enCours), ...orders.filter((o) => isLive(o.status))],
       dateDe,
     );
-    // « Récupérées » ne garde que ce que le client a eu en main ; « Toutes »
-    // montre aussi les annulées et les restituées.
     // Triées par date : mises bout à bout, les Flaix récentes tombaient sous
     // des BreakEat de septembre (Rémi, 26/11/2026).
-    const terminees = plusRecentesDabord<Entree>(
+    const recuperees = plusRecentesDabord<Entree>(
       [
-        ...orders.filter((o) => !isLive(o.status) && (filtre !== 'terminees' || estRecuperee(o.status))),
-        ...flaix.filter(
-          (c) => !c.enCours && (filtre !== 'terminees' || ETATS_FLAIX_RECUPERES.has(c.etat ?? '')),
-        ),
+        ...orders.filter((o) => estRecuperee(o.status)),
+        ...flaix.filter((c) => !c.enCours && ETATS_FLAIX_RECUPERES.has(c.etat ?? '')),
       ],
       dateDe,
     );
-    const garder = (quoi: 'encours' | 'terminees') => filtre === 'toutes' || filtre === quoi;
-    return [
-      ...(garder('encours') && enCours.length > 0
-        ? [{ titre: 'En cours', data: enCours }]
-        : []),
-      ...(garder('terminees') && terminees.length > 0
-        ? [{ titre: 'Terminées', data: terminees }]
-        : []),
-    ];
-  }, [orders, flaix, filtre]);
+    const autres = plusRecentesDabord<Entree>(
+      [
+        ...orders.filter((o) => !isLive(o.status) && !estRecuperee(o.status)),
+        ...flaix.filter((c) => !c.enCours && !ETATS_FLAIX_RECUPERES.has(c.etat ?? '')),
+      ],
+      dateDe,
+    );
+    return { enCours, recuperees, autres };
+  }, [orders, flaix]);
+
+  const titreAutres = useMemo(
+    () => titreDesAutres(rangement.autres.map((e) => (estFlaix(e) ? (e.etat ?? '') : e.status))),
+    [rangement],
+  );
+  const sections = useMemo(
+    () => sectionsDeLOnglet(onglet, rangement, titreAutres),
+    [onglet, rangement, titreAutres],
+  );
+
   useEffect(() => {
     if (!token || !hasLive) return;
     const t = setInterval(() => void load(), LIVE_POLL_MS);
     return () => clearInterval(t);
   }, [token, hasLive, load]);
 
-  // Le minuteur ci-dessus ne suffit pas : iOS SUSPEND les minuteurs JavaScript
-  // dès que l'app passe en arrière-plan ou que l'écran se verrouille. Au retour,
-  // la liste affiche donc l'état d'il y a dix minutes jusqu'au prochain tic —
-  // c'est exactement ce qu'on voyait : « je dois actualiser à la main ».
-  //
-  // On recharge donc à chaque REPRISE réelle : retour au premier plan, et
-  // retour sur l'écran depuis un autre onglet.
+  // iOS SUSPEND les minuteurs en arrière-plan : on recharge à chaque reprise.
   useEffect(() => {
     if (!token) return;
     const sub = AppState.addEventListener('change', (etat) => {
@@ -378,31 +298,16 @@ export function OrderHistoryScreen() {
   }, [token, load]);
 
   /**
-   * Attente courte apres un paiement web.
-   *
-   * La commande nait du webhook Stripe, pas de l'application : il s'ecoule le
-   * plus souvent moins d'une seconde, parfois davantage. On sonde donc jusqu'a
-   * ce qu'elle apparaisse, et au plus trente secondes — au-dela ce n'est plus
-   * un delai de traitement, et faire tourner un sablier indefiniment ne
-   * renseigne personne.
-   */
-  /**
-   * Le panier a fait son office : on le vide.
-   *
-   * Sur le WEB, la page est entierement rechargee par le retour de Stripe :
-   * le code qui vidait le panier apres paiement a disparu avec elle. Le panier
-   * restait donc plein, et l'application reproposait de regler ce qui venait de
-   * l'etre -- « je reste sur une page ou je dois valider mon paiement ».
-   *
-   * On vide sur la seule presence de `paye=1`, sans attendre la commande :
-   * Stripe ne renvoie sur cette adresse qu'apres un reglement accepte. Garder
-   * les articles ferait courir le risque bien pire d'un second paiement.
+   * Le panier a fait son office : on le vide. Sur le WEB, la page est
+   * rechargée par le retour de Stripe, et le code qui vidait le panier a
+   * disparu avec elle.
    */
   useEffect(() => {
     if (!vientDePayer) return;
     useCartStore.getState().resetCart();
   }, [vientDePayer]);
 
+  // Attente courte après un paiement web : la commande naît du webhook.
   useEffect(() => {
     if (!vientDePayer || !token) return;
     if (orders.length > 0) {
@@ -423,8 +328,7 @@ export function OrderHistoryScreen() {
     }, [load]),
   );
 
-  // Arrivee signalee depuis l'ecran verrouille : recharger tout de suite plutot
-  // que d'attendre le sondage — le client vient d'appuyer, il attend la preuve.
+  // Arrivée signalée depuis l'écran verrouillé : recharger tout de suite.
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener(EVT_COMMANDES_A_RECHARGER, () => void load());
     return () => sub.remove();
@@ -444,6 +348,9 @@ export function OrderHistoryScreen() {
     );
   }
 
+  const ouvrirSuivi = (o: Order) => navigation.navigate('OrderTracking', { orderId: o.id });
+  const ouvrirSuiviFlaix = (c: CommandeFlaix) => navigation.navigate('SuiviFlaix', { commande: c });
+
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.titleRow}>
@@ -451,45 +358,35 @@ export function OrderHistoryScreen() {
         {hasLive && <LiveBadge />}
       </View>
 
-      {/*
-        LES PASTILLES, DÈS QU'IL Y A UNE COMMANDE (demande de Rémi, 10/11).
-
-        Elles n'apparaissaient qu'avec les deux groupes à la fois : un client
-        qui n'avait que des commandes récupérées ne voyait jamais le filtre,
-        et le croyait absent. Un filtre qui ne rend rien le dit (« Aucune
-        commande en cours. »), ce qui vaut mieux qu'un filtre introuvable.
-      */}
-      {nombreTotal > 0 ? (
-        <View style={styles.filtres}>
-          {FILTRES.map((f) => {
-            const actif = filtre === f.cle;
-            return (
-              <Pressable
-                key={f.cle}
-                onPress={() => setFiltre(f.cle)}
-                style={({ pressed }) => [
-                  styles.pastille,
-                  actif && styles.pastilleActive,
-                  pressed && styles.pressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: actif }}
-              >
-                <Text style={[styles.pastilleTexte, actif && styles.pastilleTexteActif]}>
-                  {f.libelle}
+      {/* DEUX ONGLETS, « EN COURS » D'ABORD (Rémi, 30/11/2026). */}
+      <View style={styles.onglets} accessibilityRole="tablist">
+        {(['encours', 'recuperees'] as const).map((cle) => {
+          const actif = onglet === cle;
+          return (
+            <Pressable
+              key={cle}
+              onPress={() => setOnglet(cle)}
+              style={({ pressed }) => [styles.onglet, actif && styles.ongletActif, pressed && styles.pressed]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: actif }}
+            >
+              <Text style={[styles.ongletTexte, actif && styles.ongletTexteActif]}>
+                {cle === 'encours' ? 'En cours' : 'Récupérées'}
+              </Text>
+              <View style={[styles.ongletCompte, actif && styles.ongletCompteActif]}>
+                <Text style={[styles.ongletCompteTexte, actif && styles.ongletCompteTexteActif]}>
+                  {compteDeLOnglet(cle, rangement)}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
 
       {vientDePayer && orders.length === 0 && (
         <View style={styles.bandeauPaiement}>
           <ActivityIndicator size="small" color={THEME.orange} />
-          <Text style={styles.bandeauTexte}>
-            Paiement accepté — ta commande arrive.
-          </Text>
+          <Text style={styles.bandeauTexte}>Paiement accepté — ta commande arrive.</Text>
         </View>
       )}
 
@@ -504,34 +401,32 @@ export function OrderHistoryScreen() {
             <Text style={styles.ctaText}>Réessayer</Text>
           </Pressable>
         </View>
-      ) : nombreTotal === 0 ? (
-        <View style={styles.centered}>
-          <Text style={styles.emptyText}>Aucune commande pour le moment.</Text>
-        </View>
       ) : sections.length === 0 ? (
-        /* Le filtre ne rend rien : on dit LEQUEL, pas « aucune commande ».
-           Un client qui a trois commandes sous les yeux et lit « aucune
-           commande » croit a une panne. */
-        <View style={styles.centered}>
-          <Text style={styles.emptyText}>
-            {filtre === 'encours'
-              ? 'Aucune commande en cours.'
-              : 'Aucune commande récupérée.'}
-          </Text>
-        </View>
+        onglet === 'encours' ? (
+          <RienEnCours
+            onTrouverUnLieu={() => navigation.navigate('Lieux')}
+            onVoirRecuperees={nombreTotal > 0 ? () => setOnglet('recuperees') : undefined}
+          />
+        ) : (
+          <View style={styles.centered}>
+            <Text style={styles.emptyText}>Aucune commande récupérée pour le moment.</Text>
+          </View>
+        )
       ) : (
         <SectionList
           sections={sections}
           keyExtractor={(e) => (estFlaix(e) ? `flaix-${e.id}` : e.id)}
           contentContainerStyle={[styles.list, { paddingBottom: espaceBas }]}
           stickySectionHeadersEnabled={false}
+          // L'écart entre tickets par un séparateur, pas par `gap` : `gap`
+          // s'appliquait aussi aux en-têtes vides des sections et creusait un
+          // grand vide sous les onglets (vu à l'aperçu, 30/11).
+          ItemSeparatorComponent={Separateur}
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={THEME.orange} />
           }
-          // Un titre SEULEMENT s'il y a les deux : sans commande en cours, la
-          // liste n'est qu'un historique, et « Terminées » n'y apprend rien.
           renderSectionHeader={({ section }) =>
-            sections.length > 1 ? <Text style={styles.sectionTitre}>{section.titre}</Text> : null
+            section.titre ? <Text style={styles.sectionTitre}>{section.titre}</Text> : null
           }
           renderItem={({ item }) =>
             estFlaix(item) ? (
@@ -539,26 +434,14 @@ export function OrderHistoryScreen() {
                 commande={item}
                 notable={suivisParId.get(item.id)?.notable === true}
                 onNoter={setFlaixANoter}
-                onOuvrir={(commande) => navigation.navigate('SuiviFlaix', { commande })}
+                onOuvrir={ouvrirSuiviFlaix}
               />
             ) : (
-              <OrderCard
-                order={item}
-                onPress={() => navigation.navigate('OrderTracking', { orderId: item.id })}
-                onArrived={markArrived}
-                onPlan={setPlanAffiche}
-                onNoter={setCommandeANoter}
-              />
+              <OrderCard order={item} onPress={() => ouvrirSuivi(item)} onNoter={setCommandeANoter} />
             )
           }
         />
       )}
-      <BuvettePlanViewer
-        visible={planAffiche !== null}
-        url={planAffiche?.pickupPlanUrl}
-        title={planAffiche?.supplierName ?? 'Plan des buvettes'}
-        onClose={() => setPlanAffiche(null)}
-      />
       {flaixANoter ? (
         <NoterCommande
           visible
@@ -567,7 +450,7 @@ export function OrderHistoryScreen() {
           envoyer={(note) => apiNoterCommandeFlaix(flaixANoter.id, note)}
           onFini={(note) => {
             setFlaixANoter(null);
-            // Relue au serveur : le bouton disparaît quand la note est enregistrée.
+            // Relue au serveur : le lien disparaît quand la note est enregistrée.
             if (note != null) {
               void apiGetMesSuivisFlaix()
                 .then((r) => useSuiviStore.getState().publierFlaix(r))
@@ -583,15 +466,18 @@ export function OrderHistoryScreen() {
           buvette={commandeANoter.supplierName ?? null}
           onFini={(note) => {
             setCommandeANoter(null);
-            // On RELIT la liste plutôt que de corriger l'objet en mémoire :
-            // le serveur est seul à savoir ce qu'il a réellement enregistré,
-            // et une correction locale divergerait au premier refus.
+            // On RELIT la liste : le serveur est seul à savoir ce qu'il a enregistré.
             if (note != null) void load();
           }}
         />
       ) : null}
     </SafeAreaView>
   );
+}
+
+/** De l'air entre les tickets (Rémi, 30/11) : 28 au lieu de 16. */
+function Separateur() {
+  return <View style={styles.separateur} />;
 }
 
 /** Pastille « live » qui pulse tant qu'une commande est en cours. */
@@ -617,22 +503,45 @@ function LiveBadge() {
   );
 }
 
+/** « Aucune commande en cours » : l'écran s'ouvre souvent ici, il doit mener quelque part. */
+function RienEnCours({
+  onTrouverUnLieu,
+  onVoirRecuperees,
+}: {
+  onTrouverUnLieu: () => void;
+  onVoirRecuperees?: () => void;
+}) {
+  return (
+    <View style={styles.vide}>
+      <View style={styles.videCarte}>
+        <View style={styles.videIcone}>
+          <Ionicons name="ticket-outline" size={30} color={THEME.orange} />
+        </View>
+        <Text style={styles.videTitre}>Aucune commande en cours</Text>
+        <Text style={styles.videTexte}>
+          Ta prochaine commande apparaîtra ici, avec son numéro à montrer au comptoir.
+        </Text>
+        <Pressable
+          style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+          onPress={onTrouverUnLieu}
+          accessibilityRole="button"
+        >
+          <Text style={styles.ctaText}>Trouver un lieu</Text>
+        </Pressable>
+        {onVoirRecuperees ? (
+          <Pressable onPress={onVoirRecuperees} hitSlop={8} accessibilityRole="button" style={styles.videLien}>
+            <Text style={styles.lienTexte}>Voir mes commandes récupérées</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /**
- * Ouvre le reçu d'une commande.
- *
- * Le serveur le rend en HTML plutôt qu'en PDF : une page s'imprime et
- * s'enregistre en PDF depuis n'importe quel navigateur, sur téléphone comme sur
- * ordinateur, sans embarquer de moteur de rendu côté serveur ni de dépendance
- * native côté application. Le client obtient le même document partout.
- *
- * Le lien est signé et vaut quinze minutes : on le demande donc au moment du
- * clic, jamais à l'avance.
- *
- * DANS SAFARI (ou Chrome), PAS DANS LE NAVIGATEUR INTÉGRÉ (constaté le 10/11 :
- * « Enregistrer en PDF / Imprimer » ne faisait rien). La fenêtre intégrée
- * d'iOS ignore `window.print()` ; le navigateur du téléphone ouvre la feuille
- * d'impression, d'où l'on enregistre le PDF. Changement JavaScript seul : il
- * part par mise à jour à distance, sans module natif.
+ * Ouvre le reçu d'une commande, dans le navigateur du téléphone (la fenêtre
+ * intégrée d'iOS ignore `window.print()`). Le lien est signé et vaut quinze
+ * minutes : on le demande au moment du clic, jamais à l'avance.
  */
 async function ouvrirRecu(orderId: string, setOccupe: (v: boolean) => void) {
   setOccupe(true);
@@ -652,311 +561,6 @@ async function ouvrirRecu(orderId: string, setOccupe: (v: boolean) => void) {
   }
 }
 
-function OrderCard({
-  order,
-  onPress,
-  onArrived,
-  onPlan,
-  onNoter,
-}: {
-  order: Order;
-  onPress: () => void;
-  onArrived: (orderId: string) => void;
-  onPlan: (order: Order) => void;
-  onNoter: (order: Order) => void;
-}) {
-  const cfg = ui(order.status);
-  const live = isLive(order.status);
-  const [recuEnCours, setRecuEnCours] = useState(false);
-  const stepIndex = STEPS.indexOf(cfg.phase);
-  const arrived = Boolean(order.customerArrivedAt);
-
-  // CE QUI OCCUPE LA PREMIERE PLACE, ET POURQUOI ELLE CHANGE.
-  //
-  // En cours, c'est « Y aller » : le geste qui deplace le client. Une fois la
-  // commande recuperee, plus rien a rejoindre — la place revient a la note,
-  // qu'on ne demande jamais avant.
-  //
-  // `null` quand le plan n'est pas renseigne, ou quand la note est deja
-  // donnee : le recu prend alors toute la largeur. Un bouton grise, ou qui
-  // ouvre une page vide, vaut moins qu'un bouton absent.
-  const principale: 'plan' | 'noter' | null = live
-    ? order.pickupPlanUrl
-      ? 'plan'
-      : null
-    : order.note == null && estRecuperee(order.status)
-      ? 'noter'
-      : null;
-
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.carte, shadowCard, pressed && styles.pressed]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Commande ${formatOrderNumber(order)} — ${cfg.label}. Toucher pour suivre.`}
-    >
-      {/*
-        LE TICKET, D'APRÈS LA MAQUETTE DE RÉMI (09/11).
-
-        Deux vues imbriquées, et ce n'est pas décoratif : les encoches sont des
-        disques POSÉS À CHEVAL sur le bord, rognés par `overflow: hidden`. Or
-        sur iOS une vue qui rogne ne dessine plus son ombre — l'ombre reste
-        donc sur la vue extérieure, le rognage sur l'intérieure.
-      */}
-      <View style={styles.ticket}>
-        {/* L'EN-TÊTE : la buvette, et le numéro qu'on dira au comptoir. */}
-        <View style={styles.entete}>
-          {/*
-            LE LIEU, AU-DESSUS DE LA BUVETTE, ET SON IMAGE À DROITE (demande de
-            Rémi, 12/11). « Buvette Nord » ne dit pas OÙ : un supporter qui
-            suit deux clubs ne savait plus de quel stade venait le ticket. Le
-            coin droit de l'en-tête orange était vide : il porte maintenant le
-            logo du club (entier, sur un rond blanc — posé à même l'orange, un
-            écusson perd ses couleurs), ou la photo du lieu à défaut.
-          */}
-          <View style={styles.enteteLigne}>
-            <View style={styles.enteteTextes}>
-              {order.venueName ? (
-                <Text style={styles.enteteLieu} numberOfLines={1}>
-                  {order.venueName}
-                </Text>
-              ) : null}
-              <Text style={styles.enteteNom} numberOfLines={1}>
-                {order.supplierName ?? 'Commande'}
-              </Text>
-            </View>
-            <ImageDuLieu
-              nom={order.venueName ?? ''}
-              logoUrl={order.venueLogoUrl}
-              photoUrl={order.venuePhotoUrl}
-              hauteur={58}
-              rayon={12}
-            />
-          </View>
-          {/*
-            LE NUMÉRO, EN ORANGE SUR UNE BULLE BLANCHE.
-
-            La maquette le met sous le nom, en blanc. Mais c'est le seul
-            chiffre que le client dira à voix haute, dans le bruit, et il a été
-            demandé « plus visible, en orange » : de l'orange sur l'orange de
-            l'en-tête ne se lirait pas. La bulle blanche garde la place de la
-            maquette ET la couleur demandée.
-          */}
-          <View style={styles.numeroBulle}>
-            <Text style={styles.numeroPrefixe}>Commande n°</Text>
-            <Text style={styles.numeroValeur} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-              {numeroDeCommandeNu(order)}
-            </Text>
-          </View>
-        </View>
-
-        {/* L'ÉTAT ET LE PRIX, À CHEVAL sur la jonction de l'en-tête et du
-            corps — c'est ce qui donne au ticket son relief. */}
-        <View style={styles.chevauchement}>
-          {/* Fond BLANC sous la teinte : la teinte de l'état est transparente,
-              et posée telle quelle sur l'en-tête orange elle disparaissait. */}
-          <View style={styles.statusSocle}>
-            <View style={[styles.statusPill, { backgroundColor: cfg.tint }]}>
-              <Ionicons name={cfg.icon} size={15} color={cfg.color} />
-              <Text style={[styles.statusText, { color: cfg.color }]}>{cfg.label}</Text>
-            </View>
-          </View>
-          <View style={styles.prixBulle}>
-            <Text style={styles.prix}>{formatPrice(order.totalCents)}</Text>
-          </View>
-        </View>
-
-        <View style={styles.corps}>
-          {/* La progression, en trois traits : seulement en cours. Une
-              commande finie n'a plus rien à faire avancer. */}
-          {live ? (
-            <View style={styles.barre}>
-              {STEPS.map((phase, i) => (
-                <View key={phase} style={[styles.barreSegment, stepIndex >= i && styles.barreSegmentFait]} />
-              ))}
-            </View>
-          ) : null}
-
-          {/* Produit manquant — haut dans le corps : c'est la nouvelle qui
-              change ce que le client doit faire. */}
-          {live ? (
-            <MissingItemsBanner lignes={order.items} comptoir={order.supplierName} style={styles.manquant} />
-          ) : null}
-
-          {/* RETRAIT | DATE, comme sur la maquette. */}
-          <View style={styles.colonnes}>
-            <View style={styles.colonne}>
-              <Ionicons name="time-outline" size={24} color={live ? cfg.color : THEME.ink} />
-              <View style={styles.colonneTexte}>
-                <Text style={styles.colonneLibelle}>Retrait</Text>
-                <Text
-                  style={[
-                    order.slot ? styles.colonneValeur : styles.colonneValeurTexte,
-                    live && { color: cfg.color },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {heureDeRetrait(order)}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.colonneSeparateur} />
-            <View style={styles.colonne}>
-              <Ionicons name="calendar-outline" size={24} color={THEME.ink} />
-              <View style={styles.colonneTexte}>
-                <Text style={styles.colonneLibelle}>Date</Text>
-                <Text style={styles.colonneValeurDate} numberOfLines={1}>
-                  {dateCourte(order.createdAt)}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Remboursement — jamais masqué par l'état : il arrive le plus
-              souvent APRÈS que tout est terminé. */}
-          <RemboursementBanner paymentStatus={order.paymentStatus} style={styles.manquant} />
-
-          {/*
-            « VOIR LE DÉTAIL » (demande de Rémi, 10/11). Tout le ticket se
-            touche, mais rien ne le disait : un ticket ressemble à un document,
-            pas à un bouton. Ce n'est qu'une indication — le geste reste celui
-            de la carte entière, pas un second bouton à viser.
-          */}
-          <View style={styles.detail} accessibilityElementsHidden importantForAccessibility="no">
-            <Text style={styles.detailTexte}>Voir le détail de la commande</Text>
-            <Ionicons name="chevron-forward" size={16} color={THEME.orange} />
-          </View>
-        </View>
-
-        {/* LA DÉCHIRURE : deux grandes encoches et un pointillé BEIGE, le
-            long duquel on « arracherait » le ticket (demande de Rémi, 10/11).
-            Des tirets DESSINÉS un par un plutôt qu'une bordure en tirets :
-            leur couleur, leur longueur et leur écart sont les mêmes sur
-            iOS et sur Android, ce qu'une bordure ne garantit pas. */}
-        <View style={styles.dechirure}>
-          <View style={[styles.encocheCote, styles.encocheGauche]} />
-          <View style={styles.pointille}>
-            {TIRETS.map((i) => (
-              <View key={i} style={styles.tiret} />
-            ))}
-          </View>
-          <View style={[styles.encocheCote, styles.encocheDroite]} />
-        </View>
-
-        <View style={styles.actions}>
-          {principale === 'plan' ? (
-            <Pressable
-              style={({ pressed }) => [styles.action, styles.actionAller, pressed && styles.pressed]}
-              onPress={() => onPlan(order)}
-              hitSlop={4}
-            >
-              <Ionicons name="map-outline" size={18} color="#fff" />
-              <Text style={[styles.actionTexte, styles.actionTexteBlanc]}>Y aller</Text>
-            </Pressable>
-          ) : null}
-
-          {/* LE REÇU, VIOLET PLEIN : un document, pas un geste — il se
-              distingue de l'orange de « Y aller » et de « Noter ». */}
-          <Pressable
-            style={({ pressed }) => [styles.action, styles.actionRecu, pressed && styles.pressed]}
-            onPress={() => void ouvrirRecu(order.id, setRecuEnCours)}
-            disabled={recuEnCours}
-            hitSlop={4}
-          >
-            <Ionicons name="receipt-outline" size={18} color="#fff" />
-            <Text style={[styles.actionTexte, styles.actionTexteBlanc]}>
-              {recuEnCours ? 'Ouverture…' : 'Voir le reçu'}
-            </Text>
-          </Pressable>
-
-          {principale === 'noter' ? (
-            <Pressable
-              style={({ pressed }) => [styles.action, styles.actionNoter, pressed && styles.pressed]}
-              onPress={() => onNoter(order)}
-              hitSlop={4}
-            >
-              <Ionicons name="star-outline" size={18} color={THEME.orange} />
-              <Text style={[styles.actionTexte, { color: THEME.orange }]}>Noter ma commande</Text>
-            </Pressable>
-          ) : null}
-
-          {/*
-            « JE SUIS ARRIVÉ » reste SOUS les autres boutons, et c'est l'ordre
-            du parcours : on rejoint le stand, PUIS on signale qu'on y est.
-          */}
-          {live
-            ? arrived
-              ? (
-                <View style={styles.arrivedBadge}>
-                  <Ionicons name="checkmark-circle" size={16} color={GREEN} />
-                  <Text style={styles.arrivedText}>Le stand sait que tu es là</Text>
-                </View>
-              )
-              : (
-                <Pressable
-                  style={({ pressed }) => [styles.arrivedBtn, pressed && styles.pressed]}
-                  onPress={() => onArrived(order.id)}
-                  hitSlop={4}
-                  accessibilityRole="button"
-                  accessibilityLabel="Clique ici pour nous avertir lorsque tu es devant le point de retrait"
-                >
-                  <Text style={styles.arrivedBtnText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
-                    {'Clique ici pour nous avertir lorsque\ntu es devant le point de retrait'}
-                  </Text>
-                </Pressable>
-              )
-            : null}
-
-          {/* Déjà notée : on redonne les étoiles choisies. Faire disparaître la
-              question laisserait croire qu'elle n'a pas été enregistrée. */}
-          {!live && order.note != null ? (
-            <View style={styles.noteDonnee}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Ionicons
-                  key={n}
-                  name={n <= (order.note ?? 0) ? 'star' : 'star-outline'}
-                  size={15}
-                  color={THEME.orange}
-                />
-              ))}
-              <Text style={styles.noteDonneeTexte}>Merci pour ta note</Text>
-            </View>
-          ) : null}
-        </View>
-
-        {/* Les encoches du haut et du bas, au centre : ce qui fait lire
-            « ticket » avant même d'avoir lu un mot. De la couleur du FOND de
-            page : ce sont des trous, pas des pastilles. */}
-        {/*
-          LE LISERÉ BLANC, DESSINÉ PAR-DESSUS — ET LES ENCOCHES PAR-DESSUS LUI.
-
-          Il était la bordure du ticket lui-même. Or sur iPhone une bordure se
-          peint AU-DESSUS de tout le contenu : le trait blanc barrait chaque
-          encoche, et un vrai ticket montre un trou, pas un rond cerclé
-          (remarque de Rémi, 10/11). Une vue à part, posée avant les encoches,
-          laisse celles-ci couper le liseré.
-        */}
-        <View pointerEvents="none" style={styles.lisere} />
-        <View style={styles.encocheHaut} />
-        <View style={styles.encocheBas} />
-      </View>
-    </Pressable>
-  );
-}
-
-/**
- * L'état d'une commande Flaix, traduit dans les états BreakEat : le ticket
- * Flaix prend ainsi EXACTEMENT les couleurs, icônes et libellés d'un ticket
- * BreakEat (demande de Rémi, 22/11 : « le même design que depuis le début »).
- * Un état inconnu garde le libellé de Flaix, dans la teinte neutre.
- */
-function uiFlaix(c: CommandeFlaix): StatusUi {
-  // La table des mots de Flaix vit dans `lib/etat-commande-flaix.ts` : l'écran
-  // de suivi (27/11/2026) dit la MÊME étape que le ticket.
-  const statut = statutCommandeFlaix(c);
-  return statut ? STATUS_UI[statut] : { ...FALLBACK_UI, label: c.etatLibelle };
-}
-
 async function ouvrirLienFlaix(url: string | null) {
   if (!url) return;
   try {
@@ -967,19 +571,96 @@ async function ouvrirLienFlaix(url: string | null) {
 }
 
 /**
- * LE TICKET D'UNE COMMANDE FLAIX — le MÊME que celui d'une commande BreakEat
- * (22/11/2026). Même en-tête orange, même bulle du numéro, même état et prix à
- * cheval, même barre, mêmes colonnes Retrait | Date, même déchirure et mêmes
- * encoches : ce sont les styles de `OrderCard`, pas une copie.
- *
- * Ce qui change, parce que BreakEat ne fait que LIRE la commande chez Flaix :
- * « Voir le reçu » mène au reçu de Flaix (c'est lui qui encaisse) ; pas de
- * « Je suis arrivé » ni de plan.
- *
- * Depuis le 27/11/2026, le ticket et « Suivre ma commande » ouvrent le suivi
- * BREAKEAT de la commande (`suivi-flaix.screen.tsx`), comme une commande
- * BreakEat — avec « Signaler un problème avec ma commande ». Avant, ils
- * ouvraient la page de suivi de Flaix (demande de Rémi, 26/11).
+ * Ce que le ticket affiche — le même pour BreakEat et pour Flaix : seuls la
+ * source des données et les gestes changent.
+ */
+interface ContenuTicket {
+  lieu: string | null;
+  date: string;
+  buvette: string;
+  numero: string;
+  prix: string;
+  etat: StatusUi;
+  /** Remise au client : le talon est arraché. */
+  recuperee: boolean;
+  /** Le retrait, seulement en cours : « Retrait à » 13:30, « Retrait » dès que prête. */
+  retrait: { prefixe: string; valeur: string } | null;
+  /** Les étoiles données ; `null` si pas encore notée. */
+  note: number | null;
+  /** Bandeaux d'information (produit manquant, remboursement). */
+  bandeaux?: React.ReactNode;
+  accessibilityLabel: string;
+}
+
+interface GestesTicket {
+  onOuvrir: () => void;
+  /** Présent quand la commande peut encore être notée. */
+  onNoter?: () => void;
+  /** Présent quand un reçu existe. */
+  onRecu?: () => void;
+  recuEnCours?: boolean;
+}
+
+function OrderCard({
+  order,
+  onPress,
+  onNoter,
+}: {
+  order: Order;
+  onPress: () => void;
+  onNoter: (order: Order) => void;
+}) {
+  const cfg = ui(order.status);
+  const live = isLive(order.status);
+  const recuperee = estRecuperee(order.status);
+  const [recuEnCours, setRecuEnCours] = useState(false);
+
+  return (
+    <Ticket
+      contenu={{
+        lieu: order.venueName ?? null,
+        date: dateCourte(order.createdAt),
+        buvette: order.supplierName ?? 'Commande',
+        numero: numeroDeCommandeNu(order),
+        prix: formatPrice(order.totalCents),
+        etat: cfg,
+        recuperee,
+        retrait: live ? heureDeRetrait(order) : null,
+        note: order.note ?? null,
+        bandeaux: (
+          <>
+            {live ? <MissingItemsBanner lignes={order.items} comptoir={order.supplierName} /> : null}
+            <RemboursementBanner paymentStatus={order.paymentStatus} />
+          </>
+        ),
+        accessibilityLabel: `Commande ${formatOrderNumber(order)} — ${cfg.label}. Toucher pour voir le détail.`,
+      }}
+      gestes={{
+        onOuvrir: onPress,
+        onNoter: recuperee && order.note == null ? () => onNoter(order) : undefined,
+        onRecu: () => void ouvrirRecu(order.id, setRecuEnCours),
+        recuEnCours,
+      }}
+    />
+  );
+}
+
+/**
+ * L'état d'une commande Flaix, traduit dans les états BreakEat : le ticket
+ * Flaix prend EXACTEMENT les couleurs et libellés d'un ticket BreakEat
+ * (22/11/2026). Un état inconnu garde le libellé de Flaix.
+ */
+function uiFlaix(c: CommandeFlaix): StatusUi {
+  const statut = statutCommandeFlaix(c);
+  return statut ? STATUS_UI[statut] : { ...FALLBACK_UI, label: c.etatLibelle };
+}
+
+/**
+ * LE TICKET D'UNE COMMANDE FLAIX — le MÊME que celui d'une commande BreakEat.
+ * Ce qui change : le ticket ouvre le suivi BreakEat de la commande
+ * (`suivi-flaix.screen.tsx`), et « Voir le reçu » mène au reçu de Flaix
+ * (c'est lui qui encaisse). La note donnée n'est pas relue chez Flaix : une
+ * commande déjà notée garde seulement « Voir le reçu ».
  */
 function TicketFlaix({
   commande: c,
@@ -988,196 +669,308 @@ function TicketFlaix({
   onOuvrir,
 }: {
   commande: CommandeFlaix;
-  /** Ouvre le suivi BreakEat de la commande (27/11/2026). */
   onOuvrir: (commande: CommandeFlaix) => void;
-  /** Récupérée et pas encore notée (26/11/2026). */
   notable?: boolean;
   onNoter?: (commande: CommandeFlaix) => void;
 }) {
   const cfg = uiFlaix(c);
-  const live = c.enCours;
-  const stepIndex = STEPS.indexOf(cfg.phase);
-  const retrait =
-    c.retraitAffiche ?? (c.retraitPrevu ? formatTime(c.retraitPrevu) : null) ?? 'Dès que possible';
+  const heure = c.retraitAffiche ?? (c.retraitPrevu ? formatTime(c.retraitPrevu) : null);
+  const retrait = !c.enCours
+    ? null
+    : heure
+      ? { prefixe: 'Retrait à', valeur: heure }
+      : { prefixe: 'Retrait', valeur: 'dès que possible' };
+
+  return (
+    <Ticket
+      contenu={{
+        lieu: c.lieu ?? null,
+        date: dateCourte(c.passeeLe),
+        buvette: c.pointDeRetrait ?? c.evenement ?? 'Commande',
+        numero: c.numero,
+        prix: formatPrice(Math.round(c.totalTtc * 100)),
+        etat: cfg,
+        recuperee: !c.enCours && ETATS_FLAIX_RECUPERES.has(c.etat ?? ''),
+        retrait,
+        note: null,
+        accessibilityLabel: `Commande ${c.numero} — ${cfg.label}. Toucher pour voir le détail.`,
+      }}
+      gestes={{
+        onOuvrir: () => onOuvrir(c),
+        onNoter: notable && onNoter ? () => onNoter(c) : undefined,
+        onRecu: c.lienRecu ? () => void ouvrirLienFlaix(c.lienRecu) : undefined,
+      }}
+    />
+  );
+}
+
+/** Le ticket : entier tant que la commande n'est pas remise, arraché ensuite. */
+function Ticket({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTicket }) {
+  return contenu.recuperee ? (
+    <TicketArrache contenu={contenu} gestes={gestes} />
+  ) : (
+    <TicketEntier contenu={contenu} gestes={gestes} />
+  );
+}
+
+/** Le haut du ticket, commun à toutes ses formes : lieu · date, buvette, état et prix. */
+function CorpsTicket({ contenu, barre }: { contenu: ContenuTicket; barre?: boolean }) {
+  const { etat } = contenu;
+  const annulee = etat.phase === 'cancelled';
+  return (
+    <>
+      <Text style={styles.lieuDate} numberOfLines={2}>
+        {contenu.lieu ? `${contenu.lieu} · ${contenu.date}` : contenu.date}
+      </Text>
+      <Text style={[styles.buvette, annulee && styles.texteEteint]} numberOfLines={1}>
+        {contenu.buvette}
+      </Text>
+      <View style={styles.etatLigne}>
+        <View style={styles.etat}>
+          {etat.icon === 'ellipse' ? (
+            <View style={[styles.pointEtat, { backgroundColor: etat.color }]} />
+          ) : (
+            <Ionicons name={etat.icon} size={16} color={etat.color} />
+          )}
+          <Text style={[styles.etatTexte, { color: etat.color }]} numberOfLines={1}>
+            {etat.label}
+          </Text>
+        </View>
+        <Text style={[styles.prix, barre && styles.texteBarre]}>{contenu.prix}</Text>
+      </View>
+      {contenu.retrait ? (
+        <Text style={styles.retrait}>
+          {contenu.retrait.prefixe} <Text style={styles.retraitHeure}>{contenu.retrait.valeur}</Text>
+        </Text>
+      ) : null}
+      {contenu.bandeaux}
+    </>
+  );
+}
+
+/** Les liens du ticket : une icône et un intitulé orange, jamais une bande. */
+function Lien({
+  icone,
+  texte,
+  onPress,
+  chevron,
+  desactive,
+}: {
+  icone: React.ComponentProps<typeof Ionicons>['name'];
+  texte: string;
+  onPress: () => void;
+  chevron?: boolean;
+  desactive?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={desactive}
+      hitSlop={6}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.lien, pressed && styles.pressed]}
+    >
+      <Ionicons name={icone} size={17} color={THEME.orangeDark} />
+      <Text style={styles.lienTexte}>{texte}</Text>
+      {chevron ? <Ionicons name="chevron-forward" size={15} color={THEME.orangeDark} /> : null}
+    </Pressable>
+  );
+}
+
+/** Les étoiles données, à la place de « Note ta commande ». */
+function Etoiles({ note }: { note: number }) {
+  return (
+    <View style={styles.etoiles} accessibilityLabel={`Ta note : ${note} sur 5`} accessible>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Ionicons key={n} name="star" size={17} color={n <= note ? THEME.orange : '#E3D6C6'} />
+      ))}
+    </View>
+  );
+}
+
+/** Le talon et ses couleurs, selon l'état de la commande. */
+function couleursTalon(phase: Phase): { fond: string; texte: string } {
+  switch (phase) {
+    case 'received':
+      return { fond: '#FACC15', texte: THEME.ink };
+    case 'preparing':
+      return { fond: THEME.orange, texte: '#fff' };
+    case 'ready':
+      return { fond: GREEN, texte: '#fff' };
+    default:
+      return { fond: TALON_GRIS, texte: GRIS_TEXTE };
+  }
+}
+
+/** Le ticket entier : en cours, ou terminé sans avoir été remis (annulé, restitué). */
+function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTicket }) {
+  const { phase } = contenu.etat;
+  const enCours = phase === 'received' || phase === 'preparing' || phase === 'ready';
+  const annulee = phase === 'cancelled';
+  const largeur = enCours ? TALON_EN_COURS : TALON_TERMINE;
+  const talon = couleursTalon(phase);
 
   return (
     <Pressable
-      style={({ pressed }) => [styles.carte, shadowCard, pressed && styles.pressed]}
-      onPress={() => onOuvrir(c)}
+      style={({ pressed }) => [styles.ombre, shadowCard, pressed && styles.pressed]}
+      onPress={gestes.onOuvrir}
       accessibilityRole="button"
-      accessibilityLabel={`Commande ${c.numero} — ${cfg.label}. Toucher pour suivre.`}
+      accessibilityLabel={contenu.accessibilityLabel}
     >
-      <View style={styles.ticket}>
-        <View style={styles.entete}>
-          <View style={styles.enteteLigne}>
-            <View style={styles.enteteTextes}>
-              {c.lieu ? (
-                <Text style={styles.enteteLieu} numberOfLines={1}>
-                  {c.lieu}
-                </Text>
-              ) : null}
-              <Text style={styles.enteteNom} numberOfLines={1}>
-                {c.pointDeRetrait ?? c.evenement ?? 'Commande'}
-              </Text>
-            </View>
-            {/* La même image qu'un ticket BreakEat (26/11/2026) : photo du lieu,
-                sinon logo du club, retrouvés par le serveur. */}
-            <ImageDuLieu
-              nom={c.lieu ?? ''}
-              logoUrl={c.lieuLogoUrl}
-              photoUrl={c.lieuPhotoUrl}
-              hauteur={58}
-              rayon={12}
-            />
-          </View>
-          <View style={styles.numeroBulle}>
-            <Text style={styles.numeroPrefixe}>Commande n°</Text>
-            <Text style={styles.numeroValeur} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-              {c.numero}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.chevauchement}>
-          <View style={styles.statusSocle}>
-            <View style={[styles.statusPill, { backgroundColor: cfg.tint }]}>
-              <Ionicons name={cfg.icon} size={15} color={cfg.color} />
-              <Text style={[styles.statusText, { color: cfg.color }]}>{cfg.label}</Text>
-            </View>
-          </View>
-          <View style={styles.prixBulle}>
-            <Text style={styles.prix}>{formatPrice(Math.round(c.totalTtc * 100))}</Text>
-          </View>
-        </View>
-
+      <View style={[styles.ticket, !enCours && styles.ticketEteint]}>
         <View style={styles.corps}>
-          {live ? (
-            <View style={styles.barre}>
-              {STEPS.map((phase, i) => (
-                <View key={phase} style={[styles.barreSegment, stepIndex >= i && styles.barreSegmentFait]} />
-              ))}
+          <CorpsTicket contenu={contenu} barre={annulee} />
+          {enCours ? (
+            <View style={styles.liens}>
+              <Lien icone="list-outline" texte="Voir le détail" chevron onPress={gestes.onOuvrir} />
             </View>
           ) : null}
+        </View>
+        <View style={[styles.talon, { width: largeur, backgroundColor: talon.fond }]}>
+          {enCours ? (
+            <>
+              <Text style={[styles.talonPetit, { color: talon.texte }]}>AU COMPTOIR</Text>
+              <Text
+                style={[styles.talonNumero, { color: talon.texte }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+              >
+                {contenu.numero}
+              </Text>
+              <Text style={[styles.talonConsigne, { color: talon.texte }]}>Montre ce numéro</Text>
+            </>
+          ) : (
+            <>
+              <Text style={[styles.talonPetit, { color: talon.texte }]}>N°</Text>
+              <Text
+                style={[styles.talonNumeroTermine, { color: talon.texte }, annulee && styles.texteBarre]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+              >
+                {contenu.numero}
+              </Text>
+            </>
+          )}
+        </View>
+        {/* LA LIGNE DE DÉCOUPE, PAR LE CENTRE DES ENCOCHES (Rémi, 30/11) :
+            des tirets dessinés un par un, identiques sur iOS et Android. */}
+        <View pointerEvents="none" style={[styles.perforation, { right: largeur - 1 }]}>
+          {TIRETS.map((i) => (
+            <View key={i} style={styles.tiret} />
+          ))}
+        </View>
+        <View pointerEvents="none" style={[styles.encoche, styles.encocheHaut, { right: largeur - ENCOCHE / 2 }]} />
+        <View pointerEvents="none" style={[styles.encoche, styles.encocheBas, { right: largeur - ENCOCHE / 2 }]} />
+      </View>
+    </Pressable>
+  );
+}
 
-          <View style={styles.colonnes}>
-            <View style={styles.colonne}>
-              <Ionicons name="time-outline" size={24} color={live ? cfg.color : THEME.ink} />
-              <View style={styles.colonneTexte}>
-                <Text style={styles.colonneLibelle}>Retrait</Text>
-                <Text style={[styles.colonneValeur, live && { color: cfg.color }]} numberOfLines={1}>
-                  {retrait}
-                </Text>
+/** Un bord dentelé : des carrés du fond de page, tournés et à moitié hors du morceau. */
+function Dents({ cote }: { cote: 'gauche' | 'droite' }) {
+  return (
+    <View pointerEvents="none" style={[styles.dents, cote === 'droite' ? styles.dentsDroite : styles.dentsGauche]}>
+      {DENTS.map((i) => (
+        <View key={i} style={styles.dentCase}>
+          <View style={styles.dent} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Le talon penche d'un côté ou de l'autre, toujours le même pour une même commande. */
+function inclinaison(numero: string): string {
+  let somme = 0;
+  for (const c of numero) somme += c.charCodeAt(0);
+  return somme % 2 === 0 ? '3deg' : '-2deg';
+}
+
+/**
+ * LE TICKET ARRACHÉ (Rémi, 30/11/2026) : une fois la commande récupérée, le
+ * talon est détaché le long des pointillés — deux morceaux, des bords
+ * dentelés, le talon de travers, blanc, numéro en noir.
+ */
+function TicketArrache({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTicket }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.arrache, pressed && styles.pressed]}
+      onPress={gestes.onOuvrir}
+      accessibilityRole="button"
+      accessibilityLabel={contenu.accessibilityLabel}
+    >
+      <View style={[styles.ombre, shadowCard, styles.morceauPrincipal]}>
+        <View style={[styles.morceau, styles.morceauGauche]}>
+          <View style={styles.corps}>
+            <CorpsTicket contenu={contenu} />
+            {contenu.note != null || gestes.onNoter || gestes.onRecu ? (
+              <View style={styles.liens}>
+                {contenu.note != null ? (
+                  <Etoiles note={contenu.note} />
+                ) : gestes.onNoter ? (
+                  <Lien icone="star-outline" texte="Note ta commande" onPress={gestes.onNoter} />
+                ) : null}
+                {gestes.onRecu ? (
+                  <Lien
+                    icone="receipt-outline"
+                    texte={gestes.recuEnCours ? 'Ouverture…' : 'Voir le reçu'}
+                    onPress={gestes.onRecu}
+                    desactive={gestes.recuEnCours}
+                  />
+                ) : null}
               </View>
-            </View>
-            <View style={styles.colonneSeparateur} />
-            <View style={styles.colonne}>
-              <Ionicons name="calendar-outline" size={24} color={THEME.ink} />
-              <View style={styles.colonneTexte}>
-                <Text style={styles.colonneLibelle}>Date</Text>
-                <Text style={styles.colonneValeurDate} numberOfLines={1}>
-                  {dateCourte(c.passeeLe)}
-                </Text>
-              </View>
-            </View>
+            ) : null}
           </View>
-
-          <View style={styles.detail} accessibilityElementsHidden importantForAccessibility="no">
-            <Text style={styles.detailTexte}>Voir le détail de la commande</Text>
-            <Ionicons name="chevron-forward" size={16} color={THEME.orange} />
-          </View>
+          <Dents cote="droite" />
         </View>
-
-        <View style={styles.dechirure}>
-          <View style={[styles.encocheCote, styles.encocheGauche]} />
-          <View style={styles.pointille}>
-            {TIRETS.map((i) => (
-              <View key={i} style={styles.tiret} />
-            ))}
-          </View>
-          <View style={[styles.encocheCote, styles.encocheDroite]} />
+      </View>
+      <View
+        style={[
+          styles.ombre,
+          shadowCard,
+          styles.morceauTalon,
+          { transform: [{ rotate: inclinaison(contenu.numero) }, { translateY: 3 }] },
+        ]}
+      >
+        <View style={[styles.morceau, styles.morceauDroit]}>
+          <Dents cote="gauche" />
+          <Text style={[styles.talonPetit, { color: THEME.inkSoft }]}>N°</Text>
+          <Text
+            style={[styles.talonNumeroTermine, { color: THEME.ink }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+          >
+            {contenu.numero}
+          </Text>
         </View>
-
-        <View style={styles.actions}>
-          {live ? (
-            <Pressable
-              style={({ pressed }) => [styles.action, styles.actionAller, pressed && styles.pressed]}
-              onPress={() => onOuvrir(c)}
-              hitSlop={4}
-            >
-              <Ionicons name="navigate-outline" size={18} color="#fff" />
-              <Text style={[styles.actionTexte, styles.actionTexteBlanc]}>Suivre ma commande</Text>
-            </Pressable>
-          ) : null}
-          {c.lienRecu ? (
-            <Pressable
-              style={({ pressed }) => [styles.action, styles.actionRecu, pressed && styles.pressed]}
-              onPress={() => void ouvrirLienFlaix(c.lienRecu)}
-              hitSlop={4}
-            >
-              <Ionicons name="receipt-outline" size={18} color="#fff" />
-              <Text style={[styles.actionTexte, styles.actionTexteBlanc]}>Voir le reçu</Text>
-            </Pressable>
-          ) : null}
-          {/* « Noter ma commande » : le même bouton qu'une commande BreakEat (26/11/2026). */}
-          {notable && onNoter ? (
-            <Pressable
-              style={({ pressed }) => [styles.action, styles.actionNoter, pressed && styles.pressed]}
-              onPress={() => onNoter(c)}
-              hitSlop={4}
-            >
-              <Ionicons name="star-outline" size={18} color={THEME.orange} />
-              <Text style={[styles.actionTexte, { color: THEME.orange }]}>Noter ma commande</Text>
-            </Pressable>
-          ) : null}
-        </View>
-
-        <View pointerEvents="none" style={styles.lisere} />
-        <View style={styles.encocheHaut} />
-        <View style={styles.encocheBas} />
       </View>
     </Pressable>
   );
 }
 
 /**
- * L'heure de retrait, seule — la date a sa propre colonne.
- *
- * Le libellé du club quand il en a donné un (« Mi-temps »), sinon l'heure de
- * début du créneau. Une commande « dès que possible » n'a pas d'heure : on le
- * dit, plutôt que de laisser une case vide.
+ * L'heure de retrait : le libellé du club quand il en a donné un (« Mi-temps »),
+ * sinon l'heure de début du créneau, sinon « dès que prête ».
  */
-function heureDeRetrait(order: Order): string {
+function heureDeRetrait(order: Order): { prefixe: string; valeur: string } {
   const slot = order.slot;
-  if (!slot) return 'Dès que prête';
-  if (slot.label) return slot.label;
-  return formatTime(slot.startAt);
+  if (!slot) return { prefixe: 'Retrait', valeur: 'dès que prête' };
+  if (slot.label) return { prefixe: 'Retrait :', valeur: slot.label };
+  return { prefixe: 'Retrait à', valeur: formatTime(slot.startAt) };
 }
 
-/** « 10 oct. 2026 » : la forme courte de la maquette, qui tient dans sa colonne. */
+/** « 26 nov. 2026 ». */
 function dateCourte(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** Le vert du numéro de commande : celui de « prête » dans la flamme. */
-const VERT_NUMERO = '#16a34a';
-
 const styles = StyleSheet.create({
-  /**
-   * LE FOND DE CET ECRAN N'EST PAS BLANC, ET C'EST CE QUI REND LE TICKET
-   * LISIBLE.
-   *
-   * `THEME.bg` et `THEME.surface` valent TOUS LES DEUX #ffffff. Une encoche
-   * decoupee dans une carte blanche, posee sur une page blanche, est donc
-   * invisible par construction : on l'a vue a l'ecran, elle n'existait pas.
-   *
-   * `bgSubtle` derriere les cartes blanches rend aux encoches leur role de
-   * TROU, et au passage detache les cartes autrement que par un filet d'un
-   * pixel. C'est le fond legerement teinte de toutes les interfaces a
-   * tickets — et la raison pour laquelle la maquette d'origine en avait un.
-   */
   root: { flex: 1, backgroundColor: FOND_PAGE },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 16, paddingBottom: 8 },
-  screenTitle: { color: THEME.ink, fontSize: 22, fontFamily: HEAD.bold },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 },
+  screenTitle: { color: THEME.ink, fontSize: 30, fontFamily: HEAD.extrabold, letterSpacing: -0.4 },
 
   liveBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
@@ -1187,6 +980,32 @@ const styles = StyleSheet.create({
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#fff' },
   liveText: { color: '#fff', fontSize: 11, fontFamily: HEAD.bold },
 
+  onglets: {
+    flexDirection: 'row',
+    gap: 6,
+    padding: 5,
+    marginHorizontal: 18,
+    marginBottom: 4,
+    borderRadius: THEME.radius.pill,
+    backgroundColor: FOND_ONGLETS,
+  },
+  onglet: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: THEME.radius.pill,
+  },
+  ongletActif: { backgroundColor: THEME.orange },
+  ongletTexte: { color: THEME.inkSoft, fontSize: 14.5, fontFamily: HEAD.semibold },
+  ongletTexteActif: { color: '#fff', fontFamily: HEAD.bold },
+  ongletCompte: { minWidth: 24, paddingHorizontal: 7, paddingVertical: 1, borderRadius: THEME.radius.pill, backgroundColor: '#fff' },
+  ongletCompteActif: { backgroundColor: '#fff' },
+  ongletCompteTexte: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: HEAD.bold, textAlign: 'center' },
+  ongletCompteTexteActif: { color: THEME.orange },
+
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 14 },
   emptyText: { color: THEME.inkSoft, fontSize: 14, textAlign: 'center', fontFamily: HEAD.medium },
   bandeauPaiement: {
@@ -1194,7 +1013,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginHorizontal: 16,
-    marginBottom: 12,
+    marginTop: 10,
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: 12,
@@ -1208,255 +1027,103 @@ const styles = StyleSheet.create({
   },
   ctaText: { color: '#fff', fontFamily: HEAD.bold, fontSize: 15 },
 
-  list: { padding: 16, paddingTop: 22, gap: 26 },
-
-  filtres: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 4 },
-  /**
-   * L'ACTIVE EST ORANGE PLEIN, LES AUTRES BLANCHES — sur le fond pâle, le
-   * blanc se détache, et l'orange dit sans hésiter lequel est choisi.
-   */
-  pastille: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: THEME.radius.pill,
+  vide: { paddingHorizontal: 18, paddingTop: 28 },
+  videCarte: {
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 32,
+    paddingHorizontal: 22,
+    borderRadius: 22,
     backgroundColor: THEME.surface,
+    ...shadowCard,
   },
-  pastilleActive: { backgroundColor: THEME.orange },
-  pastilleTexte: { color: THEME.ink, fontSize: 13.5, fontFamily: HEAD.semibold },
-  pastilleTexteActif: { color: '#fff' },
+  videIcone: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFF1EA', alignItems: 'center', justifyContent: 'center' },
+  videTitre: { color: THEME.ink, fontSize: 21, fontFamily: HEAD.extrabold, textAlign: 'center' },
+  videTexte: { color: THEME.inkSoft, fontSize: 14, lineHeight: 20, fontFamily: HEAD.medium, textAlign: 'center' },
+  videLien: { minHeight: 40, justifyContent: 'center' },
+
+  list: { paddingHorizontal: 18, paddingTop: 18 },
+  separateur: { height: 28 },
   sectionTitre: {
     color: THEME.inkSoft,
     fontSize: 12.5,
     fontFamily: HEAD.bold,
-    letterSpacing: 0.6,
+    letterSpacing: 1,
     textTransform: 'uppercase',
-    marginTop: 2,
+    marginTop: 30,
+    marginBottom: 14,
   },
 
   /**
-   * Carte de commande.
-   *
-   * Rayon large et bord clair plutôt qu'une ombre marquée : sur un fond blanc
-   * cassé, l'ombre seule donnait des cartes molles, aux limites incertaines.
-   * Le trait fin les pose ; l'ombre ne fait plus que les décoller.
+   * L'OMBRE ET LE ROGNAGE SUR DEUX VUES : sur iOS, une vue en
+   * `overflow: hidden` ne dessine plus son ombre.
    */
-  /**
-   * LA CARTE PORTE L'OMBRE, LE TICKET PORTE LE ROGNAGE.
-   *
-   * Sur iOS, une vue en `overflow: hidden` ne dessine plus son ombre. Les deux
-   * ne peuvent donc pas vivre sur la meme vue — d'ou ces deux styles la ou il
-   * n'y en avait qu'un.
-   */
-  carte: {
-    backgroundColor: THEME.surface,
-    borderRadius: 26,
-  },
+  ombre: { borderRadius: 22, backgroundColor: THEME.surface },
   ticket: {
-    borderRadius: 26,
-    // Indispensable : c'est lui qui coupe les encoches en deux.
+    flexDirection: 'row',
+    borderRadius: 22,
     overflow: 'hidden',
     backgroundColor: THEME.surface,
   },
+  ticketEteint: { borderWidth: 1, borderColor: FOND_ONGLETS },
+  corps: { flex: 1, minWidth: 0, paddingTop: 16, paddingBottom: 14, paddingLeft: 18, paddingRight: 14, gap: 6 },
+  lieuDate: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium },
+  buvette: { color: THEME.ink, fontSize: 23, lineHeight: 27, fontFamily: HEAD.extrabold, letterSpacing: -0.3 },
+  texteEteint: { color: THEME.inkSoft },
+  etatLigne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  etat: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  pointEtat: { width: 9, height: 9, borderRadius: 5, marginHorizontal: 3 },
+  etatTexte: { fontSize: 13.5, fontFamily: HEAD.bold },
+  prix: { color: THEME.ink, fontSize: 17, fontFamily: HEAD.extrabold, fontVariant: ['tabular-nums'], flexShrink: 0 },
+  texteBarre: { color: GRIS_TEXTE, textDecorationLine: 'line-through' },
+  retrait: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium },
+  retraitHeure: { color: THEME.ink, fontFamily: HEAD.bold },
 
-  /**
-   * LES ENCOCHES — de la couleur du FOND DE PAGE (orange), jamais du blanc.
-   * Ce sont des TROUS dans le ticket ; la moitié qui dépasse est rognée.
-   */
-  // Le liseré blanc de la maquette : sans lui, l'en-tête orange se fondait
-  // dans le fond de page orange. Au-dessus du contenu, SOUS les encoches.
-  lisere: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: '#fff',
-    zIndex: 1,
-  },
-  encocheHaut: {
-    zIndex: 2,
-    position: 'absolute',
-    top: -ENCOCHE_CENTRE / 2,
-    left: '50%',
-    marginLeft: -ENCOCHE_CENTRE / 2,
-    width: ENCOCHE_CENTRE,
-    height: ENCOCHE_CENTRE,
-    borderRadius: ENCOCHE_CENTRE / 2,
-    backgroundColor: FOND_PAGE,
-  },
-  encocheBas: {
-    zIndex: 2,
-    position: 'absolute',
-    bottom: -ENCOCHE_CENTRE / 2,
-    left: '50%',
-    marginLeft: -ENCOCHE_CENTRE / 2,
-    width: ENCOCHE_CENTRE,
-    height: ENCOCHE_CENTRE,
-    borderRadius: ENCOCHE_CENTRE / 2,
-    backgroundColor: FOND_PAGE,
-  },
-  encocheCote: {
-    width: ENCOCHE_COTE,
-    height: ENCOCHE_COTE,
-    borderRadius: ENCOCHE_COTE / 2,
-    backgroundColor: FOND_PAGE,
-  },
-  encocheGauche: { marginLeft: -ENCOCHE_COTE / 2 },
-  encocheDroite: { marginRight: -ENCOCHE_COTE / 2 },
+  liens: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 2, marginTop: 2 },
+  lien: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36 },
+  lienTexte: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
+  etoiles: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36 },
 
-  // Au-dessus du liseré : ses encoches latérales le coupent aussi.
-  dechirure: { flexDirection: 'row', alignItems: 'center', marginTop: 6, zIndex: 2 },
-  pointille: {
-    flex: 1,
-    marginHorizontal: 10,
-    height: 3,
-    flexDirection: 'row',
-    alignItems: 'center',
-    // Centrés : le surplus est rogné également des deux côtés, et le
-    // pointillé finit pareil contre chaque encoche.
-    justifyContent: 'center',
-    gap: 5,
+  talon: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 10, paddingHorizontal: 6 },
+  talonPetit: { fontSize: 10.5, fontFamily: HEAD.bold, letterSpacing: 1.3 },
+  talonNumero: { fontSize: 40, lineHeight: 44, fontFamily: BLOC.bold, fontVariant: ['tabular-nums'] },
+  talonNumeroTermine: { fontSize: 30, lineHeight: 34, fontFamily: BLOC.bold, fontVariant: ['tabular-nums'] },
+  talonConsigne: { fontSize: 11.5, fontFamily: HEAD.semibold, textAlign: 'center' },
+
+  perforation: {
+    position: 'absolute',
+    top: ENCOCHE / 2,
+    bottom: ENCOCHE / 2,
+    width: 2,
     overflow: 'hidden',
-  },
-  tiret: { width: 8, height: 2.5, borderRadius: 2, backgroundColor: BEIGE_DECHIRURE },
-
-  detail: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 2,
-    marginTop: -2,
+    gap: 4,
   },
-  detailTexte: { color: THEME.orange, fontSize: 13.5, fontFamily: HEAD.semibold },
+  tiret: { width: 2, height: 6, borderRadius: 1, backgroundColor: COULEUR_TIRETS },
+  encoche: { position: 'absolute', width: ENCOCHE, height: ENCOCHE, borderRadius: ENCOCHE / 2, backgroundColor: FOND_PAGE },
+  encocheHaut: { top: -ENCOCHE / 2 },
+  encocheBas: { bottom: -ENCOCHE / 2 },
 
-  /**
-   * L'EN-TÊTE ORANGE VIF (#FD4000, demande de Rémi, 10/11) : sur le fond
-   * pâle, c'est lui qui fait lire « ticket » d'un coup d'œil.
-   */
-  entete: {
-    backgroundColor: THEME.orange,
-    paddingHorizontal: 20,
-    paddingTop: 30,
-    paddingBottom: 34,
-    gap: 10,
-  },
-  enteteNom: { color: '#fff', fontSize: 26, lineHeight: 31, fontFamily: HEAD.bold, letterSpacing: -0.4 },
-  enteteLigne: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  enteteTextes: { flex: 1, minWidth: 0, gap: 2 },
-  // Le lieu : plus petit que la buvette, au-dessus d'elle — on cherche d'abord
-  // le comptoir, le lieu situe.
-  enteteLieu: { color: 'rgba(255,255,255,0.88)', fontSize: 14, fontFamily: HEAD.semibold, letterSpacing: 0.2 },
-  numeroBulle: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-  },
-  // EN VERT (Rémi, 26/11/2026) : le numéro se repère d'un coup d'œil sur le
-  // bandeau orange — c'est lui qu'on dit au comptoir.
-  numeroPrefixe: { color: VERT_NUMERO, fontSize: 15, fontFamily: HEAD.bold },
-  /** Le plus gros caractère de la carte : on le dira au comptoir, dans le bruit. */
-  numeroValeur: {
-    color: VERT_NUMERO,
-    fontSize: 36,
-    lineHeight: 42,
-    fontFamily: HEAD.bold,
-    fontVariant: ['tabular-nums'],
-  },
-
-  chevauchement: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 16,
-    marginTop: -22,
-  },
-  statusSocle: { backgroundColor: '#fff', borderRadius: THEME.radius.pill },
-  prixBulle: {
-    backgroundColor: '#fff',
-    borderRadius: THEME.radius.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  prix: { color: THEME.ink, fontSize: 22, fontFamily: HEAD.bold, fontVariant: ['tabular-nums'] },
-
-  corps: { paddingHorizontal: 20, paddingTop: 16, gap: 12 },
-
-  barre: { flexDirection: 'row', gap: 4 },
-  barreSegment: { flex: 1, height: 3, borderRadius: 2, backgroundColor: THEME.border },
-  barreSegmentFait: { backgroundColor: THEME.orange },
-
-  colonnes: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
-  colonne: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  colonneTexte: { flexShrink: 1 },
-  colonneSeparateur: { width: 1, alignSelf: 'stretch', backgroundColor: THEME.border, marginHorizontal: 12 },
-  colonneLibelle: { color: THEME.inkSoft, fontSize: 13.5, fontFamily: HEAD.semibold },
-  colonneValeur: { color: THEME.ink, fontSize: 22, fontFamily: HEAD.bold, fontVariant: ['tabular-nums'] },
-  // « Dès que prête » : une phrase, pas une heure — à la taille de la date,
-  // sinon elle ne tient pas dans sa colonne.
-  colonneValeurTexte: { color: THEME.ink, fontSize: 15, fontFamily: HEAD.bold },
-  colonneValeurDate: { color: THEME.ink, fontSize: 15, fontFamily: HEAD.semibold },
-
-  actions: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 30, gap: 10 },
-  action: {
-    flexDirection: 'row',
+  arrache: { flexDirection: 'row', alignItems: 'stretch', gap: 7 },
+  morceauPrincipal: { flex: 1, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  morceauTalon: { width: 86, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
+  morceau: { flex: 1, overflow: 'hidden', backgroundColor: THEME.surface },
+  morceauGauche: { borderTopLeftRadius: 22, borderBottomLeftRadius: 22, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  morceauDroit: {
+    borderTopRightRadius: 22,
+    borderBottomRightRadius: 22,
+    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: THEME.radius.pill,
+    gap: 2,
+    paddingVertical: 12,
   },
-  // Pleine et orange : le geste qui déplace le client. Un seul par carte.
-  actionAller: { backgroundColor: THEME.orange },
-  actionRecu: { backgroundColor: VIOLET },
-  actionNoter: { backgroundColor: THEME.orangeTint },
-  actionTexte: { fontSize: 15, fontFamily: HEAD.bold },
-  actionTexteBlanc: { color: '#fff' },
+  dents: { position: 'absolute', top: -2, bottom: -2, width: 10, overflow: 'visible' },
+  dentsDroite: { right: -5 },
+  dentsGauche: { left: -5 },
+  dentCase: { height: 10, width: 10, alignItems: 'center', justifyContent: 'center' },
+  dent: { width: 7, height: 7, backgroundColor: FOND_PAGE, transform: [{ rotate: '45deg' }] },
 
   pressed: { opacity: 0.85 },
-
-  statusPill: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: THEME.radius.pill,
-  },
-  statusText: { fontSize: 13, fontFamily: HEAD.bold },
-
-
-  manquant: { marginTop: 10 },
-
-
-  arrivedBtn: {
-    alignItems: 'center', justifyContent: 'center',
-    backgroundColor: THEME.orange, borderRadius: THEME.radius.pill,
-    // Une marge LATERALE : sans elle, le texte allait toucher les arrondis
-    // de la pilule — « devant » finissait colle au bord.
-    paddingVertical: 11, paddingHorizontal: 18, marginTop: 2,
-  },
-  arrivedBtnText: { color: '#fff', fontSize: 12, fontFamily: HEAD.bold, textAlign: 'center', lineHeight: 17 },
-  noteDonnee: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    marginTop: 10,
-  },
-  noteDonneeTexte: {
-    color: THEME.grey,
-    fontSize: 12.5,
-    fontFamily: HEAD.medium,
-    marginLeft: 6,
-  },
-  arrivedBadge: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    backgroundColor: GREEN_TINT, borderRadius: THEME.radius.pill,
-    paddingVertical: 10, marginTop: 2,
-  },
-  arrivedText: { color: GREEN, fontSize: 13, fontFamily: HEAD.semibold },
 });

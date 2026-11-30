@@ -5,6 +5,23 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.92] — 2026-11-30 — « Mes commandes » : le nouveau ticket, deux onglets, le talon arraché
+
+- **Pourquoi** : Rémi (30/11) a choisi et validé un nouveau ticket sur une planche de propositions (privée, « Mes commandes — design final ») : plus lisible au comptoir, plus « billet ».
+- **Le ticket** (`apps/mobile/src/screens/order-history.screen.tsx`, BreakEat et Flaix, un seul composant `Ticket`) :
+  - ticket blanc sur fond beige crème, tickets plus espacés (28 au lieu de 16) ;
+  - **la date sur chaque ticket**, avec le lieu (« Stade Marie-Marvingt · 30 nov. 2026 ») ;
+  - un **talon** à droite qui porte le numéro : jaune « Reçue », orange « En préparation », vert « Prête à retirer », toujours avec « Au comptoir · Montre ce numéro » ;
+  - la **ligne de découpe** passe par le centre des deux encoches (tirets dessinés un par un, identiques iOS et Android) ;
+  - **récupérée : le talon est arraché** le long des pointillés — deux morceaux, bords dentelés, talon blanc de travers, numéro en noir ;
+  - **annulée** : talon gris, prix et numéro barrés, aucun lien.
+- **Les gestes** : des liens (icône + intitulé orange) dans le ticket, plus de gros boutons. En cours : « Voir le détail ». Récupérée : « Note ta commande » et « Voir le reçu » ; une fois notée, **les étoiles données** remplacent « Note ta commande ».
+- **Retirés de la liste** : **« Je suis arrivé »** (Rémi : il ne servait pas) et « Y aller » — le plan des buvettes reste dans le suivi (« Voir le détail »). La route serveur et le bouton de la Live Activity ne changent pas.
+- **Deux onglets** : « Toutes » est supprimé ; l'écran **s'ouvre sur « En cours »** ; « Récupérées » se termine par les commandes annulées ou restituées, sous leur titre — rien ne disparaît (`+ lib/onglets-commandes.ts`, testé). Rien en cours : « Aucune commande en cours », « Trouver un lieu », « Voir mes commandes récupérées ».
+- **Libellés** : « Commande reçue » devient « Reçue » sur le ticket (il était coupé) ; une commande COMPLETED s'y lit « Récupérée ».
+- **Vérifié** : app 233/233 (5 nouveaux), `tsc`, lint ; rendu réel sur l'export web avec des commandes simulées dans la page (en cours, récupérées, notée, annulée, rien en cours).
+- **Non fait** : la mise à jour à distance, qui attend l'accord de Rémi.
+
 ## [1.7.91] — 2026-11-30 — Audit de suivi Codex : la dernière recherche gagne, reprises affinées
 
 - **Pourquoi** : l'audit de suivi Codex du 29/11 (aucune régression) laissait trois finitions. Réponse : `brain/audits/REPONSE_AUDIT_SUIVI_CORRECTIONS_CLAUDE_PERFORMANCE_2026-11-29.md`.
