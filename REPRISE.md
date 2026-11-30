@@ -153,6 +153,18 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.101 (30/11) — DÉPÔT D'IMAGES** (ADR-0019) : photo du lieu et logo du
+>   club se déposent depuis les consoles (recadrage 16:10 pour la photo, PNG
+>   pour le logo), rangés dans un compartiment S3 / Cloudflare R2.
+>   **ÉTEINT** tant que Rémi n'a pas créé le compartiment et posé sur Railway
+>   `STORAGE_ENDPOINT`, `STORAGE_REGION` (« auto » pour R2), `STORAGE_BUCKET`,
+>   `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_URL`. Puis :
+>   un premier dépôt réel, journal Railway « Image déposée ». L'app ne change pas.
+> - **1.7.100 (30/11) — SPORT ET LIGUE DES CLUBS** : saisis à la création
+>   (back-office) et sur la fiche du club (dashboard) ; ils choisissent le
+>   blason d'un adversaire au nom ambigu et écartent ceux d'un autre sport.
+>   **À faire** : renseigner sport et ligue des clubs existants (Le Mans FC :
+>   Football / Ligue 1 ; Rapaces, Spartiates : Hockey sur glace / Ligue Magnus).
 > - **1.7.99 (30/11) — AUDIT CODEX « CAPACITÉ DE POLLING »** : Live
 >   Activities toutes rattrapées au-delà de 200 actives ; « Mes commandes » :
 >   une lecture par compte, cache sans vague, 50 appels simultanés au plus vers

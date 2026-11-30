@@ -42,6 +42,7 @@
 | Liens Flaix | Seuls les domaines Flaix autorisés, en HTTPS, sans identifiants dans l'adresse | `modules/events/lien-flaix.ts` |
 | Reçu partagé | Lien signé, à durée limitée (15 min), qui n'ouvre que ce reçu | `modules/orders/orders.controller.ts` (`recu/lien`) |
 | Erreurs | Muettes en production, avec une référence à retrouver dans les journaux | filtre d'exceptions du backend |
+| Images déposées (30/11) | Gestionnaire du club ou super admin (rôle relu en base), **5 Mo** au plus (intercepteur et service), image reconnue par son **contenu** (JPEG, PNG, WebP), jamais ouverte par `sharp`/libvips (failles connues) ; recadrée et redessinée dans la console (métadonnées et GPS ôtés) ; clés du compartiment en variables Railway seulement | `modules/images/`, ADR-0019 |
 | Documents des clubs | PDF seulement, **10 Mo** au plus, borne posée dans l'intercepteur | `modules/documents/` |
 | Isolation entre organisations | **Revue route par route le 16/11/2026** (~220 routes) : ressources relues avec l'organisation ou rattachées par leur parent. Deux défauts corrigés (BUG-2026-017, 018). Détail : `brain/taches/2026-11-16-test-croise-organisations.md` | services, `common/helpers/require-org-access.ts` |
 | Invitations | Un club n'ajoute plus un compte existant d'office : **invitation à accepter** (14 jours), aucun droit avant acceptation ; réinitialisation de mot de passe limitée aux comptes créés par le club (16/11/2026) | `modules/organizations/organizations.service.ts` |

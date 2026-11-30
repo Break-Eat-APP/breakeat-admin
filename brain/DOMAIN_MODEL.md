@@ -34,6 +34,13 @@ Required fields:
 - createdAt
 - updatedAt
 
+Optional, since 30/11/2026: `sport` (« Football », « Hockey sur glace »…) and
+`ligue` (« Ligue 1 », « Ligue Magnus »…). They pick the crest of an opponent
+with an ambiguous name and rule out clubs of another sport
+(`events/blasons.ts`, `LIGUES_CONNUES` maps a league to its sport).
+`logoUrl` (and `Venue.photoUrl`) may now point to an image uploaded to the
+bucket (ADR-0019): same field, the app does not tell the difference.
+
 ### Venue
 
 Represents a physical location.

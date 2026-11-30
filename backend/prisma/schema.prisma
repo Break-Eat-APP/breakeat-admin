@@ -421,6 +421,11 @@ model Organization {
   logoUrl              String?             @map("logo_url")
   primaryColor         String?             @map("primary_color")
   description          String?
+  /// Le SPORT et la LIGUE du club (30/11/2026, idée de Rémi) : « Football »,
+  /// « Ligue 1 »… Facultatifs. Ils choisissent le bon blason d'un adversaire au
+  /// nom ambigu (Marseille, Angers) et écartent ceux d'un autre sport.
+  sport                String?             @map("sport")
+  ligue                String?             @map("ligue")
   createdAt            DateTime            @default(now()) @map("created_at")
   updatedAt            DateTime            @updatedAt @map("updated_at")
 

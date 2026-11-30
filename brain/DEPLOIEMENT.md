@@ -204,6 +204,13 @@ Au 26/11/2026 :
 - **Un démarrage raté arrête le serveur** (code 1) : Railway le relance au
   lieu de garder un processus vivant qui n'écoute rien. Une migration en échec
   reste, elle, bloquante comme avant (`P3009`, voir REPRISE).
+- **Dépôt d'images** (30/11, 1.7.101, ADR-0019) : éteint tant que les
+  variables `STORAGE_*` (dont `STORAGE_PUBLIC_URL`) ne sont pas posées sur
+  Railway. Pour R2 : créer le compartiment, une clé d'API « lecture et
+  écriture d'objets », l'accès public (domaine relié ou `…r2.dev`), puis
+  `STORAGE_ENDPOINT=https://<compte>.r2.cloudflarestorage.com`,
+  `STORAGE_REGION=auto`. Vérifier : `GET /api/v1/images/disponible` →
+  `true` (connecté), puis un dépôt depuis le dashboard.
 - **Capacité vers Flaix** (30/11, 1.7.99) : `FLAIX_SUIVI_PAR_TOUR`,
   `FLAIX_SUIVI_CONCURRENCE` et `FLAIX_APPELS_SIMULTANES` (Railway → Variables)
   règlent le débit vers Flaix **par instance** ; vides = 300 / 10 / 50. Ne les

@@ -100,6 +100,8 @@ export class EventsService {
     // Verify the venue belongs to this org
     const venue = await this.prisma.venue.findFirst({
       where: { id: dto.venueId, organizationId },
+      // La ligue et le sport du club, pour le blason (30/11/2026).
+      include: { organization: { select: { sport: true, ligue: true } } },
     });
     if (!venue) {
       throw new NotFoundException('Venue not found in this organization');
@@ -123,7 +125,13 @@ export class EventsService {
     const adversaire = dto.opponentName?.trim() || equipes?.adversaire || undefined;
     const blasonAuto =
       !dto.opponentLogoUrl?.trim() && adversaire
-        ? trouverBlason(adversaire, await lireBibliotheque(this.prisma), [equipes?.hote, venue.name])
+        ? trouverBlason(
+            adversaire,
+            await lireBibliotheque(this.prisma),
+            [equipes?.hote, venue.name],
+            // La ligue et le sport saisis pour le club (30/11/2026).
+            venue.organization ?? {},
+          )
         : null;
 
     const affichage = this.champsAffichage(dto.name, {

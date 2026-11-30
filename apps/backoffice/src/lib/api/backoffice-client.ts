@@ -270,6 +270,8 @@ export interface OrgListItem {
   status: string;
   logoUrl: string | null;
   primaryColor: string | null;
+  sport?: string | null;
+  ligue?: string | null;
   createdAt: string;
   _count: OrgCounts;
 }
@@ -391,6 +393,9 @@ export async function apiCreateOrganization(data: {
   slug: string;
   /** Le logo du club, dès la création (28/11/2026). */
   logoUrl?: string;
+  /** Le sport et la ligue du club (30/11/2026). */
+  sport?: string;
+  ligue?: string;
 }): Promise<OrgListItem> {
   return req<OrgListItem>('POST', '/backoffice/organizations', data);
 }
@@ -885,4 +890,44 @@ export function formatEuros(cents: number): string {
     style: 'currency',
     currency: 'EUR',
   }).format(cents / 100);
+}
+
+// ─── Dépôt d'images (30/11/2026) ──────────────────────────────────────────────
+
+export type UsageImage = 'photo-lieu' | 'logo-club';
+
+/** Le dépôt est-il branché côté serveur (compartiment configuré) ? */
+export async function apiDepotImagesDisponible(orgId?: string): Promise<boolean> {
+  try {
+    const r = await req<{ disponible: boolean }>('GET', orgId ? `/organizations/${orgId}/images/disponible` : '/images/disponible');
+    return !!r?.disponible;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Dépose une image déjà recadrée et compressée (`lib/preparer-image.ts`) et
+ * rend son adresse publique, à mettre dans le champ habituel.
+ * `fetch` nu : le corps est un `FormData` (voir `apiDeposerDocument`).
+ */
+export async function apiDeposerImage(
+  orgId: string,
+  usage: UsageImage,
+  image: Blob,
+  nom: string,
+): Promise<{ url: string; largeur: number; hauteur: number }> {
+  const corps = new FormData();
+  corps.append('fichier', image, nom);
+  const res = await fetch(`${API_URL}/organizations/${orgId}/images?usage=${usage}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getToken()}` },
+    body: corps,
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null);
+    const message = Array.isArray(detail?.message) ? detail.message.join(' ') : detail?.message;
+    throw new Error(message ?? `Dépôt impossible (${res.status})`);
+  }
+  return res.json() as Promise<{ url: string; largeur: number; hauteur: number }>;
 }

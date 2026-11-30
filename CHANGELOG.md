@@ -5,6 +5,22 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.101] — 2026-11-30 — Le dépôt d'images (photo du lieu, logo du club) — éteint jusqu'au compartiment
+
+- **Pourquoi** : Rémi (30/11) : « prépare ce chantier de dépôt d'images, ce sera mieux que des liens ». Les images données par adresse (miniatures Bing, autres sites) peuvent disparaître ; leur forme et leur poids n'étaient pas maîtrisés. Décision : ADR-0019.
+- **Serveur** (`+ backend/src/modules/images/`) : `POST /organizations/:orgId/images?usage=photo-lieu|logo-club` (gestionnaire du club ou super admin, 5 Mo), `GET …/images/disponible` et `GET /images/disponible`. L'image est reconnue par son en-tête (`lire-image.ts` : JPEG, PNG, WebP, taille lue sans bibliothèque — `sharp` ne reçoit jamais un fichier extérieur) ; photo en largeur, logo à peu près carré. Rangée dans un compartiment S3 / Cloudflare R2 (`depot-s3.ts`, `@aws-sdk/client-s3`), nommée par l'empreinte de son contenu, gardée en cache un an. Variables `STORAGE_*` + `STORAGE_PUBLIC_URL` (`backend/.env.example`).
+- **Consoles** (`components/depot-image.tsx`, `lib/preparer-image.ts`) : la photo est recadrée en largeur au format de la carte (16:10, un curseur choisit la partie gardée), 1 600 px, JPEG ; le logo n'est pas recadré, 512 px, PNG. Les métadonnées (GPS) disparaissent au passage. L'adresse rendue remplit le champ habituel : **l'app ne change pas**. Dashboard : sous « Photo du lieu » et « URL du logo ». Back-office : à la création, les images sont déposées juste après le club.
+- **Éteint** tant que le compartiment n'existe pas : les boutons n'apparaissent pas, l'adresse collée reste la voie. **À faire par Rémi** : créer le compartiment (R2 conseillé), son adresse publique, et poser les variables sur Railway.
+- **Tests** : serveur 1300/1300 (dont 11 sur le dépôt : lecture d'en-tête, droits, forme, éteint), intégration 247/247 ; dashboard 42/42, back-office 33/33 (6 chacun sur le recadrage), `tsc`, lint, `next build`. **Pas de dépôt réel** (pas de compartiment) ni de dessin dans un vrai navigateur.
+
+## [1.7.100] — 2026-11-30 — Le sport et la ligue de chaque club choisissent les blasons
+
+- **Pourquoi** : Rémi (30/11) : « renseigner le niveau et le type de sport par organisation, et la liste s'y réfère ». Et un trou relevé en relisant le code (BUG-2026-068) : un adversaire présent dans UNE seule ligue recevait son blason quel que soit le sport — « Rouen » en Coupe de France au Mans aurait reçu les Dragons de Rouen (hockey).
+- **Base** : `Organization.sport` et `Organization.ligue` (facultatifs), migration `20261130c_sport_ligue_organisations` (aucune ligne réécrite).
+- **Blasons** (`events/blasons.ts`) : la ligue SAISIE passe avant celle que les noms laissent deviner ; puis le SPORT (saisi, ou celui de la ligue — `LIGUES_CONNUES`) écarte tout club d'un autre sport. Une coupe entre deux ligues du même sport garde son blason (Ligue 2 contre Lens). Enregistrer le sport ou la ligue complète aussitôt les matchs à venir sans blason (`completerLesBlasons`). Un blason déjà posé n'est jamais remplacé.
+- **Consoles** : « Sport » (liste) et « Ligue, niveau » (choix proposés, texte libre) à la création d'un club (back-office) et sur la fiche du club (dashboard, « Branding »).
+- **Tests** : 6 nouveaux sur les blasons (Rouen, ligue saisie, coupe, club sans ligue, sport d'une ligue) ; serveur 1294/1294, intégration 247/247, `db:verifier`, typage, lint ; consoles `tsc`, lint, Jest.
+
 ## [1.7.99] — 2026-11-30 — Audit Codex « capacité de polling » : Live Activities toutes rattrapées, charge vers Flaix plafonnée
 
 - **Pourquoi** : audit Codex du 30/11 (`brain/audits/AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`) — il confirme 1.7.97 et pose la question de 1 000 à 5 000 commandes Flaix en cours. Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-11-30.md`.

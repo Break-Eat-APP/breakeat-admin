@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseCoordsString, parseSingleCoord, fmtCoord } from '@/lib/coords';
@@ -9,6 +9,9 @@ import {
   apiListOrganizations,
   apiCreateOrganization,
   apiCreateVenue,
+  apiDeposerImage,
+  apiDepotImagesDisponible,
+  apiUpdateOrganization,
   apiActivateOrganization,
   apiDeactivateOrganization,
   apiDeleteOrganization,
@@ -19,6 +22,9 @@ import {
   type VenueOperatingMode,
 } from '@/lib/api/backoffice-client';
 import { lienTableauDeBord, motDePasseProvisoire, TABLEAU_DE_BORD_URL } from '@/lib/acces-lieu';
+import { SPORTS, liguesProposees } from '@/lib/sport-ligue';
+import { ChoisirImage } from '@/components/depot-image';
+import type { ImagePreparee } from '@/lib/preparer-image';
 import { StatusBadge } from '@/components/status-badge';
 
 function slugify(s: string): string {
@@ -72,6 +78,18 @@ export default function OrganizationsPage() {
   // se donnent à la création, au lieu d'un passage dans la console du club.
   const [logoUrl, setLogoUrl] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
+  // Le sport et la ligue (30/11/2026) : ils choisissent les bons blasons.
+  const [sport, setSport] = useState('');
+  const [ligue, setLigue] = useState('');
+  // LE DÉPÔT D'IMAGES (30/11/2026) : choisies ici, déposées juste après la
+  // création du club (le dépôt se range sous le club, qui n'existe pas encore).
+  const [depotDisponible, setDepotDisponible] = useState(false);
+  const [logoImage, setLogoImage] = useState<ImagePreparee | null>(null);
+  const [photoImage, setPhotoImage] = useState<ImagePreparee | null>(null);
+  const [cleImages, setCleImages] = useState(0);
+  useEffect(() => {
+    void apiDepotImagesDisponible().then(setDepotDisponible);
+  }, []);
   const [heureOuverture, setHeureOuverture] = useState('');
   const [motsCles, setMotsCles] = useState('');
   const [lienFlaix, setLienFlaix] = useState('');
@@ -79,7 +97,7 @@ export default function OrganizationsPage() {
   const [motDePasse, setMotDePasse] = useState(() => motDePasseProvisoire());
 
   const [formError, setFormError] = useState('');
-  const [step, setStep] = useState<'idle' | 'org' | 'venue' | 'acces' | 'calendrier'>('idle');
+  const [step, setStep] = useState<'idle' | 'org' | 'images' | 'venue' | 'acces' | 'calendrier'>('idle');
   /** Ce qu'on remet au responsable — affiché UNE fois : le mot de passe est ensuite haché. */
   const [cree, setCree] = useState<{
     org: { id: string; name: string };
@@ -120,6 +138,11 @@ export default function OrganizationsPage() {
     setFlaix(true);
     setLogoUrl('');
     setPhotoUrl('');
+    setSport('');
+    setLigue('');
+    setLogoImage(null);
+    setPhotoImage(null);
+    setCleImages((k) => k + 1);
     setHeureOuverture('');
     setMotsCles('');
     setLienFlaix('');
@@ -157,9 +180,24 @@ export default function OrganizationsPage() {
           name: nom.trim(),
           slug: slugify(nom),
           ...(logoUrl.trim() ? { logoUrl: logoUrl.trim() } : {}),
+          ...(sport ? { sport } : {}),
+          ...(ligue.trim() ? { ligue: ligue.trim() } : {}),
         });
         org = { id: o.id, name: o.name };
         orgCreeRef.current = org;
+      }
+
+      // Les images choisies : déposées maintenant que le club existe. Un
+      // second essai les redépose sans dommage (même contenu, même adresse).
+      let photoDeposee = photoUrl.trim();
+      if (!lieuCreeRef.current && !photoDeposee && photoImage) {
+        setStep('images');
+        photoDeposee = (await apiDeposerImage(org.id, 'photo-lieu', photoImage.blob, photoImage.nom)).url;
+      }
+      if (!logoUrl.trim() && logoImage) {
+        setStep('images');
+        const { url } = await apiDeposerImage(org.id, 'logo-club', logoImage.blob, logoImage.nom);
+        await apiUpdateOrganization(org.id, { logoUrl: url });
       }
 
       if (!lieuCreeRef.current) {
@@ -171,7 +209,7 @@ export default function OrganizationsPage() {
           longitude,
           operatingMode: rythme,
           flaixEnabled: flaix,
-          ...(photoUrl.trim() ? { photoUrl: photoUrl.trim() } : {}),
+          ...(photoDeposee ? { photoUrl: photoDeposee } : {}),
           ...(heureOuverture.trim() ? { ordersOpenAt: heureOuverture.trim() } : {}),
           ...(motsCles.trim() ? { searchTerms: motsCles.trim() } : {}),
         });
@@ -433,13 +471,55 @@ export default function OrganizationsPage() {
           <div style={{ borderTop: `1px solid ${BRAND.border}`, margin: '20px 0 16px' }} />
 
           {/* TOUT EN UNE FOIS (28/11/2026) : facultatif, modifiable ensuite dans la console du club. */}
+          <SectionTitle>Sport et ligue (facultatif)</SectionTitle>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 6 }}>
+            <Field label="Sport" style={{ flex: 1, minWidth: 200 }}>
+              <select value={sport} onChange={(e) => setSport(e.target.value)} style={inputStyle}>
+                <option value="">—</option>
+                {SPORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Ligue, niveau" style={{ flex: 1, minWidth: 200 }}>
+              <input
+                value={ligue}
+                onChange={(e) => setLigue(e.target.value)}
+                list="ligues-proposees"
+                placeholder="Ligue 1, Ligue Magnus…"
+                style={inputStyle}
+              />
+              <datalist id="ligues-proposees">
+                {liguesProposees(sport).map((l) => (
+                  <option key={l} value={l} />
+                ))}
+              </datalist>
+            </Field>
+          </div>
+          <p style={{ fontSize: 12, color: BRAND.grey, margin: '0 0 14px', lineHeight: 1.5 }}>
+            Ils choisissent le bon blason d’un adversaire au nom ambigu (Marseille : l’OM ou les
+            Spartiates) et écartent ceux d’un autre sport.
+          </p>
+
           <SectionTitle>Apparence et calendrier (facultatif)</SectionTitle>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
             <Field label="Logo du club (URL de l’image)" style={{ flex: 1, minWidth: 260 }}>
               <input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…/logo.png" style={inputStyle} />
+              {depotDisponible ? (
+                <div style={{ marginTop: 8 }}>
+                  <ChoisirImage key={`logo-${cleImages}`} usage="logo-club" libelle="…ou déposer un logo" onPret={setLogoImage} />
+                </div>
+              ) : null}
             </Field>
             <Field label="Photo du lieu (URL de l’image)" style={{ flex: 1, minWidth: 260 }}>
               <input value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://…/stade.jpg" style={inputStyle} />
+              {depotDisponible ? (
+                <div style={{ marginTop: 8 }}>
+                  <ChoisirImage key={`photo-${cleImages}`} usage="photo-lieu" libelle="…ou déposer une photo" onPret={setPhotoImage} />
+                </div>
+              ) : null}
             </Field>
           </div>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -508,7 +588,9 @@ export default function OrganizationsPage() {
                   ? 'Création de l’accès…'
                   : step === 'venue'
                     ? 'Création du lieu…'
-                    : 'Création…'
+                    : step === 'images'
+                      ? 'Dépôt des images…'
+                      : 'Création…'
                 : 'Créer le lieu et son accès'}
             </button>
             {formError && <span style={{ fontSize: 13, color: '#dc2626' }}>{formError}</span>}

@@ -9405,7 +9405,7 @@ sur « Gap vs Angers ».
 
 ---
 
-## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.99)
+## Les blocs livrés du 29/11 au soir au 30/11/2026 (1.7.88 → 1.7.101)
 
 Détail, vérifications et limites : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
 Réponses aux deux audits Codex du 29/11 : `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`
@@ -9477,5 +9477,20 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 17. **Une capacité se dit en chiffres, et se règle sans code.** Le suivi Flaix
     tient ~300 commandes en préparation par instance ; au-delà, il le dit au
     journal, et le débit se règle par variable — après accord du fournisseur.
+
+### Sport, ligue et dépôt d'images (1.7.100, 1.7.101)
+
+18. **Départager par la donnée saisie, pas seulement devinée.** La ligue d'un
+    club se devinait par son nom dans la bibliothèque ; saisie, elle passe
+    avant. Et c'est le SPORT qui écarte un faux blason, pas la ligue : une
+    coupe met face à face deux ligues du même sport.
+19. **Une image venue de l'extérieur ne passe jamais par une bibliothèque à
+    failles connues.** La console prépare (recadre, compresse, ôte le GPS) ;
+    le serveur lit seulement l'en-tête pour vérifier, puis range. Le nom du
+    fichier est l'empreinte de son contenu : une adresse ne ment jamais, le
+    cache peut durer un an.
+20. **Une fonction prête mais éteinte vaut mieux qu'une fonction à moitié
+    branchée.** Sans compartiment, `GET /images/disponible` dit non et les
+    boutons n'apparaissent pas.
 
 ---

@@ -15,6 +15,7 @@ import { UserNotificationsService } from '../notifications/user-notifications.se
 import { tauxMoyenBps, type TrancheTva } from '../../common/helpers/tva';
 import { ventilationCommandes } from '../../common/helpers/ventilation-commandes';
 import { adresseTemoin, libererSlugInactif } from '../../common/helpers/liberation-archives';
+import { completerLesBlasons } from '../blasons/bibliotheque';
 import type { CreateBackofficeOrgDto } from './dto/create-backoffice-org.dto';
 import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
@@ -128,6 +129,8 @@ export class BackofficeService {
         status: true,
         logoUrl: true,
         primaryColor: true,
+        sport: true,
+        ligue: true,
         createdAt: true,
         _count: {
           select: { members: true, events: true, suppliers: true, groups: true },
@@ -166,7 +169,13 @@ export class BackofficeService {
     await libererSlugInactif(this.prisma, dto.slug);
 
     const org = await this.prisma.organization.create({
-      data: { name: dto.name, slug: dto.slug, ...(dto.logoUrl ? { logoUrl: dto.logoUrl } : {}) },
+      data: {
+        name: dto.name,
+        slug: dto.slug,
+        ...(dto.logoUrl ? { logoUrl: dto.logoUrl } : {}),
+        ...(dto.sport ? { sport: dto.sport } : {}),
+        ...(dto.ligue ? { ligue: dto.ligue } : {}),
+      },
     });
 
     this.logger.log(`[backoffice] Organization created: ${org.id} (${org.slug})`);
@@ -193,8 +202,12 @@ export class BackofficeService {
         ...(dto.logoUrl !== undefined && { logoUrl: dto.logoUrl }),
         ...(dto.primaryColor !== undefined && { primaryColor: dto.primaryColor }),
         ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.sport !== undefined && { sport: dto.sport }),
+        ...(dto.ligue !== undefined && { ligue: dto.ligue }),
       },
     });
+    // Le sport ou la ligue saisis : les matchs à venir sans blason en reçoivent un.
+    if (dto.sport !== undefined || dto.ligue !== undefined) void completerLesBlasons(this.prisma, this.logger);
 
     this.logger.log(`[backoffice] Organization updated: ${id}`);
     return updated;

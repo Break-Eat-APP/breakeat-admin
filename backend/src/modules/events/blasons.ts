@@ -110,26 +110,93 @@ function ligueDeLHote(pistes: (string | null | undefined)[], bibliotheque: reado
 }
 
 /**
+ * LES SPORTS d'un club (Rémi, 30/11/2026 : « renseigner le niveau et le type
+ * de sport par organisation »). La liste des choix du dashboard et du
+ * back-office.
+ */
+export const SPORTS = ['Football', 'Hockey sur glace', 'Basket', 'Rugby', 'Handball', 'Volley'] as const;
+
+/**
+ * Les ligues connues et leur sport : une ligne de la bibliothèque ne dit que sa
+ * ligue (« Ligue Magnus ») ; c'est d'ici qu'on sait que c'est du hockey. Une
+ * ligue absente n'a pas de sport connu : elle ne départage alors que par son
+ * nom.
+ */
+export const LIGUES_CONNUES: readonly { ligue: string; sport: (typeof SPORTS)[number] }[] = [
+  { ligue: 'Ligue 1', sport: 'Football' },
+  { ligue: 'Ligue 2', sport: 'Football' },
+  { ligue: 'National', sport: 'Football' },
+  { ligue: 'Arkema Première Ligue', sport: 'Football' },
+  { ligue: 'Ligue Magnus', sport: 'Hockey sur glace' },
+  { ligue: 'Betclic Élite', sport: 'Basket' },
+  { ligue: 'Pro B', sport: 'Basket' },
+  { ligue: 'Top 14', sport: 'Rugby' },
+  { ligue: 'Pro D2', sport: 'Rugby' },
+  { ligue: 'Starligue', sport: 'Handball' },
+  { ligue: 'Proligue', sport: 'Handball' },
+  { ligue: 'Marmara SpikeLigue', sport: 'Volley' },
+];
+
+/** Le sport d'une ligue connue (« ligue magnus » = « Ligue Magnus »), sinon `null`. */
+export function sportDeLaLigue(ligue: string | null | undefined): string | null {
+  const cle = cleBlason(ligue);
+  if (!cle) return null;
+  return LIGUES_CONNUES.find((l) => cleBlason(l.ligue) === cle)?.sport ?? null;
+}
+
+/** Ce que le club a dit de lui-même : sa ligue, son sport (facultatifs). */
+export interface EquipeHote {
+  ligue?: string | null;
+  sport?: string | null;
+}
+
+/**
  * Le blason d'un adversaire, par son nom ou l'une de ses variantes (formes
  * normalisées : accents, casse et ponctuation ignorés). `null` s'il n'est pas
- * dans la bibliothèque — ou s'il est AMBIGU (deux clubs de même nom) et que la
- * ligue de l'hôte ne permet pas de choisir.
+ * dans la bibliothèque, ou si l'on ne peut pas choisir.
  *
  * `hote` : les noms qui désignent l'équipe qui reçoit (l'hôte lu dans le nom
  * du match, le club, le lieu), dans l'ordre de confiance.
+ * `equipe` : la ligue et le sport SAISIS pour le club (30/11/2026) — ils
+ * passent avant ce que la bibliothèque laisse deviner.
+ *
+ * Dans l'ordre :
+ *  1. la LIGUE de l'hôte (saisie, sinon devinée) : un seul candidat dans la
+ *     même ligue → c'est lui (« Angers » chez les Spartiates → les Ducs) ;
+ *  2. le SPORT de l'hôte (saisi, sinon celui de sa ligue) : jamais un club d'un
+ *     autre sport (« Rouen » en Coupe de France au Mans → pas les Dragons de
+ *     Rouen, le seul « Rouen » de la liste, qui jouent au hockey). Un club de
+ *     la même discipline mais d'une autre ligue reste possible (une coupe) ;
+ *  3. rien sur l'hôte : un seul candidat → lui ; plusieurs → rien.
  */
 export function trouverBlason(
   adversaire: string | null | undefined,
   bibliotheque: readonly BlasonConnu[],
   hote: (string | null | undefined)[] = [],
+  equipe: EquipeHote = {},
 ): string | null {
   const cle = cleBlason(adversaire);
   if (!cle) return null;
   const candidats = bibliotheque.filter((b) => correspond(b, cle));
   if (candidats.length === 0) return null;
-  if (candidats.length === 1) return candidats[0].logoUrl;
 
-  const ligue = ligueDeLHote(hote, bibliotheque);
-  const dansLaLigue = ligue ? candidats.filter((b) => b.ligue === ligue) : [];
-  return dansLaLigue.length === 1 ? dansLaLigue[0].logoUrl : null;
+  const ligue = equipe.ligue?.trim() || ligueDeLHote(hote, bibliotheque);
+  if (ligue) {
+    const dansLaLigue = candidats.filter((b) => cleBlason(b.ligue) === cleBlason(ligue));
+    if (dansLaLigue.length === 1) return dansLaLigue[0].logoUrl;
+    if (dansLaLigue.length > 1) return null;
+  }
+
+  const sport = equipe.sport?.trim() || sportDeLaLigue(ligue);
+  if (sport) {
+    // Même sport, ou sport inconnu (une ligue absente de la liste) : on ne
+    // l'écarte pas sans savoir.
+    const compatibles = candidats.filter((b) => {
+      const s = sportDeLaLigue(b.ligue);
+      return !s || cleBlason(s) === cleBlason(sport);
+    });
+    return compatibles.length === 1 ? compatibles[0].logoUrl : null;
+  }
+
+  return candidats.length === 1 ? candidats[0].logoUrl : null;
 }

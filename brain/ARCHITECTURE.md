@@ -162,7 +162,8 @@ on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)
   (`Event.ordersOpenAt`) viennent du flux ;
 - ces champs sont verrouillés côté serveur ;
 - l'**adversaire**, son **blason** (bibliothèque `blasons_clubs`, départage
-  par la ligue de l'hôte) et la **compétition** (`Event.competition`) sont
+  par la ligue et le SPORT de l'hôte — saisis pour le club depuis le 30/11,
+  sinon devinés ; jamais un club d'un autre sport) et la **compétition** (`Event.competition`) sont
   lus dans le nom du match et seulement COMPLÉTÉS, jamais écrasés
   (`events/blasons.ts`, `events/competition.ts`, 29-30/11).
 
@@ -177,6 +178,14 @@ vérifiée par tests). Redis sert d'adaptateur entre instances **quand
 minute si une émission a échoué (bail `claimedUntil`). Le temps réel n'est
 qu'un signal : l'état persistant fait foi, et l'écran opérateur se resynchronise
 par REST. Contrats : `brain/REALTIME_CONTRACTS.md`.
+
+### 4.3 bis Les images déposées (30/11/2026, ADR-0019)
+La console recadre, réduit et compresse l'image dans le navigateur, puis
+l'envoie à `POST /organizations/:orgId/images`. Le serveur la reconnaît par
+son en-tête (sans bibliothèque d'images), vérifie forme, taille et droits, et
+la range dans un compartiment S3 / Cloudflare R2 sous l'empreinte de son
+contenu. L'adresse publique rendue va dans le champ habituel (`photoUrl`,
+`logoUrl`) : l'app ne change pas. Sans compartiment configuré, éteint.
 
 ### 4.4 Prévenir le client
 - **Live Activity** (iPhone, écran verrouillé) : mise à jour à chaque étape,

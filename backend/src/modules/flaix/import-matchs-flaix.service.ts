@@ -174,13 +174,17 @@ export class ImportMatchsFlaixService {
     const [lieu, bibliotheque] = await Promise.all([
       this.prisma.venue.findUnique({
         where: { id: venueId },
-        select: { name: true, organization: { select: { name: true } } },
+        select: { name: true, organization: { select: { name: true, sport: true, ligue: true } } },
       }),
       lireBibliotheque(this.prisma),
     ]);
     return {
       domicile: [lieu?.name, lieu?.organization?.name],
-      blasonDe: (adversaire, hote) => trouverBlason(adversaire, bibliotheque, hote),
+      blasonDe: (adversaire, hote) =>
+        trouverBlason(adversaire, bibliotheque, hote, {
+          sport: lieu?.organization?.sport,
+          ligue: lieu?.organization?.ligue,
+        }),
     };
   }
 

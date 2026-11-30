@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { EventStatus, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { verifierLogoAdversaire } from '../events/adversaire';
-import { cleBlason, equipesDuNom, trouverBlason } from '../events/blasons';
-import { lireBibliotheque } from './bibliotheque';
+import { cleBlason } from '../events/blasons';
+import { completerLesBlasons } from './bibliotheque';
 import type { BlasonDto, ImporterBlasonsDto, ModifierBlasonDto } from './dto/blason.dto';
 
 /**
@@ -96,46 +96,9 @@ export class BlasonsService {
     return { ok: true };
   }
 
-  /**
-   * Pose le blason sur les matchs À VENIR qui n'en ont pas. L'adversaire est
-   * celui du match, ou, à défaut, celui que lit son nom (« Gap vs Rouen »).
-   * N'écrase JAMAIS un blason déjà posé. Rend le nombre de matchs complétés.
-   */
-  async appliquer(maintenant: Date = new Date()): Promise<number> {
-    const bibliotheque = await lireBibliotheque(this.prisma);
-    if (bibliotheque.length === 0) return 0;
-    const matchs = await this.prisma.event.findMany({
-      where: {
-        endAt: { gt: maintenant },
-        isPermanentContainer: false,
-        opponentLogoUrl: null,
-        status: { notIn: [EventStatus.ENDED, EventStatus.CANCELLED] },
-      },
-      select: {
-        id: true,
-        name: true,
-        opponentName: true,
-        venue: { select: { name: true } },
-        organization: { select: { name: true } },
-      },
-    });
-    let appliques = 0;
-    for (const m of matchs) {
-      const domicile = [m.venue?.name, m.organization?.name];
-      const equipes = equipesDuNom(m.name, domicile);
-      const adversaire = m.opponentName ?? equipes?.adversaire ?? null;
-      // L'hôte d'abord (lu dans le nom), puis le club et le lieu : c'est sa
-      // ligue qui départage « Angers » (Ligue 1) et « Angers » (Magnus).
-      const logo = trouverBlason(adversaire, bibliotheque, [equipes?.hote, m.organization?.name, m.venue?.name]);
-      if (!logo) continue;
-      await this.prisma.event.update({
-        where: { id: m.id },
-        data: { opponentLogoUrl: logo, ...(m.opponentName ? {} : { opponentName: adversaire }) },
-      });
-      appliques += 1;
-    }
-    if (appliques > 0) this.logger.log(`Blasons : ${appliques} match(s) complété(s)`);
-    return appliques;
+  /** Voir `completerLesBlasons` (bibliotheque.ts). */
+  appliquer(maintenant: Date = new Date()): Promise<number> {
+    return completerLesBlasons(this.prisma, this.logger, maintenant);
   }
 
   /** Nom et variantes nettoyés, logo vérifié comme sur un match. */

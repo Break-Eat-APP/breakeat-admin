@@ -11,6 +11,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { GlobalRole, OrgRole } from '../../common/enums/role.enum';
 import type { CreateOrganizationDto } from './dto/create-organization.dto';
 import type { UpdateOrgBrandingDto } from './dto/update-org-branding.dto';
+import { completerLesBlasons } from '../blasons/bibliotheque';
 import type { Organization, OrganizationMember } from '@prisma/client';
 import { Prisma, StripeAccountStatus } from '@prisma/client';
 import { StripeService } from '../payments/stripe.service';
@@ -791,8 +792,12 @@ export class OrganizationsService {
         ...(dto.logoUrl !== undefined && { logoUrl: dto.logoUrl }),
         ...(dto.primaryColor !== undefined && { primaryColor: dto.primaryColor }),
         ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.sport !== undefined && { sport: dto.sport }),
+        ...(dto.ligue !== undefined && { ligue: dto.ligue }),
       },
     });
+    // Le sport ou la ligue saisis : les matchs à venir sans blason en reçoivent un.
+    if (dto.sport !== undefined || dto.ligue !== undefined) void completerLesBlasons(this.prisma, this.logger);
 
     this.logger.log(`Organization branding updated: ${organizationId} (by ${callerId})`);
     return updated;

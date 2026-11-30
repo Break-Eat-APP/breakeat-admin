@@ -151,6 +151,9 @@ BreakEat and Flaix orders).
   sits free, never cut by the round.
 - A tight logo with a photo's proportions cannot be told from a photo: the
   club puts it in « URL du logo » and leaves the photo empty.
+- **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
+  (the card's shape, a slider picks the kept part) and keeps the logo whole
+  (512 px PNG); the preview shows exactly what the card will show.
 
 ## Crests and the season calendar (30/11/2026)
 

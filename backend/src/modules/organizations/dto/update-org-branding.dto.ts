@@ -27,4 +27,18 @@ export class UpdateOrgBrandingDto {
   @IsString()
   @MaxLength(2000)
   description?: string | null;
+
+  /** Le sport du club (30/11/2026) : « Football », « Hockey sur glace »… Vide = effacé. */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || null : value))
+  @IsString()
+  @MaxLength(40)
+  sport?: string | null;
+
+  /** Sa ligue, son niveau (30/11/2026) : « Ligue 1 », « Ligue Magnus »… Vide = effacée. */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || null : value))
+  @IsString()
+  @MaxLength(60)
+  ligue?: string | null;
 }

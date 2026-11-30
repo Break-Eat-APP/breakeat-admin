@@ -37,6 +37,14 @@ Required for:
   logo-shaped photo is shown whole, a stadium photo fills the card, a photo
   always fills a favourite's round.
 
+- crests by sport and league (`events/blasons.spec.ts`, 30/11): the league
+  entered for the club wins, a club of another sport is never picked, a cup
+  match between two leagues of the same sport keeps its crest.
+- image upload (`images/*.spec.ts`, consoles' `preparer-image.spec.ts`, 30/11):
+  an image is recognised by its header (never by its name), the shape and
+  rights are checked before anything is stored, the crop maths. **Not run**:
+  a real upload to a bucket, the canvas drawing in a real browser.
+
 ## Integration Tests
 
 Required for:

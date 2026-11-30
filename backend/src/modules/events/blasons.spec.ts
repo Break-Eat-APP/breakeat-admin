@@ -1,4 +1,4 @@
-import { adversaireDuNom, cleBlason, equipesDuNom, trouverBlason } from './blasons';
+import { adversaireDuNom, cleBlason, equipesDuNom, sportDeLaLigue, trouverBlason } from './blasons';
 
 describe('l’adversaire lu dans le nom du match (29/11/2026)', () => {
   it('lit les séparateurs courants', () => {
@@ -52,6 +52,51 @@ describe('le blason trouvé dans la bibliothèque', () => {
   it('un club inconnu : rien', () => {
     expect(trouverBlason('Grenoble', bibliotheque)).toBeNull();
     expect(trouverBlason(null, bibliotheque)).toBeNull();
+  });
+
+  describe('le sport et la ligue saisis pour le club (30/11/2026)', () => {
+    const avecLens = [
+      ...bibliotheque,
+      { nom: 'RC Lens', alias: ['Lens'], logoUrl: 'https://x/lens.png', ligue: 'Ligue 1' },
+      { nom: 'Club sans ligue', alias: ['Mystere'], logoUrl: 'https://x/mystere.png', ligue: null },
+    ];
+
+    it('jamais un club d’un autre sport : le FC Rouen en coupe au Mans n’a pas le blason des Dragons', () => {
+      expect(trouverBlason('Rouen', avecLens, ['Le Mans FC'])).toBeNull();
+      expect(trouverBlason('Rouen', avecLens, ['Stade inconnu'], { sport: 'Football' })).toBeNull();
+      // Chez un club de hockey, les Dragons restent les Dragons.
+      expect(trouverBlason('Rouen', avecLens, ['Gap'])).toBe('https://x/rouen.png');
+    });
+
+    it('la ligue saisie départage, même quand les noms ne disent rien', () => {
+      expect(trouverBlason('Angers', avecLens, ['Stade inconnu'], { ligue: 'Ligue Magnus' })).toBe('https://x/ducs.png');
+      expect(trouverBlason('Angers', avecLens, ['Stade inconnu'], { ligue: 'ligue 1' })).toBe('https://x/sco.png');
+      // Le sport seul suffit aussi.
+      expect(trouverBlason('Angers', avecLens, [], { sport: 'Hockey sur glace' })).toBe('https://x/ducs.png');
+    });
+
+    it('la ligue saisie passe avant celle que le nom laisse deviner', () => {
+      // Le lieu s'appelle « Gap », mais le club a dit Ligue 1.
+      expect(trouverBlason('Angers', avecLens, ['Gap'], { ligue: 'Ligue 1' })).toBe('https://x/sco.png');
+    });
+
+    it('une coupe entre deux ligues du même sport garde son blason', () => {
+      // Un club de Ligue 2 reçoit Lens (Ligue 1) : même sport, blason posé.
+      expect(trouverBlason('Lens', avecLens, [], { ligue: 'Ligue 2' })).toBe('https://x/lens.png');
+      // Un club de hockey ne le reçoit jamais.
+      expect(trouverBlason('Lens', avecLens, [], { ligue: 'Ligue Magnus' })).toBeNull();
+    });
+
+    it('un club de la liste sans ligue connue n’est pas écarté', () => {
+      expect(trouverBlason('Mystere', avecLens, [], { sport: 'Football' })).toBe('https://x/mystere.png');
+    });
+
+    it('le sport d’une ligue connue, quelle que soit l’écriture', () => {
+      expect(sportDeLaLigue('ligue magnus')).toBe('Hockey sur glace');
+      expect(sportDeLaLigue('Ligue 1')).toBe('Football');
+      expect(sportDeLaLigue('Ligue des copains')).toBeNull();
+      expect(sportDeLaLigue(null)).toBeNull();
+    });
   });
 
   it('la forme comparable ignore accents, casse et ponctuation', () => {

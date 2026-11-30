@@ -34,6 +34,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { StatsModule } from './modules/stats/stats.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { ImagesModule } from './modules/images/images.module';
 import { FrequentationModule } from './modules/frequentation/frequentation.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
@@ -104,6 +105,7 @@ import appConfig from './config/app.config';
     StatsModule,
     ClientsModule,
     DocumentsModule,
+    ImagesModule,
     FrequentationModule,
     // Phase 18 — Notifications push (fondation Expo : C1/C2/C3)
     NotificationsModule,

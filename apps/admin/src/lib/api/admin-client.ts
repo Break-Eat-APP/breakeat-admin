@@ -290,6 +290,9 @@ export interface Organization {
   logoUrl?: string | null;
   primaryColor?: string | null;
   description?: string | null;
+  /** Le sport et la ligue du club (30/11/2026) : ils choisissent les bons blasons. */
+  sport?: string | null;
+  ligue?: string | null;
   createdAt: string;
   updatedAt: string;
   members?: OrgMember[];
@@ -519,7 +522,14 @@ export async function apiAddMember(
 export async function apiUpdateOrgBranding(
   orgId: string,
   /** `null` RETIRE la valeur ; omettre le champ la laisse telle quelle. */
-  data: { logoUrl?: string | null; primaryColor?: string | null; description?: string },
+  data: {
+    logoUrl?: string | null;
+    primaryColor?: string | null;
+    description?: string;
+    /** Le sport et la ligue du club (30/11/2026) ; `null` les retire. */
+    sport?: string | null;
+    ligue?: string | null;
+  },
 ): Promise<Organization> {
   return req<Organization>('PATCH', `/organizations/${orgId}/branding`, data);
 }
@@ -2053,4 +2063,44 @@ export async function apiOuvrirDocument(orgId: string, documentId: string): Prom
 
 export async function apiSupprimerDocument(orgId: string, documentId: string): Promise<void> {
   await req<{ supprime: true }>('DELETE', `/organizations/${orgId}/documents/${documentId}`);
+}
+
+// ─── Dépôt d'images (30/11/2026) ──────────────────────────────────────────────
+
+export type UsageImage = 'photo-lieu' | 'logo-club';
+
+/** Le dépôt est-il branché côté serveur (compartiment configuré) ? */
+export async function apiDepotImagesDisponible(orgId?: string): Promise<boolean> {
+  try {
+    const r = await req<{ disponible: boolean }>('GET', orgId ? `/organizations/${orgId}/images/disponible` : '/images/disponible');
+    return !!r?.disponible;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Dépose une image déjà recadrée et compressée (`lib/preparer-image.ts`) et
+ * rend son adresse publique, à mettre dans le champ habituel.
+ * `fetch` nu : le corps est un `FormData` (voir `apiDeposerDocument`).
+ */
+export async function apiDeposerImage(
+  orgId: string,
+  usage: UsageImage,
+  image: Blob,
+  nom: string,
+): Promise<{ url: string; largeur: number; hauteur: number }> {
+  const corps = new FormData();
+  corps.append('fichier', image, nom);
+  const res = await fetch(`${API_URL}/organizations/${orgId}/images?usage=${usage}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getToken()}` },
+    body: corps,
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null);
+    const message = Array.isArray(detail?.message) ? detail.message.join(' ') : detail?.message;
+    throw new Error(message ?? `Dépôt impossible (${res.status})`);
+  }
+  return res.json() as Promise<{ url: string; largeur: number; hauteur: number }>;
 }

@@ -168,6 +168,12 @@ export default registerAs('app', () => ({
     secretKey: process.env.STORAGE_SECRET_KEY ?? '',
     bucket: process.env.STORAGE_BUCKET ?? 'breakeat-media',
     region: process.env.STORAGE_REGION ?? 'eu-west-1',
+    /**
+     * L'ADRESSE PUBLIQUE des images déposées (30/11/2026) : celle que les
+     * téléphones chargent (ex. `https://images.breakeat.fr` ou l'adresse
+     * `…r2.dev` du compartiment). Vide = dépôt d'images éteint.
+     */
+    publicUrl: process.env.STORAGE_PUBLIC_URL ?? '',
   },
 
   flaix: {

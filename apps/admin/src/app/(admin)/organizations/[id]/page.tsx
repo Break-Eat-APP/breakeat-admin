@@ -17,6 +17,8 @@ import {
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
 import { parseCoordsString, parseSingleCoord, fmtCoord } from '@/lib/coords';
+import { SPORTS, liguesProposees } from '@/lib/sport-ligue';
+import { DeposerImage } from '@/components/depot-image';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -75,6 +77,9 @@ export default function OrganizationDetailPage() {
   const [brandingLogoUrl, setBrandingLogoUrl] = useState('');
   const [brandingColor, setBrandingColor] = useState('');
   const [brandingDesc, setBrandingDesc] = useState('');
+  // Le sport et la ligue (30/11/2026) : ils choisissent les bons blasons.
+  const [sport, setSport] = useState('');
+  const [ligue, setLigue] = useState('');
   const [savingBranding, setSavingBranding] = useState(false);
   const [brandingError, setBrandingError] = useState('');
   const [brandingSuccess, setBrandingSuccess] = useState('');
@@ -127,6 +132,8 @@ export default function OrganizationDetailPage() {
       setBrandingLogoUrl(data.logoUrl ?? '');
       setBrandingColor(data.primaryColor ?? '');
       setBrandingDesc(data.description ?? '');
+      setSport(data.sport ?? '');
+      setLigue(data.ligue ?? '');
       // Lieu principal = premier lieu (modèle 1 club = 1 lieu)
       const list = Array.isArray(venues) ? venues : [];
       const primary = list[0] ?? null;
@@ -180,10 +187,14 @@ export default function OrganizationDetailPage() {
         logoUrl?: string | null;
         primaryColor?: string | null;
         description?: string;
+        sport?: string | null;
+        ligue?: string | null;
       } = {
         logoUrl: brandingLogoUrl.trim() || null,
         primaryColor: brandingColor.trim() || null,
         description: brandingDesc.trim(),
+        sport: sport || null,
+        ligue: ligue.trim() || null,
       };
       await apiUpdateOrgBranding(orgId, body);
       setBrandingSuccess('Branding sauvegardé.');
@@ -450,6 +461,7 @@ export default function OrganizationDetailPage() {
                 placeholder="https://…/mon-stade.jpg"
                 style={venueFieldInput}
               />
+              <DeposerImage orgId={orgId} usage="photo-lieu" onDepose={setVenuePhotoUrl} />
               <span style={{ color: BRAND.grey, fontSize: 12 }}>
                 Photo du stade ou de la salle, telle que les clients la verront en haut de ta carte dans l’app. C’est elle qui fait reconnaître le lieu d’un coup d’œil. Sans photo, l’app affiche le logo du club. <strong>Un logo ?</strong> Mets-le plutôt dans « URL du logo » (section Branding) et laisse ce champ vide : l’app le montre entier, centré, avec de l’air autour.
               </span>
@@ -734,6 +746,7 @@ export default function OrganizationDetailPage() {
                 onChange={(e) => setBrandingLogoUrl(e.target.value)}
                 style={{ padding: '8px 12px', borderRadius: 6, border: `1px solid ${BRAND.border}`, fontSize: 13, fontFamily: 'inherit' }}
               />
+              <DeposerImage orgId={orgId} usage="logo-club" onDepose={setBrandingLogoUrl} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <label style={{ fontSize: 12, fontWeight: 600, color: BRAND.inkSoft }}>Couleur principale</label>
@@ -755,6 +768,43 @@ export default function OrganizationDetailPage() {
               </div>
             </div>
           </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 4 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: BRAND.inkSoft }}>Sport</label>
+              <select
+                value={sport}
+                onChange={(e) => setSport(e.target.value)}
+                style={{ padding: '8px 12px', borderRadius: 6, border: `1px solid ${BRAND.border}`, fontSize: 13, fontFamily: 'inherit', background: '#fff' }}
+              >
+                <option value="">—</option>
+                {SPORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: BRAND.inkSoft }}>Ligue, niveau</label>
+              <input
+                value={ligue}
+                onChange={(e) => setLigue(e.target.value)}
+                list="ligues-proposees"
+                placeholder="Ligue 1, Ligue Magnus…"
+                style={{ padding: '8px 12px', borderRadius: 6, border: `1px solid ${BRAND.border}`, fontSize: 13, fontFamily: 'inherit' }}
+              />
+              <datalist id="ligues-proposees">
+                {liguesProposees(sport).map((l) => (
+                  <option key={l} value={l} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+          <p style={{ fontSize: 12, color: BRAND.grey, margin: '0 0 12px', lineHeight: 1.5 }}>
+            Le sport et la ligue choisissent le bon blason d’un adversaire au nom ambigu (Marseille :
+            l’OM ou les Spartiates) et écartent ceux d’un autre sport.
+          </p>
 
           <div style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <label style={{ fontSize: 12, fontWeight: 600, color: BRAND.inkSoft }}>Description</label>

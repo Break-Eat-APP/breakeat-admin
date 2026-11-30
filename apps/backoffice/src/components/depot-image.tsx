@@ -1,0 +1,205 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { BRAND } from '@break-eat/brand';
+import { preparerImage, type ImagePreparee, type UsageImage } from '@/lib/preparer-image';
+import { apiDeposerImage, apiDepotImagesDisponible } from '@/lib/api/backoffice-client';
+
+/**
+ * LE DÉPÔT D'UNE IMAGE (30/11/2026, Rémi : « ce sera mieux que des liens »).
+ *
+ * On choisit un fichier ; la console le recadre (photo du lieu : en largeur,
+ * au format de la carte de l'app — un curseur choisit la partie gardée), le
+ * réduit et le compresse, en montre l'aperçu, puis le dépose. L'adresse rendue
+ * remplit le champ habituel : il reste à enregistrer, comme avant.
+ *
+ * Invisible tant que le dépôt n'est pas branché côté serveur : le champ
+ * d'adresse reste alors la seule voie, comme avant.
+ */
+
+const bouton: React.CSSProperties = {
+  border: `1px solid ${BRAND.border}`,
+  background: '#fff',
+  borderRadius: 6,
+  padding: '6px 12px',
+  fontSize: 12.5,
+  fontWeight: 600,
+  cursor: 'pointer',
+  fontFamily: 'inherit',
+  color: BRAND.ink,
+};
+
+/** Choisir et préparer une image, sans l'envoyer (le back-office l'envoie après la création du club). */
+export function ChoisirImage({
+  usage,
+  onPret,
+  libelle = 'Choisir une image…',
+}: {
+  usage: UsageImage;
+  onPret: (image: ImagePreparee | null) => void;
+  libelle?: string;
+}) {
+  const entree = useRef<HTMLInputElement>(null);
+  const [fichier, setFichier] = useState<File | null>(null);
+  const [position, setPosition] = useState(0.5);
+  const [apercu, setApercu] = useState<string | null>(null);
+  const [erreur, setErreur] = useState('');
+
+  useEffect(() => {
+    if (!fichier) return;
+    let actif = true;
+    let adresse: string | null = null;
+    preparerImage(fichier, usage, position)
+      .then((p) => {
+        if (!actif) return;
+        adresse = URL.createObjectURL(p.blob);
+        setApercu(adresse);
+        setErreur('');
+        onPret(p);
+      })
+      .catch((e: unknown) => {
+        if (!actif) return;
+        setErreur(e instanceof Error ? e.message : 'Image illisible.');
+        setApercu(null);
+        onPret(null);
+      });
+    return () => {
+      actif = false;
+      if (adresse) URL.revokeObjectURL(adresse);
+    };
+    // onPret volontairement hors des dépendances : seul le fichier ou le cadrage relancent.
+  }, [fichier, position, usage]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button type="button" style={bouton} onClick={() => entree.current?.click()}>
+          {libelle}
+        </button>
+        {fichier ? (
+          <button
+            type="button"
+            style={{ ...bouton, color: BRAND.grey }}
+            onClick={() => {
+              setFichier(null);
+              setApercu(null);
+              onPret(null);
+              if (entree.current) entree.current.value = '';
+            }}
+          >
+            Retirer
+          </button>
+        ) : null}
+        <input
+          ref={entree}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            setPosition(0.5);
+            setFichier(e.target.files?.[0] ?? null);
+          }}
+        />
+      </div>
+      {apercu ? (
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <img
+            src={apercu}
+            alt="Aperçu"
+            style={
+              usage === 'photo-lieu'
+                ? { width: 256, height: 160, objectFit: 'cover', borderRadius: 10, border: `1px solid ${BRAND.border}` }
+                : { width: 96, height: 96, objectFit: 'contain', borderRadius: 10, border: `1px solid ${BRAND.border}`, background: '#fff' }
+            }
+          />
+          {usage === 'photo-lieu' ? (
+            <label style={{ fontSize: 12, color: BRAND.inkSoft, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              Partie gardée
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={position}
+                onChange={(e) => setPosition(Number(e.target.value))}
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+      {erreur ? <span style={{ fontSize: 12, color: '#b91c1c' }}>{erreur}</span> : null}
+    </div>
+  );
+}
+
+/** Choisir, préparer et DÉPOSER tout de suite (le club existe déjà). */
+export function DeposerImage({
+  orgId,
+  usage,
+  onDepose,
+}: {
+  orgId: string;
+  usage: UsageImage;
+  onDepose: (url: string) => void;
+}) {
+  const [disponible, setDisponible] = useState(false);
+  const [image, setImage] = useState<ImagePreparee | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [message, setMessage] = useState('');
+  const [cle, setCle] = useState(0);
+
+  useEffect(() => {
+    let actif = true;
+    void apiDepotImagesDisponible(orgId).then((d) => {
+      if (actif) setDisponible(d);
+    });
+    return () => {
+      actif = false;
+    };
+  }, [orgId]);
+
+  if (!disponible) return null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+      <ChoisirImage
+        key={cle}
+        usage={usage}
+        libelle={usage === 'photo-lieu' ? 'Déposer une photo…' : 'Déposer un logo…'}
+        onPret={(p) => {
+          setImage(p);
+          setMessage('');
+        }}
+      />
+      {image ? (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <button
+            type="button"
+            disabled={envoi}
+            style={{ ...bouton, background: BRAND.orange, color: '#fff', border: 'none' }}
+            onClick={async () => {
+              setEnvoi(true);
+              setMessage('');
+              try {
+                const r = await apiDeposerImage(orgId, usage, image.blob, image.nom);
+                onDepose(r.url);
+                setImage(null);
+                setCle((k) => k + 1);
+                setMessage('Image déposée : enregistre pour la garder.');
+              } catch (e: unknown) {
+                setMessage(e instanceof Error ? e.message : 'Dépôt impossible.');
+              } finally {
+                setEnvoi(false);
+              }
+            }}
+          >
+            {envoi ? 'Envoi…' : 'Utiliser cette image'}
+          </button>
+          <span style={{ fontSize: 12, color: BRAND.grey }}>
+            {image.largeur} × {image.hauteur} · {Math.round(image.blob.size / 1024)} Ko
+          </span>
+        </div>
+      ) : null}
+      {message ? <span style={{ fontSize: 12, color: BRAND.inkSoft }}>{message}</span> : null}
+    </div>
+  );
+}
