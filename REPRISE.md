@@ -153,7 +153,15 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
-> - **30/11, EN COURS** : blasons de l'app montrés entiers (contain + marge 14 %) au lieu de recadrés — poussé, **pas vérifié à l'écran, pas publié**. Restent : cause du rappel « Note ta commande » (chercher « État de suivi Flaix inconnu » et « Commande Flaix n° » dans le journal Railway après un essai), audit des développements du 29/11 au soir → 30/11 et mise à jour des dossiers, publication (accord de Rémi).
+> - **1.7.96 (30/11) — BLASONS ENTIERS, RAPPEL CONSOLIDÉ, AUTO-AUDIT** :
+>   blasons montrés entiers (contain + marge) ; « Note ta commande » relancé
+>   même si une autre étape du tour échoue ; « ouvre à null » corrigé.
+>   Auto-audit pour Codex : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
+>   **App PAS ENCORE PUBLIÉE** (1.7.95 et 1.7.96 ensemble). **À DÉCIDER** :
+>   rappel de note quand l'opérateur Flaix ne marque jamais la remise (repli
+>   proposé : 30 min après « prête ») ; rappel de note des commandes BreakEat.
+>   **Pour diagnostiquer** un rappel absent : journal Railway, chercher
+>   « Note ta commande » et « Commande Flaix n° ».
 > - **1.7.95 (30/11) — FLAIX : RETOUR EN ARRIÈRE ET NOTE** : un retour en
 >   arrière dans Flaix après « récupérée » est suivi ; une remise manquée est
 >   retenue d'après la liste (lien « Note ta commande » et rappel) ; un rappel

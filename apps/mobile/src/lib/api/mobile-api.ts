@@ -713,7 +713,7 @@ export interface PublicVenue {
    * ceux-là se règlent dans Flaix et peuvent y changer sans que Break Eat
    * l'apprenne. Ne jamais les annoncer ici.
    */
-  heureOuvertureCommande: string;
+  heureOuvertureCommande: string | null;
   /** URL de l'image du plan des buvettes (null si le lieu n'en a pas). */
   buvettePlanUrl: string | null;
   /** Événement actif sur ce lieu → cible de navigation (null si aucun). */

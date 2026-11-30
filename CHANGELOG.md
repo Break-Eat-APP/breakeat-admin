@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.96] — 2026-11-30 — Blasons entiers, rappel de note consolidé, auto-audit
+
+- **Pourquoi** : Rémi (30/11) : « les logos des blasons sont trop gros, ne s'affichent pas correctement » ; « la notification pour noter ne part pas 10 min après » ; « fais une audite de tout ce qu'on a fait ».
+- **Blasons** (`vignette-evenement.tsx`) : `contain` + marge de 14 % du rond, au lieu de `cover` qui agrandissait les blasons serrés de la bibliothèque jusqu'à les couper. Vérifié à l'aperçu web.
+- **« Note ta commande »** (`surveillance-commandes-flaix.service.ts`) : la lecture, les Live Activities et les rappels avaient un seul `try` : une erreur annulait le rappel à chaque tour. Chaque étape a le sien.
+- **« ouvre à null »** (`saison.screen.tsx`) : un lieu Flaix sans heure réglée et un match sans heure Flaix faisaient dire « La commande ouvre à null le jour de l'événement ».
+- **Correctif d'audit** sur 1.7.95 : la remise lue dans la liste ne clôt plus un suivi ENCORE ACTIF (sa Live Activity restait sur « prête »).
+- **Auto-audit** : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md` (livraisons, vérifications, limites, points pour Codex).
+- **Tests** : serveur 1273/1273, intégration 242/242, typage, lint ; app 233/233, `tsc`, lint.
+- **Non fait** : la mise à jour à distance (accord de Rémi). Rappel de note sans remise Flaix (repli) : règle métier proposée, non décidée.
+
 ## [1.7.95] — 2026-11-30 — Commandes Flaix : le retour en arrière suivi, « Note ta commande » qui ne se perd plus
 
 - **Pourquoi** : Rémi (30/11) : « je repasse la commande en préparation dans Flaix, l'app reste en mode récupéré » ; « Note ta commande » absent à côté de « Voir le reçu » ; « je ne reçois plus la notification pour noter ». Les journaux de la commande d'essai n'étaient plus consultables (déploiement remplacé) : corrigé d'après le code, en fermant toutes les failles trouvées.

@@ -595,7 +595,9 @@ function phraseAttente(match: EvenementDeSaison, lieu: PublicVenue | null): stri
   // « La commande ouvre demain à 08:30 ».
   const quand = quandOuvre(match.commandeOuvreA);
   if (quand) return `La commande ouvre ${quand}`;
-  if (lieu?.flaixEnabled) {
+  // Sans heure réglée sur le lieu, le serveur rend `null` : la phrase disait
+  // « ouvre à null » (vu à l'aperçu, 30/11/2026).
+  if (lieu?.flaixEnabled && lieu.heureOuvertureCommande) {
     return `La commande ouvre à ${lieu.heureOuvertureCommande} le jour de l’événement`;
   }
   return 'La commande n’est pas encore ouverte';

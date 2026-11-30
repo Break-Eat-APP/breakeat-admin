@@ -210,10 +210,13 @@ export class SurveillanceCommandesFlaixService {
       })),
       skipDuplicates: true,
     });
-    // Suivie mais remise manquée : on la retient aussi.
+    // Suivie mais remise manquée : on la retient aussi — seulement si le suivi
+    // est déjà CLOS. Un suivi actif verra la remise lui-même au tour suivant,
+    // et fermera la Live Activity avec ; le clore ici la laisserait sur
+    // « prête » (relu à l'audit du 30/11/2026).
     const completees = await this.prisma.suiviCommandeFlaix.updateMany({
-      where: { userId, remiseLe: null, jeton: { in: remises.map((c) => c.id) } },
-      data: { remiseLe: maintenant, termine: true },
+      where: { userId, remiseLe: null, termine: true, jeton: { in: remises.map((c) => c.id) } },
+      data: { remiseLe: maintenant },
     });
     if (cree.count + completees.count > 0) {
       this.logger.log(
@@ -429,10 +432,21 @@ export class SurveillanceCommandesFlaixService {
       for (let i = 0; i < dus.length; i += PAR_PAQUET) {
         await Promise.all(dus.slice(i, i + PAR_PAQUET).map((s) => this.reserverPuisVerifier(s, maintenant)));
       }
-      await this.rattraperActivites(maintenant);
-      await this.relancerNotes(maintenant);
     } catch (e: unknown) {
       this.logger.error(`Surveillance Flaix : tour interrompu (${String(e)})`);
+    }
+    // CHAQUE ÉTAPE POUR ELLE-MÊME (30/11/2026) : une erreur dans la lecture ou
+    // dans les Live Activities annulait tout le tour — y compris « Note ta
+    // commande », qui ne partait alors plus jamais tant que l'erreur durait.
+    try {
+      await this.rattraperActivites(maintenant);
+    } catch (e: unknown) {
+      this.logger.error(`Surveillance Flaix : Live Activities non rattrapées (${String(e)})`);
+    }
+    try {
+      await this.relancerNotes(maintenant);
+    } catch (e: unknown) {
+      this.logger.error(`Surveillance Flaix : « Note ta commande » non relancée (${String(e)})`);
     } finally {
       this.tourEnCours = false;
     }
