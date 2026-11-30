@@ -160,10 +160,20 @@ export function VignetteEvenement({
     Le risque est réel : un blason collé au bord de son fichier se ferait
     rogner. C'est le prix pour que le cas courant cesse d'être minuscule.
   */
+  /*
+    30/11/2026 — LE BLASON ENTIER, DANS UNE MARGE (Rémi : « trop gros, ne
+    s'affiche pas correctement »). Les blasons viennent désormais de la
+    bibliothèque (`outils/blasons`) : des images SERRÉES, souvent plus hautes
+    que larges. `cover` les agrandissait jusqu'à couper le haut et le bas de
+    l'écusson. `contain`, avec une marge de 14 % du rond, les montre entiers
+    et à la même taille apparente. Un vieux logo collé avec sa propre marge
+    paraîtra un peu plus petit : c'est le cas devenu rare.
+  */
   if (logo) {
+    const marge = Math.round(taille * 0.14);
     return (
-      <View style={[styles.cadre, cercle]}>
-        <Image source={{ uri: logo }} style={styles.pleine} resizeMode="cover" />
+      <View style={[styles.cadre, cercle, { padding: marge, backgroundColor: '#fff' }]}>
+        <Image source={{ uri: logo }} style={styles.pleine} resizeMode="contain" />
       </View>
     );
   }

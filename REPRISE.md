@@ -153,6 +153,7 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **30/11, EN COURS** : blasons de l'app montrés entiers (contain + marge 14 %) au lieu de recadrés — poussé, **pas vérifié à l'écran, pas publié**. Restent : cause du rappel « Note ta commande » (chercher « État de suivi Flaix inconnu » et « Commande Flaix n° » dans le journal Railway après un essai), audit des développements du 29/11 au soir → 30/11 et mise à jour des dossiers, publication (accord de Rémi).
 > - **1.7.95 (30/11) — FLAIX : RETOUR EN ARRIÈRE ET NOTE** : un retour en
 >   arrière dans Flaix après « récupérée » est suivi ; une remise manquée est
 >   retenue d'après la liste (lien « Note ta commande » et rappel) ; un rappel
