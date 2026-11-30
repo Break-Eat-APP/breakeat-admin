@@ -153,10 +153,11 @@ BreakEat and Flaix orders).
   club puts it in « URL du logo » and leaves the photo empty.
 - **Logos stand alone** (1.7.103): an uploaded logo loses its plain
   background and empty margins — no white square, no frame, only the crest
-  (like a crest library PNG). Proposals for « À ne pas manquer » without the
-  white ring around crests, and with a readable venue line in orange, are on
-  the private board « Accueil — logos sans fond et lieu lisible » (pending
-  Rémi's choice). Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
+  (like a crest library PNG). « À ne pas manquer » (1.7.104, proposal A chosen by
+  Rémi on the private board « Accueil — logos sans fond et lieu lisible »):
+  crests float with no ring (`VignetteEvenement sansRond`), the venue line is
+  `orangeDark`, semi-bold, with a filled pin; a crest that fails to load shows
+  the opponent's initials. The season calendar keeps its ring. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
   the bright #FD4000 is only 3.6:1 on white.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole

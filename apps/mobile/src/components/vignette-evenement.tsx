@@ -76,6 +76,7 @@ export function VignetteEvenement({
   taille,
   role = 'index',
   anneau = 'aucun',
+  sansRond = false,
 }: {
   evenement: VisuelEvenement;
   /** Le diamètre du blason — et, en rôle d'index, la hauteur de l'affiche. */
@@ -93,9 +94,20 @@ export function VignetteEvenement({
    */
   role?: 'index' | 'lecture';
   anneau?: 'ouvert' | 'choisi' | 'aucun';
+  /**
+   * LE BLASON SEUL, SANS ROND (Rémi, 30/11/2026, proposition A) : ni cercle,
+   * ni bordure, ni fond — le logo flotte, comme dans les apps de club. Pour
+   * une liste (l'accueil) ; le calendrier garde son rond, qui porte l'anneau
+   * du match choisi.
+   */
+  sansRond?: boolean;
 }) {
   const affiche = afficheAMontrer(evenement);
-  const logo = evenement.opponentLogoUrl?.trim();
+  // UN BLASON QUI NE CHARGE PAS (30/11/2026) : sans rond, il laissait un trou.
+  // On retombe alors sur les initiales, comme sans blason.
+  const adresseLogo = evenement.opponentLogoUrl?.trim();
+  const [logoCasse, setLogoCasse] = useState<string | null>(null);
+  const logo = adresseLogo && adresseLogo !== logoCasse ? adresseLogo : undefined;
 
   const bordure = {
     borderWidth: anneau === 'aucun' ? 1 : 2,
@@ -169,11 +181,19 @@ export function VignetteEvenement({
     et à la même taille apparente. Un vieux logo collé avec sa propre marge
     paraîtra un peu plus petit : c'est le cas devenu rare.
   */
+  if (logo && sansRond) {
+    return (
+      <View style={{ width: taille, height: taille, alignItems: 'center', justifyContent: 'center' }}>
+        <Image source={{ uri: logo }} style={styles.pleine} resizeMode="contain" onError={() => setLogoCasse(logo)} />
+      </View>
+    );
+  }
+
   if (logo) {
     const marge = Math.round(taille * 0.14);
     return (
       <View style={[styles.cadre, cercle, { padding: marge, backgroundColor: '#fff' }]}>
-        <Image source={{ uri: logo }} style={styles.pleine} resizeMode="contain" />
+        <Image source={{ uri: logo }} style={styles.pleine} resizeMode="contain" onError={() => setLogoCasse(logo)} />
       </View>
     );
   }

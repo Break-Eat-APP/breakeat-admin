@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.104] — 2026-11-30 — « À ne pas manquer » : blasons sans rond, lieu en orange (proposition A)
+
+- **Pourquoi** : Rémi (30/11) : « sur les événements à venir, j'ai du mal à lire le lieu, le mettre d'une couleur, orange vif ? » et « seulement le logo apparaît, rien autour ». Quatre propositions sur une planche ; **choisie : A**.
+- **App** (`venue-discovery.screen.tsx`, `components/vignette-evenement.tsx`) : dans « À ne pas manquer », le blason flotte (`sansRond` : ni cercle, ni bordure, ni fond), 54 px. Le lieu passe en **orange foncé** de la marque (`orangeDark` #DA3702, demi-gras, épingle pleine) : lisible sur blanc (4,6:1) — l'orange vif #FD4000 ne l'est pas en petit (3,6:1). Le calendrier de la saison garde son rond (il porte l'anneau du match choisi).
+- **Un blason qui ne charge pas** laisse place aux initiales de l'adversaire (sans rond, il laissait un trou ; avant, un rond blanc vide).
+- **Tests** : app 238/238, `tsc`, lint ; rendu vérifié à l'aperçu web (blasons Wikipédia réels, blason cassé → initiales). **Pas encore publié** (mise à jour à distance avec l'accord de Rémi) ni vu sur téléphone.
+
 ## [1.7.103] — 2026-11-30 — Un logo déposé : son fond retiré, rien autour
 
 - **Pourquoi** : Rémi (30/11), capture d'une autre app à l'appui : « faire disparaître les fonds ou les formes du contour de l'image — seulement le logo apparaît, rien autour ».

@@ -551,7 +551,7 @@ export function VenueDiscoveryScreen() {
                       un blason, portrait pour une affiche de concert. Deux
                       écrans qui dessinent la même chose doivent la dessiner
                       avec le même composant. */}
-                  <VignetteEvenement evenement={e} taille={52} />
+                  <VignetteEvenement evenement={e} taille={54} sansRond />
                   <View style={styles.upInfo}>
                     {/* DEUX LIGNES, parce que le titre porte desormais le nom
                         ET l'adversaire. « Match de gala – Dragons de Rouen » ne
@@ -567,9 +567,12 @@ export function VenueDiscoveryScreen() {
                         {dateEtHeure(e.startAt)}
                       </Text>
                     </View>
+                    {/* LE LIEU EN ORANGE (Rémi, 30/11/2026, proposition A : « j'ai
+                        du mal à le lire »). L'orange FONCÉ de la marque : lisible
+                        sur blanc (4,6:1), l'orange vif ne l'est pas (3,6:1). */}
                     <View style={styles.upMetaRow}>
-                      <Ionicons name="location-outline" size={12} color={THEME.inkSoft} />
-                      <Text style={styles.upMeta} numberOfLines={1}>
+                      <Ionicons name="location" size={13} color={THEME.orangeDark} />
+                      <Text style={styles.upLieu} numberOfLines={1}>
                         {e.venueName}
                       </Text>
                     </View>
@@ -860,6 +863,7 @@ const styles = StyleSheet.create({
   upTitle: { color: THEME.ink, fontSize: 15, fontFamily: HEAD.bold },
   upMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   upMeta: { flex: 1, color: THEME.inkSoft, fontSize: 12, fontFamily: HEAD.medium },
+  upLieu: { flex: 1, color: THEME.orangeDark, fontSize: 13, fontFamily: HEAD.semibold },
   upActions: { alignItems: 'center', gap: 8 },
   cmdBtn: { backgroundColor: THEME.orange, paddingHorizontal: 14, paddingVertical: 8, borderRadius: THEME.radius.pill },
   cmdText: { color: '#fff', fontSize: 13, fontFamily: HEAD.bold },
