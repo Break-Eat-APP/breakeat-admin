@@ -4,7 +4,7 @@
 - **Agent / développeur :** Claude Code (Opus 5.5)
 - **Commit(s) :** `8993c49` (1.7.94), `00f595f` (1.7.95), lot 1.7.96
 - **Bug / décision liés :** BUG-2026-061, BUG-2026-062
-- **Statut :** PARTIEL — serveur et app publiés jusqu’à 1.7.96 ; 1.7.97 (audit Codex) : serveur au push, app à publier ; rendu natif à vérifier sur téléphone.
+- **Statut :** PARTIEL — serveur et app publiés jusqu’à 1.7.96 ; 1.7.97 (audit Codex) : serveur et app publiés le 30/11 ; rendu natif à vérifier sur téléphone.
 
 ## Objectif
 Qu'une commande Flaix remise en préparation après « récupérée » soit suivie ;
@@ -60,5 +60,6 @@ pour les commandes BreakEat ; vérifier sur téléphone.
 - **Tests :** intégration 246/246 (4 nouveaux), serveur 1274/1274, app 233/233.
 - **Décidé (Rémi, 30/11) :** pas de repli du rappel de note — la remise est
   toujours marquée pendant un événement.
-- **Suite :** mise à jour à distance de l'app (accord de Rémi) ; VoiceOver,
+- **Publié le 30/11** (accord de Rémi) : 1.1.5 `dd3ff8fd`, 1.1.4 ios `1ea38deb`, 1.1.3 android `689f040b`.
+- **Suite :** VoiceOver,
   TalkBack et marges des blasons à voir sur un téléphone.

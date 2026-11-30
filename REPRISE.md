@@ -161,8 +161,9 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   compétition bornée (n'avale plus l'adversaire) ; ticket récupéré
 >   accessible à VoiceOver / TalkBack (actions « Note ta commande », « Voir le
 >   reçu »). Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_DEVELOPPEMENTS_2026-11-30.md`.
->   **Serveur : Railway au push (migration). App : mise à jour à distance
->   à lancer avec l'accord de Rémi.** Journal Railway d'un rappel raté :
+>   **Serveur en ligne** (`46f015f`, CI verte, migration appliquée). **App
+>   publiée le 30/11** (`46f015f`) : défaut 1.1.5 (`dd3ff8fd`),
+>   `1.1.4 · ios` (`1ea38deb`), `1.1.3 · android` (`689f040b`). Journal Railway d'un rappel raté :
 >   chercher « Note ta commande » (essai n/3, ou ABANDONNÉE).
 >   **À vérifier sur téléphone** : VoiceOver et TalkBack sur un ticket
 >   récupéré ; un appui sur « Note ta commande » n'ouvre pas le détail.

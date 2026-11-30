@@ -14,6 +14,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Compétition** (BUG-2026-065, `events/competition.ts`) : « Le Mans FC - Coupe de France - Lens » donnait la compétition « Coupe de France - Lens » et perdait l'adversaire. Le complément ne franchit plus un séparateur ni un « vs ». Une virgule après la compétition est acceptée.
 - **Ticket accessible** (`order-history.screen.tsx`) : VoiceOver lisait le ticket récupéré comme un seul bouton, sans accès à « Note ta commande » ni « Voir le reçu ». Ce sont désormais des actions du ticket ; la note donnée est lue ; les décorations sont cachées au lecteur d'écran. Au doigt, rien ne change.
 - **Tests** : serveur 1274/1274, intégration 246/246 (4 nouveaux : faux « prête », rappel retenté, rappel abandonné, fenêtre de 24 h), `db:verifier`, typage, lint ; app 233/233, `tsc`, lint. **Non vu sur un téléphone** : VoiceOver, TalkBack, geste dans le ticket.
+- **En ligne le 30/11** : serveur `46f015f` (`/health`, CI verte, migration appliquée). **App publiée** avec l'accord de Rémi (mise à jour à distance de `46f015f`) : 1.1.5 `dd3ff8fd`, `1.1.4 · ios` `1ea38deb`, `1.1.3 · android` `689f040b`.
 
 ## [1.7.96] — 2026-11-30 — Blasons entiers, rappel de note consolidé, auto-audit
 
