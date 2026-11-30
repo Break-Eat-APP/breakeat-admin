@@ -219,6 +219,13 @@ export function OrderHistoryScreen() {
     void apiGetMesCommandesFlaix()
       .then((r) => {
         setFlaix(r.commandes ?? []);
+        // L'ÉTAT EN DIRECT, RELU APRÈS LA LISTE (30/11/2026) : lire la liste
+        // permet au serveur de reprendre une commande remise en arrière dans
+        // Flaix, ou de retenir une remise manquée. Sans cette relecture, l'écran
+        // gardait l'état d'avant (« récupérée ») jusqu'au retour au premier plan.
+        void apiGetMesSuivisFlaix()
+          .then((s) => useSuiviStore.getState().publierFlaix(s))
+          .catch(() => undefined);
         // Une commande Flaix terminée ferme aussi sa Live Activity (24/11/2026).
         void endTrackingForFinishedOrders(
           (r.commandes ?? [])

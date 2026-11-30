@@ -153,6 +153,12 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.95 (30/11) — FLAIX : RETOUR EN ARRIÈRE ET NOTE** : un retour en
+>   arrière dans Flaix après « récupérée » est suivi ; une remise manquée est
+>   retenue d'après la liste (lien « Note ta commande » et rappel) ; un rappel
+>   sans appareil inscrit est tracé. **App PAS ENCORE PUBLIÉE**. À vérifier en
+>   vrai : récupérée → remise en préparation → l'app suit. Les commandes
+>   BreakEat n'ont pas de rappel de note (proposé).
 > - **1.7.94 (30/11) — LA COMPÉTITION D'UN MATCH** : `Event.competition`
 >   (migration `20261130_competition_evenements`), case « Compétition » dans
 >   le dashboard (création, fiche), lue dans le nom (« … - Coupe de France »)

@@ -106,7 +106,9 @@ export class SurveillanceCommandesFlaixService {
    * déjà prête est suivie aussi (pour sa Live Activity et sa remise), mais sa
    * notification n'est pas renvoyée : le client la voit déjà à l'écran.
    */
-  async surveiller(userId: string, commandes: CommandeFlaix[]): Promise<void> {
+  async surveiller(userId: string, commandes: CommandeFlaix[], maintenant: Date = new Date()): Promise<void> {
+    await this.reprendreLesRetoursEnArriere(userId, commandes);
+    await this.retenirLesRemisesVuesDansLaListe(userId, commandes, maintenant);
     const enCours = commandes.filter((c) => c.enCours && c.id);
     if (enCours.length === 0) return;
     const cree = await this.prisma.suiviCommandeFlaix.createMany({
@@ -130,6 +132,92 @@ export class SurveillanceCommandesFlaixService {
     if (cree.count > 0) {
       this.logger.log(
         `Commande Flaix suivie : n° ${enCours.map((c) => c.numero).join(', ')} (${cree.count} nouvelle(s))`,
+      );
+    }
+  }
+
+  /**
+   * LE RETOUR EN ARRIÈRE DANS FLAIX (Rémi, 30/11/2026) : « je la repasse en
+   * préparation, l'app reste en mode récupéré ».
+   *
+   * Une commande vue « récupérée » (ou annulée) n'était plus jamais relue : son
+   * suivi était clos. Si l'opérateur Flaix la remet ensuite en préparation, la
+   * liste lue chez Flaix le dit — on reprend alors le suivi, à l'état de la
+   * liste, et la remise d'avant est oubliée (elle n'a pas eu lieu). Un suivi
+   * clos pour une autre raison (plus de 12 h) n'est pas repris.
+   */
+  private async reprendreLesRetoursEnArriere(userId: string, commandes: CommandeFlaix[]): Promise<void> {
+    const enCours = commandes.filter((c) => c.enCours && c.id && !estTerminal(c.etat ?? ''));
+    if (enCours.length === 0) return;
+    const clos = await this.prisma.suiviCommandeFlaix.findMany({
+      where: { userId, termine: true, jeton: { in: enCours.map((c) => c.id) } },
+      select: { jeton: true, numero: true, etat: true },
+    });
+    for (const s of clos) {
+      const statut = statutWidget(s.etat);
+      if (statut !== 'COLLECTED' && statut !== 'CANCELLED') continue;
+      const c = enCours.find((x) => x.id === s.jeton);
+      if (!c) continue;
+      await this.prisma.suiviCommandeFlaix.update({
+        where: { jeton: s.jeton },
+        data: {
+          termine: false,
+          etat: c.etat ?? 'queued',
+          remiseLe: null,
+          relanceNoteLe: null,
+          preteAnnoncee: c.prete,
+          essaisAnnonce: 0,
+          prochaineLecture: new Date(),
+        },
+      });
+      this.logger.log(`Commande Flaix n° ${s.numero} : remise en arrière dans Flaix (${s.etat} → ${c.etat}), suivi repris`);
+    }
+  }
+
+  /**
+   * UNE REMISE VUE DANS LA LISTE SEULEMENT (30/11/2026). « Note ta commande »
+   * — le lien et le rappel — ne s'ouvraient que si le suivi avait VU la remise.
+   * Une commande dont le suivi l'a manquée (jamais suivie, ou lue pour la
+   * première fois déjà récupérée) n'était jamais notable. La liste de Flaix
+   * fait foi : remise dans les dernières 24 h, on la retient maintenant.
+   */
+  private async retenirLesRemisesVuesDansLaListe(
+    userId: string,
+    commandes: CommandeFlaix[],
+    maintenant: Date,
+  ): Promise<void> {
+    const remises = commandes.filter(
+      (c) =>
+        c.id &&
+        !c.enCours &&
+        statutWidget(c.etat) === 'COLLECTED' &&
+        maintenant.getTime() - new Date(c.passeeLe).getTime() < RELANCE_NOTE_MAX_MS,
+    );
+    if (remises.length === 0) return;
+    const cree = await this.prisma.suiviCommandeFlaix.createMany({
+      data: remises.map((c) => ({
+        jeton: c.id,
+        userId,
+        numero: c.numero,
+        pointDeRetrait: c.pointDeRetrait,
+        passeeLe: new Date(c.passeeLe),
+        etat: c.etat ?? 'delivered',
+        preteAnnoncee: true,
+        termine: true,
+        remiseLe: maintenant,
+        lieuFlaix: c.lieuId ?? null,
+        evenementFlaix: c.evenementId ?? null,
+      })),
+      skipDuplicates: true,
+    });
+    // Suivie mais remise manquée : on la retient aussi.
+    const completees = await this.prisma.suiviCommandeFlaix.updateMany({
+      where: { userId, remiseLe: null, jeton: { in: remises.map((c) => c.id) } },
+      data: { remiseLe: maintenant, termine: true },
+    });
+    if (cree.count + completees.count > 0) {
+      this.logger.log(
+        `Remise lue dans la liste Flaix : n° ${remises.map((c) => c.numero).join(', ')} (note possible, rappel dans 10 min)`,
       );
     }
   }
@@ -266,7 +354,12 @@ export class SurveillanceCommandesFlaixService {
       if (pris.count === 0) continue;
       try {
         const jetons = await this.pushTokens.tokensForUsers([s.userId]);
-        if (jetons.length === 0) continue;
+        if (jetons.length === 0) {
+          // Abandonné SANS TRACE jusqu'au 30/11/2026 : on ne savait pas pourquoi
+          // un client ne recevait rien.
+          this.logger.warn(`Commande Flaix n° ${s.numero} : « Note ta commande » non envoyée (aucun appareil inscrit)`);
+          continue;
+        }
         const canaux = (await this.pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
         const r = await this.expoPush.send(
           jetons.map((to) => ({

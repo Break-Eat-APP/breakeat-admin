@@ -103,8 +103,52 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     await svc.surveiller(userId, [enCours, prete, finie]);
     await svc.surveiller(userId, [enCours]);
 
-    expect(await s.prisma.suiviCommandeFlaix.count({ where: { userId } })).toBe(2);
+    // La commande déjà récupérée est retenue aussi (30/11/2026) : close, mais
+    // notable — sinon ni « Note ta commande » ni le rappel ne s'ouvraient.
+    expect(await s.prisma.suiviCommandeFlaix.count({ where: { userId } })).toBe(3);
     expect((await suivi(prete.id)).preteAnnoncee).toBe(true);
+    const f = await suivi(finie.id);
+    expect(f.termine).toBe(true);
+    expect(f.remiseLe).not.toBeNull();
+  });
+
+  it('une remise vue seulement dans la liste ouvre la note et le rappel, 10 min après', async () => {
+    const svc = service();
+    const finie = commande({ enCours: false, etat: 'delivered' });
+    await svc.surveiller(userId, [finie], T0);
+
+    const notables = await svc.mesSuivis(userId, T0);
+    expect(notables.find((x) => x.id === finie.id)?.notable).toBe(true);
+
+    // La base est partagée entre les tests : on juge CETTE commande.
+    expect((await suivi(finie.id)).relanceNoteLe).toBeNull();
+    await svc.relancerNotes(plus(11 * 60_000));
+    expect(envois).toBeGreaterThan(0);
+    expect((await suivi(finie.id)).relanceNoteLe).not.toBeNull();
+  });
+
+  it('remise en arrière dans Flaix après « récupérée » : le suivi reprend, la remise est oubliée', async () => {
+    const svc = service();
+    const c = commande();
+    await svc.surveiller(userId, [c]);
+    etats[c.id] = 'delivered';
+    await svc.tourner(T0);
+    expect((await suivi(c.id)).termine).toBe(true);
+
+    // L'opérateur la remet en préparation : la liste de Flaix le dit.
+    await svc.surveiller(userId, [{ ...c, etat: 'preparing', enCours: true }]);
+    let l = await suivi(c.id);
+    expect(l).toMatchObject({ termine: false, etat: 'preparing', remiseLe: null, relanceNoteLe: null });
+
+    // Et le suivi relit Flaix de nouveau : prête, puis remise pour de bon.
+    etats[c.id] = 'ready';
+    await svc.tourner(plus(60_000));
+    expect((await suivi(c.id)).etat).toBe('ready');
+    etats[c.id] = 'delivered';
+    await svc.tourner(plus(10 * 60_000));
+    l = await suivi(c.id);
+    expect(l.termine).toBe(true);
+    expect(l.remiseLe).not.toBeNull();
   });
 
   it('annonce « prête » une fois, passe au rythme lent, puis clôt à la remise avec la Live Activity', async () => {

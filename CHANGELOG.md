@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.95] — 2026-11-30 — Commandes Flaix : le retour en arrière suivi, « Note ta commande » qui ne se perd plus
+
+- **Pourquoi** : Rémi (30/11) : « je repasse la commande en préparation dans Flaix, l'app reste en mode récupéré » ; « Note ta commande » absent à côté de « Voir le reçu » ; « je ne reçois plus la notification pour noter ». Les journaux de la commande d'essai n'étaient plus consultables (déploiement remplacé) : corrigé d'après le code, en fermant toutes les failles trouvées.
+- **Le retour en arrière** (BUG-2026-061) : une commande vue « récupérée » ou annulée n'était plus jamais relue. Désormais, quand la liste lue chez Flaix la dit de nouveau en cours, le suivi reprend (état de la liste, remise oubliée, relance de note remise à zéro). L'app relit l'état en direct juste après la liste, à l'ouverture de « Mes commandes ».
+- **La remise manquée** (BUG-2026-062) : « Note ta commande » (le lien et le rappel 10 min après) n'existait que si le suivi avait VU la remise. Une commande lue pour la première fois déjà récupérée, ou dont la remise avait été manquée, n'était jamais notable. La liste fait foi : une remise des dernières 24 h est retenue.
+- **Le rappel abandonné laisse une trace** : sans appareil inscrit, le rappel était abandonné sans un mot dans le journal ; il écrit maintenant « non envoyée (aucun appareil inscrit) ».
+- **Non changé** : les commandes BreakEat (hors Flaix) n'ont pas de rappel de note — jamais prévu ; proposé à Rémi.
+- **Tests** : intégration 242/242 (dont 2 nouveaux : remise lue dans la liste → notable et rappel ; retour en arrière → suivi repris puis remise réelle), serveur 1273/1273, typage, lint ; app 233/233, `tsc`, lint.
+
 ## [1.7.94] — 2026-11-30 — La compétition d'un match, sous le nom de l'adversaire
 
 - **Pourquoi** : Rémi (30/11) : « en dessous du nom de l'équipe adverse, je veux mettre Coupe de France, Ligue Europa… ». Aucune case n'existait, et Flaix ne transmet que le nom de l'événement. Et un piège : « Le Mans FC vs Lens - Coupe de France » coupait le nom en trois morceaux — l'adversaire n'était plus reconnu, le blason ne s'affichait pas.

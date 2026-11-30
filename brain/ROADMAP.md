@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.95 | 2026-11-30 | Commandes Flaix : retour en arrière suivi, remise manquée retenue (note et rappel), rappel abandonné tracé |
 | 1.7.94 | 2026-11-30 | La compétition d'un match (Coupe de France, Ligue Europa…) sous l'adversaire ; lue dans le nom, le tiret ne casse plus le blason |
 | 1.7.93 | 2026-11-30 | Blasons : l'article « Les » ignoré (hôte reconnu), variantes Spartiates et Rapaces, tests sur les vrais cas |
 | 1.7.92 | 2026-11-30 | « Mes commandes » : nouveau ticket (talon, ligne de découpe, talon arraché), deux onglets, « En cours » par défaut |
