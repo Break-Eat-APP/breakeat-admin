@@ -15,6 +15,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Détourage** : un logo qui disparaît entièrement au retrait du fond donne une erreur claire au lieu d'une image vide.
 - **App** : favori — l'initiale du lieu pendant la mesure de l'image et si elle ne charge pas (plus de tuile vide).
 - **Tests** : serveur 1316/1316, intégration 248/248, typage, lint ; dashboard 50/50, back-office 41/41 ; app 238/238. **Toujours aucun dépôt réel** (pas de compartiment).
+- **En ligne le 01/12** : serveur `4d42e76` (CI verte). **App publiée** avec l'accord de Rémi : 1.1.5 `ddf3000b`, `1.1.4 · ios` `2cd4cbae`, `1.1.3 · android` `2a9769fa`.
 
 ## [1.7.105] — 2026-12-01 — Favoris : la photo garde sa forme, plus coupée en rond
 

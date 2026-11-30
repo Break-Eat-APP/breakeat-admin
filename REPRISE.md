@@ -158,7 +158,8 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   structure de l'image vérifiée — le faux JPEG de l'audit est refusé) ; sport
 >   et ligue cohérents ; blason manuel jamais écrasé ; favori jamais vide.
 >   Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`.
->   Serveur au push ; **l'app (favori) attend une mise à jour à distance**.
+>   En ligne (`4d42e76`) ; **app publiée le 01/12** : 1.1.5 (`ddf3000b`),
+>   `1.1.4 · ios` (`2cd4cbae`), `1.1.3 · android` (`2a9769fa`).
 >   **Avant d'ouvrir le dépôt d'images** : l'essai réel sur R2 (dépôt, lecture
 >   anonyme de l'adresse, type, cache) — liste dans DEPLOIEMENT.
 > - **1.7.105 (01/12) — FAVORIS** : la photo d'un lieu garde sa forme dans la
