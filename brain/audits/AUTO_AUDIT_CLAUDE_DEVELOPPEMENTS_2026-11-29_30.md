@@ -53,8 +53,9 @@
 
 - **« Note ta commande » dépend de Flaix** : le rappel part 10 min après la
   REMISE ; si l'opérateur Flaix ne marque jamais la commande remise
-  (`delivered`), BreakEat ne le sait pas et rien ne part. Proposé à Rémi : un
-  repli (ex. rappel 30 min après « prête ») — règle métier, non décidée.
+  (`delivered`), BreakEat ne le sait pas et rien ne part. **Décidé par Rémi
+  (30/11) : pas de repli** — pendant un événement, la remise est toujours
+  marquée dans Flaix.
 - **Pas de rappel de note pour une commande BreakEat** (hors Flaix) : jamais
   prévu.
 - **Le mot « Reçue »** (ticket, Live Activity) peut se lire « j'ai reçu ma

@@ -157,9 +157,11 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   blasons montrés entiers (contain + marge) ; « Note ta commande » relancé
 >   même si une autre étape du tour échoue ; « ouvre à null » corrigé.
 >   Auto-audit pour Codex : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`.
->   **App PAS ENCORE PUBLIÉE** (1.7.95 et 1.7.96 ensemble). **À DÉCIDER** :
->   rappel de note quand l'opérateur Flaix ne marque jamais la remise (repli
->   proposé : 30 min après « prête ») ; rappel de note des commandes BreakEat.
+>   **App : publiée le 30/11** (`caf94b3`, 1.7.95 + 1.7.96) : défaut 1.1.5
+>   (`94348a36`), `1.1.4 · ios` (`21ae241d`), `1.1.3 · android` (`c649e607`).
+>   **DÉCIDÉ (Rémi, 30/11)** : pas de repli du rappel de note — pendant un
+>   événement, l'opérateur Flaix marque TOUJOURS la remise. Reste ouvert : un
+>   rappel de note pour les commandes BreakEat (hors Flaix).
 >   **Pour diagnostiquer** un rappel absent : journal Railway, chercher
 >   « Note ta commande » et « Commande Flaix n° ».
 > - **1.7.95 (30/11) — FLAIX : RETOUR EN ARRIÈRE ET NOTE** : un retour en

@@ -14,7 +14,8 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Correctif d'audit** sur 1.7.95 : la remise lue dans la liste ne clôt plus un suivi ENCORE ACTIF (sa Live Activity restait sur « prête »).
 - **Auto-audit** : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md` (livraisons, vérifications, limites, points pour Codex).
 - **Tests** : serveur 1273/1273, intégration 242/242, typage, lint ; app 233/233, `tsc`, lint.
-- **Non fait** : la mise à jour à distance (accord de Rémi). Rappel de note sans remise Flaix (repli) : règle métier proposée, non décidée.
+- **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `caf94b3`, 1.7.95 + 1.7.96, après CI verte) : 1.1.5 `94348a36`, `1.1.4 · ios` `21ae241d`, `1.1.3 · android` `c649e607`.
+- **Décidé (Rémi, 30/11)** : pas de repli du rappel de note sans remise — pendant un événement, l'opérateur Flaix marque toujours la remise.
 
 ## [1.7.95] — 2026-11-30 — Commandes Flaix : le retour en arrière suivi, « Note ta commande » qui ne se perd plus
 
