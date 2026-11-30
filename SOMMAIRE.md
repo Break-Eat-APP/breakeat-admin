@@ -1,0 +1,140 @@
+# Sommaire — tous les documents de BreakEat, classés
+
+> **Mis à jour le 30/11/2026** (version 1.7.96). Ce fichier se met à jour avec
+> les autres documents, à chaque livraison notable (CLAUDE.md § 3).
+>
+> Aucun document n'a été déplacé pour ce classement : les liens entre eux
+> restent valables. Un document dépassé est signalé ici, avec ce qui le
+> remplace.
+
+---
+
+## Par où commencer — selon qui tu es
+
+**Un développeur qui reprend le projet**
+1. [`README.md`](README.md), puis [`GUIDE_DEVELOPPEMENT/README.md`](GUIDE_DEVELOPPEMENT/README.md) — la vue d'ensemble, comment lancer.
+2. [`REPRISE.md`](REPRISE.md) — l'état réel : ce qui tourne, ce qui reste, les pièges du moment.
+3. [`GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md`](GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md) — où se trouve quoi.
+4. [`brain/ARCHITECTURE.md`](brain/ARCHITECTURE.md) et [`brain/DOMAIN_MODEL.md`](brain/DOMAIN_MODEL.md).
+5. [`brain/DEPLOIEMENT.md`](brain/DEPLOIEMENT.md) avant de pousser quoi que ce soit.
+
+**Un agent IA (Claude Code, Codex, Cursor…)**
+1. [`CLAUDE.md`](CLAUDE.md) — les règles absolues et les pièges déjà payés. **Obligatoire.**
+2. [`REPRISE.md`](REPRISE.md), section « ÉTAT AU … — LIRE D'ABORD ».
+3. Puis le parcours du développeur ci-dessus.
+
+**Un acheteur, un investisseur, un auditeur**
+1. [`brain/PRODUCT_VISION.md`](brain/PRODUCT_VISION.md) — ce que fait le produit, pour qui.
+2. [`GUIDE_DEVELOPPEMENT/PHASES_DE_DEVELOPPEMENT.docx`](GUIDE_DEVELOPPEMENT/PHASES_DE_DEVELOPPEMENT.docx) — l'historique complet des phases et des versions, en un document Word (régénéré à chaque mise à jour).
+3. [`brain/ARCHITECTURE.md`](brain/ARCHITECTURE.md) et [`brain/SECURITE.md`](brain/SECURITE.md) — comment c'est construit, ce qui protège.
+4. [`brain/audits/`](brain/audits/) — les audits externes (Codex) et nos réponses.
+5. [`brain/DECISIONS/`](brain/DECISIONS/README.md) — pourquoi les grands choix ont été faits.
+
+---
+
+## 1. Démarrer et suivre le projet
+
+| Document | Rôle |
+|---|---|
+| [`README.md`](README.md) | Présentation du dépôt, les deux orthographes (BreakEat / Break Eat) |
+| [`CLAUDE.md`](CLAUDE.md) | Règles permanentes pour les agents IA ; liste des documents à tenir |
+| [`REPRISE.md`](REPRISE.md) | **L'état courant**, les sujets ouverts, les pièges — lu en premier à chaque session |
+| [`CHANGELOG.md`](CHANGELOG.md) | Chaque livraison, avec son *pourquoi* et ses tests |
+| [`brain/ROADMAP.md`](brain/ROADMAP.md) | Les phases et la ligne de chaque version |
+| [`GUIDE_DEVELOPPEMENT/README.md`](GUIDE_DEVELOPPEMENT/README.md) | Le guide de reprise : monorepo, technos, lancement |
+| [`GUIDE_DEVELOPPEMENT/PHASES_DE_DEVELOPPEMENT.docx`](GUIDE_DEVELOPPEMENT/PHASES_DE_DEVELOPPEMENT.docx) | Tout l'historique en Word ; généré par `generer-phases-docx.js` |
+
+## 2. Produit
+
+| Document | Rôle |
+|---|---|
+| [`brain/PRODUCT_VISION.md`](brain/PRODUCT_VISION.md) | La vision, les utilisateurs, la promesse |
+| [`brain/PRODUCT_VALIDATION.md`](brain/PRODUCT_VALIDATION.md) | Le contrat de validation produit (mai 2026) |
+| [`brain/DESIGN_SYSTEM.md`](brain/DESIGN_SYSTEM.md) | Principes d'interface ; **le ticket « Mes commandes »** et les blasons (30/11) |
+| [`brain/CALENDRIER_SAISON.md`](brain/CALENDRIER_SAISON.md) | Spécification d'origine du calendrier de la saison (26/10) — ⚠️ dit « pas encore développé » : il l'est ; l'état réel est dans la carte du code et le manuel |
+
+## 3. Architecture et code
+
+| Document | Rôle |
+|---|---|
+| [`brain/ARCHITECTURE.md`](brain/ARCHITECTURE.md) | Comment c'est construit : apps, serveur, Flaix, temps réel, notifications, tâches planifiées |
+| [`GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md`](GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md) | Où se trouve quoi, fichier par fichier |
+| [`brain/ENGINEERING_MANUAL.md`](brain/ENGINEERING_MANUAL.md) | La notice technique, bloc par bloc, avec les leçons de chaque période |
+| [`brain/AGENTS.md`](brain/AGENTS.md) | Qui fait quoi (Rémi, Claude Code, Codex), comptes rendus, audits croisés |
+
+## 4. Données et commandes
+
+| Document | Rôle |
+|---|---|
+| [`brain/DOMAIN_MODEL.md`](brain/DOMAIN_MODEL.md) | Le modèle métier : clubs, lieux, événements, commandes, blasons, compétition… |
+| [`brain/ORDER_STATE_MACHINE.md`](brain/ORDER_STATE_MACHINE.md) | Les états d'une commande et leurs transitions |
+| [`brain/REALTIME_CONTRACTS.md`](brain/REALTIME_CONTRACTS.md) | Les messages temps réel (Socket.IO) |
+| `backend/prisma/schema.prisma` et `backend/prisma/migrations/` | Le schéma de la base, migration par migration |
+
+## 5. Flaix (le partenaire qui encaisse)
+
+| Document | Rôle |
+|---|---|
+| [`brain/FLAIX_CONTRACT.md`](brain/FLAIX_CONTRACT.md) | Le contrat d'API avec Flaix |
+| [`brain/FLAIX_FLUX_EVENEMENTS_CAHIER_DES_CHARGES.md`](brain/FLAIX_FLUX_EVENEMENTS_CAHIER_DES_CHARGES.md) | Le flux des matchs, la remontée des commandes, les états rencontrés |
+| [`brain/FRONTIERE_FLAIX_OPS.md`](brain/FRONTIERE_FLAIX_OPS.md) | Ce que décide Flaix, ce que décide BreakEat |
+| [`brain/livrables/`](brain/livrables/) | Le dossier remis au développeur Flaix (HTML, PDF) et les éléments des stores |
+
+## 6. Déploiement et exploitation
+
+| Document | Rôle |
+|---|---|
+| [`brain/DEPLOIEMENT.md`](brain/DEPLOIEMENT.md) | Qui déploie quoi, builds, mises à jour à distance (trois publications), sauvegardes, retour arrière |
+| [`GUIDE_DEVELOPPEMENT/ENVIRONNEMENT_BETA.md`](GUIDE_DEVELOPPEMENT/ENVIRONNEMENT_BETA.md) | Mise en place de l'environnement bêta (08/2026) |
+| [`backend/scripts/banc-de-charge/LISEZ-MOI.md`](backend/scripts/banc-de-charge/LISEZ-MOI.md) | Le banc de charge, ses mesures (30/10, 29/11) |
+| `.env.example`, `backend/.env.example`, `apps/mobile/.env.example` | Les variables d'environnement, sans valeur |
+| [`outils/blasons/`](outils/blasons/) | La liste Ligue 1 / Ligue Magnus à coller dans le back-office |
+
+## 7. Sécurité
+
+| Document | Rôle |
+|---|---|
+| [`brain/SECURITE.md`](brain/SECURITE.md) | Ce qui est en place, ce qui reste à faire, ce qui se vérifie hors du dépôt |
+| `pnpm-workspace.yaml` | Versions corrigées forcées et failles ignorées, avec leurs raisons |
+
+## 8. Tests et qualité
+
+| Document | Rôle |
+|---|---|
+| [`brain/TESTING_STRATEGY.md`](brain/TESTING_STRATEGY.md) | Comment on teste, les règles apprises, l'inventaire des tests récents |
+| [`brain/BUGS_ET_INCIDENTS.md`](brain/BUGS_ET_INCIDENTS.md) | Chaque bug et incident : cause, correction, leçon |
+
+## 9. Décisions
+
+| Document | Rôle |
+|---|---|
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0018 (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+
+## 10. Audits
+
+| Document | Rôle |
+|---|---|
+| [`brain/audits/`](brain/audits/) | 48 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/CODEX_AUDIT_PROMPT.md`](brain/CODEX_AUDIT_PROMPT.md) | Le texte à envoyer à Codex pour un audit |
+
+## 11. Comptes rendus de tâches
+
+| Document | Rôle |
+|---|---|
+| [`brain/taches/`](brain/taches/) | 17 comptes rendus datés des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+
+## 12. Légal
+
+| Document | Rôle |
+|---|---|
+| [`GUIDE_DEVELOPPEMENT/documents-legaux/`](GUIDE_DEVELOPPEMENT/documents-legaux/) | CGU, CGV, mentions légales, politique de confidentialité (Markdown et Word) |
+| [`GUIDE_DEVELOPPEMENT/MENTIONS_LEGALES_SITE.md`](GUIDE_DEVELOPPEMENT/MENTIONS_LEGALES_SITE.md) | Les mentions légales du site vitrine |
+
+## 13. Historique et documents dépassés
+
+| Document | État |
+|---|---|
+| [`brain/archives/`](brain/archives/README.md) | Anciens guides et dossiers (juin 2026), gardés pour l'histoire |
+| [`brain/TASK_SUMMARY.md`](brain/TASK_SUMMARY.md) | ⚠️ **Plus tenu depuis le 11/11/2026** → remplacé par `CHANGELOG.md` et `brain/taches/` |
+| [`brain/REMINDERS.md`](brain/REMINDERS.md) | ⚠️ Notes internes de juin 2026 → l'état vivant est dans `REPRISE.md` |

@@ -153,6 +153,7 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **30/11 — DOCUMENTATION** : tous les documents à jour jusqu'à 1.7.96, et **`SOMMAIRE.md`** à la racine (classement + ordre de lecture). Règle (CLAUDE.md § 3) : mettre à jour TOUS les documents à chaque livraison.
 > - **1.7.96 (30/11) — BLASONS ENTIERS, RAPPEL CONSOLIDÉ, AUTO-AUDIT** :
 >   blasons montrés entiers (contain + marge) ; « Note ta commande » relancé
 >   même si une autre étape du tour échoue ; « ouvre à null » corrigé.

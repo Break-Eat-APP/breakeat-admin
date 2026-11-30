@@ -16,6 +16,8 @@
 
 ## 1. À lire avant de toucher à quoi que ce soit
 
+Tous les documents, classés : [`SOMMAIRE.md`](SOMMAIRE.md).
+
 | Ordre | Lire | Pour |
 |---|---|---|
 | 1 | [`REPRISE.md`](REPRISE.md) — d'abord « ÉTAT AU … — LIRE D'ABORD », puis « SUJETS OUVERTS » et « Pièges du moment » | L'état réel : ce qui tourne, ce qui reste, ce qui a cassé |
@@ -93,6 +95,17 @@ build — puis le rendu réel quand c'est visible (aperçu local, captures).
 - un compte rendu daté pour les tâches importantes (migration, paiement,
   intégration Flaix, sécurité, incident) : `brain/taches/`, au modèle
   `brain/taches/MODELE.md`.
+
+**« Mettre les documents à jour » = TOUS, À CHAQUE FOIS** (Rémi, 30/11/2026 :
+un repreneur, un acheteur ou une IA doit pouvoir reprendre le dossier). En plus
+de la liste ci-dessus, passer à chaque livraison notable :
+`brain/ENGINEERING_MANUAL.md`, `GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md`,
+`brain/DOMAIN_MODEL.md`, `brain/ARCHITECTURE.md`, `brain/TESTING_STRATEGY.md`,
+`brain/AGENTS.md`, `brain/DEPLOIEMENT.md`, `brain/SECURITE.md`,
+`brain/DESIGN_SYSTEM.md`, le Word des phases
+(`NODE_PATH="$(npm root -g)" node GUIDE_DEVELOPPEMENT/generer-phases-docx.js`) et **`SOMMAIRE.md`** (le
+classement de tous les documents). Un document sans rien à ajouter se laisse —
+mais on l'a vérifié.
 
 ---
 

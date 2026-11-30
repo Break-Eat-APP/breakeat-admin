@@ -102,3 +102,46 @@ Public screens must not show:
 - payment details;
 - private notes.
 
+
+## The order ticket — « Mes commandes » (validated by Rémi, 30/11/2026)
+
+Reference board: the private canvas « Mes commandes — design final »
+(`Design final` and `Les liens du ticket, cas par cas`). Code:
+`apps/mobile/src/screens/order-history.screen.tsx` (one `Ticket` component for
+BreakEat and Flaix orders).
+
+- **Page**: cream background `#F5EEE4`, white tickets, 28 px between tickets.
+  Two tabs only — **En cours** (opened by default) and **Récupérées**;
+  cancelled or returned orders close the « Récupérées » tab under their own
+  title. Nothing in progress: « Aucune commande en cours », « Trouver un lieu »,
+  « Voir mes commandes récupérées ».
+- **Ticket body**: « Lieu · date » (always the date), the counter name, the
+  state (icon + label in its colour) and the price on one line, the pickup time
+  while in progress.
+- **Stub (talon)** on the right carries the number. While in progress:
+  « AU COMPTOIR · 1015 · Montre ce numéro », coloured by state — yellow
+  `#FACC15` with dark text (received), orange `#FD4000` (preparing), green
+  `#16A34A` (ready).
+- **Cut line**: dashes drawn one by one (`#CDB89E`), passing through the
+  CENTRE of the top and bottom notches (22 px, page colour).
+- **Collected**: the stub is TORN OFF along the cut line — two pieces 7 px
+  apart, jagged edges (page-coloured rotated squares), the stub tilted
+  (3° or −2°, fixed per order), white with the number in black.
+- **Cancelled**: grey stub `#F1ECE6`, price and number struck through, no link.
+- **Links, never bands**: an icon + an orange label (`orangeDark`) inside the
+  ticket. In progress: « Voir le détail ». Collected: « Note ta commande »
+  (empty star) and « Voir le reçu »; once rated, the given stars replace
+  « Note ta commande ». « Je suis arrivé » and « Y aller » are not in the list
+  (the plan stays in the order detail).
+- **Open topic**: the word « Reçue » may read as « I got my order » (REPRISE).
+
+## Crests and the season calendar (30/11/2026)
+
+- A crest is shown **whole** in its circle (`contain`, 14 % padding, white
+  background) — library crests are tight images, often taller than wide;
+  `cover` cropped them. A sport match shows its crest before any poster.
+- Under the opponent's name: the **competition** (« Coupe de France »…) in
+  `orangeDark`; when one tile of the month has one, every tile of that month
+  keeps the line, so tiles stay aligned.
+- No opening hour known: say « La commande n'est pas encore ouverte », never a
+  sentence with a missing value.

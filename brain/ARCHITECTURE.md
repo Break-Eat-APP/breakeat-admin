@@ -1,6 +1,6 @@
 # Architecture de BreakEat — l'état réel
 
-> **Mis à jour le 29/11/2026** (fermeture Flaix suivie, Click & Collect
+> **Mis à jour le 30/11/2026** (suivi Flaix corrigé par la liste, démarrage raté qui arrête le serveur, compétition, lectures reprises, recherche des lieux accélérée). **Le 29/11/2026** (fermeture Flaix suivie, Click & Collect
 > indisponible, blasons automatiques, import toutes les 5 min). **Le 26/11/2026** (lieux Flaix : commandes remontées, suivi en
 > base, Live Activity, flux des matchs, ouverture par match, notes ;
 > notifications : catégorie Android, reprise). Le 17/11 : rattachement et
@@ -140,14 +140,25 @@ on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)
    - il envoie « Ta commande est prête » (Expo, avec son) ;
    - 10 min après la remise, il envoie « Note ta commande ».
 4. L'app lit l'état en direct dans **notre** base (`GET /flaix/mes-suivis`),
-   jamais chez Flaix en boucle.
+   jamais chez Flaix en boucle ; elle le relit juste après la liste, à
+   l'ouverture de « Mes commandes » (30/11).
+5. **La liste lue chez Flaix fait foi pour corriger le suivi** (30/11,
+   BUG-2026-061/062) : une commande que Flaix remet en arrière après
+   « récupérée » voit son suivi repris ; une remise vue seulement dans la
+   liste (24 h) est retenue, ce qui ouvre « Note ta commande » et son rappel.
+   Le rappel part **10 min après la remise** marquée par l'opérateur Flaix —
+   pas de repli sans remise (décision de Rémi, 30/11).
 
 **Les matchs viennent de Flaix** ([ADR-0018](DECISIONS/ADR-0018-import-du-flux-des-matchs-flaix.md)) :
 - import toutes les 10 min, lieu par lieu (`Venue.flaixFluxActif`, réglé dans
   l'admin) ;
 - nom, horaires, lien et **heure d'ouverture de la commande**
   (`Event.ordersOpenAt`) viennent du flux ;
-- ces champs sont verrouillés côté serveur.
+- ces champs sont verrouillés côté serveur ;
+- l'**adversaire**, son **blason** (bibliothèque `blasons_clubs`, départage
+  par la ligue de l'hôte) et la **compétition** (`Event.competition`) sont
+  lus dans le nom du match et seulement COMPLÉTÉS, jamais écrasés
+  (`events/blasons.ts`, `events/competition.ts`, 29-30/11).
 
 Le détail, bloc par bloc : `brain/ENGINEERING_MANUAL.md`, « Les blocs livrés
 du 21 au 26/11/2026 ».
@@ -195,7 +206,11 @@ Chacune est **rattrapable** (une minute ratée se refait à la suivante) et
 | **Paiements abandonnés** : paniers en attente de paiement depuis 30 min — Stripe vérifié puis annulé, points / place / stock rendus (17/11) | toutes les 5 min | `cart/paiements-abandonnes.service.ts` |
 | Fidélité : points réservés par un panier expiré, rendus | toutes les 5 min | `loyalty/loyalty.service.ts` |
 | **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
-| **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire et blason | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
+| **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire, blason et compétition | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
+
+Le suivi Flaix fait trois étapes par tour — lecture, Live Activities,
+rappels de note — chacune dans son propre `try` (30/11) : une erreur de l'une
+n'empêche plus les autres.
 
 Hors serveur, dans GitHub Actions : sauvegarde de nuit, essai de restauration
 mensuel, audit des dépendances, mise à jour à distance (lancée à la main).
@@ -218,7 +233,10 @@ comptoir de retrait) et `Slot` (le créneau) ; `Cart` → `Order` →
 `OrderItem`, `Payment`, `OrderAuditTrail` ; `OrganizationMember` et
 `OrganizationInvitation` (16/11) ; `LiveActivity`, `PushToken`,
 `ScheduledPush`, `UserNotification` ; `RealtimeOutbox` ; `Frequentation` ;
-`LoyaltyAccount`. Le modèle métier est détaillé dans `brain/DOMAIN_MODEL.md`.
+`LoyaltyAccount` ; depuis le 24-30/11, `SuiviCommandeFlaix`,
+`LiveActivityFlaix`, `NoteCommandeFlaix`, `BlasonClub` (bibliothèque des
+blasons, avec sa ligue), et `Event.competition`. Le modèle métier est détaillé
+dans `brain/DOMAIN_MODEL.md`.
 
 Les documents des clubs (contrats…) sont **stockés en base**, pas dans un
 stockage objet (dette connue, voir REPRISE).
@@ -239,7 +257,18 @@ dépôt.
 
 Déploiement, versions, mises à jour à distance, sauvegardes :
 [`brain/DEPLOIEMENT.md`](DEPLOIEMENT.md). Le serveur se vérifie par
-`GET /health`, qui rend le **commit** déployé.
+`GET /health`, qui rend le **commit** déployé, et `GET /ready` (base,
+migrations, connexions, Redis partagé ou non).
+
+**Un démarrage raté arrête le processus** (`common/helpers/demarrage.ts`,
+29/11) : base injoignable pendant `listen` ⇒ sortie en code 1, Railway relance.
+Le filet `unhandledRejection` ne couvre que ce qui arrive APRÈS le démarrage.
+
+**Rapidité, ce qui a été mesuré** (29-30/11) : `/public/venues` filtre le
+rayon avant de projeter (banc `proche` 22 → 112 req/s) ; l'app reprend deux
+fois une LECTURE perdue (`lib/api/reprise-lecture.ts`), n'affiche que la
+dernière recherche (`lib/derniere-requete.ts`), et embarque ses polices une
+par une (export Android 17,3 → 7,3 Mo).
 
 **Pas d'environnement de préproduction** au 11/11/2026 (BUG-2026-014).
 Les sécurités du serveur : [`brain/SECURITE.md`](SECURITE.md).

@@ -13,6 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **« ouvre à null »** (`saison.screen.tsx`) : un lieu Flaix sans heure réglée et un match sans heure Flaix faisaient dire « La commande ouvre à null le jour de l'événement ».
 - **Correctif d'audit** sur 1.7.95 : la remise lue dans la liste ne clôt plus un suivi ENCORE ACTIF (sa Live Activity restait sur « prête »).
 - **Auto-audit** : `brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md` (livraisons, vérifications, limites, points pour Codex).
+- **Documentation complète** (Rémi, 30/11 : « tous les documents, à chaque fois ») : ARCHITECTURE, TESTING_STRATEGY, AGENTS, DEPLOIEMENT, SECURITE (mot de passe oublié en service, démarrage, failles), DESIGN_SYSTEM (ticket « Mes commandes », blasons), Word des phases régénéré ; **`SOMMAIRE.md`** créé (tous les documents classés, ordre de lecture par lecteur) ; la règle est écrite dans CLAUDE.md § 3.
 - **Tests** : serveur 1273/1273, intégration 242/242, typage, lint ; app 233/233, `tsc`, lint.
 - **Publié le 30/11** avec l'accord de Rémi (mise à jour à distance de `caf94b3`, 1.7.95 + 1.7.96, après CI verte) : 1.1.5 `94348a36`, `1.1.4 · ios` `21ae241d`, `1.1.3 · android` `c649e607`.
 - **Décidé (Rémi, 30/11)** : pas de repli du rappel de note sans remise — pendant un événement, l'opérateur Flaix marque toujours la remise.

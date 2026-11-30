@@ -88,6 +88,40 @@ Required for:
 They run in CI on a real PostgreSQL after replaying every migration
 (`.github/workflows/ci.yml`, job « Tests d'integration (base reelle) »).
 
+## Rules learnt on 29-30/11/2026
+
+- **The integration database is shared between tests.** A job that scans the
+  whole table (the Flaix "rate your order" reminder) also picks up rows left by
+  earlier tests: assert on THE row under test, not on a global count.
+- **Test the real-world input, not a tidy one.** Crest matching only failed
+  with the production venue names (« Les Rapaces de Gap ») — the spec now
+  builds each case from those names (`blasons.spec.ts`).
+- **A start-up failure is tested for real.** `demarrage.spec.ts` covers the
+  helper; the compiled server was also started against an unreachable
+  database and checked to exit with code 1.
+- **UI changes are checked in a rendered preview.** Export the web app
+  (`npx expo export --platform web`) and serve it with server answers simulated
+  IN THE PAGE (replace `fetch` before the app loads): nothing reaches
+  production, and logged-in screens become reachable. Three layout bugs
+  (empty gap, « Retrait à dès que prête », « ouvre à null ») were only seen
+  this way. Native rendering still needs a phone.
+- **Measure, then claim.** Bundle weight (`expo export`, before/after) and
+  API throughput (`scripts/banc-de-charge`, before/after on the same seed)
+  are measured on both sides of a change; see the bench README.
+
+## Test inventory added on 29-30/11/2026
+
+| Area | Tests |
+|---|---|
+| Server start-up | `common/helpers/demarrage.spec.ts` |
+| Venue search radius | `public-venues.controller.spec.ts` (nothing read without position, only in-radius venues counted, radius edge) |
+| Crests | `events/blasons.spec.ts` (article ignored, Spartiates / Rapaces / Le Mans real cases) |
+| Competition | `events/competition.spec.ts`, `events.service.spec.ts`, `flux-matchs-flaix.spec.ts` |
+| Flaix tracking | `test/integration/suivi-commandes-flaix.int-spec.ts` (back-step after "collected", hand-over seen in the list → rateable + reminder) |
+| App network | `reprise-lecture.test.ts`, `delai-lecture.test.ts`, `derniere-requete.test.ts` |
+| App "My orders" tabs | `onglets-commandes.test.ts` |
+| Consoles | `mot-de-passe-oublie.spec.ts` (admin, back-office) |
+
 ## Capacity — not certified (Codex audit, 17/11/2026)
 
 No load test has been run beyond the first target below (500 users, 20

@@ -189,6 +189,24 @@ Au 26/11/2026 :
 
 (Au 17/11 : 1.1.3, iOS build 46, Android code 7.)
 
+### Ce qui a changé les 29-30/11/2026
+
+- **Trois publications à chaque mise à jour à distance** : la version par
+  défaut (`--platform all`, 1.1.5), puis `VERSION_VISEE=1.1.4 … --platform ios`
+  et `VERSION_VISEE=1.1.3 … --platform android` pour les téléphones restés sur
+  ces builds. Les identifiants de chaque groupe sont notés dans REPRISE et le
+  CHANGELOG. EAS refuse de publier avec un fichier non suivi dans le dépôt.
+- **Publier seulement après la CI verte**, et vérifier qu'aucun match n'est
+  en cours (`/public/venues`, `currentEventId`).
+- **Le poids de l'app** : export Android 7,3 Mo depuis 1.7.90 (polices et
+  icônes importées une par une). À mesurer avant/après tout ajout de police ou
+  de paquet d'icônes (`npx expo export --platform android`).
+- **Un démarrage raté arrête le serveur** (code 1) : Railway le relance au
+  lieu de garder un processus vivant qui n'écoute rien. Une migration en échec
+  reste, elle, bloquante comme avant (`P3009`, voir REPRISE).
+- **Le téléphone applique une mise à jour au lancement SUIVANT** : fermer
+  complètement l'app et la rouvrir deux fois pour la voir.
+
 ## Les sauvegardes
 
 - **Chaque nuit à 03 h 00 UTC**, et à la demande :

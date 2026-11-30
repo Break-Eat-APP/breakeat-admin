@@ -54,6 +54,20 @@ pas pu l'être), les risques, la suite.
 tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
 `brain/taches/`.
 
+## Les audits croisés (depuis le 29/11/2026)
+
+- **Codex audite** ce que Claude Code livre ; ses rapports se rangent dans
+  `brain/audits/`, et **chaque rapport reçoit une réponse** point par point
+  (« Corrigé », « Réfuté, avec la mesure », « Retenu, pas maintenant »), dans
+  le même dossier.
+- **Avant un audit Codex, Claude Code fait son auto-audit**
+  (`brain/audits/AUTO_AUDIT_CLAUDE_…`) : livraisons, tests réellement
+  lancés, limites connues, et les points où un second regard a le plus de
+  valeur.
+- **Mettre les documents à jour, c'est TOUS les documents** (CLAUDE.md § 3) :
+  y compris ARCHITECTURE, TESTING_STRATEGY, ce fichier, DEPLOIEMENT, SECURITE,
+  DESIGN_SYSTEM, le Word des phases et `SOMMAIRE.md`.
+
 ## La relecture
 
 Avant de pousser : relire le diff (`git show --stat`, puis le détail), rien
