@@ -225,3 +225,24 @@ Même machine, même semis (50 lieux, 3 saisons, 1 950 matchs), 50 clients,
 (`ECONNRESET`, déjà vu le 30/10) : ces passes ne comparent rien de fiable.
 **Aucun chiffre de capacité en production** n'en découle : il faudrait une
 recette aux ressources de Railway.
+
+## Campagne du 01/12 (soir) — la même liste pour tout un stade
+
+La liste de l'accueil est désormais **préparée une fois** par ensemble de lieux
+et niveau d'accès, gardée le temps du cache des lieux (15 s), et partagée :
+chaque requête ne recalcule que sa distance. Pour que ce soit possible, la
+liste ne porte plus le lien Flaix personnalisé (adresse nue) — l'identité est
+mise au moment de COMMANDER, par `GET :id/evenements/:eventId/commande`, qui
+l'a toujours fait.
+
+Même protocole (50 clients, 15 s, avant/après en alternance, deux tours) :
+
+| Scénario | 1.7.111 | Liste partagée |
+|---|---|---|
+| `proche` (réel) | 512–538 req/s, p95 103–109 ms | **5 415–5 647 req/s, p95 13 ms** |
+| `stade` (recherche large) | 129–141 req/s, p95 379–471 ms | **4 872–5 040 req/s, p95 14 ms** |
+
+Le banc place tous les clients au MÊME endroit — c'est précisément le cas
+d'un stade. Des clients dispersés partout en France partagent moins (une
+préparation par ensemble de lieux). Toujours aucun chiffre de capacité en
+production.

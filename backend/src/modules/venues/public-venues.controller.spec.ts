@@ -451,11 +451,11 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
 
     const [v] = await makeController().search({ sub: 'u1' } as never, 'stade');
 
-    // Les étiquettes qui manquaient sont ajoutées (28/11/2026) : le nom aussi
-    // part ; le téléphone, absent du profil, est retiré.
-    expect(v.flaixOrderUrl).toBe(
-      'https://commande.flaix.bo.synertic.net/o/x?firstname=Remi&mail=remi%40example.com&topbar=0&lastname=Notta',
-    );
+    // LA LISTE N'EST PLUS PERSONNALISÉE (01/12/2026) : elle est partagée par
+    // tout un stade. L'identité est mise au moment de COMMANDER, par la
+    // destination du match (voir « la destination de commande d’un match »).
+    expect(v.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x?topbar=0');
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 
   /**
@@ -497,10 +497,11 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     const [b] = await controleur.search({ sub: 'bruno' } as never, 'stade');
     const [anonyme] = await controleur.search(undefined, 'stade');
 
-    expect(a.flaixOrderUrl).toContain('firstname=Alice');
-    expect(b.flaixOrderUrl).toContain('firstname=Bruno');
-    expect(b.flaixOrderUrl).not.toContain('Alice');
-    expect(anonyme.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x?topbar=0');
+    // La liste partagée (01/12/2026) : la même adresse NUE pour les trois —
+    // aucune identité ne peut passer de l'un à l'autre, il n'y en a pas.
+    for (const v of [a, b, anonyme]) {
+      expect(v.flaixOrderUrl).toBe('https://commande.flaix.bo.synertic.net/o/x?topbar=0');
+    }
     // Et la base n'a été lue qu'UNE fois pour les trois : c'est le but.
     expect(prisma.venue.findMany).toHaveBeenCalledTimes(1);
   });
@@ -547,7 +548,8 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     const [v] = await makeController().search({ sub: 'u1' } as never, 'stade');
 
     expect(v.flaixOrderUrl).toBe(`${COMMANDE}?topbar=0`);
-    expect(prisma.user.findUnique).toHaveBeenCalled();
+    // La liste partagée ne lit plus l'identité (01/12/2026) : la destination le fait.
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 });
 
@@ -792,6 +794,33 @@ describe('la destination de commande d’un match', () => {
 
   const demander = (u?: unknown) =>
     makeController().destinationDeCommande(LIEU, MATCH, u as never);
+
+  // L'IDENTITÉ EST MISE ICI, AU MOMENT DE COMMANDER (01/12/2026) : la liste de
+  // l'accueil, partagée par tout un stade, ne la porte plus.
+  it('remplit le lien avec l’identité du client connecté', async () => {
+    (prisma.event.findFirst as jest.Mock).mockResolvedValue(match({ flaixOrderUrl: `${LIEN}?firstname=[#firstname]&mail=[#mail]` }));
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      firstName: 'Remi', lastName: 'Notta', email: 'remi@example.com', phone: null, displayName: 'Remi Notta',
+    });
+    const r = await demander({ sub: 'u1' });
+    expect(r.url).toBe(`${LIEN}?firstname=Remi&mail=remi%40example.com&topbar=0&lastname=Notta`);
+  });
+
+  it('chaque client reçoit SON identité, jamais celle d’un autre', async () => {
+    (prisma.event.findFirst as jest.Mock).mockResolvedValue(match({ flaixOrderUrl: `${LIEN}?firstname=[#firstname]` }));
+    (prisma.user.findUnique as jest.Mock).mockImplementation(({ where }: { where: { id: string } }) =>
+      Promise.resolve(
+        where.id === 'alice'
+          ? { firstName: 'Alice', lastName: 'A', email: 'alice@exemple.fr', phone: null, displayName: 'Alice' }
+          : { firstName: 'Bruno', lastName: 'B', email: 'bruno@exemple.fr', phone: null, displayName: 'Bruno' },
+      ),
+    );
+    const a = await demander({ sub: 'alice' });
+    const b2 = await demander({ sub: 'bruno' });
+    expect(a.url).toContain('firstname=Alice');
+    expect(b2.url).toContain('firstname=Bruno');
+    expect(b2.url).not.toContain('Alice');
+  });
 
   it('rend l’adresse du match quand sa commande est ouverte', async () => {
     // Complétée (28/11/2026) : elle attend désormais toujours une identité.

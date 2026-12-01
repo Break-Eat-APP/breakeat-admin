@@ -63,6 +63,7 @@ import { OrderTrackingScreen } from '@screens/order-tracking.screen';
 import { SuiviFlaixScreen } from '@screens/suivi-flaix.screen';
 import { SplitScreen } from '@screens/split.screen';
 import { useDeepLinks } from '@lib/hooks/use-deep-links';
+import { apresLeDemarrage } from '@lib/demarrage-decale';
 import {
   ecouterOuvertures,
   ecouterPush,
@@ -164,7 +165,8 @@ export default function AppPreview() {
     void rehydrate();
     // La fréquentation : ce que les commandes ne disent pas. Un club veut
     // savoir combien de monde a regardé, pas seulement combien a payé.
-    signalerVisite('APP_OPEN');
+    // APRÈS les lieux, décalée (01/12/2026, `demarrage-decale.ts`).
+    return apresLeDemarrage(() => signalerVisite('APP_OPEN'));
   }, [setReady, rehydrate]);
 
   /**
@@ -187,21 +189,26 @@ export default function AppPreview() {
       void rejouerRetraitEnAttente();
       return;
     }
-    signalerVisite('LOGIN');
-    void enregistrerPush();
+    // CE QUI N'EST PAS URGENT PASSE APRÈS LES LIEUX (01/12/2026) : visite,
+    // jeton push, favoris et cloche attendent 3 à 6 s, décalés d'un téléphone
+    // à l'autre — un stade entier ne les envoie plus à la même seconde.
+    const annulerDecale = apresLeDemarrage(() => {
+      signalerVisite('LOGIN');
+      void enregistrerPush();
+      void lireFavoris().then(envoyerFavoris);
+      void useNotifStore.getState().rafraichir();
+    });
     // Un jeton renouvelé par le système pendant que l'app reste ouverte
     // rejoint le serveur aussitôt (BUG-2026-048).
     const arreterRenouvellement = ecouterRenouvellementJeton();
     // Les favoris posés AVANT la connexion : sans cet envoi, ils n'atteindraient
     // le serveur qu'au prochain cœur touché, et les campagnes de ces lieux
     // passeraient à côté du client.
-    void lireFavoris().then(envoyerFavoris);
 
     // Le compte de la cloche : lu une fois à la connexion — une annonce a pu
     // arriver téléphone éteint — puis tenu à jour par les push reçus app
     // ouverte, sinon la pastille n'apparaîtrait qu'au prochain retour sur
-    // l'accueil, après une bannière déjà oubliée.
-    void useNotifStore.getState().rafraichir();
+    // l'accueil, après une bannière déjà oubliée. (Lu dans `apresLeDemarrage`.)
     const arreterPush = ecouterPush(() => useNotifStore.getState().pushReceived());
 
     // Trois relectures de plus, parce que le push ne suffit pas :
@@ -245,6 +252,7 @@ export default function AppPreview() {
     });
 
     return () => {
+      annulerDecale();
       arreterPush();
       arreterOuvertures();
       arreterRenouvellement();

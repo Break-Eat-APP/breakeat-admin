@@ -62,6 +62,11 @@ Required for:
   Contradictory sport/league refused; crest completion never overwrites a
   crest set meanwhile (`bibliotheque.spec.ts`).
 
+- shared venue list (01/12): the list link is bare for everyone (anonymous,
+  Alice, Bruno); the ORDER route fills in each customer's own identity; the
+  phone's local venue copy is used only when recent; non-urgent startup calls
+  wait 3–6 s and are cancelled on logout.
+
 ## Integration Tests
 
 Required for:

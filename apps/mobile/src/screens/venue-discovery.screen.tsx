@@ -27,6 +27,7 @@ import {
 } from '@lib/api/mobile-api';
 import { ecrireFavoris, lireFavoris } from '@lib/favoris';
 import { creerDerniereRequete } from '@lib/derniere-requete';
+import { ecrireLieuxRecents, lireLieuxRecents } from '@lib/lieux-recents';
 import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { showAlert } from '@lib/alert';
@@ -93,6 +94,15 @@ export function VenueDiscoveryScreen() {
   const [favorites, setFavorites] = useState<Fav[]>([]);
   const [favorisLus, setFavorisLus] = useState(false);
   const [aNePasManquer, setANePasManquer] = useState<EvenementANePasManquer[]>([]);
+
+  // LA COPIE LOCALE D'ABORD (01/12/2026) : les lieux de la dernière fois,
+  // montrés tout de suite, tant que le serveur n'a pas répondu.
+  const serveurAReponduRef = useRef(false);
+  useEffect(() => {
+    void lireLieuxRecents().then((copie) => {
+      if (copie && !serveurAReponduRef.current) setVenues((cur) => (cur.length === 0 ? copie : cur));
+    });
+  }, []);
 
   useEffect(() => {
     void lireFavoris().then((f) => {
@@ -175,7 +185,12 @@ export function VenueDiscoveryScreen() {
       setError(null);
       try {
         const lus = await apiSearchVenues({ q: q || undefined, lat, lng, radiusKm: 10 }, r.signal);
-        if (r.estCourante()) setVenues(lus);
+        if (r.estCourante()) {
+          serveurAReponduRef.current = true;
+          setVenues(lus);
+          // Seule la liste « près de toi » est gardée pour la prochaine fois.
+          if (!q && lat !== undefined && lng !== undefined) void ecrireLieuxRecents(lus);
+        }
       } catch (e: unknown) {
         // Annulée par une recherche plus récente, ou écran quitté : rien à dire.
         if (!r.estCourante()) return;
@@ -343,11 +358,13 @@ export function VenueDiscoveryScreen() {
 
         {/* 1. Lieux près de chez vous (données réelles — GET /public/venues) */}
         <SectionHeader icon="location" title="Lieux près de toi" />
-        {loading ? (
+        {/* Une liste déjà à l'écran (copie locale, ou résultat précédent) reste
+            visible pendant le chargement — et même si le réseau échoue. */}
+        {loading && venues.length === 0 ? (
           <View style={styles.sectionLoading}>
             <ActivityIndicator color={THEME.orange} />
           </View>
-        ) : error ? (
+        ) : error && venues.length === 0 ? (
           <EmptyHint icon="cloud-offline-outline" text={error} />
         ) : venues.length === 0 ? (
           <EmptyHint

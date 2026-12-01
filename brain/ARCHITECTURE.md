@@ -182,7 +182,11 @@ par REST. Contrats : `brain/REALTIME_CONTRACTS.md`.
 ### 4.2 ter La découverte des lieux (01/12/2026)
 La liste de l'accueil (`GET /public/venues`) ne porte pas le calendrier : il
 vient avec la fiche du lieu (`GET /public/venues/:id`). Une recherche rend 20
-lieux au plus. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+lieux au plus. Elle est préparée une fois par ensemble de lieux et niveau
+d'accès, partagée 15 s, sans lien Flaix personnalisé ; l'identité est mise
+au moment de commander (`GET :id/evenements/:eventId/commande`). L'app garde
+une copie des derniers lieux (6 h) et décale de 3 à 6 s ses requêtes non
+urgentes au démarrage. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
 
 ### 4.3 bis Les images déposées (30/11/2026, ADR-0019)
 La console recadre, réduit et compresse l'image dans le navigateur, puis

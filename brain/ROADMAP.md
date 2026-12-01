@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.112 | 2026-12-01 | Même liste pour tout un stade (×10 au banc) ; accueil affiché depuis la copie locale ; requêtes non urgentes décalées au démarrage |
 | 1.7.111 | 2026-12-01 | Accueil plus léger : liste des lieux sans calendrier, recherche bornée (débit ×2 au banc) |
 | 1.7.110 | 2026-12-01 | Le contrôle du stockage d'images se refait après un échec (2, 5, 10, 30 min) |
 | 1.7.109 | 2026-12-01 | Calendrier de la saison : blasons sans rond, carte du match juste sous sa rangée |

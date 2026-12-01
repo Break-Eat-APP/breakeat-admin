@@ -181,6 +181,22 @@ export class PublicVenuesController {
   private readonly cacheComptes = new CacheCourt<
     [{ venueId: string }[], { venueId: string }[]]
   >(dureeCacheLieux());
+  /**
+   * LA LISTE DE L'ACCUEIL, PRÉPARÉE UNE FOIS POUR TOUS (01/12/2026, banc à
+   * 2 000 ouvertures). Dans un stade, tous les supporters reçoivent les mêmes
+   * lieux : la projection était refaite pour chacun. Elle est gardée le temps
+   * du cache des lieux, par ensemble de lieux et par niveau d'accès (les
+   * événements privés d'un groupe — presque personne). Rien de personnel
+   * dedans : le lien Flaix de la liste n'est plus personnalisé (la commande
+   * passe par `GET :id/evenements/:eventId/commande`, qui, lui, l'est). Seule
+   * la DISTANCE est recalculée pour chaque téléphone.
+   */
+  private readonly cacheListes = new CacheCourt<Awaited<ReturnType<PublicVenuesController['projeter']>>>(
+    dureeCacheLieux(),
+    2_000,
+  );
+  /** Les événements privés accessibles d'un client, relus au plus toutes les 15 s. */
+  private readonly cacheAcces = new CacheCourt<Set<string>>(dureeCacheLieux(), 5_000);
 
   /** Rayon par défaut au-delà duquel un lieu géolocalisé est écarté. */
   private static readonly DEFAULT_RADIUS_KM = 10;
@@ -257,23 +273,33 @@ export class PublicVenuesController {
             haversineKm(userLat, userLng, v.latitude, v.longitude) <= radius + 0.05
         : undefined;
 
-    let result = await this.projeter(
-      await this.lire(
-        where,
-        aPortee,
-        // Une marge (le double) : la projection écarte encore les lieux sans
-        // événement accessible.
-        term
-          ? {
-              nombre: PublicVenuesController.MAX_RESULTATS_RECHERCHE * 2,
-              position: hasLocation ? { lat: userLat, lng: userLng } : null,
-            }
-          : undefined,
-      ),
-      user,
-      hasLocation ? { lat: userLat, lng: userLng } : null,
-      { saison: false },
+    const acces = await this.accesPrives(user);
+    const choisis = await this.choisir(
+      where,
+      aPortee,
+      // Une marge (le double) : la projection écarte encore les lieux sans
+      // événement accessible.
+      term
+        ? {
+            nombre: PublicVenuesController.MAX_RESULTATS_RECHERCHE * 2,
+            position: hasLocation ? { lat: userLat, lng: userLng } : null,
+          }
+        : undefined,
     );
+    // LA MÊME LISTE POUR TOUT UN STADE (01/12/2026) : préparée une fois par
+    // ensemble de lieux et niveau d'accès ; chaque téléphone ne recalcule que
+    // sa distance.
+    const cle = [JSON.stringify(where), [...acces].sort().join(','), choisis.map((v) => v.id).join(',')].join('|');
+    const partagee = await this.cacheListes.obtenir(cle, () =>
+      this.projeter(structuredClone(choisis), undefined, null, { saison: false, personnaliser: false, acces }),
+    );
+    let result = partagee.map((v) => ({
+      ...v,
+      distanceKm:
+        hasLocation && v.latitude !== null && v.longitude !== null
+          ? Math.round(haversineKm(userLat, userLng, v.latitude, v.longitude) * 10) / 10
+          : null,
+    }));
 
     // Deux chemins pour trouver un lieu, et deux seulement :
     //
@@ -331,6 +357,15 @@ export class PublicVenuesController {
      */
     borne?: { nombre: number; position: { lat: number; lng: number } | null },
   ) {
+    return structuredClone(await this.choisir(where, garder, borne));
+  }
+
+  /** Les lieux lus (en cache), filtrés et bornés — SANS copie : à ne pas modifier. */
+  private async choisir(
+    where: Prisma.VenueWhereInput,
+    garder?: (v: { latitude: number | null; longitude: number | null }) => boolean,
+    borne?: { nombre: number; position: { lat: number; lng: number } | null },
+  ) {
     const lus = await this.cacheLieux.obtenir(JSON.stringify(where), () => this.lireEnBase(where));
     let choisis = garder ? lus.filter(garder) : lus;
     if (borne && choisis.length > borne.nombre) {
@@ -342,7 +377,22 @@ export class PublicVenuesController {
       }
       choisis = choisis.slice(0, borne.nombre);
     }
-    return structuredClone(choisis);
+    return choisis;
+  }
+
+  /** Les événements PRIVÉS accessibles à ce client (via ses groupes) ; vide pour un anonyme. */
+  private accesPrives(user: JwtPayload | undefined): Promise<Set<string>> {
+    const sub = user?.sub;
+    if (!sub) return Promise.resolve(new Set<string>());
+    return this.cacheAcces.obtenir(sub, async () => {
+      const memberships = await this.prisma.groupMember.findMany({
+        where: { userId: sub },
+        select: { group: { select: { events: { select: { eventId: true } } } } },
+      });
+      const ids = new Set<string>();
+      for (const m of memberships) for (const ge of m.group.events) ids.add(ge.eventId);
+      return ids;
+    });
   }
 
   private lireEnBase(where: Prisma.VenueWhereInput) {
@@ -386,19 +436,16 @@ export class PublicVenuesController {
      * calcul, match par match. `false` pour la liste ; la fiche d'un lieu
      * (`GET :id`) le garde.
      */
-    options: { saison: boolean } = { saison: true },
+    options: {
+      saison: boolean;
+      /** `false` : le lien Flaix n'est pas complété de l'identité du client (la liste). */
+      personnaliser?: boolean;
+      /** Les accès privés déjà connus — sinon relus pour `user`. */
+      acces?: Set<string>;
+    } = { saison: true },
   ) {
     // Ensemble des événements PRIVÉS accessibles à l'utilisateur (via ses groupes).
-    const accessibleEventIds = new Set<string>();
-    if (user?.sub) {
-      const memberships = await this.prisma.groupMember.findMany({
-        where: { userId: user.sub },
-        select: { group: { select: { events: { select: { eventId: true } } } } },
-      });
-      for (const m of memberships) {
-        for (const ge of m.group.events) accessibleEventIds.add(ge.eventId);
-      }
-    }
+    const accessibleEventIds = options.acces ?? (await this.accesPrives(user));
     const canAccess = (ev: { id: string; visibility: EventVisibility }) =>
       ev.visibility === EventVisibility.PUBLIC || accessibleEventIds.has(ev.id);
 
@@ -631,7 +678,14 @@ export class PublicVenuesController {
     for (const v of result) {
       if (v.flaixOrderUrl) v.flaixOrderUrl = completerLienFlaix(v.flaixOrderUrl);
     }
-    const aPersonnaliser = result.some(
+    // LA LISTE PARTAGÉE (01/12/2026) : l'adresse NUE, comme pour un visiteur
+    // anonyme — rien de personnel dans une réponse servie à tout un stade.
+    if (options.personnaliser === false) {
+      for (const v of result) {
+        if (v.flaixOrderUrl) v.flaixOrderUrl = personnaliserLien(v.flaixOrderUrl, null);
+      }
+    }
+    const aPersonnaliser = options.personnaliser !== false && result.some(
       (v) => v.flaixOrderUrl && porteDesEtiquettes(v.flaixOrderUrl),
     );
     if (aPersonnaliser) {

@@ -153,6 +153,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.112 (01/12) — AFFLUENCE** : la liste de l'accueil partagée par tout
+>   un stade (×10 au banc), sans lien personnalisé — le lien de COMMANDE est
+>   inchangé (personnalisé au moment de commander) ; copie locale des lieux ;
+>   démarrage décalé. App : **mise à jour à distance à publier**.
 > - **1.7.111 (01/12) — ACCUEIL PLUS LÉGER** (priorité 2 de Codex) : la liste
 >   des lieux sans le calendrier, recherche bornée ; débit ×2 au banc local.
 >   Priorité 1 (polices) écartée pour l'instant (gain faible, à mesurer).
