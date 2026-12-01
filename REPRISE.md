@@ -40,7 +40,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **Back-office** : blasons filtrés par sport et niveau (1.7.114) ; tableau
 >   de bord avec les ventes de l'ancienne plateforme (1.7.115, variables
 >   Railway `HISTORIQUE_*`).
-> - **App publiée** jusqu'à 1.7.118 sur les trois canaux.
+> - **App publiée** jusqu'à 1.7.119 sur les trois canaux.
 > - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
 >   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
 >   redéposer ; préproduction
@@ -185,7 +185,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   réponse de l'ancien compte est ignorée ; l'effacement des copies est
 >   fiable. Réponse :
 >   `brain/audits/REPONSE_AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`.
->   **App : mise à jour à distance à publier (accord de Rémi).** À décider :
+>   **App publiée le 01/12** : 1.1.5 `252c4a26`, `1.1.4 · ios` `016ef75e`, `1.1.3 · android` `92b743c9`. À décider :
 >   ranger aussi les FAVORIS par compte (aujourd'hui partagés sur le téléphone).
 > - **1.7.118 (01/12) — COPIES PAR COMPTE** (audit Codex) : les copies du
 >   téléphone (liste, fiches) peuvent contenir des matchs privés de groupe :

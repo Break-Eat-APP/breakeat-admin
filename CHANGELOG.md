@@ -11,6 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App — la frontière de compte** (`lib/garde-compte.ts`, `useGardeCompte`) : au changement de compte, l'accueil et le calendrier se vident AVANT l'affichage et relancent leurs lectures ; chaque réponse vérifie qu'elle appartient encore au compte courant, et la copie s'écrit sous le compte de départ. Le calendrier montre un chargement, puis un état neutre en cas d'échec — jamais l'ancienne fiche. « À ne pas manquer » se relit au changement de compte.
 - **App — effacement fiable** (`fiches-sur-telephone.ts`, `lieux-recents.ts`) : une génération par effacement ; une écriture commencée avant la déconnexion ne recrée rien.
 - **Tests** : rendu React réel A → B avec réponse de A arrivée après celle de B (échoue sans la garde) ; écriture retardée pendant la déconnexion (échoue sans la génération). App 270/270, `tsc`, lint. Aperçu web : même compte toujours à 0,8 s ; « Se déconnecter » efface jeton et copies. **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`af272b3`, CI verte) : 1.1.5 `252c4a26`, `1.1.4 · ios` `016ef75e`, `1.1.3 · android` `92b743c9`.
 
 ## [1.7.118] — 2026-12-01 — Les copies du téléphone rangées par compte, effacées à la déconnexion
 
