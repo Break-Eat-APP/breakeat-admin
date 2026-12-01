@@ -13,6 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Back-office** : un club refusé (sport et ligue contradictoires) ne touche plus au slug d'un club archivé.
 - **R2** : les noms de Cloudflare (`STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`) sont acceptés ; `/ready` → `stockageImages.variablesManquantes` liste les NOMS des variables manquantes.
 - **Tests** : serveur 1326/1326, intégration 248/248, typage, lint.
+- **En service le 01/12** : Rémi a posé `STORAGE_PUBLIC_URL` ; `/ready` (`ac0910f`) dit configuré, écriture ✓, lecture publique ✓. Le dépôt d'images est allumé.
 
 ## [1.7.107] — 2026-12-01 — Le stockage d'images éprouvé au démarrage, lisible sur /ready
 

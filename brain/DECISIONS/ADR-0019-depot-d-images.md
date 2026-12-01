@@ -1,8 +1,8 @@
 # ADR-0019 — Les images se déposent dans un compartiment S3, préparées par la console
 
 - **Date :** 30/11/2026
-- **Statut :** ACCEPTÉE — en place dans le code ; **éteinte** tant que le
-  compartiment n'est pas créé et ses variables posées sur Railway (Rémi)
+- **Statut :** ACCEPTÉE — **en service depuis le 01/12/2026** (Cloudflare R2,
+  écriture et lecture publique vérifiées au démarrage, `/ready`)
 - **Décidée par :** Rémi (« prépare ce chantier de dépôt d'images, ce sera
   mieux que des liens », 30/11), instruite par l'agent
 - **Liée à :** BUG-2026-066 (un logo mis dans la photo du lieu), ADR-0008

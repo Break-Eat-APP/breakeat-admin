@@ -39,4 +39,4 @@ ne jamais réutiliser un numéro. Une décision remplacée passe en
 | [0016](ADR-0016-l-agent-pousse-sur-main.md) | L'agent pousse directement sur `main`, sans clic de validation | 21/11/2026 | ACCEPTÉE |
 | [0017](ADR-0017-sortie-des-stores-avec-paiement-flaix.md) | Les stores peuvent publier : tous les lieux publics encaissent par Flaix | 23/11/2026 | ACCEPTÉE |
 | [0018](ADR-0018-import-du-flux-des-matchs-flaix.md) | Les matchs viennent du flux Flaix, importé toutes les 10 minutes | 24/11/2026 | ACCEPTÉE |
-| [0019](ADR-0019-depot-d-images.md) | Les images se déposent dans un compartiment S3, préparées par la console | 30/11/2026 | ACCEPTÉE (éteinte jusqu’au compartiment) |
+| [0019](ADR-0019-depot-d-images.md) | Les images se déposent dans un compartiment S3, préparées par la console | 30/11/2026 | ACCEPTÉE — en service (01/12) |

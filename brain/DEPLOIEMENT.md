@@ -204,7 +204,9 @@ Au 26/11/2026 :
 - **Un démarrage raté arrête le serveur** (code 1) : Railway le relance au
   lieu de garder un processus vivant qui n'écoute rien. Une migration en échec
   reste, elle, bloquante comme avant (`P3009`, voir REPRISE).
-- **Dépôt d'images** (30/11, 1.7.101, ADR-0019) : éteint tant que les
+- **Dépôt d'images** (30/11, 1.7.101, ADR-0019) — **en service depuis le
+  01/12/2026** (R2, adresse `…r2.dev` ; à remplacer par une adresse à soi
+  avant un gros match). Il était éteint tant que les
   variables `STORAGE_*` (dont `STORAGE_PUBLIC_URL`) ne sont pas posées sur
   Railway. **Contrôle automatique** (1.7.107) : à chaque démarrage, `/ready`
   → `stockageImages` dit si l'écriture et la lecture publique marchent, et
