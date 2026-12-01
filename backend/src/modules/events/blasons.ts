@@ -188,27 +188,35 @@ export function trouverBlason(
 ): string | null {
   const cle = cleBlason(adversaire);
   if (!cle) return null;
-  const candidats = bibliotheque.filter((b) => correspond(b, cle));
+  const tous = bibliotheque.filter((b) => correspond(b, cle));
+  if (tous.length === 0) return null;
+
+  // LE SPORT SAISI FILTRE D'ABORD (audit Codex du 01/12/2026, 2e passe) : une
+  // ligue DEVINÉE par le nom de l'hôte rendait encore le candidat d'un autre
+  // sport avant que le sport soit regardé. Même sport, ou sport inconnu (une
+  // ligue absente de la liste) : on ne l'écarte pas sans savoir.
+  const sportSaisi = equipe.sport?.trim() || null;
+  const memeSport = (b: BlasonConnu, sport: string) => {
+    const s = sportDeLaLigue(b.ligue);
+    return !s || cleBlason(s) === cleBlason(sport);
+  };
+  const candidats = sportSaisi ? tous.filter((b) => memeSport(b, sportSaisi)) : tous;
   if (candidats.length === 0) return null;
 
-  // Une ligue saisie qui contredit le sport saisi est ignorée : le SPORT gagne
-  // (audit Codex du 01/12/2026 ; le serveur refuse désormais cette paire).
-  const ligueSaisie = equipe.ligue?.trim() && !contradictionSportLigue(equipe.sport, equipe.ligue) ? equipe.ligue.trim() : null;
-  const ligue = ligueSaisie || ligueDeLHote(hote, bibliotheque);
+  // La ligue : saisie (si elle ne contredit pas le sport saisi), sinon devinée
+  // par les noms de l'hôte — et alors seulement si elle est du sport saisi.
+  const ligueSaisie = equipe.ligue?.trim() && !contradictionSportLigue(sportSaisi, equipe.ligue) ? equipe.ligue.trim() : null;
+  const devinee = ligueSaisie ? null : ligueDeLHote(hote, bibliotheque);
+  const ligue = ligueSaisie || (devinee && !contradictionSportLigue(sportSaisi, devinee) ? devinee : null);
   if (ligue) {
     const dansLaLigue = candidats.filter((b) => cleBlason(b.ligue) === cleBlason(ligue));
     if (dansLaLigue.length === 1) return dansLaLigue[0].logoUrl;
     if (dansLaLigue.length > 1) return null;
   }
 
-  const sport = equipe.sport?.trim() || sportDeLaLigue(ligue);
+  const sport = sportSaisi || sportDeLaLigue(ligue);
   if (sport) {
-    // Même sport, ou sport inconnu (une ligue absente de la liste) : on ne
-    // l'écarte pas sans savoir.
-    const compatibles = candidats.filter((b) => {
-      const s = sportDeLaLigue(b.ligue);
-      return !s || cleBlason(s) === cleBlason(sport);
-    });
+    const compatibles = candidats.filter((b) => memeSport(b, sport));
     return compatibles.length === 1 ? compatibles[0].logoUrl : null;
   }
 

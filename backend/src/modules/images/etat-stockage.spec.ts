@@ -1,4 +1,4 @@
-import { diagnostiquerStockage, etatStockage } from './etat-stockage';
+import { diagnostiquerStockage, etatStockage, variablesManquantes } from './etat-stockage';
 import type { DepotFichiers } from './images.service';
 
 const QUAND = new Date('2026-12-01T10:00:00.000Z');
@@ -20,6 +20,26 @@ describe('le stockage d’images éprouvé au démarrage (01/12/2026)', () => {
     const e = await diagnostiquerStockage(depot, 'https://pub.test', lire, QUAND);
     expect(e).toMatchObject({ configure: true, ecriture: true, lecturePublique: true, detail: null });
     expect([...fichiers.keys()]).toEqual(['diagnostic/demarrage-2026-12-01T10-00-00-000Z.txt']);
+  });
+
+  it('dit les NOMS des variables qui manquent, et accepte les noms de Cloudflare', () => {
+    expect(variablesManquantes({})).toEqual([
+      'STORAGE_ACCESS_KEY',
+      'STORAGE_SECRET_KEY',
+      'STORAGE_BUCKET',
+      'STORAGE_PUBLIC_URL',
+      'STORAGE_ENDPOINT (nécessaire pour R2)',
+    ]);
+    expect(
+      variablesManquantes({
+        STORAGE_ACCESS_KEY_ID: 'a',
+        STORAGE_SECRET_ACCESS_KEY: 'b',
+        STORAGE_BUCKET: 'breakeat-media',
+        STORAGE_PUBLIC_URL: 'https://pub.test',
+        STORAGE_ENDPOINT: 'https://x.r2.cloudflarestorage.com',
+      }),
+    ).toEqual([]);
+    expect(variablesManquantes({ STORAGE_BUCKET: '  ' })).toContain('STORAGE_BUCKET');
   });
 
   it('clé refusée : écriture en échec, et la raison', async () => {

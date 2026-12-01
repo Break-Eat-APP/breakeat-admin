@@ -153,6 +153,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.108 (01/12) — 2e AUDIT CODEX + VARIABLES R2** : faux JPEG/WebP
+>   refusés, plafonds d'images, sport avant ligue devinée, slug archivé intact.
+>   `/ready` → `stockageImages.variablesManquantes` dit quelle variable R2
+>   manque (par son nom).
 > - **1.7.107 (01/12) — R2 BRANCHÉ PAR RÉMI** : le serveur éprouve le stockage
 >   à chaque démarrage ; lire `/ready` → `stockageImages` (écriture et lecture
 >   publique). Journal : « Stockage d’images : OK » ou « EN ÉCHEC — … ».

@@ -262,6 +262,19 @@ describe('BackofficeService', () => {
       });
       expect(prisma.organization.create).toHaveBeenCalled();
     });
+
+    // Audit Codex du 01/12/2026, 2e passe : une demande refusée ne change rien.
+    it('un sport et une ligue contradictoires : refusé AVANT de toucher au slug archivé', async () => {
+      prisma.organization.findUnique.mockResolvedValue({
+        id: 'abcdef12-0000', slug: 'club-x', name: 'Ancien', status: 'SUSPENDED',
+      });
+
+      await expect(
+        service.createOrganization({ name: 'Club X', slug: 'club-x', sport: 'Hockey sur glace', ligue: 'Ligue 1' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.organization.update).not.toHaveBeenCalled();
+      expect(prisma.organization.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateOrganization', () => {

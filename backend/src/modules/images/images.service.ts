@@ -37,10 +37,13 @@ export const REGLES_IMAGES: Record<
 > = {
   // La carte de l'app est en largeur (256 × 168) : une photo en hauteur y
   // serait réduite à une bande.
-  'photo-lieu': { ratioMin: 1.2, ratioMax: 2.4, coteMin: 400, coteMax: 6000, forme: 'en largeur (paysage)' },
+  // Les plafonds suivent ce que la console produit (1 600 px, 512 px), avec de
+  // la marge (audit Codex du 01/12/2026) : un appel direct ne fait plus
+  // décoder une image de 6 000 px à chaque téléphone.
+  'photo-lieu': { ratioMin: 1.2, ratioMax: 2.4, coteMin: 400, coteMax: 2000, forme: 'en largeur (paysage)' },
   // Un logo rogné au plus près peut être un mot (« JOKERS ») : jusqu'à 4 fois
   // plus large que haut, ou l'inverse (30/11/2026).
-  'logo-club': { ratioMin: 0.25, ratioMax: 4, coteMin: 32, coteMax: 4000, forme: 'ni une bande, ni une colonne' },
+  'logo-club': { ratioMin: 0.25, ratioMax: 4, coteMin: 32, coteMax: 1024, forme: 'ni une bande, ni une colonne' },
 };
 
 /** Où l'on range les fichiers — un compartiment S3 en production, un double en test. */
@@ -74,7 +77,9 @@ export class ImagesService implements OnApplicationBootstrap {
    */
   onApplicationBootstrap(): void {
     void diagnostiquerStockage(this.depot, this.adressePublique).then((e) => {
-      if (!e.configure) this.logger.log('Stockage d’images : non configuré (dépôt éteint)');
+      if (!e.configure) {
+        this.logger.log(`Stockage d’images : non configuré (dépôt éteint) — manquent : ${e.variablesManquantes.join(', ') || 'rien ?'}`);
+      }
       else if (e.ecriture && e.lecturePublique) this.logger.log('Stockage d’images : OK (écriture et lecture publique vérifiées)');
       else this.logger.error(`Stockage d’images : EN ÉCHEC — ${e.detail}`);
     });

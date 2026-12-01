@@ -100,6 +100,17 @@ describe('le blason trouvé dans la bibliothèque', () => {
       expect(trouverBlason('Angers', avecLens, [], { sport: 'Hockey sur glace', ligue: 'Ligue 1' })).toBe('https://x/ducs.png');
     });
 
+    it('le sport saisi passe avant la ligue DEVINÉE par l’hôte (audit Codex du 01/12/2026, 2e passe)', () => {
+      const biblio = [
+        { nom: 'Host', alias: [], logoUrl: 'https://x/host.png', ligue: 'Ligue 1' },
+        { nom: 'Lens FC', alias: ['Lens'], logoUrl: 'https://x/foot.png', ligue: 'Ligue 1' },
+        { nom: 'Lens Hockey', alias: ['Lens'], logoUrl: 'https://x/hockey.png', ligue: 'Ligue Magnus' },
+      ];
+      expect(trouverBlason('Lens', biblio, ['Host'], { sport: 'Hockey sur glace' })).toBe('https://x/hockey.png');
+      // Sans sport saisi, la ligue devinée (Ligue 1) choisit toujours.
+      expect(trouverBlason('Lens', biblio, ['Host'])).toBe('https://x/foot.png');
+    });
+
     it('le sport d’une ligue connue, quelle que soit l’écriture', () => {
       expect(sportDeLaLigue('ligue magnus')).toBe('Hockey sur glace');
       expect(sportDeLaLigue('Ligue 1')).toBe('Football');

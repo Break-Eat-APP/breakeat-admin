@@ -55,7 +55,10 @@ Required for:
 
 - upload hardening (01/12): the audit's 12-byte fake JPEG, truncated files,
   a wrong PNG CRC, a lying RIFF size are all refused; the rights guard
-  refuses before the file is read; 30 uploads per 10 min per account.
+  refuses before the file is read; 30 uploads per 10 min per account. Second
+  pass (1.7.108): the 22-byte JPEG with an empty scan header and the WebP
+  with an empty VP8 chunk are refused; an explicit sport beats a guessed
+  league; a refused club creation leaves an archived slug untouched.
   Contradictory sport/league refused; crest completion never overwrites a
   crest set meanwhile (`bibliotheque.spec.ts`).
 

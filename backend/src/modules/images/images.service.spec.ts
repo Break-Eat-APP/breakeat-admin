@@ -65,6 +65,12 @@ describe('le dépôt d’images (30/11/2026)', () => {
     await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(480, 160)))).resolves.toMatchObject({ largeur: 480 });
   });
 
+  it('les plafonds suivent la console : 2 000 px pour une photo, 1 024 pour un logo', async () => {
+    await expect(service().deposer(ORG, 'u1', 'photo-lieu', fichier(png(2400, 1500)))).rejects.toThrow(/trop grande/);
+    await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(1500, 1500)))).rejects.toThrow(/trop grande/);
+    expect(envoyes).toEqual([]);
+  });
+
   it('la photo du lieu doit être en largeur', async () => {
     await expect(service().deposer(ORG, 'u1', 'photo-lieu', fichier(png(1000, 1000)))).rejects.toThrow(/en largeur/);
     await expect(service().deposer(ORG, 'u1', 'photo-lieu', fichier(png(1600, 1000)))).resolves.toMatchObject({ largeur: 1600 });

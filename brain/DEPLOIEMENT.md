@@ -207,7 +207,9 @@ Au 26/11/2026 :
 - **Dépôt d'images** (30/11, 1.7.101, ADR-0019) : éteint tant que les
   variables `STORAGE_*` (dont `STORAGE_PUBLIC_URL`) ne sont pas posées sur
   Railway. **Contrôle automatique** (1.7.107) : à chaque démarrage, `/ready`
-  → `stockageImages` dit si l'écriture et la lecture publique marchent. Pour R2 : créer le compartiment, une clé d'API « lecture et
+  → `stockageImages` dit si l'écriture et la lecture publique marchent, et
+  `variablesManquantes` les NOMS des variables absentes (1.7.108 ; les noms
+  Cloudflare `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` sont acceptés). Pour R2 : créer le compartiment, une clé d'API « lecture et
   écriture d'objets », l'accès public (domaine relié ou `…r2.dev`), puis
   `STORAGE_ENDPOINT=https://<compte>.r2.cloudflarestorage.com`,
   `STORAGE_REGION=auto`. Vérifier : `GET /api/v1/images/disponible` →

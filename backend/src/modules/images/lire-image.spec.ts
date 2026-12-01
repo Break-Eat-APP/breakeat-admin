@@ -118,6 +118,26 @@ describe('reconnaître une image par son contenu (30/11/2026)', () => {
       expect(lireImage(b)).toBeNull();
     });
 
+    it('refuse un JPEG au balayage (SOS) vide — 2e passe de l’audit', () => {
+      // Trame plausible, SOS de longueur 2, un octet, fin : 22 octets.
+      const trame = Buffer.from([0xff, 0xc0, 0x00, 0x0b, 8, 0x02, 0x00, 0x02, 0x00, 1, 1, 0x11, 0]);
+      const faux = Buffer.concat([Buffer.from([0xff, 0xd8]), trame, Buffer.from([0xff, 0xda, 0x00, 0x02, 0x55, 0xff, 0xd9])]);
+      expect(lireImage(faux)).toBeNull();
+    });
+
+    it('refuse un WebP dont le bloc VP8 est vide, dimensions posées après lui — 2e passe de l’audit', () => {
+      const b = Buffer.alloc(30);
+      b.write('RIFF', 0, 'latin1');
+      b.writeUInt32LE(22, 4);
+      b.write('WEBP', 8, 'latin1');
+      b.write('VP8 ', 12, 'latin1');
+      b.writeUInt32LE(0, 16);
+      b.set([0x9d, 0x01, 0x2a], 23);
+      b.writeUInt16LE(512, 26);
+      b.writeUInt16LE(512, 28);
+      expect(lireImage(b)).toBeNull();
+    });
+
     it('refuse une taille nulle', () => {
       expect(lireImage(png(0, 512))).toBeNull();
     });

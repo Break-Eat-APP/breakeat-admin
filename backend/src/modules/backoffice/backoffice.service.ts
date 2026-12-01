@@ -167,9 +167,11 @@ export class BackofficeService {
   async createOrganization(dto: CreateBackofficeOrgDto) {
     // Une organisation suspendue ou archivée rend son slug ; une active le
     // garde, et le refus le dit en clair.
-    await libererSlugInactif(this.prisma, dto.slug);
+    // TOUT VÉRIFIER AVANT de libérer un slug archivé (audit Codex du 01/12/2026,
+    // 2e passe) : une demande refusée ne doit rien avoir changé.
     const contradiction = contradictionSportLigue(dto.sport, dto.ligue);
     if (contradiction) throw new BadRequestException(contradiction);
+    await libererSlugInactif(this.prisma, dto.slug);
 
     const org = await this.prisma.organization.create({
       data: {
@@ -193,15 +195,16 @@ export class BackofficeService {
     const org = await this.prisma.organization.findUnique({ where: { id } });
     if (!org) throw new NotFoundException('Organization not found');
 
-    if (dto.slug && dto.slug !== org.slug) {
-      await libererSlugInactif(this.prisma, dto.slug);
-    }
-    // Le sport et la ligue, tels qu'ils seront APRÈS l'écriture.
+    // Le sport et la ligue, tels qu'ils seront APRÈS l'écriture — vérifiés AVANT
+    // de libérer un slug archivé (audit Codex du 01/12/2026, 2e passe).
     const contradiction = contradictionSportLigue(
       dto.sport !== undefined ? dto.sport : org.sport,
       dto.ligue !== undefined ? dto.ligue : org.ligue,
     );
     if (contradiction) throw new BadRequestException(contradiction);
+    if (dto.slug && dto.slug !== org.slug) {
+      await libererSlugInactif(this.prisma, dto.slug);
+    }
 
     const updated = await this.prisma.organization.update({
       where: { id },

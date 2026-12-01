@@ -164,8 +164,10 @@ export default registerAs('app', () => ({
 
   storage: {
     endpoint: process.env.STORAGE_ENDPOINT ?? '',
-    accessKey: process.env.STORAGE_ACCESS_KEY ?? '',
-    secretKey: process.env.STORAGE_SECRET_KEY ?? '',
+    // Les noms de Cloudflare sont acceptés aussi (« Access Key ID », « Secret
+    // Access Key ») : le 01/12/2026, la configuration posée n'était pas vue.
+    accessKey: process.env.STORAGE_ACCESS_KEY || process.env.STORAGE_ACCESS_KEY_ID || '',
+    secretKey: process.env.STORAGE_SECRET_KEY || process.env.STORAGE_SECRET_ACCESS_KEY || '',
     bucket: process.env.STORAGE_BUCKET ?? 'breakeat-media',
     region: process.env.STORAGE_REGION ?? 'eu-west-1',
     /**

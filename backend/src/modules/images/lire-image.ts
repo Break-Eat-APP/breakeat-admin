@@ -95,6 +95,7 @@ function lireJpeg(b: Buffer): ImageLue | null {
   if (b[b.length - 2] !== 0xff || b[b.length - 1] !== 0xd9) return null;
   let i = 2;
   let dimensions: { l: number; h: number } | null = null;
+  let composantesTrame = 0;
   while (i + 4 <= b.length) {
     if (b[i] !== 0xff) return null;
     const marqueur = b[i + 1];
@@ -117,10 +118,17 @@ function lireJpeg(b: Buffer): ImageLue | null {
       const composantes = b[i + 9];
       if (composantes < 1 || longueur !== 8 + 3 * composantes) return null;
       dimensions = { l: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      composantesTrame = composantes;
     }
     if (marqueur === 0xda) {
       // Début des données : il faut une trame avant, et des données après.
       if (!dimensions || fin >= b.length - 2) return null;
+      // L'EN-TÊTE DU BALAYAGE (audit Codex du 01/12/2026, 2e passe) : un SOS de
+      // longueur 2 passait. Il faut 6 + 2 n octets, 1 à 4 composantes, pas plus
+      // que la trame n'en déclare, et une fin de sélection spectrale (Se) ≤ 63.
+      const n = b[i + 4];
+      if (n < 1 || n > 4 || n > composantesTrame || longueur !== 6 + 2 * n) return null;
+      if (b[i + 5 + 2 * n + 1] > 63) return null;
       return image('jpeg', dimensions.l, dimensions.h);
     }
     i = fin;
@@ -130,10 +138,15 @@ function lireJpeg(b: Buffer): ImageLue | null {
 
 function lireWebp(b: Buffer): ImageLue | null {
   if (b.length < 30 || b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return null;
-  if (b.readUInt32LE(4) + 8 !== b.length) return null;
+  const tailleRiff = b.readUInt32LE(4);
+  if (tailleRiff + 8 !== b.length || tailleRiff % 2 !== 0) return null;
   const bloc = b.toString('latin1', 12, 16);
   const taille = b.readUInt32LE(16);
   if (20 + taille > b.length) return null;
+  // CHAQUE BLOC CONTIENT CE QU'ON Y LIT (audit Codex du 01/12/2026, 2e passe) :
+  // un VP8 de taille nulle, signature et dimensions posées APRÈS lui, passait.
+  const minimum: Record<string, number> = { 'VP8 ': 10, VP8L: 5, VP8X: 10 };
+  if (minimum[bloc] === undefined || taille < minimum[bloc]) return null;
   if (bloc === 'VP8 ') {
     // Le code de début d'une image clé : 9D 01 2A.
     if (b[23] !== 0x9d || b[24] !== 0x01 || b[25] !== 0x2a) return null;
@@ -145,7 +158,6 @@ function lireWebp(b: Buffer): ImageLue | null {
     return image('webp', (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1);
   }
   if (bloc === 'VP8X') {
-    if (taille < 10) return null;
     return image('webp', b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1);
   }
   return null;

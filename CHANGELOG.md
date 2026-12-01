@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.108] — 2026-12-01 — 2e audit Codex (images, clubs) : faux fichiers refusés, sport avant ligue devinée, slug archivé intact ; variables R2 diagnostiquées
+
+- **Pourquoi** : audit Codex du 01/12 sur 1.7.106 (`brain/audits/AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md`) ; réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md`. Et le contrôle de 1.7.107 a montré `configure: false` après le branchement de R2 par Rémi.
+- **Images** (`lire-image.ts`) : l'en-tête du balayage JPEG (SOS) vérifié ; la taille minimale de chaque bloc WebP. Les deux faux fichiers de l'audit sont des tests. Plafonds serveur ramenés à 2 000 px (photo) et 1 024 px (logo), comme la console.
+- **Blasons** (`blasons.ts`) : le sport saisi filtre les candidats AVANT toute ligue ; une ligue devinée d'un autre sport est ignorée (BUG-2026-072).
+- **Back-office** : un club refusé (sport et ligue contradictoires) ne touche plus au slug d'un club archivé.
+- **R2** : les noms de Cloudflare (`STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`) sont acceptés ; `/ready` → `stockageImages.variablesManquantes` liste les NOMS des variables manquantes.
+- **Tests** : serveur 1326/1326, intégration 248/248, typage, lint.
+
 ## [1.7.107] — 2026-12-01 — Le stockage d'images éprouvé au démarrage, lisible sur /ready
 
 - **Pourquoi** : Rémi (01/12) a branché Cloudflare R2 sur Railway : « regarde de ton côté que tout soit OK ». Rien, de l'extérieur, ne disait si les variables étaient justes : le dépôt exige un compte de club.
