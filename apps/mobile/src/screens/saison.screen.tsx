@@ -23,6 +23,7 @@ import {
 } from '@lib/api/mobile-api';
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { chargerFiche, ficheGardee } from '@lib/lieu-en-memoire';
+import { useAuthStore } from '@store/auth.store';
 import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-telephone';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
@@ -89,10 +90,14 @@ export function SaisonScreen({ route, navigation }: Props) {
   const espaceBas = useBottomBarSpace();
   const { coords } = useUserLocation();
 
+  // Les copies (mémoire, téléphone) sont rangées PAR COMPTE : une fiche peut
+  // contenir les événements privés des groupes du compte (audit Codex).
+  const compte = useAuthStore((s) => s.user?.id ?? null);
+
   // La fiche gardée (ou préparée au toucher) s'affiche AUSSITÔT ; elle se
   // relit juste après — voir `lib/lieu-en-memoire.ts`.
-  const [lieu, setLieu] = useState<PublicVenue | null>(() => ficheGardee(venueId));
-  const [chargement, setChargement] = useState(() => ficheGardee(venueId) === null);
+  const [lieu, setLieu] = useState<PublicVenue | null>(() => ficheGardee(venueId, compte));
+  const [chargement, setChargement] = useState(() => ficheGardee(venueId, compte) === null);
   const [erreur, setErreur] = useState<string | null>(null);
   /** Le match touché. `null` : on s'en remet au choix par défaut ci-dessous. */
   const [choisi, setChoisi] = useState<string | null>(null);
@@ -109,26 +114,18 @@ export function SaisonScreen({ route, navigation }: Props) {
   const [envoiCommande, setEnvoiCommande] = useState(false);
   const [planOuvert, setPlanOuvert] = useState(false);
 
-  /**
-   * Le lieu se relit À CHAQUE RETOUR sur l'écran, et pas une fois pour toutes.
-   *
-   * Tout ce qui compte ici change avec l'horloge : la case ouverte, l'heure
-   * d'ouverture, le lien du jour. Un client qui laisse l'app ouverte pendant
-   * le trajet verrait sinon l'état d'il y a une heure — et toucherait un
-   * bouton qui ne marche plus.
-   */
   /** Une fiche est à l'écran (mémoire, téléphone ou serveur). */
   const ficheAffichee = useRef(lieu !== null);
   /** Le serveur a répondu : la copie du téléphone ne doit plus rien remplacer. */
   const serveurARepondu = useRef(false);
 
   // Rouverte après fermeture de l'app, la fiche n'est plus en mémoire : celle
-  // gardée sur le téléphone s'affiche en attendant le serveur (retour Codex,
-  // 01/12/2026) — voir `lib/fiches-sur-telephone.ts`.
+  // gardée sur le téléphone POUR CE COMPTE s'affiche en attendant le serveur
+  // (retour Codex, 01/12/2026) — voir `lib/fiches-sur-telephone.ts`.
   useEffect(() => {
     if (ficheAffichee.current) return;
     let vivant = true;
-    void lireFicheSurTelephone(venueId).then((copie) => {
+    void lireFicheSurTelephone(venueId, compte).then((copie) => {
       if (!vivant || !copie || serveurARepondu.current) return;
       ficheAffichee.current = true;
       setLieu(copie);
@@ -137,16 +134,24 @@ export function SaisonScreen({ route, navigation }: Props) {
     return () => {
       vivant = false;
     };
-  }, [venueId]);
+  }, [venueId, compte]);
 
+  /**
+   * Le lieu se relit À CHAQUE RETOUR sur l'écran, et pas une fois pour toutes.
+   *
+   * Tout ce qui compte ici change avec l'horloge : la case ouverte, l'heure
+   * d'ouverture, le lien du jour. Un client qui laisse l'app ouverte pendant
+   * le trajet verrait sinon l'état d'il y a une heure — et toucherait un
+   * bouton qui ne marche plus.
+   */
   const charger = useCallback(async () => {
     setErreur(null);
     try {
-      const frais = await chargerFiche(venueId, coords ?? undefined, apiGetPublicVenue, Image.prefetch);
+      const frais = await chargerFiche(venueId, coords ?? undefined, compte, apiGetPublicVenue, Image.prefetch);
       serveurARepondu.current = true;
       ficheAffichee.current = true;
       setLieu(frais);
-      void ecrireFicheSurTelephone(frais);
+      void ecrireFicheSurTelephone(frais, compte);
     } catch (e: unknown) {
       console.warn('apiGetPublicVenue a échoué:', e);
       // Une fiche déjà affichée reste à l'écran : mieux vaut l'état d'il y a
@@ -157,7 +162,7 @@ export function SaisonScreen({ route, navigation }: Props) {
     } finally {
       setChargement(false);
     }
-  }, [venueId, coords]);
+  }, [venueId, coords, compte]);
 
   useFocusEffect(
     useCallback(() => {

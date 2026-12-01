@@ -180,6 +180,11 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
+> - **1.7.118 (01/12) — COPIES PAR COMPTE** (audit Codex) : les copies du
+>   téléphone (liste, fiches) peuvent contenir des matchs privés de groupe :
+>   rangées par compte, effacées à la déconnexion et au changement de compte.
+>   Réponse : `brain/audits/REPONSE_AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md`.
+>   **App : mise à jour à distance à publier (accord de Rémi).**
 > - **1.7.117 (01/12) — CALENDRIERS GARDÉS SUR LE TÉLÉPHONE** (retour
 >   Codex) : un lieu déjà ouvert s'affiche aussitôt, même après fermeture de
 >   l'app (8 lieux, 12 h) ; le lieu proche se prépare en 0,3-1,5 s. Critère

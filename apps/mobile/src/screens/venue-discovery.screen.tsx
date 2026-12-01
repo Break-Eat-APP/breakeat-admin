@@ -18,6 +18,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { useNotifStore } from '@store/notif.store';
+import { useAuthStore } from '@store/auth.store';
 import {
   apiEvenementsANePasManquer,
   apiGetPublicVenue,
@@ -103,14 +104,20 @@ export function VenueDiscoveryScreen() {
   const [favorisLus, setFavorisLus] = useState(false);
   const [aNePasManquer, setANePasManquer] = useState<EvenementANePasManquer[]>([]);
 
+  // Les copies locales sont rangées PAR COMPTE (audit Codex du 01/12/2026) :
+  // elles peuvent contenir des lieux et des matchs de groupe privés.
+  const compte = useAuthStore((s) => s.user?.id ?? null);
+  const compteRef = useRef(compte);
+  compteRef.current = compte;
+
   // LA COPIE LOCALE D'ABORD (01/12/2026) : les lieux de la dernière fois,
   // montrés tout de suite, tant que le serveur n'a pas répondu.
   const serveurAReponduRef = useRef(false);
   useEffect(() => {
-    void lireLieuxRecents().then((copie) => {
+    void lireLieuxRecents(compte).then((copie) => {
       if (copie && !serveurAReponduRef.current) setVenues((cur) => (cur.length === 0 ? copie : cur));
     });
-  }, []);
+  }, [compte]);
 
   useEffect(() => {
     void lireFavoris().then((f) => {
@@ -194,7 +201,7 @@ export function VenueDiscoveryScreen() {
    */
   const prepareRef = useRef(false);
   const preparerFiche = useCallback((id: string) => {
-    chargerFiche(id, undefined, apiGetPublicVenue, Image.prefetch).catch(() => undefined);
+    chargerFiche(id, undefined, compteRef.current, apiGetPublicVenue, Image.prefetch).catch(() => undefined);
   }, []);
 
   const loadVenues = useCallback(
@@ -209,7 +216,7 @@ export function VenueDiscoveryScreen() {
           setVenues(lus);
           // Seule la liste « près de toi » est gardée pour la prochaine fois.
           if (!q && lat !== undefined && lng !== undefined) {
-            void ecrireLieuxRecents(lus);
+            void ecrireLieuxRecents(lus, compteRef.current);
             // Le lieu où l'on se TROUVE (le stade) est presque toujours celui
             // qu'on va ouvrir : sa fiche et ses blasons se préparent, une fois,
             // 0,3 à 1,5 s après la liste, à un instant tiré au hasard (avant,

@@ -104,6 +104,12 @@ Required for:
   (0.3–1.5 s). Seen in the web preview with a 5 s server: calendar shown
   0.8 s after the tap when a copy exists, spinner without it.
 
+- local copies per account (1.7.118, audit Codex): account A (group member)
+  → copy written → logout → account B or anonymous: no private match of A,
+  in memory, on the phone and for the home list; logout and account switch
+  clear all three (`auth-store-copies.test.ts`); the old unscoped keys are
+  never read.
+
 ## Integration Tests
 
 Required for:

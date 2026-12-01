@@ -9566,6 +9566,10 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
     n'est qu'un déplacement (1.7.111 → 1.7.117).
 44. **Une copie locale se montre, elle ne décide pas** : la fiche gardée sur
     le téléphone s'affiche, mais la commande redemande toujours au serveur.
+45. **« Rien de personnel dedans » se prouve, ne se suppose pas** : une
+    réponse qui dépend des droits du compte (groupes privés) est
+    personnelle. Toute copie locale se range par compte et part à la
+    déconnexion (1.7.118, audit Codex).
 33. **Un banc se tire en alternance avant/après** : sur un poste Windows, le
     bruit d'une série à l'autre dépasse l'effet mesuré.
 

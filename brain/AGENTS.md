@@ -83,6 +83,9 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
   conteneurs d'intégration de Claude Code ; 5 tests Flaix ont échoué sur des
   lignes restantes. Chacun ses conteneurs, ou une base neuve avant de
   conclure.
+- **Exemple** (01/12, 1.7.118) : un commentaire « rien de personnel dedans »
+  était faux ; Codex l'a vérifié contre le code (droits des groupes). Un
+  commentaire qui promet une propriété de sécurité se vérifie comme du code.
 
 ## La relecture
 

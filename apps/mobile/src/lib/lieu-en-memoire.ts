@@ -29,24 +29,37 @@ export const FICHES_MAX = 20;
 
 type Charger = (id: string, pos?: { lat: number; lng: number }) => Promise<PublicVenue>;
 type Precharger = (uri: string) => unknown;
+/** L'identifiant du compte connecté, `null` sans compte. */
+export type Compte = string | null;
 
+/**
+ * CLOISONNÉ PAR COMPTE (audit Codex du 01/12/2026) : une fiche dépend des
+ * événements PRIVÉS que le compte peut voir (ses groupes). Gardée sous la clé
+ * « compte | lieu », elle n'est jamais montrée à un autre compte, et tout est
+ * vidé à la déconnexion (`oublierLesFiches`, appelé par `clearAuth`).
+ */
+const cle = (compte: Compte, id: string) => `${compte ?? '-'}|${id}`;
 const fiches = new Map<string, { lieu: PublicVenue; a: number }>();
 const enVol = new Map<string, Promise<PublicVenue>>();
+/** Change à chaque déconnexion : une lecture partie avant ne garde rien après. */
+let generation = 0;
 
-/** La fiche gardée de ce lieu, si elle est assez récente pour être montrée. */
-export function ficheGardee(id: string, maintenant = Date.now()): PublicVenue | null {
-  const f = fiches.get(id);
+/** La fiche gardée de ce lieu POUR CE COMPTE, si elle est assez récente. */
+export function ficheGardee(id: string, compte: Compte, maintenant = Date.now()): PublicVenue | null {
+  const k = cle(compte, id);
+  const f = fiches.get(k);
   if (!f) return null;
   if (maintenant - f.a > DUREE_FICHE_MS) {
-    fiches.delete(id);
+    fiches.delete(k);
     return null;
   }
   return f.lieu;
 }
 
-export function garderFiche(lieu: PublicVenue, maintenant = Date.now()): void {
-  fiches.delete(lieu.id);
-  fiches.set(lieu.id, { lieu, a: maintenant });
+export function garderFiche(lieu: PublicVenue, compte: Compte, maintenant = Date.now()): void {
+  const k = cle(compte, lieu.id);
+  fiches.delete(k);
+  fiches.set(k, { lieu, a: maintenant });
   while (fiches.size > FICHES_MAX) {
     const plusAncienne = fiches.keys().next().value;
     if (plusAncienne === undefined) break;
@@ -73,20 +86,25 @@ export function imagesDeLaFiche(lieu: PublicVenue): string[] {
 }
 
 /**
- * Lit la fiche (une seule requête en vol par lieu), la garde et télécharge
- * ses images. Rend la fiche ; une erreur remonte à qui attend.
+ * Lit la fiche (une seule requête en vol par lieu et par compte), la garde et
+ * télécharge ses images. Rend la fiche ; une erreur remonte à qui attend.
  */
 export function chargerFiche(
   id: string,
   pos: { lat: number; lng: number } | undefined,
+  compte: Compte,
   charger: Charger,
   precharger: Precharger,
 ): Promise<PublicVenue> {
-  const deja = enVol.get(id);
+  const k = cle(compte, id);
+  const deja = enVol.get(k);
   if (deja) return deja;
+  const partieA = generation;
   const p = charger(id, pos)
     .then((lieu) => {
-      garderFiche(lieu);
+      // Déconnecté entre-temps : la fiche n'est ni gardée ni préparée.
+      if (partieA !== generation) return lieu;
+      garderFiche(lieu, compte);
       for (const uri of imagesDeLaFiche(lieu)) {
         try {
           const r = precharger(uri);
@@ -100,14 +118,15 @@ export function chargerFiche(
       return lieu;
     })
     .finally(() => {
-      enVol.delete(id);
+      if (enVol.get(k) === p) enVol.delete(k);
     });
-  enVol.set(id, p);
+  enVol.set(k, p);
   return p;
 }
 
-/** Pour les tests. */
+/** Tout oublier : à la DÉCONNEXION (`clearAuth`), et pour les tests. */
 export function oublierLesFiches(): void {
+  generation += 1;
   fiches.clear();
   enVol.clear();
 }

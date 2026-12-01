@@ -10,13 +10,22 @@ import type { PublicVenue } from '@lib/api/mobile-api';
  * un supporter qui rouvre l'app au stade attendait de nouveau son calendrier.
  * La fiche d'un lieu ouvert est donc aussi écrite ici ; à la réouverture,
  * l'écran du lieu la montre tout de suite, puis la remplace par celle du
- * serveur dès qu'elle arrive.
+ * serveur dès qu'elle arrive. **La commande ne s'y fie jamais** :
+ * « Commander » demande sa destination au serveur, au moment du toucher.
  *
- * Rien de personnel dedans (la fiche est la même pour tout un stade, lien
- * Flaix nu). **La commande ne s'y fie jamais** : « Commander » demande sa
- * destination au serveur, au moment du toucher.
+ * ── CLOISONNÉE PAR COMPTE (audit Codex du 01/12/2026, 1.7.118) ─────────
+ *
+ * Une fiche n'est PAS la même pour tous : elle contient les événements
+ * PRIVÉS que le compte peut voir (ses groupes). Chaque compte a donc sa clé
+ * (`…:<compte>`, `…:-` sans compte), une fiche n'est jamais lue pour un
+ * autre compte, et toutes sont effacées à la déconnexion
+ * (`oublierFichesSurTelephone`, appelé par `clearAuth`).
  */
-const CLE = 'break_eat_fiches_lieux';
+const PREFIXE = 'break_eat_fiches_lieux';
+/** La clé de 1.7.117, sans compte : jamais relue, effacée dès que possible. */
+const CLE_SANS_COMPTE = PREFIXE;
+const cleDuCompte = (compte: string | null) => `${PREFIXE}:${compte ?? '-'}`;
+
 /** Au-delà, mieux vaut attendre le serveur que montrer le calendrier d'hier. */
 export const AGE_MAX_FICHE_MS = 12 * 60 * 60_000;
 /** Les derniers lieux ouverts ; on en suit rarement plus. */
@@ -41,25 +50,45 @@ export function fichesValides(brut: unknown, maintenant: number): Rangement {
   return sortie;
 }
 
-async function lireTout(maintenant: number): Promise<Rangement> {
+async function lireTout(compte: string | null, maintenant: number): Promise<Rangement> {
   try {
-    const brut = await AsyncStorage.getItem(CLE);
+    const brut = await AsyncStorage.getItem(cleDuCompte(compte));
     return brut ? fichesValides(JSON.parse(brut), maintenant) : {};
   } catch {
     return {};
   }
 }
 
-export async function lireFicheSurTelephone(id: string, maintenant = Date.now()): Promise<PublicVenue | null> {
-  return (await lireTout(maintenant))[id]?.lieu ?? null;
+export async function lireFicheSurTelephone(
+  id: string,
+  compte: string | null,
+  maintenant = Date.now(),
+): Promise<PublicVenue | null> {
+  return (await lireTout(compte, maintenant))[id]?.lieu ?? null;
 }
 
-export async function ecrireFicheSurTelephone(lieu: PublicVenue, maintenant = Date.now()): Promise<void> {
+export async function ecrireFicheSurTelephone(
+  lieu: PublicVenue,
+  compte: string | null,
+  maintenant = Date.now(),
+): Promise<void> {
   try {
-    const tout = await lireTout(maintenant);
+    const tout = await lireTout(compte, maintenant);
     tout[lieu.id] = { a: maintenant, lieu };
-    await AsyncStorage.setItem(CLE, JSON.stringify(fichesValides(tout, maintenant)));
+    await AsyncStorage.setItem(cleDuCompte(compte), JSON.stringify(fichesValides(tout, maintenant)));
+    await AsyncStorage.removeItem(CLE_SANS_COMPTE);
   } catch {
     // Stockage plein ou indisponible : un confort, pas un besoin.
+  }
+}
+
+/** À la DÉCONNEXION : les fiches de tous les comptes, et l'ancienne clé. */
+export async function oublierFichesSurTelephone(): Promise<void> {
+  try {
+    const cles = (await AsyncStorage.getAllKeys()).filter((k) => k === PREFIXE || k.startsWith(`${PREFIXE}:`));
+    if (cles.length > 0) await AsyncStorage.multiRemove(cles);
+  } catch {
+    // Rien à faire de plus : au pire, la copie expire seule (12 h) et reste
+    // rangée sous le compte qui l'a vue.
   }
 }

@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { oublierPush } from '@lib/push-notifications';
+import { oublierLesFiches } from '@lib/lieu-en-memoire';
+import { oublierFichesSurTelephone } from '@lib/fiches-sur-telephone';
+import { oublierLieuxRecents } from '@lib/lieux-recents';
 
 const TOKEN_KEY = 'break_eat_token';
 const REFRESH_KEY = 'break_eat_refresh';
@@ -35,7 +38,17 @@ interface AuthState {
   clearAuth: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+/** Le compte encore enregistré sur le téléphone, s'il y en a un. */
+async function idDuCompteEnregistre(): Promise<string | null> {
+  try {
+    const brut = await AsyncStorage.getItem(USER_KEY);
+    return brut ? ((JSON.parse(brut) as Partial<AuthUser>).id ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   refreshToken: null,
   user: null,
@@ -60,6 +73,13 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   setAuth: async (token, user, refreshToken) => {
+    // UN AUTRE COMPTE se connecte sans déconnexion préalable (session
+    // expirée, changement de compte) : les copies du précédent partent.
+    const precedent = get().user?.id ?? (await idDuCompteEnregistre());
+    if (precedent && precedent !== user.id) {
+      oublierLesFiches();
+      await Promise.all([oublierFichesSurTelephone(), oublierLieuxRecents()]);
+    }
     await Promise.all([
       AsyncStorage.setItem(TOKEN_KEY, token),
       AsyncStorage.setItem(USER_KEY, JSON.stringify(user)),
@@ -83,10 +103,16 @@ export const useAuthStore = create<AuthState>((set) => ({
     // recevoir les campagnes du club de l'ancien utilisateur — y compris entre
     // les mains de quelqu'un d'autre.
     await oublierPush();
+    // Les copies des lieux et des calendriers partent aussi (audit Codex du
+    // 01/12/2026) : elles peuvent contenir les événements PRIVÉS des groupes
+    // de ce compte, qu'un autre compte n'a pas à voir sur ce téléphone.
+    oublierLesFiches();
     await Promise.all([
       AsyncStorage.removeItem(TOKEN_KEY),
       AsyncStorage.removeItem(REFRESH_KEY),
       AsyncStorage.removeItem(USER_KEY),
+      oublierFichesSurTelephone(),
+      oublierLieuxRecents(),
     ]);
     set({ token: null, refreshToken: null, user: null });
   },

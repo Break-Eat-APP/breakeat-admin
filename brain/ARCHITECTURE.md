@@ -187,6 +187,8 @@ d'accès, partagée 15 s, sans lien Flaix personnalisé ; l'identité est mise
 au moment de commander (`GET :id/evenements/:eventId/commande`). L'app garde
 une copie des derniers lieux (6 h) et décale de 3 à 6 s ses requêtes non
 urgentes au démarrage. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+Toutes ces copies de l'app sont rangées par compte et effacées à la
+déconnexion (1.7.118) : une fiche peut contenir des matchs privés de groupe.
 Dans l'app, la fiche d'un lieu ouvert est aussi gardée sur le téléphone
 (1.7.117, `lib/fiches-sur-telephone.ts`, 8 lieux, 12 h) : affichée aussitôt
 après une fermeture de l'app, puis remplacée par celle du serveur.
