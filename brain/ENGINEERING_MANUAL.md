@@ -9572,5 +9572,14 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
     déconnexion (1.7.118, audit Codex).
 33. **Un banc se tire en alternance avant/après** : sur un poste Windows, le
     bruit d'une série à l'autre dépasse l'effet mesuré.
+46. **Cloisonner le stockage ne cloisonne pas l'écran** : un écran resté
+    monté garde son état, et une réponse réseau n'a pas d'adresse. Le
+    changement de compte est une nouvelle session : vider avant l'affichage,
+    capturer le compte au départ de chaque lecture, le revérifier avant
+    chaque `setState` et chaque écriture (1.7.119, `useGardeCompte`).
+47. **Un effacement n'est pas atomique face à une écriture en cours** : une
+    génération par effacement, revérifiée après l'écriture (1.7.119).
+48. **Un test de sécurité se vérifie en le cassant** : retirer la garde doit
+    le faire échouer — sinon il ne teste rien.
 
 ---

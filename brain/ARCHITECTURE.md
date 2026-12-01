@@ -187,6 +187,9 @@ d'accès, partagée 15 s, sans lien Flaix personnalisé ; l'identité est mise
 au moment de commander (`GET :id/evenements/:eventId/commande`). L'app garde
 une copie des derniers lieux (6 h) et décale de 3 à 6 s ses requêtes non
 urgentes au démarrage. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+Changer de compte est aussi une nouvelle session pour les écrans (1.7.119,
+`lib/garde-compte.ts`) : vidés avant l'affichage, réponses de l'ancien compte
+ignorées.
 Toutes ces copies de l'app sont rangées par compte et effacées à la
 déconnexion (1.7.118) : une fiche peut contenir des matchs privés de groupe.
 Dans l'app, la fiche d'un lieu ouvert est aussi gardée sur le téléphone

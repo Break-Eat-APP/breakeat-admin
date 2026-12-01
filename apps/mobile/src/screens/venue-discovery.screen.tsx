@@ -19,6 +19,7 @@ import type { RootStackParamList } from '@navigation/root-navigator';
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { useNotifStore } from '@store/notif.store';
 import { useAuthStore } from '@store/auth.store';
+import { useGardeCompte } from '@lib/garde-compte';
 import {
   apiEvenementsANePasManquer,
   apiGetPublicVenue,
@@ -107,17 +108,30 @@ export function VenueDiscoveryScreen() {
   // Les copies locales sont rangées PAR COMPTE (audit Codex du 01/12/2026) :
   // elles peuvent contenir des lieux et des matchs de groupe privés.
   const compte = useAuthStore((s) => s.user?.id ?? null);
-  const compteRef = useRef(compte);
-  compteRef.current = compte;
+  const serveurAReponduRef = useRef(false);
+  const prepareRef = useRef(false);
+
+  // CHANGER DE COMPTE = NOUVELLE SESSION POUR L'ÉCRAN (relecture Codex de
+  // 1.7.118) : ce que montrait le compte précédent (lieux et matchs de ses
+  // groupes privés) disparaît AVANT l'affichage, et chaque réponse vérifie
+  // qu'elle appartient encore au compte courant — voir `lib/garde-compte.ts`.
+  const { estToujours, compteCourant } = useGardeCompte(compte, () => {
+    serveurAReponduRef.current = false;
+    prepareRef.current = false;
+    setVenues([]);
+    setANePasManquer([]);
+    setLoading(true);
+  });
 
   // LA COPIE LOCALE D'ABORD (01/12/2026) : les lieux de la dernière fois,
   // montrés tout de suite, tant que le serveur n'a pas répondu.
-  const serveurAReponduRef = useRef(false);
   useEffect(() => {
-    void lireLieuxRecents(compte).then((copie) => {
-      if (copie && !serveurAReponduRef.current) setVenues((cur) => (cur.length === 0 ? copie : cur));
+    const depart = compte;
+    void lireLieuxRecents(depart).then((copie) => {
+      if (!copie || !estToujours(depart) || serveurAReponduRef.current) return;
+      setVenues((cur) => (cur.length === 0 ? copie : cur));
     });
-  }, [compte]);
+  }, [compte, estToujours]);
 
   useEffect(() => {
     void lireFavoris().then((f) => {
@@ -166,8 +180,8 @@ export function VenueDiscoveryScreen() {
     let vivant = true;
     void apiEvenementsANePasManquer(clefFavoris.split(','))
       .then((e) => {
-        // L'écran a pu changer de favoris pendant l'aller-retour : une
-        // réponse en retard écraserait la bonne.
+        // L'écran a pu changer de favoris (ou de compte) pendant
+        // l'aller-retour : une réponse en retard écraserait la bonne.
         if (vivant) setANePasManquer(e);
       })
       .catch((e: unknown) => {
@@ -179,7 +193,9 @@ export function VenueDiscoveryScreen() {
     return () => {
       vivant = false;
     };
-  }, [clefFavoris, favorisLus]);
+    // Le compte en dépend aussi : les matchs privés d'un groupe n'y figurent
+    // que pour ses membres.
+  }, [clefFavoris, favorisLus, compte]);
 
   const openPlan = (name: string, url: string) => {
     setPlanTitle(`Buvettes · ${name}`);
@@ -199,24 +215,28 @@ export function VenueDiscoveryScreen() {
    * position ici : la distance de la fiche sert peu, et la position du
    * premier chargement suffit.
    */
-  const prepareRef = useRef(false);
-  const preparerFiche = useCallback((id: string) => {
-    chargerFiche(id, undefined, compteRef.current, apiGetPublicVenue, Image.prefetch).catch(() => undefined);
-  }, []);
+  const preparerFiche = useCallback(
+    (id: string) => {
+      chargerFiche(id, undefined, compteCourant(), apiGetPublicVenue, Image.prefetch).catch(() => undefined);
+    },
+    [compteCourant],
+  );
 
   const loadVenues = useCallback(
     async (q: string, lat?: number, lng?: number) => {
       const r = requetes.lancer();
+      // Le compte qui LANCE la lecture : la réponse n'est gardée que pour lui.
+      const depart = compteCourant();
       setLoading(true);
       setError(null);
       try {
         const lus = await apiSearchVenues({ q: q || undefined, lat, lng, radiusKm: 10 }, r.signal);
-        if (r.estCourante()) {
+        if (r.estCourante() && estToujours(depart)) {
           serveurAReponduRef.current = true;
           setVenues(lus);
           // Seule la liste « près de toi » est gardée pour la prochaine fois.
           if (!q && lat !== undefined && lng !== undefined) {
-            void ecrireLieuxRecents(lus, compteRef.current);
+            void ecrireLieuxRecents(lus, depart);
             // Le lieu où l'on se TROUVE (le stade) est presque toujours celui
             // qu'on va ouvrir : sa fiche et ses blasons se préparent, une fois,
             // 0,3 à 1,5 s après la liste, à un instant tiré au hasard (avant,
@@ -229,16 +249,17 @@ export function VenueDiscoveryScreen() {
           }
         }
       } catch (e: unknown) {
-        // Annulée par une recherche plus récente, ou écran quitté : rien à dire.
-        if (!r.estCourante()) return;
+        // Annulée par une recherche plus récente, écran quitté ou compte
+        // changé : rien à dire.
+        if (!r.estCourante() || !estToujours(depart)) return;
         // Détail en console pour le debug ; message clair et neutre à l'écran.
         console.warn('apiSearchVenues a échoué:', e);
         setError('Impossible de charger les lieux pour le moment. Réessaie plus tard.');
       } finally {
-        if (r.estCourante()) setLoading(false);
+        if (r.estCourante() && estToujours(depart)) setLoading(false);
       }
     },
-    [requetes, preparerFiche],
+    [requetes, preparerFiche, compteCourant, estToujours],
   );
 
   // Position demandée au montage (silencieux).
@@ -256,7 +277,8 @@ export function VenueDiscoveryScreen() {
       void loadVenues(q, coords?.lat, coords?.lng);
     }, q ? 300 : 0);
     return () => clearTimeout(t);
-  }, [query, coords, loadVenues, positionEnAttente]);
+    // Un autre compte relance la lecture : la liste dépend de ses groupes.
+  }, [query, coords, loadVenues, positionEnAttente, compte]);
 
   /**
    * TOUCHER UN LIEU MÈNE À SA SAISON — plus directement à la commande.

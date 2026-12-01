@@ -67,15 +67,30 @@ export async function lireFicheSurTelephone(
   return (await lireTout(compte, maintenant))[id]?.lieu ?? null;
 }
 
+/**
+ * Change à chaque effacement (relecture Codex de 1.7.118) : une écriture
+ * commencée AVANT la déconnexion et finie après ne doit pas recréer la copie.
+ * Elle renonce si un effacement est passé pendant sa lecture, et s'efface
+ * elle-même s'il est passé pendant son écriture.
+ */
+let generation = 0;
+
 export async function ecrireFicheSurTelephone(
   lieu: PublicVenue,
   compte: string | null,
   maintenant = Date.now(),
 ): Promise<void> {
+  const partieA = generation;
+  const cle = cleDuCompte(compte);
   try {
     const tout = await lireTout(compte, maintenant);
+    if (partieA !== generation) return;
     tout[lieu.id] = { a: maintenant, lieu };
-    await AsyncStorage.setItem(cleDuCompte(compte), JSON.stringify(fichesValides(tout, maintenant)));
+    await AsyncStorage.setItem(cle, JSON.stringify(fichesValides(tout, maintenant)));
+    if (partieA !== generation) {
+      await AsyncStorage.removeItem(cle);
+      return;
+    }
     await AsyncStorage.removeItem(CLE_SANS_COMPTE);
   } catch {
     // Stockage plein ou indisponible : un confort, pas un besoin.
@@ -84,6 +99,7 @@ export async function ecrireFicheSurTelephone(
 
 /** À la DÉCONNEXION : les fiches de tous les comptes, et l'ancienne clé. */
 export async function oublierFichesSurTelephone(): Promise<void> {
+  generation += 1;
   try {
     const cles = (await AsyncStorage.getAllKeys()).filter((k) => k === PREFIXE || k.startsWith(`${PREFIXE}:`));
     if (cles.length > 0) await AsyncStorage.multiRemove(cles);

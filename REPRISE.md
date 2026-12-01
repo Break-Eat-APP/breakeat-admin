@@ -180,6 +180,13 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
+> - **1.7.119 (01/12) — FRONTIÈRE DE COMPTE À L'ÉCRAN** (relecture Codex) :
+>   changer de compte vide l'accueil et le calendrier avant l'affichage ; une
+>   réponse de l'ancien compte est ignorée ; l'effacement des copies est
+>   fiable. Réponse :
+>   `brain/audits/REPONSE_AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`.
+>   **App : mise à jour à distance à publier (accord de Rémi).** À décider :
+>   ranger aussi les FAVORIS par compte (aujourd'hui partagés sur le téléphone).
 > - **1.7.118 (01/12) — COPIES PAR COMPTE** (audit Codex) : les copies du
 >   téléphone (liste, fiches) peuvent contenir des matchs privés de groupe :
 >   rangées par compte, effacées à la déconnexion et au changement de compte.

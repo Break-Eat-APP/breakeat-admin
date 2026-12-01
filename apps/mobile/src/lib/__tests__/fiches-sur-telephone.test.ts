@@ -93,3 +93,12 @@ describe('cloisonnés par compte (audit Codex du 01/12/2026)', () => {
     expect(await AsyncStorage.getItem('break_eat_fiches_lieux')).toBeNull();
   });
 });
+
+describe('effacement et écriture en cours (relecture Codex de 1.7.118)', () => {
+  it('une écriture commencée avant la déconnexion ne recrée pas la fiche', async () => {
+    const ecriture = ecrireFicheSurTelephone(ficheAvecMatchPrive, 'A', T);
+    await oublierFichesSurTelephone();
+    await ecriture;
+    expect(await lireFicheSurTelephone('v1', 'A', T)).toBeNull();
+  });
+});

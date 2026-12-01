@@ -24,6 +24,7 @@ import {
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { chargerFiche, ficheGardee } from '@lib/lieu-en-memoire';
 import { useAuthStore } from '@store/auth.store';
+import { useGardeCompte } from '@lib/garde-compte';
 import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-telephone';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
@@ -119,14 +120,33 @@ export function SaisonScreen({ route, navigation }: Props) {
   /** Le serveur a répondu : la copie du téléphone ne doit plus rien remplacer. */
   const serveurARepondu = useRef(false);
 
+  // CHANGER DE COMPTE = NOUVELLE SESSION POUR L'ÉCRAN (relecture Codex de
+  // 1.7.118) : la fiche du compte précédent (avec les matchs de ses groupes
+  // privés) disparaît AVANT l'affichage ; l'écran montre un chargement, puis
+  // ce que le serveur rend au nouveau compte — jamais l'ancienne fiche, même
+  // si la nouvelle lecture échoue. Voir `lib/garde-compte.ts`.
+  const { estToujours } = useGardeCompte(compte, () => {
+    ficheAffichee.current = false;
+    serveurARepondu.current = false;
+    setLieu(ficheGardee(venueId, compte));
+    setChargement(true);
+    setErreur(null);
+    setChoisi(null);
+    setProfil(null);
+    setMatchEnAttente(null);
+    setDemandeOuverte(false);
+    demandePosee.current = false;
+  });
+
   // Rouverte après fermeture de l'app, la fiche n'est plus en mémoire : celle
   // gardée sur le téléphone POUR CE COMPTE s'affiche en attendant le serveur
   // (retour Codex, 01/12/2026) — voir `lib/fiches-sur-telephone.ts`.
   useEffect(() => {
     if (ficheAffichee.current) return;
     let vivant = true;
-    void lireFicheSurTelephone(venueId, compte).then((copie) => {
-      if (!vivant || !copie || serveurARepondu.current) return;
+    const depart = compte;
+    void lireFicheSurTelephone(venueId, depart).then((copie) => {
+      if (!vivant || !copie || serveurARepondu.current || !estToujours(depart)) return;
       ficheAffichee.current = true;
       setLieu(copie);
       setChargement(false);
@@ -134,7 +154,7 @@ export function SaisonScreen({ route, navigation }: Props) {
     return () => {
       vivant = false;
     };
-  }, [venueId, compte]);
+  }, [venueId, compte, estToujours]);
 
   /**
    * Le lieu se relit À CHAQUE RETOUR sur l'écran, et pas une fois pour toutes.
@@ -145,24 +165,29 @@ export function SaisonScreen({ route, navigation }: Props) {
    * bouton qui ne marche plus.
    */
   const charger = useCallback(async () => {
+    // Le compte qui LANCE la lecture : la réponse n'est gardée que pour lui.
+    const depart = compte;
     setErreur(null);
     try {
-      const frais = await chargerFiche(venueId, coords ?? undefined, compte, apiGetPublicVenue, Image.prefetch);
+      const frais = await chargerFiche(venueId, coords ?? undefined, depart, apiGetPublicVenue, Image.prefetch);
+      if (!estToujours(depart)) return;
       serveurARepondu.current = true;
       ficheAffichee.current = true;
       setLieu(frais);
-      void ecrireFicheSurTelephone(frais, compte);
+      void ecrireFicheSurTelephone(frais, depart);
     } catch (e: unknown) {
+      if (!estToujours(depart)) return;
       console.warn('apiGetPublicVenue a échoué:', e);
-      // Une fiche déjà affichée reste à l'écran : mieux vaut l'état d'il y a
-      // quelques minutes qu'un écran d'erreur à la place du calendrier.
+      // Une fiche déjà affichée (DE CE COMPTE : le changement de compte l'a
+      // vidée) reste à l'écran : mieux vaut l'état d'il y a quelques minutes
+      // qu'un écran d'erreur à la place du calendrier.
       if (!ficheAffichee.current) {
         setErreur('Impossible de charger ce lieu pour le moment. Réessaie plus tard.');
       }
     } finally {
-      setChargement(false);
+      if (estToujours(depart)) setChargement(false);
     }
-  }, [venueId, coords, compte]);
+  }, [venueId, coords, compte, estToujours]);
 
   useFocusEffect(
     useCallback(() => {

@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 01/12/2026** (version 1.7.118). Ce fichier se met à jour avec
+> **Mis à jour le 01/12/2026** (version 1.7.119). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -114,8 +114,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 65 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 67 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/audits/AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`](brain/audits/AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md) | La dernière relecture Codex (1.7.118 : frontière de compte à l'écran), et [sa réponse](brain/audits/REPONSE_AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md) (1.7.119) |
 | [`brain/audits/AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md`](brain/audits/AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md) | Le dernier audit Codex (1.7.117 : copies du téléphone par compte), et [sa réponse](brain/audits/REPONSE_AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md) (1.7.118) |
 | [`brain/audits/AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`](brain/audits/AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md) | Le dernier audit Codex (1.7.114 : ouverture, découverte, réseau), et [sa réponse](brain/audits/REPONSE_AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md) (1.7.116) |
 | [`brain/audits/AUDIT_CHARGE_STADE_2000_OUVERTURES_RESEAU_2026-12-01.md`](brain/audits/AUDIT_CHARGE_STADE_2000_OUVERTURES_RESEAU_2026-12-01.md) et [`AUDIT_R2_IMAGES_REEL_1_7_108_2026-12-01.md`](brain/audits/AUDIT_R2_IMAGES_REEL_1_7_108_2026-12-01.md) | Les deux derniers rapports Codex (charge à 2 000 ouvertures ; R2 en réel), et [leur réponse](brain/audits/REPONSE_AUDITS_R2_ET_CHARGE_STADE_2026-12-01.md) (1.7.110 → 1.7.113) |

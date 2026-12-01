@@ -110,6 +110,13 @@ Required for:
   clear all three (`auth-store-copies.test.ts`); the old unscoped keys are
   never read.
 
+- account boundary on screens (1.7.119, `garde-compte.test.tsx`, real
+  React render with `react-test-renderer`): A shows a private match, B logs
+  in → screen emptied before any answer, A's late answer neither shown nor
+  written under B; logout with B failing → nothing of A on screen. A write
+  still in progress during logout does not recreate the copy. Each test was
+  checked to FAIL with the guard removed.
+
 ## Integration Tests
 
 Required for:

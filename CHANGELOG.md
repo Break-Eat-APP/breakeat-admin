@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.119] — 2026-12-01 — Changer de compte vide l'écran ; les réponses tardives de l'ancien compte sont ignorées
+
+- **Pourquoi** : relecture Codex de 1.7.118 (`brain/audits/AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`, réponse à côté) : les copies étaient rangées par compte, mais un écran resté monté gardait ce qu'il montrait, et une réponse partie sous le compte A pouvait s'afficher après la connexion de B — et s'écrire dans la copie de B. Une écriture de copie en cours pouvait aussi recréer la copie après la déconnexion. BUG-2026-078 restait ouvert.
+- **App — la frontière de compte** (`lib/garde-compte.ts`, `useGardeCompte`) : au changement de compte, l'accueil et le calendrier se vident AVANT l'affichage et relancent leurs lectures ; chaque réponse vérifie qu'elle appartient encore au compte courant, et la copie s'écrit sous le compte de départ. Le calendrier montre un chargement, puis un état neutre en cas d'échec — jamais l'ancienne fiche. « À ne pas manquer » se relit au changement de compte.
+- **App — effacement fiable** (`fiches-sur-telephone.ts`, `lieux-recents.ts`) : une génération par effacement ; une écriture commencée avant la déconnexion ne recrée rien.
+- **Tests** : rendu React réel A → B avec réponse de A arrivée après celle de B (échoue sans la garde) ; écriture retardée pendant la déconnexion (échoue sans la génération). App 270/270, `tsc`, lint. Aperçu web : même compte toujours à 0,8 s ; « Se déconnecter » efface jeton et copies. **Pas vu sur téléphone.**
+
 ## [1.7.118] — 2026-12-01 — Les copies du téléphone rangées par compte, effacées à la déconnexion
 
 - **Pourquoi** : audit Codex du 01/12 (`brain/audits/AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md`, réponse à côté) : la fiche d'un lieu peut contenir les événements PRIVÉS des groupes du compte, et les copies du téléphone (1.7.113, 1.7.117) n'étaient ni rangées par compte ni effacées à la déconnexion — sur un téléphone partagé ou après un changement de compte, un calendrier privé pouvait réapparaître. La copie de la liste de l'accueil (1.7.112) avait le même défaut (BUG-2026-078).

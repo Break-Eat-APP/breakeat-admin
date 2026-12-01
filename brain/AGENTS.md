@@ -86,6 +86,10 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
 - **Exemple** (01/12, 1.7.118) : un commentaire « rien de personnel dedans »
   était faux ; Codex l'a vérifié contre le code (droits des groupes). Un
   commentaire qui promet une propriété de sécurité se vérifie comme du code.
+- **Auto-audit avant Codex, aussi pour un correctif de sécurité** (01/12,
+  relecture de 1.7.118) : le correctif était bon dans le stockage, pas à
+  l'écran. Pour 1.7.119, la réponse à l'audit sert d'auto-audit (testé / pas
+  testé / où regarder).
 
 ## La relecture
 

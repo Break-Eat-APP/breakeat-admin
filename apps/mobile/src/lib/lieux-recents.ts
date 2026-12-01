@@ -53,15 +53,27 @@ export async function lireLieuxRecents(
   }
 }
 
+/**
+ * Change à chaque effacement (relecture Codex de 1.7.118) : une écriture
+ * finie APRÈS une déconnexion s'efface elle-même au lieu de recréer la copie.
+ */
+let generation = 0;
+
 export async function ecrireLieuxRecents(
   lieux: PublicVenue[],
   compte: string | null,
   maintenant = Date.now(),
 ): Promise<void> {
   if (lieux.length === 0) return;
+  const partieA = generation;
+  const cle = cleDuCompte(compte);
   try {
     const copie: CopieLieux = { enregistreeLe: maintenant, lieux: lieux.slice(0, 20) };
-    await AsyncStorage.setItem(cleDuCompte(compte), JSON.stringify(copie));
+    await AsyncStorage.setItem(cle, JSON.stringify(copie));
+    if (partieA !== generation) {
+      await AsyncStorage.removeItem(cle);
+      return;
+    }
     // La clé de 1.7.112, sans compte : jamais relue, effacée.
     await AsyncStorage.removeItem(PREFIXE);
   } catch {
@@ -71,6 +83,7 @@ export async function ecrireLieuxRecents(
 
 /** À la DÉCONNEXION : les copies de tous les comptes, et l'ancienne clé. */
 export async function oublierLieuxRecents(): Promise<void> {
+  generation += 1;
   try {
     const cles = (await AsyncStorage.getAllKeys()).filter((k) => k === PREFIXE || k.startsWith(`${PREFIXE}:`));
     if (cles.length > 0) await AsyncStorage.multiRemove(cles);

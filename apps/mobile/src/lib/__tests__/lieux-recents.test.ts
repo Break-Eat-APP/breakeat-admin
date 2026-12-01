@@ -3,6 +3,7 @@
  * l'ouverture, seulement si elle est récente et bien formée — et seulement au
  * compte qui l'a vue (audit Codex du 01/12/2026, 1.7.118).
  */
+const mockEcritureLente = { oui: false };
 jest.mock('@react-native-async-storage/async-storage', () => {
   const memoire = new Map<string, string>();
   return {
@@ -10,6 +11,16 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     default: {
       getItem: (k: string) => Promise.resolve(memoire.get(k) ?? null),
       setItem: (k: string, v: string) => {
+        // `mockEcritureLente` : l'écriture ne se pose qu'APRÈS 20 ms, pour
+        // simuler une écriture encore en cours pendant la déconnexion.
+        if (mockEcritureLente.oui) {
+          return new Promise<void>((r) =>
+            setTimeout(() => {
+              memoire.set(k, v);
+              r();
+            }, 20),
+          );
+        }
         memoire.set(k, v);
         return Promise.resolve();
       },
@@ -77,5 +88,17 @@ describe('la copie locale des lieux (01/12/2026)', () => {
     await expect(lireLieuxRecents(null, T)).resolves.toBeNull();
     await ecrireLieuxRecents([lieu], null, T);
     await expect(AsyncStorage.getItem('break_eat_lieux_recents')).resolves.toBeNull();
+  });
+
+  it('une écriture encore en cours pendant la déconnexion ne recrée pas la copie (relecture Codex)', async () => {
+    mockEcritureLente.oui = true;
+    try {
+      const ecriture = ecrireLieuxRecents([lieuPrive], 'a', T);
+      await oublierLieuxRecents();
+      await ecriture;
+      await expect(lireLieuxRecents('a', T)).resolves.toBeNull();
+    } finally {
+      mockEcritureLente.oui = false;
+    }
   });
 });
