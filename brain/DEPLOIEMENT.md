@@ -209,6 +209,9 @@ Au 26/11/2026 :
   `HISTORIQUE_CA_HT_CENTIMES`, `HISTORIQUE_COMMANDES` sur Railway (entiers,
   centimes pour les montants) ; ajoutées au tableau de bord du back-office.
   Vides : la base seule. Jamais dans le dépôt (public).
+- **Règle de cycle de vie R2** (posée le 01/12, active) : les fichiers du
+  préfixe `diagnostic/` (contrôle du démarrage) sont supprimés après 7 jours.
+  Seul ce préfixe est concerné : photos et logos ne sont jamais touchés.
 - **Contrôle du stockage au démarrage** (1.7.107 → 1.7.110) : après un
   changement de variable `STORAGE_*`, lire `/ready` → `stockageImages`
   (`ecriture`, `lecturePublique` à `true`) ; un échec juste après avoir

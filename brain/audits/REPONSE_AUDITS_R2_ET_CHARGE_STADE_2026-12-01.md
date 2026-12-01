@@ -10,7 +10,7 @@
 |---|---|
 | R2 fonctionne en production (écriture + lecture publique) | Confirmé. Puis passage à un domaine à soi, `breakeat-media.com` (acheté chez Cloudflare, `breakeatapp.com` restant chez Wix) : `STORAGE_PUBLIC_URL` d'abord mal posée (`images.…`, inexistant), corrigée par Rémi ; `/ready` vert depuis 17:39. Le contrôle se refait seul après un échec (1.7.110). |
 | En-têtes d'une vraie image (type, cache) non vérifiés | Ouvert : à faire au premier dépôt réel de Rémi (deux lectures, `CF-Cache-Status: HIT` à la seconde). |
-| Fichiers `diagnostic/` jamais supprimés | Règle de cycle de vie à poser par Rémi dans R2 (préfixe `diagnostic/`, 7 jours). |
+| Fichiers `diagnostic/` jamais supprimés | **Fait le 01/12** : règle de cycle de vie posée et active par Rémi (préfixe `diagnostic/`, suppression après 7 jours). |
 
 ## Charge à 2 000 ouvertures
 

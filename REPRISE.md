@@ -43,7 +43,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **App publiée** jusqu'à 1.7.117 sur les trois canaux.
 > - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
 >   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
->   redéposer ; règle de cycle de vie `diagnostic/` dans R2 ; préproduction
+>   redéposer ; préproduction
 >   pour un vrai banc.
 > - **Piège du jour** : ne pas partager les conteneurs Docker d'intégration
 >   (`be-int-pg`) avec un autre agent — le banc de Codex y a laissé des
@@ -185,7 +185,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   l'app (8 lieux, 12 h) ; le lieu proche se prépare en 0,3-1,5 s. Critère
 >   retenu pour les audits : mieux tenir l'affluence SANS ralentir le parcours
 >   habituel. **App publiée le 01/12** : 1.1.5 `fb2de664`, `1.1.4 · ios` `051948b2`, `1.1.3 · android` `2a603f89`.
->   Rémi doit poser la règle R2 `diagnostic/` (7 jours) — guide donné le 01/12.
+>   Règle R2 `diagnostic/` (suppression après 7 jours) **posée et active** par Rémi le 01/12.
 > - **1.7.116 (01/12) — AUDIT CODEX OUVERTURE/RÉSEAU** : fiche du lieu
 >   partagée comme la liste (×6 au banc), images préchargées bornées aux
 >   8 prochains matchs, banc « calendrier » corrigé. Réponse :
