@@ -169,6 +169,11 @@ BreakEat and Flaix orders).
   must stay light (a 44 pt tile): a Wikimedia original is served as a 250 px
   thumbnail; a heavy crest from another site is re-uploaded through the
   console, which shrinks it.
+- **The home never waits empty** (1.7.112, 1.7.113): the last venues seen
+  (6 h at most) show at once, then the server's list replaces them; the list
+  waits for the position instead of flashing empty. A venue sheet preloads
+  only its FIRST VIEW (photo, logo, next match's poster, 8 next crests —
+  1.7.116); the rest loads as the screen shows it.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole
   (512 px PNG); the preview shows exactly what the card will show.

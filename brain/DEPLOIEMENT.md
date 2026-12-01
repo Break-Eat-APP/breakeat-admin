@@ -184,8 +184,9 @@ Au 26/11/2026 :
   **1.1.5 (build 49)** a été envoyée par Rémi le 27/11.
 - **Android** : la 1.1.3 (code 7) est sur Play. La **1.1.5 (code 9)** a été
   envoyée par Rémi le 27/11.
-- Mises à jour à distance : la dernière est la 1.7.75, publiée sur les trois
-  versions.
+- Mises à jour à distance : la dernière est la **1.7.116** (01/12/2026),
+  publiée sur les trois versions : 1.1.5 `e8b1a4b2`, `1.1.4 · ios` `3cb7cba0`, `1.1.3 · android` `18098024`. Le 01/12 : 1.7.109, 1.7.112,
+  1.7.113 et 1.7.116 publiées (identifiants dans le CHANGELOG).
 
 (Au 17/11 : 1.1.3, iOS build 46, Android code 7.)
 
@@ -208,6 +209,10 @@ Au 26/11/2026 :
   `HISTORIQUE_CA_HT_CENTIMES`, `HISTORIQUE_COMMANDES` sur Railway (entiers,
   centimes pour les montants) ; ajoutées au tableau de bord du back-office.
   Vides : la base seule. Jamais dans le dépôt (public).
+- **Contrôle du stockage au démarrage** (1.7.107 → 1.7.110) : après un
+  changement de variable `STORAGE_*`, lire `/ready` → `stockageImages`
+  (`ecriture`, `lecturePublique` à `true`) ; un échec juste après avoir
+  relié un domaine se refait seul à 2, 5, 10 puis 30 min.
 - **Dépôt d'images** (30/11, 1.7.101, ADR-0019) — **en service depuis le
   01/12/2026** (R2). **Adresse publique depuis le 01/12 au soir :
   `https://breakeat-media.com`** (domaine acheté chez Cloudflare et relié au

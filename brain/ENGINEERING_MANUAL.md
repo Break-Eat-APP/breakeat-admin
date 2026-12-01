@@ -9519,7 +9519,7 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 28. **Compléter sans écraser = écrire sous condition** (`updateMany` avec
     l'état attendu dans le `where`).
 
-### Affluence et premier affichage (1.7.111 → 1.7.113, 01/12/2026)
+### Affluence et premier affichage (1.7.111 → 1.7.113, 1.7.116 ; 01/12/2026)
 
 29. **Une donnée retirée d'une liste se paie ailleurs** : sortir le calendrier
     de la liste de l'accueil (1.7.111) l'a rendue ×4 plus légère, mais a
@@ -9541,6 +9541,25 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 35. **Un script de banc vieillit avec l'API** : le scénario « calendrier »
     mesurait la liste, et « flaix » cherchait la saison là où elle n'est
     plus. Relire le banc à chaque changement de route.
+
+### Stockage, calendrier, back-office (1.7.107 → 1.7.110, 1.7.114, 1.7.115 ; 01/12/2026)
+
+36. **Éprouver une configuration au démarrage, comme un client** : écrire un
+    fichier, le relire par l'adresse publique ; dire les NOMS des variables
+    manquantes, jamais leurs valeurs (1.7.107, 1.7.108).
+37. **Un contrôle raté au démarrage doit se refaire** : un domaine qu'on
+    vient de relier attend quelques minutes son certificat (1.7.110).
+38. **L'adresse publique est celle que le domaine sert, sans rien inventer** :
+    un sous-domaine imaginé (`images.…`) a cassé la lecture (BUG-2026-076).
+39. **Une action se pose près de ce qu'on a touché** : la carte « Commander »
+    sous la fin du mois faisait croire à un autre match (1.7.109).
+40. **Un filtre se déduit d'une donnée qui existe** (le sport depuis la
+    ligue) plutôt que d'un champ de plus à remplir (1.7.114).
+41. **Un chiffre de l'entreprise ne va pas dans un dépôt public** : variable
+    d'environnement, sans valeur dans `.env.example` (1.7.115).
+42. **Une base de test se partage mal** : deux agents sur les mêmes
+    conteneurs, et des tests échouent sans raison de code. Base neuve avant
+    de conclure à une régression.
 33. **Un banc se tire en alternance avant/après** : sur un poste Windows, le
     bruit d'une série à l'autre dépasse l'effet mesuré.
 

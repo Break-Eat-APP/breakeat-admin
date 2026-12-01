@@ -22,9 +22,34 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » ci-dessous, à commencer par la note du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » ci-dessous, à commencer par la note du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
-## 🟢 ÉTAT AU 21/11/2026 — LIRE D'ABORD
+## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
+
+> **NOTE DU 01/12/2026 — la journée en une minute (1.7.107 → 1.7.116).**
+> - **Images** : Cloudflare R2 en service, domaine `breakeat-media.com`
+>   (acheté chez Cloudflare ; `breakeatapp.com` reste chez Wix). `/ready` →
+>   `stockageImages` dit si l'écriture et la lecture publique marchent
+>   (1.7.107-1.7.110). Blasons Wikimedia servis en miniature (1.7.113).
+> - **Affluence** (audits Codex) : la liste de l'accueil puis la fiche d'un
+>   lieu sont préparées une fois pour tout un stade (1.7.111, 1.7.112,
+>   1.7.116) ; l'app affiche sa copie locale, prépare le lieu au toucher,
+>   décale ses requêtes secondaires (1.7.112, 1.7.113). **Le lien de commande
+>   Flaix n'a pas changé** (personnalisé au moment de commander).
+> - **Calendrier** : blasons sans rond, carte du match sous sa rangée (1.7.109).
+> - **Back-office** : blasons filtrés par sport et niveau (1.7.114) ; tableau
+>   de bord avec les ventes de l'ancienne plateforme (1.7.115, variables
+>   Railway `HISTORIQUE_*`).
+> - **App publiée** jusqu'à 1.7.116 sur les trois canaux.
+> - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
+>   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
+>   redéposer ; règle de cycle de vie `diagnostic/` dans R2 ; préproduction
+>   pour un vrai banc.
+> - **Piège du jour** : ne pas partager les conteneurs Docker d'intégration
+>   (`be-int-pg`) avec un autre agent — le banc de Codex y a laissé des
+>   lignes et 5 tests Flaix ont échoué sans raison de code. Base neuve avant
+>   de conclure.
+
 
 > **NOTE DU 21/11/2026 — à lire avant le reste.**
 > - **Qui travaille sur le dépôt (Rémi, 21/11, soir)** : désormais **la
@@ -159,7 +184,7 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   partagée comme la liste (×6 au banc), images préchargées bornées aux
 >   8 prochains matchs, banc « calendrier » corrigé. Réponse :
 >   `brain/audits/REPONSE_AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`.
->   **App : mise à jour à distance à publier (accord de Rémi).**
+>   **App publiée le 01/12** : 1.1.5 `e8b1a4b2`, `1.1.4 · ios` `3cb7cba0`, `1.1.3 · android` `18098024`.
 > - **⏰ RAPPEL POUR RÉMI** : demander à l'ancien développeur s'il peut
 >   fournir, avec les 5 741 comptes, l'EMPREINTE de chaque mot de passe et le
 >   nom de l'algorithme (bcrypt, argon2…). Oui → les clients gardent leur mot

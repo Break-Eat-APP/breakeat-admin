@@ -65,6 +65,14 @@ Required fields:
 - The Flaix short name of the venue (its id on the Flaix side) is what the
   feed URL is built from.
 
+**Public shapes of a venue (01/12/2026).** The home LIST
+(`GET /public/venues`, 1.7.111) carries no season and a bare Flaix link; the
+venue SHEET (`GET /public/venues/:id`) carries the season (1.7.111). Both are
+prepared once per set of venues / venue and access level, then shared for
+15 s (1.7.112, 1.7.116); only the distance is per request. The customer's
+identity is added only on the ORDER route
+(`GET /public/venues/:id/evenements/:eventId/commande`).
+
 ### Venue operating mode
 
 Phase 22. A Venue carries `operatingMode`:

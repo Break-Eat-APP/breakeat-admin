@@ -179,7 +179,7 @@ minute si une émission a échoué (bail `claimedUntil`). Le temps réel n'est
 qu'un signal : l'état persistant fait foi, et l'écran opérateur se resynchronise
 par REST. Contrats : `brain/REALTIME_CONTRACTS.md`.
 
-### 4.2 ter La découverte des lieux (01/12/2026)
+### 4.2 ter La découverte des lieux (01/12/2026 — 1.7.111, 1.7.112, 1.7.113, 1.7.116)
 La liste de l'accueil (`GET /public/venues`) ne porte pas le calendrier : il
 vient avec la fiche du lieu (`GET /public/venues/:id`). Une recherche rend 20
 lieux au plus. Elle est préparée une fois par ensemble de lieux et niveau
@@ -204,6 +204,12 @@ les droits par un garde, AVANT la lecture du fichier (1.7.106) — et
 la range dans un compartiment S3 / Cloudflare R2 sous l'empreinte de son
 contenu (éprouvé à chaque démarrage, `/ready` → `stockageImages`). L'adresse publique rendue va dans le champ habituel (`photoUrl`,
 `logoUrl`) : l'app ne change pas. Sans compartiment configuré, éteint.
+
+Le stockage est éprouvé à chaque démarrage (1.7.107) : un fichier écrit dans
+`diagnostic/`, relu par l'adresse publique ; `/ready` → `stockageImages`
+donne le résultat et les noms des variables manquantes (1.7.108) ; un échec
+se réessaie à 2, 5, 10 puis 30 min (1.7.110). Adresse publique :
+`https://breakeat-media.com` (domaine relié au compartiment R2).
 
 ### 4.4 Prévenir le client
 - **Live Activity** (iPhone, écran verrouillé) : mise à jour à chaque étape,
@@ -307,6 +313,10 @@ par une (export Android 17,3 → 7,3 Mo).
 Les sécurités du serveur : [`brain/SECURITE.md`](SECURITE.md).
 
 ---
+
+- **Tableau de bord du back-office** (1.7.115) : le chiffre d'affaires et les
+  commandes de l'ancienne plateforme s'ajoutent à ceux de la base, depuis
+  trois variables Railway (`HISTORIQUE_*`) — jamais dans le code.
 
 ## 8. Les règles de conception qui tiennent
 

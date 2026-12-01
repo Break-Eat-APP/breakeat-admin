@@ -79,6 +79,10 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
 - **Exemple** (01/12, 1.7.116) : l'audit « ouverture et réseau » a mesuré ce
   que ses retours ne disaient pas — la fiche d'un lieu instable à 1 000.
   Lire les TABLEAUX d'un audit, pas seulement sa liste de retours.
+- **Deux agents, une base de test** (01/12) : Codex a tiré son banc sur les
+  conteneurs d'intégration de Claude Code ; 5 tests Flaix ont échoué sur des
+  lignes restantes. Chacun ses conteneurs, ou une base neuve avant de
+  conclure.
 
 ## La relecture
 

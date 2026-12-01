@@ -51,7 +51,7 @@
 | [`brain/PRODUCT_VISION.md`](brain/PRODUCT_VISION.md) | La vision, les utilisateurs, la promesse |
 | [`brain/PRODUCT_VALIDATION.md`](brain/PRODUCT_VALIDATION.md) | Le contrat de validation produit (mai 2026) |
 | [`brain/DESIGN_SYSTEM.md`](brain/DESIGN_SYSTEM.md) | Principes d'interface ; **le ticket « Mes commandes »** et les blasons (30/11) |
-| [`brain/CALENDRIER_SAISON.md`](brain/CALENDRIER_SAISON.md) | Spécification d'origine du calendrier de la saison (26/10) — ⚠️ dit « pas encore développé » : il l'est ; l'état réel est dans la carte du code et le manuel |
+| [`brain/CALENDRIER_SAISON.md`](brain/CALENDRIER_SAISON.md) | Spécification d'origine du calendrier de la saison (26/10) — développé depuis ; section « Évolutions du 01/12/2026 » (rangées, fiche seule source, préparation au toucher) ; l'état réel est aussi dans la carte du code et le manuel |
 
 ## 3. Architecture et code
 
@@ -144,4 +144,4 @@
 |---|---|
 | [`brain/archives/`](brain/archives/README.md) | Anciens guides et dossiers (juin 2026), gardés pour l'histoire |
 | [`brain/TASK_SUMMARY.md`](brain/TASK_SUMMARY.md) | ⚠️ **Plus tenu depuis le 11/11/2026** → remplacé par `CHANGELOG.md` et `brain/taches/` |
-| [`brain/REMINDERS.md`](brain/REMINDERS.md) | ⚠️ Notes internes de juin 2026 → l'état vivant est dans `REPRISE.md` |
+| [`brain/REMINDERS.md`](brain/REMINDERS.md) | Notes internes de juin 2026, plus **un rappel vivant** : les empreintes de mots de passe de l'ancienne plateforme (01/12) → l'état vivant est dans `REPRISE.md` |

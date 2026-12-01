@@ -13,6 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Banc** (`scripts/banc-de-charge/tirer.js`) : le scénario `calendrier` vise enfin la fiche ; `flaix` lit la saison dans la fiche (cassé depuis 1.7.111).
 - **Documenté** : la fenêtre de 15 s des accès privés (retrait de groupe).
 - **Tests** : fiche partagée (lien nu, identité jamais lue, distance de chacun, calendrier préparé une fois) ; préchargement borné. Serveur 1347/1347, intégration 248/248 (sur base propre : une base de test partagée avec le banc de Codex gardait des lignes), typage, lint ; app 251/251, `tsc`, lint. **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`bb5f759`, CI verte) : 1.1.5 `e8b1a4b2`, `1.1.4 · ios` `3cb7cba0`, `1.1.3 · android` `18098024`.
 
 ## [1.7.115] — 2026-12-01 — Le tableau de bord du back-office compte depuis l'ouverture de l'app
 

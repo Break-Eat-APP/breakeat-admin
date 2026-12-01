@@ -255,6 +255,20 @@ confort de navigation — c'est la réponse à un écran qui se tait.**
 
 ---
 
+## Évolutions du 01/12/2026
+
+- **Forme** (1.7.109) : blasons sans rond ; la carte du match choisi
+  (commander, « la commande ouvre… ») se pose sous la RANGÉE du match touché
+  (`enRangees`), plus sous la fin du mois.
+- **D'où vient le calendrier** (1.7.111) : seulement de la fiche du lieu
+  (`GET /public/venues/:id`) ; la liste de l'accueil ne le porte plus.
+- **Sans attendre** (1.7.113, 1.7.116) : la fiche se prépare au toucher (et
+  pour le lieu où l'on se trouve), se garde 10 min dans l'app, ne précharge
+  que la première vue ; côté serveur elle est préparée une fois pour tous
+  (15 s). Blasons Wikimedia servis en miniature (1.7.113).
+
+---
+
 ## Lien avec l'existant
 
 - `apps/mobile/src/screens/venue-discovery.screen.tsx` — l'entrée actuelle ;

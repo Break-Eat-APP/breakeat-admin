@@ -87,6 +87,17 @@ Required for:
   match). Bench: `tirer.js --scenario calendrier` now targets the venue
   sheet (`GET /public/venues/:id`).
 
+- storage check (1.7.107, `etat-stockage.spec.ts`): not configured, all
+  green, key refused, public access closed; missing variable NAMES listed
+  (1.7.108); a failed check is retried (1.7.110).
+- season calendar (1.7.109, `calendrier-saison.test.ts`): `enRangees`
+  puts the chosen match's card under its own row.
+- light home list (1.7.111): no season in the list, season in the sheet; a
+  one-letter search reads nothing; 20 results at most.
+- integration database: start from FRESH containers (`be-int-pg`,
+  `be-int-redis`) when another agent may have used them — leftover rows
+  break the Flaix tracking suite (01/12/2026).
+
 ## Integration Tests
 
 Required for:

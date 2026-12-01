@@ -85,3 +85,16 @@
 4. Docs mises à jour (CHANGELOG, TASK_SUMMARY, ENGINEERING_MANUAL, DEVELOPMENT_LOG)
 5. Re-vérification : tests + typecheck + lint
 6. Confirmation au user
+
+
+---
+
+## 🔐 Ancienne plateforme — comptes clients (01/12/2026)
+
+**Rappeler à Rémi** tant que ce n'est pas réglé : demander à son ancien
+développeur s'il peut fournir, avec les 5 741 comptes, **l'empreinte de chaque
+mot de passe et le nom de l'algorithme** (bcrypt, argon2…). Oui → les clients
+gardent leur mot de passe (l'empreinte est reprise, puis remplacée à la
+première connexion). Non → un lien par e-mail à la première connexion. Le
+fichier ne va JAMAIS dans le dépôt (public) ni dans une conversation : import
+par le back-office.
