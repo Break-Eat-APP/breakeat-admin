@@ -185,7 +185,7 @@ l'envoie à `POST /organizations/:orgId/images`. Le serveur la reconnaît par
 sa structure (sans bibliothèque d'images), vérifie forme, taille et droits —
 les droits par un garde, AVANT la lecture du fichier (1.7.106) — et
 la range dans un compartiment S3 / Cloudflare R2 sous l'empreinte de son
-contenu. L'adresse publique rendue va dans le champ habituel (`photoUrl`,
+contenu (éprouvé à chaque démarrage, `/ready` → `stockageImages`). L'adresse publique rendue va dans le champ habituel (`photoUrl`,
 `logoUrl`) : l'app ne change pas. Sans compartiment configuré, éteint.
 
 ### 4.4 Prévenir le client

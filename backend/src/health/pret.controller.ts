@@ -6,6 +6,7 @@ import { PrismaService } from '../database/prisma.service';
 import { CONNEXIONS_PAR_INSTANCE } from '../database/pool';
 import { lireLesConnexions, OCCUPATION_ALERTE } from '../database/connexions';
 import { compteursPartages } from '../common/securite/limitation-redis';
+import { etatStockage } from '../modules/images/etat-stockage';
 
 /**
  * EST-CE QUE CE CONTENEUR PEUT RÉELLEMENT PRENDRE UNE COMMANDE ?
@@ -96,6 +97,9 @@ export class PretController {
         ? { ...connexions, aLEtroit: connexions.occupation >= OCCUPATION_ALERTE }
         : null,
       redis: this.etatRedis(),
+      // Renseigné, jamais bloquant (01/12/2026) : le dépôt d'images éprouvé au
+      // démarrage. Jamais une clé — oui / non, et la nature d'une erreur.
+      stockageImages: etatStockage(),
     };
   }
 

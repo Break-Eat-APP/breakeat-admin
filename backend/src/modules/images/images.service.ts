@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  OnApplicationBootstrap,
   Optional,
   PayloadTooLargeException,
   ServiceUnavailableException,
@@ -11,6 +12,7 @@ import {
 import { PrismaService } from '../../database/prisma.service';
 import { requireOrgAccess, MANAGE_ROLES } from '../../common/helpers/require-org-access';
 import { lireImage } from './lire-image';
+import { diagnostiquerStockage } from './etat-stockage';
 
 /**
  * LE DÉPÔT D'IMAGES (30/11/2026, Rémi : « ce sera mieux que des liens »).
@@ -55,7 +57,7 @@ export interface FichierImage {
 }
 
 @Injectable()
-export class ImagesService {
+export class ImagesService implements OnApplicationBootstrap {
   /** 5 Mo : une photo recadrée et compressée par la console en fait 200 à 400 Ko. */
   static readonly TAILLE_MAX = 5 * 1024 * 1024;
   private readonly logger = new Logger(ImagesService.name);
@@ -65,6 +67,18 @@ export class ImagesService {
     @Optional() @Inject(DEPOT_FICHIERS) private readonly depot?: DepotFichiers | null,
     @Optional() @Inject(ADRESSE_PUBLIQUE_IMAGES) private readonly adressePublique?: string,
   ) {}
+
+  /**
+   * Au démarrage, le stockage est ÉPROUVÉ (écriture puis lecture publique),
+   * sans retarder le démarrage ; résultat sur `/ready` et dans le journal.
+   */
+  onApplicationBootstrap(): void {
+    void diagnostiquerStockage(this.depot, this.adressePublique).then((e) => {
+      if (!e.configure) this.logger.log('Stockage d’images : non configuré (dépôt éteint)');
+      else if (e.ecriture && e.lecturePublique) this.logger.log('Stockage d’images : OK (écriture et lecture publique vérifiées)');
+      else this.logger.error(`Stockage d’images : EN ÉCHEC — ${e.detail}`);
+    });
+  }
 
   /** Le dépôt est branché (compartiment et adresse publique configurés). */
   get disponible(): boolean {

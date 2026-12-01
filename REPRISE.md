@@ -153,6 +153,9 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.107 (01/12) — R2 BRANCHÉ PAR RÉMI** : le serveur éprouve le stockage
+>   à chaque démarrage ; lire `/ready` → `stockageImages` (écriture et lecture
+>   publique). Journal : « Stockage d’images : OK » ou « EN ÉCHEC — … ».
 > - **1.7.106 (01/12) — AUDIT CODEX 1.7.99 → 1.7.105** : dépôt d'images
 >   durci (droits AVANT la lecture du fichier, 30 dépôts / 10 min par compte,
 >   structure de l'image vérifiée — le faux JPEG de l'audit est refusé) ; sport

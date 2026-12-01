@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.107] — 2026-12-01 — Le stockage d'images éprouvé au démarrage, lisible sur /ready
+
+- **Pourquoi** : Rémi (01/12) a branché Cloudflare R2 sur Railway : « regarde de ton côté que tout soit OK ». Rien, de l'extérieur, ne disait si les variables étaient justes : le dépôt exige un compte de club.
+- **Serveur** (`images/etat-stockage.ts`) : au démarrage, le serveur écrit un petit fichier dans le compartiment (`diagnostic/demarrage-<date>.txt`), puis le relit par l'adresse publique, comme un téléphone. Résultat sur `/ready` (bloc `stockageImages` : configuré, écriture, lecture publique, raison d'un échec — jamais une clé) et dans le journal (« Stockage d’images : OK » ou « EN ÉCHEC — … »). Jamais bloquant.
+- **Tests** : 4 (non configuré, tout vert, clé refusée, accès public fermé) ; serveur, typage, lint.
+
 ## [1.7.106] — 2026-12-01 — Audit Codex 1.7.99 → 1.7.105 : dépôt d'images durci, sport et ligue cohérents, blason manuel protégé
 
 - **Pourquoi** : audit chirurgical Codex du 01/12 (`brain/audits/AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`). Réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`.
