@@ -11,7 +11,8 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Serveur — la même liste pour tout un stade** (`public-venues.controller.ts`) : la liste de l'accueil est préparée UNE fois par ensemble de lieux et niveau d'accès (événements privés d'un groupe), partagée 15 s ; chaque téléphone ne recalcule que sa distance. Elle ne porte plus le lien Flaix personnalisé (adresse nue) : **le lien de commande ne change pas** — il a toujours été demandé au moment de commander (`GET :id/evenements/:eventId/commande`), qui met l'identité du client. Banc : de ~520 à **~5 500 req/s**, p95 de ~105 à **13 ms** (tous au même endroit, comme dans un stade).
 - **App — l'accueil tout de suite** (`lib/lieux-recents.ts`) : les derniers lieux vus (6 h au plus) s'affichent à l'ouverture, puis ceux du serveur les remplacent ; une liste à l'écran reste visible pendant un chargement ou une coupure.
 - **App — le démarrage décalé** (`lib/demarrage-decale.ts`) : visite, jeton push, favoris et cloche partent 3 à 6 s après l'ouverture, à un instant tiré au hasard : un stade entier ne les envoie plus à la même seconde.
-- **Tests** : identité du lien de commande testée sur la route de commande (chaque client la sienne) ; liste nue et partagée ; copie locale ; décalage. Serveur 1330/1330, intégration 248/248, typage, lint ; app 245/245. **Pas vu sur téléphone** ; mise à jour à distance avec l'accord de Rémi.
+- **Tests** : identité du lien de commande testée sur la route de commande (chaque client la sienne) ; liste nue et partagée ; copie locale ; décalage. Serveur 1330/1330, intégration 248/248, typage, lint ; app 245/245. **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`f506084`, CI verte) : 1.1.5 `095fcabc`, `1.1.4 · ios` `dc2ef104`, `1.1.3 · android` `f0b507bd`.
 
 ## [1.7.111] — 2026-12-01 — L'accueil plus léger : la liste des lieux sans le calendrier, la recherche bornée
 
