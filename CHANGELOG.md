@@ -10,7 +10,8 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi** : Rémi (01/12, captures Le Mans FC et Spartiates) : « il y a toujours le contour autour de l'image » et « quand je clique sur Lyon, l'onglet pour commander se trouve en dessous de Nice — ça porte à confusion ».
 - **Blasons** (`saison.screen.tsx`) : sans rond ni bordure sur les tuiles et sur la carte du match (`VignetteEvenement sansRond`), comme sur l'accueil. Le match choisi reste signalé par le contour de la tuile.
 - **La carte du match** (commander, « la commande ouvre… ») se pose juste sous la RANGÉE du match touché, et non plus sous tout le mois (`enRangees`, `lib/calendrier-saison.ts`).
-- **Tests** : 2 sur `enRangees` ; app 240/240, `tsc`, lint ; aperçu web (Lyon → carte sous Lyon/Angers ; Nice → carte sous Nice). **Pas vu sur téléphone** ; mise à jour à distance avec l'accord de Rémi.
+- **Tests** : 2 sur `enRangees` ; app 240/240, `tsc`, lint ; aperçu web (Lyon → carte sous Lyon/Angers ; Nice → carte sous Nice). **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`6eb63a7`, CI verte) : 1.1.5 `394f3c9c`, `1.1.4 · ios` `d3e9acd0`, `1.1.3 · android` `9b6004a7`.
 
 ## [1.7.108] — 2026-12-01 — 2e audit Codex (images, clubs) : faux fichiers refusés, sport avant ligue devinée, slug archivé intact ; variables R2 diagnostiquées
 

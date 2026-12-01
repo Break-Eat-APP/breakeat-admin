@@ -154,8 +154,8 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.109 (01/12) — CALENDRIER DE LA SAISON** : blasons sans rond ; la carte
->   du match (commander) se pose sous la rangée du match touché. App :
->   **mise à jour à distance à publier avec l'accord de Rémi**.
+>   du match (commander) se pose sous la rangée du match touché. **App publiée
+>   le 01/12** : 1.1.5 (`394f3c9c`), `1.1.4 · ios` (`d3e9acd0`), `1.1.3 · android` (`9b6004a7`).
 > - **01/12 — DÉPÔT D'IMAGES EN SERVICE** : R2 branché par Rémi ; `/ready` →
 >   `stockageImages` : configuré, écriture ✓, lecture publique ✓ (11:10). Reste :
 >   un premier dépôt réel depuis le dashboard (photo, logo sans fond), puis le
