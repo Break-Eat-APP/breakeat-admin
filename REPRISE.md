@@ -153,6 +153,10 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   Next.js 15.5.29 ; `effect` corrigé. Serveur et Vercel seulement.
 >   Détail :
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
+> - **1.7.110 (01/12) — DOMAINE D'IMAGES** : Rémi a acheté un domaine réservé aux
+>   images (Cloudflare, `breakeatapp.com` étant chez Wix) et l'a relié à R2 ;
+>   `STORAGE_PUBLIC_URL` mise à jour. Le contrôle se refait seul après un échec.
+>   Garder `r2.dev` ouvert tant que les anciennes adresses ne sont pas basculées.
 > - **1.7.109 (01/12) — CALENDRIER DE LA SAISON** : blasons sans rond ; la carte
 >   du match (commander) se pose sous la rangée du match touché. **App publiée
 >   le 01/12** : 1.1.5 (`394f3c9c`), `1.1.4 · ios` (`d3e9acd0`), `1.1.3 · android` (`9b6004a7`).

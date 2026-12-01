@@ -53,6 +53,9 @@ export interface DepotFichiers {
 export const DEPOT_FICHIERS = Symbol('DEPOT_FICHIERS');
 export const ADRESSE_PUBLIQUE_IMAGES = Symbol('ADRESSE_PUBLIQUE_IMAGES');
 
+/** Les reprises du contrôle du stockage après un échec (2, 5, 10, 30 min). */
+const REPRISES_CONTROLE_STOCKAGE_MS = [2, 5, 10, 30].map((m) => m * 60_000);
+
 export interface FichierImage {
   buffer: Buffer;
   size: number;
@@ -76,13 +79,30 @@ export class ImagesService implements OnApplicationBootstrap {
    * sans retarder le démarrage ; résultat sur `/ready` et dans le journal.
    */
   onApplicationBootstrap(): void {
-    void diagnostiquerStockage(this.depot, this.adressePublique).then((e) => {
-      if (!e.configure) {
-        this.logger.log(`Stockage d’images : non configuré (dépôt éteint) — manquent : ${e.variablesManquantes.join(', ') || 'rien ?'}`);
-      }
-      else if (e.ecriture && e.lecturePublique) this.logger.log('Stockage d’images : OK (écriture et lecture publique vérifiées)');
-      else this.logger.error(`Stockage d’images : EN ÉCHEC — ${e.detail}`);
-    });
+    void this.eprouverLeStockage(0);
+  }
+
+  /**
+   * UN ÉCHEC N'EST PAS DÉFINITIF (01/12/2026) : une adresse d'images qu'on
+   * vient de relier à R2 met quelques minutes à obtenir son certificat, et le
+   * contrôle de démarrage la trouvait injoignable. En cas d'échec, il se
+   * refait à 2, 5, 10 puis 30 minutes ; `/ready` suit.
+   */
+  private async eprouverLeStockage(essai: number): Promise<void> {
+    const e = await diagnostiquerStockage(this.depot, this.adressePublique);
+    if (!e.configure) {
+      this.logger.log(`Stockage d’images : non configuré (dépôt éteint) — manquent : ${e.variablesManquantes.join(', ') || 'rien ?'}`);
+      return;
+    }
+    if (e.ecriture && e.lecturePublique) {
+      this.logger.log(`Stockage d’images : OK (écriture et lecture publique vérifiées${essai > 0 ? `, essai ${essai + 1}` : ''})`);
+      return;
+    }
+    const pause = REPRISES_CONTROLE_STOCKAGE_MS[essai];
+    this.logger.error(
+      `Stockage d’images : EN ÉCHEC — ${e.detail}${pause ? ` — nouvel essai dans ${Math.round(pause / 60_000)} min` : ''}`,
+    );
+    if (pause) setTimeout(() => void this.eprouverLeStockage(essai + 1), pause).unref();
   }
 
   /** Le dépôt est branché (compartiment et adresse publique configurés). */

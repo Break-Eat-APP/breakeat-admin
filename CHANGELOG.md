@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.110] — 2026-12-01 — Le contrôle du stockage se refait après un échec
+
+- **Pourquoi** : Rémi a relié son domaine d'images à R2 ; au démarrage de 17:05, la lecture publique a échoué (« fetch failed ») — une adresse qu'on vient de relier attend quelques minutes son certificat, et le contrôle ne se refaisait qu'au démarrage suivant.
+- **Serveur** (`images.service.ts`) : en cas d'échec, le contrôle se refait à 2, 5, 10 puis 30 minutes ; `/ready` et le journal suivent.
+- **Tests** : image 29/29, typage, lint.
+
 ## [1.7.109] — 2026-12-01 — Calendrier de la saison : blasons sans rond, la carte du match sous sa rangée
 
 - **Pourquoi** : Rémi (01/12, captures Le Mans FC et Spartiates) : « il y a toujours le contour autour de l'image » et « quand je clique sur Lyon, l'onglet pour commander se trouve en dessous de Nice — ça porte à confusion ».
