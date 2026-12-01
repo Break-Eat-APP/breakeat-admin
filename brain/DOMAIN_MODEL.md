@@ -73,6 +73,8 @@ prepared once per set of venues / venue and access level, then shared for
 identity is added only on the ORDER route
 (`GET /public/venues/:id/evenements/:eventId/commande`).
 
+The app keeps the last 8 venue sheets on the phone for 12 h (1.7.117): shown at once, replaced by the server's answer, never used to decide an order.
+
 ### Venue operating mode
 
 Phase 22. A Venue carries `operatingMode`:

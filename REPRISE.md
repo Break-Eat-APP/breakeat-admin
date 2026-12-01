@@ -40,7 +40,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **Back-office** : blasons filtrés par sport et niveau (1.7.114) ; tableau
 >   de bord avec les ventes de l'ancienne plateforme (1.7.115, variables
 >   Railway `HISTORIQUE_*`).
-> - **App publiée** jusqu'à 1.7.116 sur les trois canaux.
+> - **App publiée** jusqu'à 1.7.116 sur les trois canaux ; 1.7.117 en attente d'accord.
 > - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
 >   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
 >   redéposer ; règle de cycle de vie `diagnostic/` dans R2 ; préproduction
@@ -180,6 +180,12 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
+> - **1.7.117 (01/12) — CALENDRIERS GARDÉS SUR LE TÉLÉPHONE** (retour
+>   Codex) : un lieu déjà ouvert s'affiche aussitôt, même après fermeture de
+>   l'app (8 lieux, 12 h) ; le lieu proche se prépare en 0,3-1,5 s. Critère
+>   retenu pour les audits : mieux tenir l'affluence SANS ralentir le parcours
+>   habituel. **App : mise à jour à distance à publier (accord de Rémi).**
+>   Rémi doit poser la règle R2 `diagnostic/` (7 jours) — guide donné le 01/12.
 > - **1.7.116 (01/12) — AUDIT CODEX OUVERTURE/RÉSEAU** : fiche du lieu
 >   partagée comme la liste (×6 au banc), images préchargées bornées aux
 >   8 prochains matchs, banc « calendrier » corrigé. Réponse :

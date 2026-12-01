@@ -98,6 +98,12 @@ Required for:
   `be-int-redis`) when another agent may have used them — leftover rows
   break the Flaix tracking suite (01/12/2026).
 
+- venue sheets kept on the phone (1.7.117, `fiches-sur-telephone.test.ts`):
+  written then read back, too old forgotten, 8 at most, malformed or
+  mismatched entries dropped; the short preparation delay is bounded
+  (0.3–1.5 s). Seen in the web preview with a 5 s server: calendar shown
+  0.8 s after the tap when a copy exists, spinner without it.
+
 ## Integration Tests
 
 Required for:

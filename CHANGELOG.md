@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.117] — 2026-12-01 — Le calendrier d'un lieu déjà ouvert s'affiche aussitôt, même après fermeture de l'app
+
+- **Pourquoi** : retour de Codex sur 1.7.116, et son critère que Rémi fait sien : « une optimisation n'est réussie que si elle améliore la tenue en forte affluence sans dégrader la rapidité du parcours habituel ». Ses quatre points : (1) préparer plus tôt le lieu le plus proche ; (2) précharger d'abord les images du premier écran — **déjà fait en 1.7.116** ; (3) garder sur le téléphone les calendriers consultés ; (4) mesurer séparément le texte et les images.
+- **App — le lieu proche préparé plus tôt** (`demarrage-decale.ts`, `apresUnInstant`) : 0,3 à 1,5 s après la liste au lieu de 3 à 6 s, toujours à un instant tiré au hasard. Depuis 1.7.116 la fiche est préparée une fois pour tout un stade côté serveur : la rafale ne coûte plus qu'une projection.
+- **App — les calendriers gardés sur le téléphone** (`lib/fiches-sur-telephone.ts`) : la fiche d'un lieu ouvert est écrite sur le téléphone (8 lieux, 12 h au plus). Rouverte après fermeture de l'app, elle s'affiche aussitôt, puis celle du serveur la remplace ; si le serveur ne répond pas, elle reste à l'écran au lieu d'une erreur. **La commande ne s'y fie jamais** (« Commander » demande sa destination au serveur).
+- **Vu dans l'aperçu web**, serveur ralenti à 5 s : après rechargement, calendrier et blasons affichés 0,8 s après le toucher ; même geste sans la copie : rond de chargement.
+- **Point 4 (mesure séparée)** : à faire sur téléphone ; proposition d'un petit chronomètre réservé au super admin, en attente de Rémi.
+- **Tests** : copie écrite et relue, trop vieille oubliée, 8 au plus, entrées mal formées écartées ; délai court borné. App 255/255, `tsc`, lint.
+
 ## [1.7.116] — 2026-12-01 — Audit Codex « ouverture et réseau » : la fiche d'un lieu partagée, images préchargées bornées
 
 - **Pourquoi** : audit Codex du 01/12 (`brain/audits/AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`, réponse à côté). Son banc : 1 000 ouvertures immédiates d'une fiche de lieu ne passaient qu'à 60-70 %.

@@ -1,4 +1,5 @@
 import { DELAI_MIN_MS, ECART_MAX_MS, apresLeDemarrage, delaiDecale } from '../demarrage-decale';
+import { INSTANT_ECART_MS, INSTANT_MIN_MS, delaiInstant } from '../demarrage-decale';
 
 describe('ce qui n’est pas urgent passe après les lieux (01/12/2026)', () => {
   it('entre 3 et 6 secondes, selon le hasard de chaque téléphone', () => {
@@ -24,5 +25,14 @@ describe('ce qui n’est pas urgent passe après les lieux (01/12/2026)', () => 
     jest.advanceTimersByTime(10_000);
     expect(annulee).not.toHaveBeenCalled();
     jest.useRealTimers();
+  });
+});
+
+describe('un instant (préparation du lieu proche)', () => {
+  it('entre 0,3 et 1,5 s, hasard borné', () => {
+    expect(delaiInstant(() => 0)).toBe(INSTANT_MIN_MS);
+    expect(delaiInstant(() => 1)).toBe(INSTANT_MIN_MS + INSTANT_ECART_MS);
+    expect(delaiInstant(() => 7)).toBe(INSTANT_MIN_MS + INSTANT_ECART_MS);
+    expect(delaiInstant(() => -1)).toBe(INSTANT_MIN_MS);
   });
 });

@@ -29,7 +29,7 @@ import { ecrireFavoris, lireFavoris } from '@lib/favoris';
 import { creerDerniereRequete } from '@lib/derniere-requete';
 import { ecrireLieuxRecents, lireLieuxRecents } from '@lib/lieux-recents';
 import { chargerFiche } from '@lib/lieu-en-memoire';
-import { apresLeDemarrage } from '@lib/demarrage-decale';
+import { apresUnInstant } from '@lib/demarrage-decale';
 import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { showAlert } from '@lib/alert';
@@ -212,12 +212,12 @@ export function VenueDiscoveryScreen() {
             void ecrireLieuxRecents(lus);
             // Le lieu où l'on se TROUVE (le stade) est presque toujours celui
             // qu'on va ouvrir : sa fiche et ses blasons se préparent, une fois,
-            // à un moment tiré au hasard — 2 000 téléphones ne la demandent
-            // pas dans la même seconde.
+            // 0,3 à 1,5 s après la liste, à un instant tiré au hasard (avant,
+            // 3 à 6 s : un toucher rapide la devançait — retour Codex du 01/12).
             const ici = lus[0];
             if (ici && ici.distanceKm !== null && ici.distanceKm <= 2 && !prepareRef.current) {
               prepareRef.current = true;
-              apresLeDemarrage(() => preparerFiche(ici.id));
+              apresUnInstant(() => preparerFiche(ici.id));
             }
           }
         }

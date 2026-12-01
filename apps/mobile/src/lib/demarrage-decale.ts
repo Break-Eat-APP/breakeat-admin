@@ -27,3 +27,24 @@ export function apresLeDemarrage(taches: () => void, hasard: () => number = Math
   const minuteur = setTimeout(taches, delaiDecale(hasard));
   return () => clearTimeout(minuteur);
 }
+
+/**
+ * UN INSTANT, PAS TROIS SECONDES (01/12/2026, retour Codex) : la préparation
+ * du lieu où l'on se trouve partait 3 à 6 s après la liste — un supporter qui
+ * touche vite son lieu la devançait. Depuis que la fiche est préparée une
+ * fois pour tout un stade côté serveur (1.7.116), 2 000 demandes étalées sur
+ * 0,3 à 1,5 s ne coûtent qu'une projection : le délai garde son hasard, mais
+ * se raccourcit.
+ */
+export const INSTANT_MIN_MS = 300;
+export const INSTANT_ECART_MS = 1_200;
+
+export function delaiInstant(hasard: () => number = Math.random): number {
+  const h = Math.min(Math.max(hasard(), 0), 1);
+  return Math.round(INSTANT_MIN_MS + h * INSTANT_ECART_MS);
+}
+
+export function apresUnInstant(taches: () => void, hasard: () => number = Math.random): () => void {
+  const minuteur = setTimeout(taches, delaiInstant(hasard));
+  return () => clearTimeout(minuteur);
+}

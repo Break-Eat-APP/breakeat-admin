@@ -266,6 +266,9 @@ confort de navigation — c'est la réponse à un écran qui se tait.**
   pour le lieu où l'on se trouve), se garde 10 min dans l'app, ne précharge
   que la première vue ; côté serveur elle est préparée une fois pour tous
   (15 s). Blasons Wikimedia servis en miniature (1.7.113).
+- **Après fermeture de l'app** (1.7.117) : le calendrier d'un lieu déjà
+  ouvert est gardé sur le téléphone (8 lieux, 12 h) et s'affiche aussitôt ;
+  le lieu proche se prépare 0,3 à 1,5 s après la liste.
 
 ---
 

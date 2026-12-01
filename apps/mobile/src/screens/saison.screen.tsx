@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -23,6 +23,7 @@ import {
 } from '@lib/api/mobile-api';
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { chargerFiche, ficheGardee } from '@lib/lieu-en-memoire';
+import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-telephone';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
@@ -116,15 +117,41 @@ export function SaisonScreen({ route, navigation }: Props) {
    * le trajet verrait sinon l'état d'il y a une heure — et toucherait un
    * bouton qui ne marche plus.
    */
+  /** Une fiche est à l'écran (mémoire, téléphone ou serveur). */
+  const ficheAffichee = useRef(lieu !== null);
+  /** Le serveur a répondu : la copie du téléphone ne doit plus rien remplacer. */
+  const serveurARepondu = useRef(false);
+
+  // Rouverte après fermeture de l'app, la fiche n'est plus en mémoire : celle
+  // gardée sur le téléphone s'affiche en attendant le serveur (retour Codex,
+  // 01/12/2026) — voir `lib/fiches-sur-telephone.ts`.
+  useEffect(() => {
+    if (ficheAffichee.current) return;
+    let vivant = true;
+    void lireFicheSurTelephone(venueId).then((copie) => {
+      if (!vivant || !copie || serveurARepondu.current) return;
+      ficheAffichee.current = true;
+      setLieu(copie);
+      setChargement(false);
+    });
+    return () => {
+      vivant = false;
+    };
+  }, [venueId]);
+
   const charger = useCallback(async () => {
     setErreur(null);
     try {
-      setLieu(await chargerFiche(venueId, coords ?? undefined, apiGetPublicVenue, Image.prefetch));
+      const frais = await chargerFiche(venueId, coords ?? undefined, apiGetPublicVenue, Image.prefetch);
+      serveurARepondu.current = true;
+      ficheAffichee.current = true;
+      setLieu(frais);
+      void ecrireFicheSurTelephone(frais);
     } catch (e: unknown) {
       console.warn('apiGetPublicVenue a échoué:', e);
       // Une fiche déjà affichée reste à l'écran : mieux vaut l'état d'il y a
       // quelques minutes qu'un écran d'erreur à la place du calendrier.
-      if (!ficheGardee(venueId)) {
+      if (!ficheAffichee.current) {
         setErreur('Impossible de charger ce lieu pour le moment. Réessaie plus tard.');
       }
     } finally {

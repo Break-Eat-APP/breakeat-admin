@@ -174,6 +174,9 @@ BreakEat and Flaix orders).
   waits for the position instead of flashing empty. A venue sheet preloads
   only its FIRST VIEW (photo, logo, next match's poster, 8 next crests —
   1.7.116); the rest loads as the screen shows it.
+- **A venue already opened never waits** (1.7.117): its calendar is kept on
+  the phone and shows at once, even after the app was closed; the server's
+  answer then replaces it silently. No spinner when a copy exists.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole
   (512 px PNG); the preview shows exactly what the card will show.
