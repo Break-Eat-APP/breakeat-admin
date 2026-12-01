@@ -73,7 +73,7 @@ prepared once per set of venues / venue and access level, then shared for
 identity is added only on the ORDER route
 (`GET /public/venues/:id/evenements/:eventId/commande`).
 
-Since 1.7.118 every app copy (home list, venue sheets) is stored per account and cleared on logout or account switch: a sheet may hold private group events. The app keeps the last 8 venue sheets on the phone for 12 h (1.7.117): shown at once, replaced by the server's answer, never used to decide an order.
+Favourites (1.7.120) are kept per account on the phone and survive logout (they are the person's own choice, not private group data); the server copy is only sent for the logged-in account. Since 1.7.118 every app copy (home list, venue sheets) is stored per account and cleared on logout or account switch: a sheet may hold private group events. The app keeps the last 8 venue sheets on the phone for 12 h (1.7.117): shown at once, replaced by the server's answer, never used to decide an order.
 
 ### Venue operating mode
 

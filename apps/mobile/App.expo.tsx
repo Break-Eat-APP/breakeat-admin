@@ -195,7 +195,8 @@ export default function AppPreview() {
     const annulerDecale = apresLeDemarrage(() => {
       signalerVisite('LOGIN');
       void enregistrerPush();
-      void lireFavoris().then(envoyerFavoris);
+      const compteConnecte = useAuthStore.getState().user?.id ?? null;
+      void lireFavoris(compteConnecte).then((f) => envoyerFavoris(f, compteConnecte));
       void useNotifStore.getState().rafraichir();
     });
     // Un jeton renouvelé par le système pendant que l'app reste ouverte

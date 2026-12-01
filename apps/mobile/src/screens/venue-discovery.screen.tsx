@@ -121,6 +121,10 @@ export function VenueDiscoveryScreen() {
     setVenues([]);
     setANePasManquer([]);
     setLoading(true);
+    // Les favoris sont rangés PAR COMPTE (décision de Rémi, 01/12/2026) :
+    // ceux du compte précédent partent de l'écran, ceux du nouveau se relisent.
+    setFavorites([]);
+    setFavorisLus(false);
   });
 
   // LA COPIE LOCALE D'ABORD (01/12/2026) : les lieux de la dernière fois,
@@ -134,7 +138,11 @@ export function VenueDiscoveryScreen() {
   }, [compte, estToujours]);
 
   useEffect(() => {
-    void lireFavoris().then((f) => {
+    const depart = compte;
+    void lireFavoris(depart).then((f) => {
+      // Un autre compte s'est connecté pendant la lecture : ses favoris à lui
+      // sont relus par l'effet suivant, ceux-ci ne s'affichent pas.
+      if (!estToujours(depart)) return;
       // FUSION, et pas remplacement : un cœur touché pendant les quelques
       // centaines de millisecondes de la lecture était écrasé par elle
       // (audit du 09/11, constat 4). Les gestes déjà faits passent après.
@@ -147,12 +155,15 @@ export function VenueDiscoveryScreen() {
       // lecture et effacerait les favoris à chaque lancement.
       setFavorisLus(true);
     });
-  }, []);
+  }, [compte, estToujours]);
 
   useEffect(() => {
     if (!favorisLus) return;
-    void ecrireFavoris(favorites);
-  }, [favorites, favorisLus]);
+    // Le compte COURANT, lu au moment d'écrire : au changement de compte,
+    // `favorisLus` repasse à faux avant tout rendu, la liste du compte
+    // précédent n'est donc jamais écrite sous le nouveau.
+    void ecrireFavoris(favorites, compteCourant());
+  }, [favorites, favorisLus, compteCourant]);
 
   const isFav = (id: string) => favorites.some((f) => f.id === id);
   const toggleFav = (fav: Fav) =>

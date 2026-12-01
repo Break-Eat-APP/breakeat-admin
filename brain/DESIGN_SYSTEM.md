@@ -174,6 +174,7 @@ BreakEat and Flaix orders).
   waits for the position instead of flashing empty. A venue sheet preloads
   only its FIRST VIEW (photo, logo, next match's poster, 8 next crests —
   1.7.116); the rest loads as the screen shows it.
+- **Favourites belong to the account** (1.7.120): switching account swaps the « Tes lieux favoris » row; a heart set while logged out joins the account that logs in.
 - **A venue already opened never waits** (1.7.117): its calendar is kept on
   the phone and shows at once, even after the app was closed; the server's
   answer then replaces it silently. No spinner when a copy exists.

@@ -180,13 +180,16 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
+> - **1.7.120 (01/12) — FAVORIS PAR COMPTE** (décision de Rémi, « par compte
+>   e-mail ») : chaque compte a ses favoris sur le téléphone, gardés après la
+>   déconnexion ; l'ancienne liste va au compte qui utilise le téléphone.
+>   **App : mise à jour à distance à publier (accord de Rémi).**
 > - **1.7.119 (01/12) — FRONTIÈRE DE COMPTE À L'ÉCRAN** (relecture Codex) :
 >   changer de compte vide l'accueil et le calendrier avant l'affichage ; une
 >   réponse de l'ancien compte est ignorée ; l'effacement des copies est
 >   fiable. Réponse :
 >   `brain/audits/REPONSE_AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`.
->   **App publiée le 01/12** : 1.1.5 `252c4a26`, `1.1.4 · ios` `016ef75e`, `1.1.3 · android` `92b743c9`. À décider :
->   ranger aussi les FAVORIS par compte (aujourd'hui partagés sur le téléphone).
+>   **App publiée le 01/12** : 1.1.5 `252c4a26`, `1.1.4 · ios` `016ef75e`, `1.1.3 · android` `92b743c9`.
 > - **1.7.118 (01/12) — COPIES PAR COMPTE** (audit Codex) : les copies du
 >   téléphone (liste, fiches) peuvent contenir des matchs privés de groupe :
 >   rangées par compte, effacées à la déconnexion et au changement de compte.

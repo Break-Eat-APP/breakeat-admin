@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.120] — 2026-12-01 — Les favoris rangés par compte
+
+- **Pourquoi** : décision de Rémi (« par compte e-mail ») après 1.7.119 : sur un même téléphone, un compte voyait les favoris du précédent.
+- **App** (`lib/favoris.ts`, accueil, `App.expo.tsx`) : chaque compte a ses favoris (`break_eat_favoris:<compte>`, `…:-` sans compte). Ils restent sur le téléphone après la déconnexion et reviennent à la reconnexion ; aucun autre compte ne les lit. Au changement de compte, l'accueil efface ceux du précédent et relit ceux du nouveau. La copie serveur ne part que pour le compte connecté (jamais la liste de A avec le jeton de B).
+- **Rien ne se perd** : l'ancienne liste sans compte va au premier compte qui la lit (la personne qui utilise le téléphone), puis disparaît ; un cœur posé sans être connecté suit le compte qui se connecte ensuite.
+- **Tests** : favoris de A ni lus par B ni sans compte ; cœurs du visiteur rattachés une fois ; ancienne liste rattachée puis effacée ; copie serveur refusée pour un autre compte. App 275/275, `tsc`, lint. Aperçu web : 4 favoris affichés, rangés sous le compte. **Pas vu sur téléphone.**
+
 ## [1.7.119] — 2026-12-01 — Changer de compte vide l'écran ; les réponses tardives de l'ancien compte sont ignorées
 
 - **Pourquoi** : relecture Codex de 1.7.118 (`brain/audits/AUDIT_RELECTURE_1_7_118_CLOISONNEMENT_COMPTES_2026-12-01.md`, réponse à côté) : les copies étaient rangées par compte, mais un écran resté monté gardait ce qu'il montrait, et une réponse partie sous le compte A pouvait s'afficher après la connexion de B — et s'écrire dans la copie de B. Une écriture de copie en cours pouvait aussi recréer la copie après la déconnexion. BUG-2026-078 restait ouvert.

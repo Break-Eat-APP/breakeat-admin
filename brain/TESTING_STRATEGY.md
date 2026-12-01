@@ -117,6 +117,12 @@ Required for:
   still in progress during logout does not recreate the copy. Each test was
   checked to FAIL with the guard removed.
 
+- favourites per account (1.7.120, `favoris.test.ts`): A's favourites read
+  neither by B nor anonymously, and back for A; the visitor's hearts follow
+  the account that logs in, once; the old unscoped list goes to the first
+  account, then is removed; never sent to the server with another account's
+  token.
+
 ## Integration Tests
 
 Required for:
