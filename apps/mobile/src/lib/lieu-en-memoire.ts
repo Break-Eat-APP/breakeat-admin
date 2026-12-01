@@ -54,10 +54,21 @@ export function garderFiche(lieu: PublicVenue, maintenant = Date.now()): void {
   }
 }
 
-/** Les images que l'écran du lieu va demander : photo, logo, blasons, affiches. */
+/** Les prochains matchs dont on prépare le blason — la première vue du calendrier. */
+export const MATCHS_PRECHARGES = 8;
+
+/**
+ * Les images de la PREMIÈRE VUE de l'écran du lieu : photo, logo, blasons des
+ * prochains matchs et affiche du premier (audit Codex du 01/12/2026). Pas
+ * toute la saison : sur le réseau d'un stade, chaque téléphone n'a pas à
+ * télécharger trente blasons qu'il ne verra pas — ceux-là se chargent quand
+ * l'écran les montre.
+ */
 export function imagesDeLaFiche(lieu: PublicVenue): string[] {
   const urls = [lieu.photoUrl, lieu.imageUrl];
-  for (const e of lieu.saison ?? []) urls.push(e.opponentLogoUrl, e.posterUrl);
+  const aVenir = (lieu.saison ?? []).filter((e) => !e.passe).slice(0, MATCHS_PRECHARGES);
+  if (aVenir[0]) urls.push(aVenir[0].posterUrl);
+  for (const e of aVenir) urls.push(e.opponentLogoUrl);
   return [...new Set(urls.filter((u): u is string => typeof u === 'string' && u.length > 0))];
 }
 

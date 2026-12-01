@@ -6,6 +6,7 @@ import type { PublicVenue } from '../api/mobile-api';
 import {
   DUREE_FICHE_MS,
   FICHES_MAX,
+  MATCHS_PRECHARGES,
   chargerFiche,
   ficheGardee,
   garderFiche,
@@ -20,9 +21,10 @@ function lieu(id: string, extra: Partial<PublicVenue> = {}): PublicVenue {
     photoUrl: 'https://img/photo.webp',
     imageUrl: 'https://img/logo.png',
     saison: [
-      { opponentLogoUrl: 'https://img/a.png', posterUrl: null },
-      { opponentLogoUrl: 'https://img/a.png', posterUrl: 'https://img/affiche.jpg' },
-      { opponentLogoUrl: null, posterUrl: null },
+      { opponentLogoUrl: 'https://img/joue.png', posterUrl: 'https://img/vieille.jpg', passe: true },
+      { opponentLogoUrl: 'https://img/a.png', posterUrl: 'https://img/affiche.jpg', passe: false },
+      { opponentLogoUrl: 'https://img/a.png', posterUrl: 'https://img/autre.jpg', passe: false },
+      { opponentLogoUrl: null, posterUrl: null, passe: false },
     ],
     ...extra,
   } as unknown as PublicVenue;
@@ -44,13 +46,20 @@ describe('lieu en mémoire', () => {
     expect(ficheGardee(`l${FICHES_MAX}`, 1_000)).not.toBeNull();
   });
 
-  it('liste chaque image une fois, sans les vides', () => {
+  it('la première vue seulement : pas de match joué, l’affiche du prochain, chaque image une fois', () => {
     expect(imagesDeLaFiche(lieu('a'))).toEqual([
       'https://img/photo.webp',
       'https://img/logo.png',
-      'https://img/a.png',
       'https://img/affiche.jpg',
+      'https://img/a.png',
     ]);
+  });
+
+  it(`borne les blasons aux ${MATCHS_PRECHARGES} prochains matchs`, () => {
+    const saison = Array.from({ length: 30 }, (_, i) => ({ opponentLogoUrl: `https://img/${i}.png`, posterUrl: null, passe: false }));
+    const urls = imagesDeLaFiche(lieu('b', { saison, photoUrl: null, imageUrl: null } as never));
+    expect(urls).toHaveLength(MATCHS_PRECHARGES);
+    expect(urls[0]).toBe('https://img/0.png');
   });
 
   it('une seule requête en vol par lieu, la fiche gardée, les images préchargées', async () => {

@@ -9534,6 +9534,13 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 32. **Une requête lancée sans son paramètre clé (la position) n'est pas
     neutre** : sa réponse vide efface ce qu'on montrait. Attendre le
     paramètre, ou ne pas écraser avec du vide.
+34. **Une route oubliée garde l'ancien coût** : la liste partagée (1.7.112)
+    a déplacé la charge sur la fiche du lieu, restée calculée pour chacun —
+    le banc de Codex l'a montré (60-70 % servis à 1 000). Partager une
+    réponse, c'est chercher toutes les routes du même parcours.
+35. **Un script de banc vieillit avec l'API** : le scénario « calendrier »
+    mesurait la liste, et « flaix » cherchait la saison là où elle n'est
+    plus. Relire le banc à chaque changement de route.
 33. **Un banc se tire en alternance avant/après** : sur un poste Windows, le
     bruit d'une série à l'autre dépasse l'effet mesuré.
 

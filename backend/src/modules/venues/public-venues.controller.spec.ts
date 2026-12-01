@@ -319,6 +319,27 @@ describe('PublicVenuesController — lieux privés (Phase 16.1)', () => {
     expect(v.commandeOuvreA).toBeNull();
   });
 
+  it('la FICHE est préparée une fois pour tous : lien nu, identité jamais lue, distance de chacun (01/12/2026)', async () => {
+    const debut = new Date(Date.now() - 60 * 60_000);
+    const fin = new Date(Date.now() + 2 * 60 * 60_000);
+    (prisma.venue.findMany as jest.Mock).mockResolvedValue([
+      { ...LIEU_FLAIX, latitude: 43.3, longitude: 5.4, events: [EV({ startAt: debut, endAt: fin, flaixOrderUrl: COMMANDE })] },
+    ]);
+    const ctrl = makeController();
+
+    const alice = await ctrl.parId('v-flaix', { sub: 'alice' } as never, '48.86', '2.35');
+    const bruno = await ctrl.parId('v-flaix', { sub: 'bruno' } as never, '43.3', '5.4');
+
+    // La commande passe par la route de commande, qui met l'identité.
+    expect(alice.flaixOrderUrl).toBe(`${COMMANDE}?topbar=0`);
+    expect(bruno.flaixOrderUrl).toBe(alice.flaixOrderUrl);
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(alice.distanceKm).toBeGreaterThan(300);
+    expect(bruno.distanceKm).toBe(0);
+    // Préparée une seule fois : le même calendrier, pas une copie refaite.
+    expect(bruno.saison).toBe(alice.saison);
+  });
+
   it('avant l’heure d’acces : pas de lien, mais l’HEURE d’ouverture', async () => {
     // « Ouvre a 8 h » fait revenir le client. « Ferme » ne le fait pas.
     // Un match DEMAIN : son lien n'ouvrira qu'au matin.

@@ -187,6 +187,9 @@ d'accès, partagée 15 s, sans lien Flaix personnalisé ; l'identité est mise
 au moment de commander (`GET :id/evenements/:eventId/commande`). L'app garde
 une copie des derniers lieux (6 h) et décale de 3 à 6 s ses requêtes non
 urgentes au démarrage. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+La fiche d'un lieu (`GET /public/venues/:id`) est, elle aussi, préparée une
+fois par lieu et niveau d'accès et partagée 15 s (1.7.116), sans lien
+personnalisé ; seule la distance est recalculée.
 L'écran d'un lieu ne fait pas attendre (1.7.113) : sa fiche se prépare dès
 que le doigt se pose, se garde 10 min en mémoire (`lib/lieu-en-memoire.ts`)
 et apporte ses images ; le lieu où l'on se trouve se prépare une fois au

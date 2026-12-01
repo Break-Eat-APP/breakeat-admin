@@ -73,7 +73,7 @@ node scripts/banc-de-charge/tirer.js --scenario proche --clients 100 --duree 20
 | `proche` | un supporter DANS le stade, rayon 10 km — **le chemin par défaut de l'app** |
 | `stade` | une recherche large qui ramène tous les lieux |
 | `tournee` | 50 lieux, chacun cherche le sien |
-| `calendrier` | géolocalisation à large rayon |
+| `calendrier` | la FICHE d'un lieu (`GET /public/venues/:id`) — depuis le 01/12 ; avant, une géolocalisation à large rayon (les chiffres plus bas antérieurs au 01/12 mesurent donc la liste) |
 
 ## Mesures du 30/10/2026
 
@@ -246,3 +246,19 @@ Le banc place tous les clients au MÊME endroit — c'est précisément le cas
 d'un stade. Des clients dispersés partout en France partagent moins (une
 préparation par ensemble de lieux). Toujours aucun chiffre de capacité en
 production.
+
+## Campagne du 01/12 (nuit) — la fiche d'un lieu partagée (1.7.116)
+
+Audit Codex : 1 000 ouvertures immédiates d'une fiche passaient à 60-70 %.
+Scénario `calendrier` corrigé (il vise `GET /public/venues/:id`). Même base
+(50 lieux, 3 saisons de 13 matchs), 50 clients, 15 s, avant/après en
+alternance, 3 tours :
+
+| Tour | Avant | Après |
+|---|---|---|
+| 1 | 672 req/s, p95 91 ms | **4 142 req/s, p95 17 ms** |
+| 2 | 714 req/s, p95 83 ms | **4 238 req/s, p95 17 ms** |
+| 3 | 3 952 req/s, p95 32 ms, **83,7 % servies** | **4 938 req/s, p95 15 ms, 100 %** |
+
+Poste Windows, serveur et générateur sur la même machine : un ordre de
+grandeur, pas une capacité de production.

@@ -99,8 +99,12 @@ const parcours = {
   stade: () => appeler('/public/venues?q=Stade'),
   // La soirée à 50 lieux : chacun cherche le sien.
   tournee: () => appeler(`/public/venues?q=Stade ${1 + Math.floor(Math.random() * 50)}`),
-  // L'écran de la saison, fiche par fiche.
-  calendrier: () => appeler('/public/venues?lat=43.5&lng=1.5&radiusKm=50'),
+  // L'écran de la saison : la FICHE du lieu touché (`GET /public/venues/:id`),
+  // seule route à porter le calendrier depuis 1.7.111 (audit Codex du 01/12).
+  calendrier: async () => {
+    await trouverCible();
+    return appeler(`/public/venues/${CIBLE.lieu}`);
+  },
   // LE CAS REEL : un supporter DANS le stade. Rayon serre, une poignee de
   // lieux a portee — et non les cinquante du pays. C est ce que l app fait
   // par defaut, et donc le chiffre qui decide.
@@ -137,17 +141,29 @@ const parcours = {
    * relayer par seconde, et non le débit de l'écran d'accueil.
    */
   flaix: async () => {
-    if (!CIBLE.lieu) {
-      const r = await fetch(`${API}/public/venues?lat=43&lng=1&radiusKm=10`);
-      const lieux = await r.json();
-      const avecMatch = lieux.find((v) => v.saison?.length > 0);
-      if (!avecMatch) throw new Error('Aucun lieu avec une saison — relancer le semis.');
-      CIBLE.lieu = avecMatch.id;
-      CIBLE.match = (avecMatch.saison.find((m) => m.ouvert) ?? avecMatch.saison[0]).id;
-    }
+    await trouverCible();
     return appeler(`/public/venues/${CIBLE.lieu}/evenements/${CIBLE.match}/commande`);
   },
 };
+
+/**
+ * Le lieu (et le match) que visent `calendrier` et `flaix` : le premier lieu
+ * proche dont la FICHE a une saison. La liste ne porte plus la saison depuis
+ * 1.7.111 : on la lit dans la fiche.
+ */
+async function trouverCible() {
+  if (CIBLE.lieu) return;
+  const lieux = await (await fetch(`${API}/public/venues?lat=43&lng=1&radiusKm=10`)).json();
+  for (const v of lieux) {
+    const fiche = await (await fetch(`${API}/public/venues/${v.id}`)).json();
+    if (fiche.saison?.length > 0) {
+      CIBLE.lieu = fiche.id;
+      CIBLE.match = (fiche.saison.find((m) => m.ouvert) ?? fiche.saison[0]).id;
+      return;
+    }
+  }
+  throw new Error('Aucun lieu avec une saison — relancer le semis.');
+}
 
 function percentile(tries, p) {
   if (tries.length === 0) return 0;

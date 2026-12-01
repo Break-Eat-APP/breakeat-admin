@@ -81,6 +81,12 @@ Required for:
   cents) are added to revenue, orders and average basket; missing, negative,
   decimal or oversized values count as zero.
 
+- shared venue sheet (1.7.116): two customers get the same bare link, the
+  identity is never read, each gets its own distance, the season is prepared
+  once; the app prefetches only the first view (8 next matches, no past
+  match). Bench: `tirer.js --scenario calendrier` now targets the venue
+  sheet (`GET /public/venues/:id`).
+
 ## Integration Tests
 
 Required for:

@@ -155,9 +155,19 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
+> - **1.7.116 (01/12) — AUDIT CODEX OUVERTURE/RÉSEAU** : fiche du lieu
+>   partagée comme la liste (×6 au banc), images préchargées bornées aux
+>   8 prochains matchs, banc « calendrier » corrigé. Réponse :
+>   `brain/audits/REPONSE_AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`.
+>   **App : mise à jour à distance à publier (accord de Rémi).**
+> - **⏰ RAPPEL POUR RÉMI** : demander à l'ancien développeur s'il peut
+>   fournir, avec les 5 741 comptes, l'EMPREINTE de chaque mot de passe et le
+>   nom de l'algorithme (bcrypt, argon2…). Oui → les clients gardent leur mot
+>   de passe ; non → lien par e-mail à la première connexion.
 > - **1.7.115 (01/12) — TABLEAU DE BORD DEPUIS L'OUVERTURE** : les ventes de
 >   l'ancienne plateforme s'ajoutent aux cases CA TTC / HT / commandes, via
->   trois variables Railway `HISTORIQUE_*` (**à poser par Rémi**, en centimes).
+>   trois variables Railway `HISTORIQUE_*` (posées par Rémi le 01/12) ; les ventes
+>   BreakEat continuent de s'y ajouter.
 >   **En étude** : reprendre les 5 741 comptes de l'ancienne plateforme SANS
 >   que les clients refassent leur mot de passe — possible si l'ancien
 >   prestataire fournit les empreintes des mots de passe et leur algorithme ;

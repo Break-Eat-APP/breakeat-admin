@@ -195,7 +195,23 @@ export class PublicVenuesController {
     dureeCacheLieux(),
     2_000,
   );
-  /** Les événements privés accessibles d'un client, relus au plus toutes les 15 s. */
+  /**
+   * LA FICHE D'UN LIEU, PRÉPARÉE UNE FOIS POUR TOUS (01/12/2026, audit Codex :
+   * 1 000 ouvertures simultanées d'une fiche, instables au banc). Même règle
+   * que la liste : par lieu et par niveau d'accès, rien de personnel dedans
+   * (lien Flaix nu — la commande passe par la route de commande, qui le
+   * personnalise) ; seule la distance est recalculée pour chaque téléphone.
+   */
+  private readonly cacheFiches = new CacheCourt<Awaited<ReturnType<PublicVenuesController['projeter']>>>(
+    dureeCacheLieux(),
+    2_000,
+  );
+  /**
+   * Les événements privés accessibles d'un client, relus au plus toutes les
+   * 15 s : un retrait de groupe peut donc rester visible jusqu'à 15 s (fenêtre
+   * assumée, audit Codex du 01/12/2026 — ces événements ne sont qu'affichés,
+   * la commande se vérifie à part).
+   */
   private readonly cacheAcces = new CacheCourt<Set<string>>(dureeCacheLieux(), 5_000);
 
   /** Rayon par défaut au-delà duquel un lieu géolocalisé est écarté. */
@@ -872,13 +888,24 @@ export class PublicVenuesController {
   ) {
     const userLat = parseCoord(lat);
     const userLng = parseCoord(lng);
-    const [lieu] = await this.projeter(
-      await this.lire({ id, status: VenueStatus.ACTIVE, ...CLUB_EN_SERVICE }),
-      user,
-      userLat !== null && userLng !== null ? { lat: userLat, lng: userLng } : null,
+    const acces = await this.accesPrives(user);
+    const cle = [id, [...acces].sort().join(',')].join('|');
+    const [lieu] = await this.cacheFiches.obtenir(cle, async () =>
+      this.projeter(
+        structuredClone(await this.lire({ id, status: VenueStatus.ACTIVE, ...CLUB_EN_SERVICE })),
+        undefined,
+        null,
+        { saison: true, personnaliser: false, acces },
+      ),
     );
     if (!lieu) throw new NotFoundException('Lieu introuvable.');
-    return lieu;
+    return {
+      ...lieu,
+      distanceKm:
+        userLat !== null && userLng !== null && lieu.latitude !== null && lieu.longitude !== null
+          ? Math.round(haversineKm(userLat, userLng, lieu.latitude, lieu.longitude) * 10) / 10
+          : null,
+    };
   }
 }
 

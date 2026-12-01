@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.116] — 2026-12-01 — Audit Codex « ouverture et réseau » : la fiche d'un lieu partagée, images préchargées bornées
+
+- **Pourquoi** : audit Codex du 01/12 (`brain/audits/AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`, réponse à côté). Son banc : 1 000 ouvertures immédiates d'une fiche de lieu ne passaient qu'à 60-70 %.
+- **Serveur — la fiche partagée** (`public-venues.controller.ts`, `cacheFiches`) : comme la liste depuis 1.7.112, la fiche d'un lieu est préparée une fois par lieu et niveau d'accès, partagée 15 s, sans rien de personnel (lien Flaix nu) ; la distance est recalculée pour chacun. **Le lien de commande ne change pas** : l'app passe par la route de commande (personnalisée) depuis le 30/10. Banc local alterné : ~690 → ~4 200 req/s, p95 ~87 → 17 ms.
+- **App — images préchargées bornées** (`lib/lieu-en-memoire.ts`) : photo, logo, affiche du prochain match et blasons des 8 prochains matchs — plus toute la saison.
+- **Banc** (`scripts/banc-de-charge/tirer.js`) : le scénario `calendrier` vise enfin la fiche ; `flaix` lit la saison dans la fiche (cassé depuis 1.7.111).
+- **Documenté** : la fenêtre de 15 s des accès privés (retrait de groupe).
+- **Tests** : fiche partagée (lien nu, identité jamais lue, distance de chacun, calendrier préparé une fois) ; préchargement borné. Serveur 1347/1347, intégration 248/248 (sur base propre : une base de test partagée avec le banc de Codex gardait des lignes), typage, lint ; app 251/251, `tsc`, lint. **Pas vu sur téléphone.**
+
 ## [1.7.115] — 2026-12-01 — Le tableau de bord du back-office compte depuis l'ouverture de l'app
 
 - **Pourquoi** : Rémi : le chiffre d'affaires TTC, HT et le nombre de commandes de l'ancienne plateforme (jusqu'au 13/11/2026) doivent figurer dans les cases du tableau de bord, « comme si on avait mis à jour le design de mon back-office » — pas de case « avant ».

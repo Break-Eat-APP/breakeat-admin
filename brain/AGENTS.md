@@ -76,6 +76,9 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
   `brain/audits/REPONSE_AUDITS_R2_ET_CHARGE_STADE_2026-12-01.md`. Un retour
   de Rémi sur téléphone (« ce n'est pas direct ») a montré l'effet de bord
   d'une optimisation : la vérifier À L'ÉCRAN, pas seulement au banc.
+- **Exemple** (01/12, 1.7.116) : l'audit « ouverture et réseau » a mesuré ce
+  que ses retours ne disaient pas — la fiche d'un lieu instable à 1 000.
+  Lire les TABLEAUX d'un audit, pas seulement sa liste de retours.
 
 ## La relecture
 
