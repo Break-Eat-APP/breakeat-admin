@@ -40,7 +40,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **Back-office** : blasons filtrés par sport et niveau (1.7.114) ; tableau
 >   de bord avec les ventes de l'ancienne plateforme (1.7.115, variables
 >   Railway `HISTORIQUE_*`).
-> - **App publiée** jusqu'à 1.7.117 sur les trois canaux.
+> - **App publiée** jusqu'à 1.7.118 sur les trois canaux.
 > - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
 >   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
 >   redéposer ; préproduction
@@ -184,7 +184,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 >   téléphone (liste, fiches) peuvent contenir des matchs privés de groupe :
 >   rangées par compte, effacées à la déconnexion et au changement de compte.
 >   Réponse : `brain/audits/REPONSE_AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md`.
->   **App : mise à jour à distance à publier (accord de Rémi).**
+>   **App publiée le 01/12** : 1.1.5 `db45db7b`, `1.1.4 · ios` `39029eb5`, `1.1.3 · android` `ac82c7ac`.
 > - **1.7.117 (01/12) — CALENDRIERS GARDÉS SUR LE TÉLÉPHONE** (retour
 >   Codex) : un lieu déjà ouvert s'affiche aussitôt, même après fermeture de
 >   l'app (8 lieux, 12 h) ; le lieu proche se prépare en 0,3-1,5 s. Critère

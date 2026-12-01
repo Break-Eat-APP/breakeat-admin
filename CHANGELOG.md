@@ -10,6 +10,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi** : audit Codex du 01/12 (`brain/audits/AUDIT_CACHE_CALENDRIER_PRECHARGEMENT_1_7_117_2026-12-01.md`, réponse à côté) : la fiche d'un lieu peut contenir les événements PRIVÉS des groupes du compte, et les copies du téléphone (1.7.113, 1.7.117) n'étaient ni rangées par compte ni effacées à la déconnexion — sur un téléphone partagé ou après un changement de compte, un calendrier privé pouvait réapparaître. La copie de la liste de l'accueil (1.7.112) avait le même défaut (BUG-2026-078).
 - **App** : fiche en mémoire, fiche sur le téléphone et liste de l'accueil rangées **par compte** (jamais lues pour un autre) ; **effacées** à la déconnexion (`clearAuth`) et quand un autre compte se connecte (`setAuth`) ; une lecture partie avant une déconnexion ne garde rien ; les anciennes clés sans compte ne sont jamais relues et s'effacent.
 - **Tests** : le parcours demandé par Codex (compte A membre d'un groupe → copie → déconnexion → compte B ou sans compte : aucun match privé de A), en mémoire, sur le téléphone, pour la liste ; branchement dans le magasin de session. App 265/265, `tsc`, lint. Aperçu web : même compte, calendrier toujours à 0,8 s. **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`731a7a6`, CI verte) : 1.1.5 `db45db7b`, `1.1.4 · ios` `39029eb5`, `1.1.3 · android` `ac82c7ac`.
 
 ## [1.7.117] — 2026-12-01 — Le calendrier d'un lieu déjà ouvert s'affiche aussitôt, même après fermeture de l'app
 

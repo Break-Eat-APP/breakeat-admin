@@ -184,7 +184,7 @@ Au 26/11/2026 :
   **1.1.5 (build 49)** a été envoyée par Rémi le 27/11.
 - **Android** : la 1.1.3 (code 7) est sur Play. La **1.1.5 (code 9)** a été
   envoyée par Rémi le 27/11.
-- Mises à jour à distance : la dernière est la **1.7.117** (01/12/2026 : 1.1.5 `fb2de664`, `1.1.4 · ios` `051948b2`, `1.1.3 · android` `2a603f89`) ; avant elle la **1.7.116** (01/12/2026),
+- Mises à jour à distance : la dernière est la **1.7.118** (01/12/2026 : 1.1.5 `db45db7b`, `1.1.4 · ios` `39029eb5`, `1.1.3 · android` `ac82c7ac`) ; avant elle la **1.7.117** (1.1.5 `fb2de664`, `1.1.4 · ios` `051948b2`, `1.1.3 · android` `2a603f89`) ; avant elle la **1.7.116** (01/12/2026),
   publiée sur les trois versions : 1.1.5 `e8b1a4b2`, `1.1.4 · ios` `3cb7cba0`, `1.1.3 · android` `18098024`. Le 01/12 : 1.7.109, 1.7.112,
   1.7.113 et 1.7.116 publiées (identifiants dans le CHANGELOG).
 
