@@ -163,6 +163,11 @@ BreakEat and Flaix orders).
   match is shown by the tile's outline, and its card (order, opening time)
   sits right under the ROW of the chosen tile, never at the end of the month. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
   the bright #FD4000 is only 3.6:1 on white.
+- **No waiting on a venue** (1.7.113): touching a venue starts loading its
+  sheet and crests; a venue seen in the last 10 min opens at once. Crests
+  must stay light (a 44 pt tile): a Wikimedia original is served as a 250 px
+  thumbnail; a heavy crest from another site is re-uploaded through the
+  console, which shrinks it.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole
   (512 px PNG); the preview shows exactly what the card will show.

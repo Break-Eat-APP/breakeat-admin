@@ -444,6 +444,7 @@ How it is used:
 - Matched by normalised name (accents, case and punctuation ignored) against an event's opponent.
 - The opponent is read from the event name when Flaix gives none ("Gap vs Rouen").
 - It only fills an EMPTY opponent or crest, never one a club set by hand.
+- Served light (1.7.113): a crest that is a Wikimedia ORIGINAL is sent to the app as its 250 px thumbnail once that thumbnail answered; the stored link is unchanged.
 
 ## Relationship Rules
 

@@ -9519,4 +9519,22 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 28. **Compléter sans écraser = écrire sous condition** (`updateMany` avec
     l'état attendu dans le `where`).
 
+### Affluence et premier affichage (1.7.111 → 1.7.113, 01/12/2026)
+
+29. **Une donnée retirée d'une liste se paie ailleurs** : sortir le calendrier
+    de la liste de l'accueil (1.7.111) l'a rendue ×4 plus légère, mais a
+    déplacé l'attente au toucher du lieu. Retirer, puis PRÉPARER au bon moment
+    (au toucher, pour le lieu où l'on est) et garder ce qu'on a lu.
+30. **Une réponse partagée par tout un stade ne contient rien de personnel** ;
+    la personnalisation se fait au dernier moment, sur une route à part
+    (le lien de commande).
+31. **Mesurer le poids des images, pas seulement des réponses** : 1,2 Ko de
+    fiche, puis 1,5 Mo pour UN blason. Un lien d'image saisi à la main peut
+    pointer vers un original énorme.
+32. **Une requête lancée sans son paramètre clé (la position) n'est pas
+    neutre** : sa réponse vide efface ce qu'on montrait. Attendre le
+    paramètre, ou ne pas écraser avec du vide.
+33. **Un banc se tire en alternance avant/après** : sur un poste Windows, le
+    bruit d'une série à l'autre dépasse l'effet mesuré.
+
 ---

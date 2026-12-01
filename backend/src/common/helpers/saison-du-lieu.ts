@@ -1,4 +1,5 @@
 import { EventStatus } from '@prisma/client';
+import { imageLegere } from './image-legere';
 
 /**
  * LA SAISON D'UN LIEU — ce que le calendrier de l'app affiche.
@@ -148,7 +149,7 @@ export function saisonDuLieu(
     startAt: ev.startAt.toISOString(),
     endAt: ev.endAt.toISOString(),
     opponentName: ev.opponentName ?? null,
-    opponentLogoUrl: ev.opponentLogoUrl ?? null,
+    opponentLogoUrl: imageLegere(ev.opponentLogoUrl),
     competition: ev.competition ?? null,
     posterUrl: ev.posterUrl ?? null,
     passe: ev.endAt.getTime() <= t,

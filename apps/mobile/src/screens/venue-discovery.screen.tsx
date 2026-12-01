@@ -28,6 +28,8 @@ import {
 import { ecrireFavoris, lireFavoris } from '@lib/favoris';
 import { creerDerniereRequete } from '@lib/derniere-requete';
 import { ecrireLieuxRecents, lireLieuxRecents } from '@lib/lieux-recents';
+import { chargerFiche } from '@lib/lieu-en-memoire';
+import { apresLeDemarrage } from '@lib/demarrage-decale';
 import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { showAlert } from '@lib/alert';
@@ -73,7 +75,13 @@ export function VenueDiscoveryScreen() {
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
   const { rafraichir } = useNotifStore();
-  const { coords, status: locStatus, request: requestLocation } = useUserLocation();
+  const { coords, status: locStatus, optedOut, request: requestLocation } = useUserLocation();
+  /**
+   * LA POSITION N'EST PAS ENCORE CONNUE (01/12/2026, Rémi : « un petit temps
+   * d'affichage des lieux »). Sans elle, le serveur rend une liste VIDE — qui
+   * effaçait la copie locale à peine montrée, avant que la vraie arrive.
+   */
+  const positionEnAttente = !coords && !optedOut && (locStatus === 'idle' || locStatus === 'requesting');
   const [query, setQuery] = useState('');
   const [planUrl, setPlanUrl] = useState<string | null>(null);
   const [planTitle, setPlanTitle] = useState('Plan des buvettes');
@@ -178,6 +186,17 @@ export function VenueDiscoveryScreen() {
   const requetes = useRef(creerDerniereRequete()).current;
   useEffect(() => () => requetes.abandonner(), [requetes]);
 
+  /**
+   * Prépare la fiche d'un lieu (saison, blasons) AVANT d'y aller : dès que le
+   * doigt se pose, la requête part — voir `lib/lieu-en-memoire.ts`. Sans
+   * position ici : la distance de la fiche sert peu, et la position du
+   * premier chargement suffit.
+   */
+  const prepareRef = useRef(false);
+  const preparerFiche = useCallback((id: string) => {
+    chargerFiche(id, undefined, apiGetPublicVenue, Image.prefetch).catch(() => undefined);
+  }, []);
+
   const loadVenues = useCallback(
     async (q: string, lat?: number, lng?: number) => {
       const r = requetes.lancer();
@@ -189,7 +208,18 @@ export function VenueDiscoveryScreen() {
           serveurAReponduRef.current = true;
           setVenues(lus);
           // Seule la liste « près de toi » est gardée pour la prochaine fois.
-          if (!q && lat !== undefined && lng !== undefined) void ecrireLieuxRecents(lus);
+          if (!q && lat !== undefined && lng !== undefined) {
+            void ecrireLieuxRecents(lus);
+            // Le lieu où l'on se TROUVE (le stade) est presque toujours celui
+            // qu'on va ouvrir : sa fiche et ses blasons se préparent, une fois,
+            // à un moment tiré au hasard — 2 000 téléphones ne la demandent
+            // pas dans la même seconde.
+            const ici = lus[0];
+            if (ici && ici.distanceKm !== null && ici.distanceKm <= 2 && !prepareRef.current) {
+              prepareRef.current = true;
+              apresLeDemarrage(() => preparerFiche(ici.id));
+            }
+          }
         }
       } catch (e: unknown) {
         // Annulée par une recherche plus récente, ou écran quitté : rien à dire.
@@ -201,7 +231,7 @@ export function VenueDiscoveryScreen() {
         if (r.estCourante()) setLoading(false);
       }
     },
-    [requetes],
+    [requetes, preparerFiche],
   );
 
   // Position demandée au montage (silencieux).
@@ -210,12 +240,16 @@ export function VenueDiscoveryScreen() {
   }, [requestLocation]);
 
   // Recherche débouncée + rechargement quand la position arrive.
+  // Sans recherche : on attend la position (la copie locale reste à l'écran),
+  // puis on part SANS délai — les 300 ms ne servent qu'à la frappe.
   useEffect(() => {
+    const q = query.trim();
+    if (!q && positionEnAttente) return;
     const t = setTimeout(() => {
-      void loadVenues(query.trim(), coords?.lat, coords?.lng);
-    }, 300);
+      void loadVenues(q, coords?.lat, coords?.lng);
+    }, q ? 300 : 0);
     return () => clearTimeout(t);
-  }, [query, coords, loadVenues]);
+  }, [query, coords, loadVenues, positionEnAttente]);
 
   /**
    * TOUCHER UN LIEU MÈNE À SA SAISON — plus directement à la commande.
@@ -397,7 +431,12 @@ export function VenueDiscoveryScreen() {
                       ? `Ouvre ${ouvreA}`
                       : 'Bientôt';
               return (
-                <Pressable key={v.id} style={[styles.nearbyCard, shadowCard]} onPress={() => openVenue(v)}>
+                <Pressable
+                  key={v.id}
+                  style={[styles.nearbyCard, shadowCard]}
+                  onPressIn={() => preparerFiche(v.id)}
+                  onPress={() => openVenue(v)}
+                >
                   {/* La photo porte la carte : elle occupe les deux tiers. */}
                   <View style={styles.cardPhoto}>
                     {visuel.type === 'image' ? (
@@ -509,6 +548,7 @@ export function VenueDiscoveryScreen() {
               <Pressable
                 key={v.id}
                 style={[styles.favCard, shadowCard, ouverture === v.id && styles.favCardOuvre]}
+                onPressIn={() => preparerFiche(v.id)}
                 onPress={() => openFavori(v)}
                 accessibilityRole="button"
                 accessibilityLabel={`Ouvrir ${v.name}`}
@@ -558,6 +598,7 @@ export function VenueDiscoveryScreen() {
                 {i > 0 && <View style={styles.divider} />}
                 <Pressable
                   style={({ pressed }) => [styles.upRow, pressed && styles.pressed]}
+                  onPressIn={() => preparerFiche(e.venueId)}
                   onPress={() =>
                     navigation.navigate('Saison', { venueId: e.venueId, venueName: e.venueName })
                   }

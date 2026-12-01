@@ -187,6 +187,11 @@ d'accès, partagée 15 s, sans lien Flaix personnalisé ; l'identité est mise
 au moment de commander (`GET :id/evenements/:eventId/commande`). L'app garde
 une copie des derniers lieux (6 h) et décale de 3 à 6 s ses requêtes non
 urgentes au démarrage. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+L'écran d'un lieu ne fait pas attendre (1.7.113) : sa fiche se prépare dès
+que le doigt se pose, se garde 10 min en mémoire (`lib/lieu-en-memoire.ts`)
+et apporte ses images ; le lieu où l'on se trouve se prépare une fois au
+démarrage. Côté serveur, un blason pris sur l'original Wikimedia est servi en
+miniature 250 px vérifiée (`common/helpers/image-legere.ts`).
 
 ### 4.3 bis Les images déposées (30/11/2026, ADR-0019)
 La console recadre, réduit et compresse l'image dans le navigateur, puis

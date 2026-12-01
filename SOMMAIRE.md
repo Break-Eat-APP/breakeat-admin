@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 01/12/2026** (version 1.7.112). Ce fichier se met à jour avec
+> **Mis à jour le 01/12/2026** (version 1.7.113). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -114,8 +114,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 59 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 61 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/audits/AUDIT_CHARGE_STADE_2000_OUVERTURES_RESEAU_2026-12-01.md`](brain/audits/AUDIT_CHARGE_STADE_2000_OUVERTURES_RESEAU_2026-12-01.md) et [`AUDIT_R2_IMAGES_REEL_1_7_108_2026-12-01.md`](brain/audits/AUDIT_R2_IMAGES_REEL_1_7_108_2026-12-01.md) | Les deux derniers rapports Codex (charge à 2 000 ouvertures ; R2 en réel), et [leur réponse](brain/audits/REPONSE_AUDITS_R2_ET_CHARGE_STADE_2026-12-01.md) (1.7.110 → 1.7.113) |
 | [`brain/audits/AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md`](brain/audits/AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md) | Le dernier audit Codex (1.7.106 : images, clubs, performances), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md) (1.7.108) |
 | [`brain/audits/AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md`](brain/audits/AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md) | Le dernier audit Codex (1.7.99 → 1.7.105 : dépôt d'images, sport/ligue, blasons), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_CLAUDE_1_7_99_A_1_7_105_2026-12-01.md) (1.7.106) |
 | [`brain/audits/REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md`](brain/audits/REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md) | La dernière revue Codex (1.7.99 : file d'appels, retard, Live Activities), et [sa réponse](brain/audits/REPONSE_REVUE_CODEX_CLAUDE_1_7_99_FLAIX_2026-11-30.md) (1.7.102) |
@@ -127,7 +128,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 17 comptes rendus datés des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 18 comptes rendus datés des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

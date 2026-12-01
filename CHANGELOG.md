@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.113] — 2026-12-01 — L'écran du lieu tout de suite : fiche préparée au toucher, blasons Wikimedia en miniature
+
+- **Pourquoi** : Rémi, après 1.7.112 : « un petit temps d'affichage des lieux », puis « sur les logos plutôt : ce n'est pas direct lorsque j'appuie sur le lieu ». Trois causes, mesurées : (1) depuis 1.7.111 la saison arrive par une requête lancée au toucher ; (2) des blasons sont les fichiers ORIGINAUX de Wikipédia — Nice 1,5 Mo, Chamonix 413 Ko, Bordeaux 250 Ko pour une vignette de 44 points ; (3) à l'accueil, une liste demandée sans position (avant la géolocalisation) revenait vide et effaçait la copie locale.
+- **App — la fiche du lieu préparée** (`lib/lieu-en-memoire.ts`) : la requête part dès que le doigt se pose (cartes « près de toi », favoris, « À ne pas manquer »), une seule par lieu ; la fiche est gardée 10 min (20 lieux) et s'affiche aussitôt en revenant, puis se relit ; photo, blasons et affiches se téléchargent avec elle. Le lieu où l'on se trouve (≤ 2 km, le stade) se prépare une fois, 3 à 6 s après l'ouverture. Une fiche affichée reste à l'écran si la relecture échoue. **La commande n'en dépend pas** : « Commander » demande toujours sa destination au serveur.
+- **App — l'accueil attend la position** (`venue-discovery.screen.tsx`) au lieu de demander une liste vide ; premier chargement sans délai de 300 ms.
+- **Serveur — blasons légers** (`common/helpers/image-legere.ts`) : un blason pris sur l'original Wikimedia est servi en miniature 250 px (Nice : 1,5 Mo → 73 Ko), à la réponse seulement (la base garde le lien saisi) — toutes les versions de l'app en profitent. Wikimedia refusant une miniature plus large que l'original, **seule une miniature vérifiée** est servie : la première fois le lien d'origine part, la miniature s'éprouve en arrière-plan. Les blasons d'autres sites (Chamonix, Bordeaux) sont à redéposer par la console, qui les réduit.
+- **Tests** : 5 (fiche gardée) + 13 (miniatures) ; serveur 1343/1343, typage, lint ; intégration ; app 250/250, `tsc`, lint. **Pas vu sur téléphone.**
+
 ## [1.7.112] — 2026-12-01 — Un stade entier reçoit la même liste ; l'accueil s'affiche tout de suite ; le démarrage décalé
 
 - **Pourquoi** : plan de Codex « alléger l'app dans un lieu à forte affluence », repris et validé par Rémi (points 1 à 3). Condition de Rémi : le lien de commande Flaix reste aussi rapide et sans souci.

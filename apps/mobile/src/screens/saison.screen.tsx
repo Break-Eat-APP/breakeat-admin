@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,6 +22,7 @@ import {
   type PublicVenue,
 } from '@lib/api/mobile-api';
 import { useUserLocation } from '@lib/hooks/use-user-location';
+import { chargerFiche, ficheGardee } from '@lib/lieu-en-memoire';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
@@ -86,8 +88,10 @@ export function SaisonScreen({ route, navigation }: Props) {
   const espaceBas = useBottomBarSpace();
   const { coords } = useUserLocation();
 
-  const [lieu, setLieu] = useState<PublicVenue | null>(null);
-  const [chargement, setChargement] = useState(true);
+  // La fiche gardée (ou préparée au toucher) s'affiche AUSSITÔT ; elle se
+  // relit juste après — voir `lib/lieu-en-memoire.ts`.
+  const [lieu, setLieu] = useState<PublicVenue | null>(() => ficheGardee(venueId));
+  const [chargement, setChargement] = useState(() => ficheGardee(venueId) === null);
   const [erreur, setErreur] = useState<string | null>(null);
   /** Le match touché. `null` : on s'en remet au choix par défaut ci-dessous. */
   const [choisi, setChoisi] = useState<string | null>(null);
@@ -115,10 +119,14 @@ export function SaisonScreen({ route, navigation }: Props) {
   const charger = useCallback(async () => {
     setErreur(null);
     try {
-      setLieu(await apiGetPublicVenue(venueId, coords ?? undefined));
+      setLieu(await chargerFiche(venueId, coords ?? undefined, apiGetPublicVenue, Image.prefetch));
     } catch (e: unknown) {
       console.warn('apiGetPublicVenue a échoué:', e);
-      setErreur('Impossible de charger ce lieu pour le moment. Réessaie plus tard.');
+      // Une fiche déjà affichée reste à l'écran : mieux vaut l'état d'il y a
+      // quelques minutes qu'un écran d'erreur à la place du calendrier.
+      if (!ficheGardee(venueId)) {
+        setErreur('Impossible de charger ce lieu pour le moment. Réessaie plus tard.');
+      }
     } finally {
       setChargement(false);
     }

@@ -67,6 +67,12 @@ Required for:
   phone's local venue copy is used only when recent; non-urgent startup calls
   wait 3–6 s and are cancelled on logout.
 
+- venue screen without waiting (1.7.113): the venue sheet is kept 10 min,
+  one request per venue in flight, its pictures prefetched, a failure keeps
+  nothing (`lieu-en-memoire.test.ts`); a Wikimedia original becomes its
+  250 px thumbnail ONLY once checked, a refused or failed check keeps the
+  original link, other hosts are never checked (`image-legere.spec.ts`).
+
 ## Integration Tests
 
 Required for:

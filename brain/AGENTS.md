@@ -71,6 +71,11 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
 - **Mettre les documents à jour, c'est TOUS les documents** (CLAUDE.md § 3) :
   y compris ARCHITECTURE, TESTING_STRATEGY, ce fichier, DEPLOIEMENT, SECURITE,
   DESIGN_SYSTEM, le Word des phases et `SOMMAIRE.md`.
+- **Exemple** (01/12) : deux rapports Codex (R2 en réel, charge à 2 000
+  ouvertures) → 1.7.110 à 1.7.113 ; réponse :
+  `brain/audits/REPONSE_AUDITS_R2_ET_CHARGE_STADE_2026-12-01.md`. Un retour
+  de Rémi sur téléphone (« ce n'est pas direct ») a montré l'effet de bord
+  d'une optimisation : la vérifier À L'ÉCRAN, pas seulement au banc.
 
 ## La relecture
 

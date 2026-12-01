@@ -29,6 +29,7 @@ import {
   type LieuEtSesEvenements,
 } from '../../common/helpers/a-ne-pas-manquer';
 import { CacheCourt, dureeCacheLieux } from '../../common/helpers/cache-court';
+import { imageLegere } from '../../common/helpers/image-legere';
 
 /**
  * Combien de lieux favoris on accepte d'interroger d'un coup.
@@ -214,7 +215,7 @@ export class PublicEventsController {
         name: e.name,
         startAt: e.startAt.toISOString(),
         opponentName: e.opponentName,
-        opponentLogoUrl: e.opponentLogoUrl,
+        opponentLogoUrl: imageLegere(e.opponentLogoUrl),
         competition: e.competition,
         posterUrl: e.posterUrl,
       });
