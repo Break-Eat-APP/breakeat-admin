@@ -12,6 +12,7 @@ import {
 } from '@/lib/api/backoffice-client';
 import { Carte, Page, PageHeader, TitreCarte } from '@/components/ui';
 import { lireListeBlasons } from '@/lib/blasons-import';
+import { classerParSport, filtrerBlasons } from '@/lib/sport-ligue';
 
 /**
  * LES BLASONS DES CLUBS (29/11/2026, demande de Rémi : « une automatisation
@@ -43,6 +44,14 @@ export default function BlasonsPage() {
   const [importEnCours, setImportEnCours] = useState(false);
   const [bilanImport, setBilanImport] = useState('');
   const lecture = lireListeBlasons(liste);
+  // Le classement de la bibliothèque (01/12/2026, Rémi) : par sport, puis par
+  // niveau (Ligue 1, Ligue 2… ; Ligue Magnus, Division 1…). '' = tous.
+  const [sportChoisi, setSportChoisi] = useState('');
+  const [ligueChoisie, setLigueChoisie] = useState('');
+  const [recherche, setRecherche] = useState('');
+  const classement = blasons ? classerParSport(blasons) : [];
+  const liguesDuSport = classement.find((s) => s.sport === sportChoisi)?.ligues ?? [];
+  const visibles = blasons ? filtrerBlasons(blasons, sportChoisi, ligueChoisie, recherche) : [];
 
   const importer = async () => {
     if (lecture.clubs.length === 0) return;
@@ -256,7 +265,52 @@ export default function BlasonsPage() {
         ) : blasons.length === 0 ? (
           <p style={{ color: BRAND.grey, margin: 0 }}>Aucun club pour l’instant.</p>
         ) : (
-          blasons.map((b, i) => (
+          <>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <Pastille
+              actif={sportChoisi === ''}
+              onClick={() => {
+                setSportChoisi('');
+                setLigueChoisie('');
+              }}
+            >
+              Tous · {blasons.length}
+            </Pastille>
+            {classement.map((s) => (
+              <Pastille
+                key={s.sport}
+                actif={sportChoisi === s.sport}
+                onClick={() => {
+                  setSportChoisi(s.sport);
+                  setLigueChoisie('');
+                }}
+              >
+                {s.sport} · {s.nombre}
+              </Pastille>
+            ))}
+          </div>
+          {sportChoisi && liguesDuSport.length > 0 ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+              <Pastille petite actif={ligueChoisie === ''} onClick={() => setLigueChoisie('')}>
+                Tous les niveaux
+              </Pastille>
+              {liguesDuSport.map((l) => (
+                <Pastille key={l.ligue} petite actif={ligueChoisie === l.ligue} onClick={() => setLigueChoisie(l.ligue)}>
+                  {l.ligue} · {l.nombre}
+                </Pastille>
+              ))}
+            </div>
+          ) : null}
+          <input
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Chercher un club (nom ou variante)…"
+            style={{ ...champ, marginBottom: 6 }}
+          />
+          {visibles.length === 0 ? (
+            <p style={{ color: BRAND.grey, margin: '10px 0 0' }}>Aucun club ne correspond.</p>
+          ) : null}
+          {visibles.map((b, i) => (
             <div
               key={b.id}
               style={{
@@ -264,16 +318,11 @@ export default function BlasonsPage() {
                 alignItems: 'center',
                 gap: 14,
                 padding: '10px 0',
-                borderBottom: i === blasons.length - 1 ? 'none' : `1px solid ${BRAND.border}`,
+                borderBottom: i === visibles.length - 1 ? 'none' : `1px solid ${BRAND.border}`,
               }}
             >
-              <img
-                src={b.logoUrl}
-                alt=""
-                width={40}
-                height={40}
-                style={{ borderRadius: 999, objectFit: 'cover', border: `1px solid ${BRAND.border}`, background: '#fff' }}
-              />
+              {/* Le blason entier, sans rond : comme dans l'app. */}
+              <img src={b.logoUrl} alt="" width={40} height={40} loading="lazy" style={{ objectFit: 'contain' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, color: BRAND.ink }}>
                   {b.nom}
@@ -302,9 +351,44 @@ export default function BlasonsPage() {
                 Retirer
               </button>
             </div>
-          ))
+          ))}
+          </>
         )}
       </Carte>
     </Page>
+  );
+}
+
+/** Un choix du filtre (sport ou niveau) : orange quand il est actif. */
+function Pastille({
+  actif,
+  petite,
+  onClick,
+  children,
+}: {
+  actif: boolean;
+  petite?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={actif}
+      style={{
+        background: actif ? BRAND.orange : '#fff',
+        color: actif ? '#fff' : BRAND.ink,
+        border: `1px solid ${actif ? BRAND.orange : BRAND.border}`,
+        borderRadius: 999,
+        padding: petite ? '5px 12px' : '7px 14px',
+        fontSize: petite ? 12.5 : 13.5,
+        fontWeight: 600,
+        cursor: 'pointer',
+        fontFamily: 'inherit',
+      }}
+    >
+      {children}
+    </button>
   );
 }

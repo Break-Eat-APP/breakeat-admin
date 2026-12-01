@@ -444,6 +444,7 @@ How it is used:
 - Matched by normalised name (accents, case and punctuation ignored) against an event's opponent.
 - The opponent is read from the event name when Flaix gives none ("Gap vs Rouen").
 - It only fills an EMPTY opponent or crest, never one a club set by hand.
+- Known leagues (1.7.114): football Ligue 1, Ligue 2, Ligue 3, National, Arkema Première Ligue; ice hockey Ligue Magnus, Division 1, Division 2 (plus basket, rugby, handball, volley). The back-office library is filtered by sport (deduced from the league) then by level.
 - Served light (1.7.113): a crest that is a Wikimedia ORIGINAL is sent to the app as its 250 px thumbnail once that thumbnail answered; the stored link is unchanged.
 
 ## Relationship Rules

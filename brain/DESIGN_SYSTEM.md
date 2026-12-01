@@ -163,6 +163,7 @@ BreakEat and Flaix orders).
   match is shown by the tile's outline, and its card (order, opening time)
   sits right under the ROW of the chosen tile, never at the end of the month. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
   the bright #FD4000 is only 3.6:1 on white.
+- **Filter chips** (back-office, 1.7.114): rounded chips, orange when active, with the count (« Football · 34 »); a second, smaller row for the level. Crests in the consoles are shown whole, never cropped into a circle.
 - **No waiting on a venue** (1.7.113): touching a venue starts loading its
   sheet and crests; a venue seen in the last 10 min opens at once. Crests
   must stay light (a 44 pt tile): a Wikimedia original is served as a 250 px

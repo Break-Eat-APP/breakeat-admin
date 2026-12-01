@@ -73,6 +73,10 @@ Required for:
   250 px thumbnail ONLY once checked, a refused or failed check keeps the
   original link, other hosts are never checked (`image-legere.spec.ts`).
 
+- crest library filters (1.7.114, `sport-ligue.spec.ts`): sports in order,
+  leagues by level, « ligue 1 » merged with « Ligue 1 », unknown or empty
+  leagues under « Autres »; filter by sport, level, name or alias.
+
 ## Integration Tests
 
 Required for:

@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.114] — 2026-12-01 — Bibliothèque des blasons : filtres par sport et par niveau
+
+- **Pourquoi** : Rémi : « filtrer par type de sport et par niveau » — football, puis Ligue 1, Ligue 2, Ligue 3 ; hockey sur glace, puis Ligue Magnus, D1, D2.
+- **Back-office** (`blasons/page.tsx`, `lib/sport-ligue.ts`) : au-dessus de la bibliothèque, un choix par sport (avec le nombre de clubs), puis par niveau dans l'ordre (Ligue 1 avant Ligue 2…), et une recherche sur le nom et les variantes. Le sport se déduit de la ligue du club ; une ligue libre ou absente va dans « Autres ». « ligue 1 » et « Ligue 1 » sont la même rangée. Les blasons s'affichent entiers, sans rond (comme dans l'app).
+- **Ligues connues** (consoles et serveur, `blasons.ts`) : + « Ligue 3 » (football), « Division 1 » et « Division 2 » (hockey sur glace) — le bon blason se choisit aussi pour ces niveaux.
+- **Tests** : classement et filtre (3 cas) ; back-office 44/44, admin 50/50, typage, lint ; serveur (événements, blasons, clubs) 185/185, typage. **Page pas vue dans le navigateur** (connexion super admin).
+
 ## [1.7.113] — 2026-12-01 — L'écran du lieu tout de suite : fiche préparée au toucher, blasons Wikimedia en miniature
 
 - **Pourquoi** : Rémi, après 1.7.112 : « un petit temps d'affichage des lieux », puis « sur les logos plutôt : ce n'est pas direct lorsque j'appuie sur le lieu ». Trois causes, mesurées : (1) depuis 1.7.111 la saison arrive par une requête lancée au toucher ; (2) des blasons sont les fichiers ORIGINAUX de Wikipédia — Nice 1,5 Mo, Chamonix 413 Ko, Bordeaux 250 Ko pour une vignette de 44 points ; (3) à l'accueil, une liste demandée sans position (avant la géolocalisation) revenait vide et effaçait la copie locale.

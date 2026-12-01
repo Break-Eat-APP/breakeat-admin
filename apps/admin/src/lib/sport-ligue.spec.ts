@@ -12,6 +12,6 @@ describe('le sport et la ligue (audit Codex du 01/12/2026)', () => {
   });
 
   it('propose les ligues du sport choisi', () => {
-    expect(liguesProposees('Hockey sur glace')).toEqual(['Ligue Magnus']);
+    expect(liguesProposees('Hockey sur glace')).toEqual(['Ligue Magnus', 'Division 1', 'Division 2']);
   });
 });

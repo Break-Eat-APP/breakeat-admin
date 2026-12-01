@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.114 | 2026-12-01 | Bibliothèque des blasons filtrée par sport et par niveau ; Ligue 3, Division 1 et 2 de hockey reconnues |
 | 1.7.113 | 2026-12-01 | Écran du lieu immédiat : fiche préparée au toucher et gardée ; blasons Wikimedia en miniature (1,5 Mo → 73 Ko) ; l'accueil attend la position |
 | 1.7.112 | 2026-12-01 | Même liste pour tout un stade (×10 au banc) ; accueil affiché depuis la copie locale ; requêtes non urgentes décalées au démarrage |
 | 1.7.111 | 2026-12-01 | Accueil plus léger : liste des lieux sans calendrier, recherche bornée (débit ×2 au banc) |

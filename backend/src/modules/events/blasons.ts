@@ -125,9 +125,12 @@ export const SPORTS = ['Football', 'Hockey sur glace', 'Basket', 'Rugby', 'Handb
 export const LIGUES_CONNUES: readonly { ligue: string; sport: (typeof SPORTS)[number] }[] = [
   { ligue: 'Ligue 1', sport: 'Football' },
   { ligue: 'Ligue 2', sport: 'Football' },
+  { ligue: 'Ligue 3', sport: 'Football' },
   { ligue: 'National', sport: 'Football' },
   { ligue: 'Arkema Première Ligue', sport: 'Football' },
   { ligue: 'Ligue Magnus', sport: 'Hockey sur glace' },
+  { ligue: 'Division 1', sport: 'Hockey sur glace' },
+  { ligue: 'Division 2', sport: 'Hockey sur glace' },
   { ligue: 'Betclic Élite', sport: 'Basket' },
   { ligue: 'Pro B', sport: 'Basket' },
   { ligue: 'Top 14', sport: 'Rugby' },
