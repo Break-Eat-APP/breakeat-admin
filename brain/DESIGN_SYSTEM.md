@@ -159,7 +159,9 @@ BreakEat and Flaix orders).
   Rémi on the private board « Accueil — logos sans fond et lieu lisible »):
   crests float with no ring (`VignetteEvenement sansRond`), the venue line is
   `orangeDark`, semi-bold, with a filled pin; a crest that fails to load shows
-  the opponent's initials. The season calendar keeps its ring. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
+  the opponent's initials. The season calendar now drops it too (1.7.109): the chosen
+  match is shown by the tile's outline, and its card (order, opening time)
+  sits right under the ROW of the chosen tile, never at the end of the month. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
   the bright #FD4000 is only 3.6:1 on white.
 - **Uploaded pictures** (1.7.101): the console crops the venue photo to 16:10
   (the card's shape, a slider picks the kept part) and keeps the logo whole

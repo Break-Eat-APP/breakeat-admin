@@ -25,6 +25,7 @@ import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
   delaiAvantEvenement,
+  enRangees,
   libelleAttente,
   libelleDateLongue,
   heureDuJour,
@@ -331,7 +332,7 @@ export function SaisonScreen({ route, navigation }: Props) {
           reste à côté du titre. */}
       {afficheAMontrer(selection) ? <AfficheEnGrand uri={afficheAMontrer(selection) as string} /> : null}
       <View style={styles.carteHaut}>
-        {afficheAMontrer(selection) ? null : <VignetteEvenement evenement={selection} taille={44} role="lecture" />}
+        {afficheAMontrer(selection) ? null : <VignetteEvenement evenement={selection} taille={44} role="lecture" sansRond />}
         <View style={styles.carteTextes}>
           <Text style={styles.carteNom} numberOfLines={2}>
             {selection.opponentName ?? selection.name}
@@ -511,18 +512,28 @@ export function SaisonScreen({ route, navigation }: Props) {
                   petite affiche ; une saison pleine reste courte (vingt
                   matchs, dix rangées).
                 */}
-                <View style={styles.grille}>
-                  {m.matchs.map((match) => (
-                    <TuileMatch
-                      key={match.id}
-                      match={match}
-                      selectionne={match.id === selectionId}
-                      onPress={() => setChoisi(match.id)}
-                      ligneCompetition={m.matchs.some((x) => !!x.competition)}
-                    />
-                  ))}
-                </View>
-                {selection && m.matchs.some((x) => x.id === selection.id) ? carteSelection : null}
+                {/*
+                  LA CARTE DU MATCH SOUS SA RANGÉE (Rémi, 01/12/2026) : elle se
+                  posait sous tout le mois — toucher Lyon l'ouvrait sous Nice.
+                  Le mois est découpé en rangées de deux ; la carte suit la
+                  rangée du match touché.
+                */}
+                {enRangees(m.matchs, 2).map((rangee) => (
+                  <React.Fragment key={rangee[0].id}>
+                    <View style={styles.grille}>
+                      {rangee.map((match) => (
+                        <TuileMatch
+                          key={match.id}
+                          match={match}
+                          selectionne={match.id === selectionId}
+                          onPress={() => setChoisi(match.id)}
+                          ligneCompetition={m.matchs.some((x) => !!x.competition)}
+                        />
+                      ))}
+                    </View>
+                    {selection && rangee.some((x) => x.id === selection.id) ? carteSelection : null}
+                  </React.Fragment>
+                ))}
               </View>
             ))}
 
@@ -673,7 +684,7 @@ function TuileMatch({
         {afficheAMontrer(match) ? (
           <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={HAUTEUR_AFFICHE_TUILE} compact />
         ) : (
-          <VignetteEvenement evenement={match} taille={88} />
+          <VignetteEvenement evenement={match} taille={88} sansRond />
         )}
       </View>
       <Text style={styles.tuileNom} numberOfLines={1}>
@@ -761,12 +772,13 @@ const styles = StyleSheet.create({
     marginLeft: 18,
     marginBottom: 12,
   },
+  // Une RANGÉE de deux tuiles (01/12/2026) : la carte du match se glisse
+  // entre deux rangées.
   grille: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 10,
     paddingHorizontal: 16,
+    marginBottom: 10,
   },
   tuile: {
     width: '48.5%',
@@ -808,7 +820,10 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.surface,
     borderRadius: THEME.radius.card,
     marginHorizontal: 16,
-    marginTop: 12,
+    // Entre deux rangées de tuiles (01/12/2026) : la rangée au-dessus donne
+    // déjà 10 ; de l'air dessous avant la suivante.
+    marginTop: 2,
+    marginBottom: 12,
     padding: 15,
   },
   carteHaut: { flexDirection: 'row', alignItems: 'center', gap: 13 },

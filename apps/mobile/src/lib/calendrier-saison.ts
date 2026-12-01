@@ -173,3 +173,15 @@ export function initialesAdversaire(nom: string | null, repli: string): string {
     .join('');
   return lettres || '?';
 }
+
+/**
+ * LES MATCHS D'UN MOIS EN RANGÉES (01/12/2026) : la carte du match choisi se
+ * pose juste sous SA rangée, et non sous tout le mois. `parRangee` ≥ 1 ; la
+ * dernière rangée peut être incomplète.
+ */
+export function enRangees<T>(elements: readonly T[], parRangee: number): T[][] {
+  const n = Math.max(1, Math.floor(parRangee));
+  const rangees: T[][] = [];
+  for (let i = 0; i < elements.length; i += n) rangees.push(elements.slice(i, i + n));
+  return rangees;
+}

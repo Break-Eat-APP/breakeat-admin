@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.109 | 2026-12-01 | Calendrier de la saison : blasons sans rond, carte du match juste sous sa rangée |
 | 1.7.108 | 2026-12-01 | 2e audit Codex : JPEG/WebP malformés refusés, plafonds 2 000/1 024 px, sport avant ligue devinée, slug archivé intact ; variables R2 diagnostiquées sur /ready |
 | 1.7.107 | 2026-12-01 | Stockage d'images éprouvé au démarrage (écriture + lecture publique), lisible sur /ready |
 | 1.7.106 | 2026-12-01 | Audit Codex : droits avant le fichier et limite par compte au dépôt d'images, images malformées refusées, sport/ligue cohérents, blason manuel protégé |

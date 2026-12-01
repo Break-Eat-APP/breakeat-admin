@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.109] — 2026-12-01 — Calendrier de la saison : blasons sans rond, la carte du match sous sa rangée
+
+- **Pourquoi** : Rémi (01/12, captures Le Mans FC et Spartiates) : « il y a toujours le contour autour de l'image » et « quand je clique sur Lyon, l'onglet pour commander se trouve en dessous de Nice — ça porte à confusion ».
+- **Blasons** (`saison.screen.tsx`) : sans rond ni bordure sur les tuiles et sur la carte du match (`VignetteEvenement sansRond`), comme sur l'accueil. Le match choisi reste signalé par le contour de la tuile.
+- **La carte du match** (commander, « la commande ouvre… ») se pose juste sous la RANGÉE du match touché, et non plus sous tout le mois (`enRangees`, `lib/calendrier-saison.ts`).
+- **Tests** : 2 sur `enRangees` ; app 240/240, `tsc`, lint ; aperçu web (Lyon → carte sous Lyon/Angers ; Nice → carte sous Nice). **Pas vu sur téléphone** ; mise à jour à distance avec l'accord de Rémi.
+
 ## [1.7.108] — 2026-12-01 — 2e audit Codex (images, clubs) : faux fichiers refusés, sport avant ligue devinée, slug archivé intact ; variables R2 diagnostiquées
 
 - **Pourquoi** : audit Codex du 01/12 sur 1.7.106 (`brain/audits/AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md`) ; réponse : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_IMAGES_CLUB_PERFORMANCE_1_7_106_2026-12-01.md`. Et le contrôle de 1.7.107 a montré `configure: false` après le branchement de R2 par Rémi.

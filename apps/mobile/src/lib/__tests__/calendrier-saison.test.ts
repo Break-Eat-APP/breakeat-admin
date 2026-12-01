@@ -15,6 +15,7 @@
  */
 import {
   delaiAvantEvenement,
+  enRangees,
   heureDuJour,
   initialesAdversaire,
   libelleAttente,
@@ -208,5 +209,17 @@ describe('les initiales du blason absent', () => {
 
   it('rend « ? » plutôt que rien quand il n’y a aucun nom', () => {
     expect(initialesAdversaire(null, '')).toBe('?');
+  });
+});
+
+describe('les matchs d’un mois en rangées (01/12/2026)', () => {
+  it('par deux, la dernière rangée pouvant être seule', () => {
+    expect(enRangees(['Lyon', 'Angers', 'Nice'], 2)).toEqual([['Lyon', 'Angers'], ['Nice']]);
+    expect(enRangees(['Lyon', 'Angers'], 2)).toEqual([['Lyon', 'Angers']]);
+  });
+
+  it('un mois vide n’a pas de rangée ; un pas absurde vaut 1', () => {
+    expect(enRangees([], 2)).toEqual([]);
+    expect(enRangees(['A', 'B'], 0)).toEqual([['A'], ['B']]);
   });
 });
