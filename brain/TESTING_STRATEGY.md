@@ -77,6 +77,10 @@ Required for:
   leagues by level, « ligue 1 » merged with « Ligue 1 », unknown or empty
   leagues under « Autres »; filter by sport, level, name or alias.
 
+- back-office totals (1.7.115): the former platform's totals (env variables,
+  cents) are added to revenue, orders and average basket; missing, negative,
+  decimal or oversized values count as zero.
+
 ## Integration Tests
 
 Required for:

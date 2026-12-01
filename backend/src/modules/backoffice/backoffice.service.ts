@@ -21,6 +21,7 @@ import type { CreateBackofficeOrgDto } from './dto/create-backoffice-org.dto';
 import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
 import type { ScheduleNotificationDto } from './dto/schedule-notification.dto';
+import { lireHistoriqueVentes } from './historique-ventes';
 
 /**
  * Cross-tenant KPI snapshot for the back-office overview.
@@ -95,10 +96,15 @@ export class BackofficeService {
       this.prisma.organization.count(),
     ]);
 
-    const caTtcCents = agg._sum.totalCents ?? 0;
-    const ordersCount = agg._count._all;
-    const ventilation = await ventilationCommandes(this.prisma, perimetreCa(), caTtcCents);
-    const caHtCents = ventilation.htCents;
+    const caBaseTtcCents = agg._sum.totalCents ?? 0;
+    const ventilation = await ventilationCommandes(this.prisma, perimetreCa(), caBaseTtcCents);
+    // Les ventes de l'ancienne plateforme s'ajoutent (variables Railway) :
+    // le tableau dit le total depuis l'ouverture — voir `historique-ventes.ts`.
+    // La ventilation par taux de TVA reste celle de la base seule.
+    const historique = lireHistoriqueVentes();
+    const caTtcCents = caBaseTtcCents + historique.caTtcCents;
+    const caHtCents = ventilation.htCents + historique.caHtCents;
+    const ordersCount = agg._count._all + historique.commandes;
 
     const avgBasketTtcCents = ordersCount > 0 ? Math.round(caTtcCents / ordersCount) : 0;
     const avgBasketHtCents = ordersCount > 0 ? Math.round(caHtCents / ordersCount) : 0;

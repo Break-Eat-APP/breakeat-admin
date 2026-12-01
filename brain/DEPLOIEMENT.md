@@ -204,6 +204,10 @@ Au 26/11/2026 :
 - **Un démarrage raté arrête le serveur** (code 1) : Railway le relance au
   lieu de garder un processus vivant qui n'écoute rien. Une migration en échec
   reste, elle, bloquante comme avant (`P3009`, voir REPRISE).
+- **Ventes de l'ancienne plateforme** (1.7.115) : `HISTORIQUE_CA_TTC_CENTIMES`,
+  `HISTORIQUE_CA_HT_CENTIMES`, `HISTORIQUE_COMMANDES` sur Railway (entiers,
+  centimes pour les montants) ; ajoutées au tableau de bord du back-office.
+  Vides : la base seule. Jamais dans le dépôt (public).
 - **Dépôt d'images** (30/11, 1.7.101, ADR-0019) — **en service depuis le
   01/12/2026** (R2). **Adresse publique depuis le 01/12 au soir :
   `https://breakeat-media.com`** (domaine acheté chez Cloudflare et relié au

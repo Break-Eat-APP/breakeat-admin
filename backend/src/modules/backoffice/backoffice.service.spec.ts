@@ -106,6 +106,25 @@ describe('BackofficeService', () => {
   });
 
   describe('getGlobalKpis', () => {
+    it('ajoute les ventes de l’ancienne plateforme (variables d’environnement)', async () => {
+      prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
+      prisma.user.count.mockResolvedValue(42);
+      prisma.organization.count.mockResolvedValue(3);
+      const avant = { ...process.env };
+      process.env.HISTORIQUE_CA_TTC_CENTIMES = '5121311';
+      process.env.HISTORIQUE_CA_HT_CENTIMES = '4604510';
+      process.env.HISTORIQUE_COMMANDES = '2086';
+      try {
+        const kpis = await service.getGlobalKpis();
+        expect(kpis.revenue.caTtcCents).toBe(11_000 + 5_121_311);
+        expect(kpis.revenue.caHtCents).toBe(10_000 + 4_604_510);
+        expect(kpis.ordersCount).toBe(4 + 2086);
+        expect(kpis.averageBasket.ttcCents).toBe(Math.round((11_000 + 5_121_311) / 2090));
+      } finally {
+        process.env = avant;
+      }
+    });
+
     it('derives CA HT from TTC at 10% and computes average baskets', async () => {
       // 4 paid orders totalling 11_000 cents TTC (110.00€).
       prisma.order.aggregate.mockResolvedValue({

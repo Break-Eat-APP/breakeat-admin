@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.115] — 2026-12-01 — Le tableau de bord du back-office compte depuis l'ouverture de l'app
+
+- **Pourquoi** : Rémi : le chiffre d'affaires TTC, HT et le nombre de commandes de l'ancienne plateforme (jusqu'au 13/11/2026) doivent figurer dans les cases du tableau de bord, « comme si on avait mis à jour le design de mon back-office » — pas de case « avant ».
+- **Serveur** (`backoffice/historique-ventes.ts`, `backoffice.service.ts`) : les totaux de l'ancienne plateforme s'ajoutent au CA TTC, au CA HT, aux commandes et donc au panier moyen. Ils viennent de trois variables Railway (`HISTORIQUE_CA_TTC_CENTIMES`, `HISTORIQUE_CA_HT_CENTIMES`, `HISTORIQUE_COMMANDES`) — **pas du code** : le dépôt est public. Absentes : la base seule. La ventilation par taux de TVA et les statistiques de chaque club restent celles de la base.
+- **Tests** : lecture des variables (2), ajout au tableau (1) ; serveur, typage, lint.
+
 ## [1.7.114] — 2026-12-01 — Bibliothèque des blasons : filtres par sport et par niveau
 
 - **Pourquoi** : Rémi : « filtrer par type de sport et par niveau » — football, puis Ligue 1, Ligue 2, Ligue 3 ; hockey sur glace, puis Ligue Magnus, D1, D2.

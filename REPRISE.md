@@ -155,11 +155,13 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   `brain/audits/REPONSE_AUDIT_CODEX_CHARGE_CONNECTIVITE_SECURITE_2026-11-29.md`.
 > - **1.7.114 (01/12) — BLASONS PAR SPORT ET NIVEAU** (back-office) : filtres
 >   sport → niveau, recherche ; Ligue 3 et Division 1/2 (hockey) reconnues.
->   Idées de Rémi du même jour, **en attente de sa décision** : importer les
->   5 741 comptes de l'ancienne plateforme (données personnelles : base
->   légale, information des clients, jamais dans le dépôt) ; afficher
->   l'historique de l'ancienne plateforme (51 213,11 € TTC, 2 086 commandes
->   au 13/11) dans le back-office.
+> - **1.7.115 (01/12) — TABLEAU DE BORD DEPUIS L'OUVERTURE** : les ventes de
+>   l'ancienne plateforme s'ajoutent aux cases CA TTC / HT / commandes, via
+>   trois variables Railway `HISTORIQUE_*` (**à poser par Rémi**, en centimes).
+>   **En étude** : reprendre les 5 741 comptes de l'ancienne plateforme SANS
+>   que les clients refassent leur mot de passe — possible si l'ancien
+>   prestataire fournit les empreintes des mots de passe et leur algorithme ;
+>   fichier jamais dans le dépôt ni la conversation.
 > - **1.7.113 (01/12) — ÉCRAN DU LIEU IMMÉDIAT** (« ce n'est pas direct
 >   lorsque j'appuie sur le lieu », Rémi) : la fiche se prépare dès le toucher
 >   et se garde 10 min ; blasons Wikimedia servis en miniature vérifiée
