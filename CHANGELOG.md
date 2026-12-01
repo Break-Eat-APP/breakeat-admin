@@ -12,6 +12,8 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App — l'accueil attend la position** (`venue-discovery.screen.tsx`) au lieu de demander une liste vide ; premier chargement sans délai de 300 ms.
 - **Serveur — blasons légers** (`common/helpers/image-legere.ts`) : un blason pris sur l'original Wikimedia est servi en miniature 250 px (Nice : 1,5 Mo → 73 Ko), à la réponse seulement (la base garde le lien saisi) — toutes les versions de l'app en profitent. Wikimedia refusant une miniature plus large que l'original, **seule une miniature vérifiée** est servie : la première fois le lien d'origine part, la miniature s'éprouve en arrière-plan. Les blasons d'autres sites (Chamonix, Bordeaux) sont à redéposer par la console, qui les réduit.
 - **Tests** : 5 (fiche gardée) + 13 (miniatures) ; serveur 1343/1343, typage, lint ; intégration ; app 250/250, `tsc`, lint. **Pas vu sur téléphone.**
+- **Blasons à venir** : les liens donnés à la bibliothèque sont des miniatures Wikimedia (250 ou 330 px), jamais l'original ; un logo déposé par la console est réduit par elle (photo 1 600 px JPEG, logo 512 px PNG) — rien à compresser à la main.
+- **Publié le 01/12** avec l'accord de Rémi (`f87d438`, CI verte) : 1.1.5 `4819b691`, `1.1.4 · ios` `4d1852ca`, `1.1.3 · android` `050a7242`.
 
 ## [1.7.112] — 2026-12-01 — Un stade entier reçoit la même liste ; l'accueil s'affiche tout de suite ; le démarrage décalé
 

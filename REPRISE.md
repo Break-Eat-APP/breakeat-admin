@@ -158,8 +158,9 @@ _Dernière mise à jour : 2026-11-21 — lire d'abord « ÉTAT AU 21/11/2026 » 
 >   et se garde 10 min ; blasons Wikimedia servis en miniature vérifiée
 >   (Nice 1,5 Mo → 73 Ko) ; l'accueil attend la position. **Reste à Rémi** :
 >   redéposer par la console les blasons pris sur d'autres sites et lourds
->   (Chamonix 413 Ko, Bordeaux 250 Ko). **App : mise à jour à distance à
->   publier (accord de Rémi).**
+>   (Chamonix 413 Ko, Bordeaux 250 Ko). Nouveaux blasons : donner les
+>   miniatures Wikimedia (250/330 px), jamais l'original. **App publiée le
+>   01/12** : 1.1.5 (`4819b691`), `1.1.4 · ios` (`4d1852ca`), `1.1.3 · android` (`050a7242`).
 > - **1.7.112 (01/12) — AFFLUENCE** : la liste de l'accueil partagée par tout
 >   un stade (×10 au banc), sans lien personnalisé — le lien de COMMANDE est
 >   inchangé (personnalisé au moment de commander) ; copie locale des lieux ;
