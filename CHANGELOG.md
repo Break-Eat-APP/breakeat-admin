@@ -13,6 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Vu dans l'aperçu web**, serveur ralenti à 5 s : après rechargement, calendrier et blasons affichés 0,8 s après le toucher ; même geste sans la copie : rond de chargement.
 - **Point 4 (mesure séparée)** : à faire sur téléphone ; proposition d'un petit chronomètre réservé au super admin, en attente de Rémi.
 - **Tests** : copie écrite et relue, trop vieille oubliée, 8 au plus, entrées mal formées écartées ; délai court borné. App 255/255, `tsc`, lint.
+- **Publié le 01/12** avec l'accord de Rémi (`10a3eae`, CI verte) : 1.1.5 `fb2de664`, `1.1.4 · ios` `051948b2`, `1.1.3 · android` `2a603f89`.
 
 ## [1.7.116] — 2026-12-01 — Audit Codex « ouverture et réseau » : la fiche d'un lieu partagée, images préchargées bornées
 
