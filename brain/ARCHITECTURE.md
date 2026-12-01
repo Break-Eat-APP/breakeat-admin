@@ -179,6 +179,11 @@ minute si une émission a échoué (bail `claimedUntil`). Le temps réel n'est
 qu'un signal : l'état persistant fait foi, et l'écran opérateur se resynchronise
 par REST. Contrats : `brain/REALTIME_CONTRACTS.md`.
 
+### 4.2 ter La découverte des lieux (01/12/2026)
+La liste de l'accueil (`GET /public/venues`) ne porte pas le calendrier : il
+vient avec la fiche du lieu (`GET /public/venues/:id`). Une recherche rend 20
+lieux au plus. Mesures : `backend/scripts/banc-de-charge/LISEZ-MOI.md`.
+
 ### 4.3 bis Les images déposées (30/11/2026, ADR-0019)
 La console recadre, réduit et compresse l'image dans le navigateur, puis
 l'envoie à `POST /organizations/:orgId/images`. Le serveur la reconnaît par

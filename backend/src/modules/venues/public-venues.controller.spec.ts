@@ -572,10 +572,33 @@ describe('PublicVenuesController — un match terminé resté actif (25/11/2026)
     prisma.groupMember.findMany.mockResolvedValue([]);
     const [lieu] = (await makeController().search(undefined, 'stade')) as unknown as {
       currentEventId: string | null;
-      saison: { id: string; ouvert: boolean }[];
+      saison?: unknown;
     }[];
     expect(lieu.currentEventId).toBeNull();
-    expect(lieu.saison.find((s) => s.id === 'e-fini')?.ouvert).toBe(false);
+    // Le calendrier n'est plus dans la LISTE (01/12/2026) : il vient avec la
+    // fiche du lieu.
+    expect(lieu.saison).toBeUndefined();
+    const fiche = (await makeController().parId(PUBLIC_VENUE.id)) as unknown as {
+      saison: { id: string; ouvert: boolean }[];
+    };
+    expect(fiche.saison.find((s) => s.id === 'e-fini')?.ouvert).toBe(false);
+  });
+});
+
+describe('PublicVenuesController — la liste allégée (audit Codex du 01/12/2026)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('une recherche d’une seule lettre ne lit rien', async () => {
+    await expect(makeController().search(undefined, 's')).resolves.toEqual([]);
+    expect(prisma.venue.findMany).not.toHaveBeenCalled();
+  });
+
+  it(`une recherche rend ${PublicVenuesController.MAX_RESULTATS_RECHERCHE} lieux au plus`, async () => {
+    const beaucoup = Array.from({ length: 50 }, (_, i) => ({ ...PUBLIC_VENUE, id: `v-${i}`, name: `Stade ${i}`, events: [] }));
+    prisma.venue.findMany.mockResolvedValue(beaucoup);
+    prisma.groupMember.findMany.mockResolvedValue([]);
+    const r = await makeController().search(undefined, 'stade');
+    expect(r).toHaveLength(PublicVenuesController.MAX_RESULTATS_RECHERCHE);
   });
 });
 

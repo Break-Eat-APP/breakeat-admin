@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.111] — 2026-12-01 — L'accueil plus léger : la liste des lieux sans le calendrier, la recherche bornée
+
+- **Pourquoi** : priorités Codex du 01/12 (banc à 2 000 ouvertures : ~11 s au p95 pour afficher les lieux ; la recherche large s'effondrait). Rémi : « on enchaîne ».
+- **Serveur** (`public-venues.controller.ts`) : la liste (`GET /public/venues`) ne calcule ni n'envoie plus le calendrier de chaque lieu (`saison`, 75 % du poids) — la fiche d'un lieu (`GET /public/venues/:id`) le garde, c'est elle que lit l'écran de la saison. Une recherche d'une lettre ne lit rien ; une recherche rend 20 lieux au plus, bornée avant la copie (les plus proches d'abord).
+- **App** : `saison` facultatif dans le type d'un lieu (aucun changement à l'écran, pas de mise à jour à publier).
+- **Mesures** (banc local, avant/après en alternance, 50 clients) : « près de moi » de ~200 à ~400 req/s, p95 de ~300 à ~150 ms ; recherche large de 46 à 62–123 req/s. Détail : `backend/scripts/banc-de-charge/LISEZ-MOI.md`. Aucun chiffre de capacité en production.
+- **Priorité 1 de Codex (polices)** : non faite — les polices sont dans l'app, le gain serait faible et le texte changerait de police à l'écran ; à mesurer sur téléphone d'abord.
+- **Tests** : 3 nouveaux (calendrier absent de la liste et présent dans la fiche, recherche d'une lettre, 20 au plus) ; serveur, typage, lint ; app 240/240.
+
 ## [1.7.110] — 2026-12-01 — Le contrôle du stockage se refait après un échec
 
 - **Pourquoi** : Rémi a relié son domaine d'images à R2 ; au démarrage de 17:05, la lecture publique a échoué (« fetch failed ») — une adresse qu'on vient de relier attend quelques minutes son certificat, et le contrôle ne se refaisait qu'au démarrage suivant.

@@ -700,8 +700,12 @@ export interface PublicVenue {
    * Ce que l'écran du lieu affiche en ruban, un blason par match. Vide pour un
    * lieu ouvert en continu (restaurant), qui n'a pas de saison : l'écran rend
    * alors directement le bouton de commande.
+   *
+   * SEULEMENT DANS LA FICHE DU LIEU (`apiGetPublicVenue`, 01/12/2026) : la
+   * liste de l'accueil (`apiSearchVenues`) ne l'apporte plus — elle pesait les
+   * trois quarts de la réponse, et l'accueil ne la lit pas.
    */
-  saison: EvenementDeSaison[];
+  saison?: EvenementDeSaison[];
   /**
    * L'heure à laquelle LA COMMANDE ouvre, le jour du match (« 08:00 »).
    *

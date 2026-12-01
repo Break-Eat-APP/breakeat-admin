@@ -184,6 +184,10 @@ export class PublicVenuesController {
 
   /** Rayon par défaut au-delà duquel un lieu géolocalisé est écarté. */
   private static readonly DEFAULT_RADIUS_KM = 10;
+  /** Une recherche rend au plus 20 lieux (01/12/2026). */
+  static readonly MAX_RESULTATS_RECHERCHE = 20;
+  /** En dessous de deux lettres, une recherche ramènerait tout le catalogue. */
+  static readonly LETTRES_MIN_RECHERCHE = 2;
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -206,7 +210,11 @@ export class PublicVenuesController {
     @Query('lng') lng?: string,
     @Query('radiusKm') radiusKm?: string,
   ) {
-    const term = q?.trim();
+    const brut = q?.trim();
+    // Une seule lettre ne cherche rien : elle ramènerait presque tout le
+    // catalogue, à chaque frappe (audit Codex du 01/12/2026).
+    if (brut && brut.length < PublicVenuesController.LETTRES_MIN_RECHERCHE) return [];
+    const term = brut;
     const where: Prisma.VenueWhereInput = {
       status: VenueStatus.ACTIVE,
       // Un club suspendu n'apparaît plus : ni par la recherche, ni par la
@@ -250,9 +258,21 @@ export class PublicVenuesController {
         : undefined;
 
     let result = await this.projeter(
-      await this.lire(where, aPortee),
+      await this.lire(
+        where,
+        aPortee,
+        // Une marge (le double) : la projection écarte encore les lieux sans
+        // événement accessible.
+        term
+          ? {
+              nombre: PublicVenuesController.MAX_RESULTATS_RECHERCHE * 2,
+              position: hasLocation ? { lat: userLat, lng: userLng } : null,
+            }
+          : undefined,
+      ),
       user,
       hasLocation ? { lat: userLat, lng: userLng } : null,
+      { saison: false },
     );
 
     // Deux chemins pour trouver un lieu, et deux seulement :
@@ -276,6 +296,15 @@ export class PublicVenuesController {
     // localisation ou à chercher un nom.
     if (!hasLocation && !term) return [];
 
+    // UNE RECHERCHE TROP LARGE EST BORNÉE (audit Codex du 01/12/2026) : à 2 000
+    // ouvertures, la recherche qui rendait 50 lieux tombait. Les plus proches
+    // d'abord quand on sait où est le client ; l'écran n'en montre de toute
+    // façon qu'une rangée.
+    if (term) {
+      if (hasLocation) result.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+      result = result.slice(0, PublicVenuesController.MAX_RESULTATS_RECHERCHE);
+    }
+
     return result;
   }
 
@@ -295,9 +324,25 @@ export class PublicVenuesController {
     where: Prisma.VenueWhereInput,
     /** Les lieux à garder, choisis AVANT la copie : on ne copie que ceux-là. */
     garder?: (v: { latitude: number | null; longitude: number | null }) => boolean,
+    /**
+     * UNE RECHERCHE BORNÉE AVANT LA COPIE (01/12/2026) : les `nombre` premiers,
+     * les plus proches d'abord si la position est connue. La copie et la
+     * projection ne tournent plus sur 50 lieux pour en garder 20.
+     */
+    borne?: { nombre: number; position: { lat: number; lng: number } | null },
   ) {
     const lus = await this.cacheLieux.obtenir(JSON.stringify(where), () => this.lireEnBase(where));
-    return structuredClone(garder ? lus.filter(garder) : lus);
+    let choisis = garder ? lus.filter(garder) : lus;
+    if (borne && choisis.length > borne.nombre) {
+      const ici = borne.position;
+      if (ici) {
+        const distance = (v: { latitude: number | null; longitude: number | null }) =>
+          v.latitude === null || v.longitude === null ? Infinity : haversineKm(ici.lat, ici.lng, v.latitude, v.longitude);
+        choisis = [...choisis].sort((a, b) => distance(a) - distance(b));
+      }
+      choisis = choisis.slice(0, borne.nombre);
+    }
+    return structuredClone(choisis);
   }
 
   private lireEnBase(where: Prisma.VenueWhereInput) {
@@ -334,6 +379,14 @@ export class PublicVenuesController {
     venues: Awaited<ReturnType<PublicVenuesController['lire']>>,
     user: JwtPayload | undefined,
     position: { lat: number; lng: number } | null,
+    /**
+     * LE CALENDRIER SEULEMENT QUAND ON OUVRE UN LIEU (audit Codex du
+     * 01/12/2026, banc à 2 000 ouvertures) : la liste de l'accueil ne le lit
+     * jamais, et il pesait les trois quarts de la réponse — et l'essentiel du
+     * calcul, match par match. `false` pour la liste ; la fiche d'un lieu
+     * (`GET :id`) le garde.
+     */
+    options: { saison: boolean } = { saison: true },
   ) {
     // Ensemble des événements PRIVÉS accessibles à l'utilisateur (via ses groupes).
     const accessibleEventIds = new Set<string>();
@@ -521,6 +574,8 @@ export class PublicVenuesController {
            * Sur les événements ACCESSIBLES, comme le lien : un calendrier ne
            * doit pas révéler qu'un événement réservé existe.
            */
+          ...(options.saison
+            ? {
           saison: saisonDuLieu(accessible, maintenant, ouvrable).map((s) => {
             // L'HEURE D'OUVERTURE DE CHAQUE MATCH (25/11/2026) : Flaix la
             // donne match par match. Sur un lieu en Flaix seulement — ailleurs,
@@ -538,6 +593,8 @@ export class PublicVenuesController {
               indisponible,
             };
           }),
+              }
+            : {}),
           /**
            * L'HEURE à laquelle la commande ouvre, le jour du match (« 08:00 »).
            *

@@ -202,3 +202,26 @@ calcul pur, il n'attend aucune ressource partagée.
   sujet que dix mille requêtes HTTP.
 - **Une seule instance, sans Redis.** Le débit se multiplie par le nombre
   d'instances ; la base, elle, ne se multiplie pas.
+
+## Campagne du 01/12 — la liste sans le calendrier, la recherche bornée
+
+L'audit Codex du 01/12 (2 000 ouvertures simulées) mesurait ~11 s au p95 pour
+afficher les lieux. Cause principale : la liste de l'accueil calculait et
+envoyait le **calendrier complet** de chaque lieu (`saison`, les trois quarts
+de la réponse), que l'accueil ne lit jamais — l'écran de la saison le lit par
+`GET /public/venues/:id`. Désormais : pas de calendrier dans la liste ; une
+recherche d'une lettre ne lit rien ; une recherche rend 20 lieux au plus,
+bornée AVANT la copie (les plus proches d'abord).
+
+Même machine, même semis (50 lieux, 3 saisons, 1 950 matchs), 50 clients,
+15 s, avant et après **en alternance** (deux tours), passe d'échauffement :
+
+| Scénario | Avant | Après |
+|---|---|---|
+| `proche` (réel) | 170–221 req/s, p95 263–368 ms | **339–447 req/s, p95 128–210 ms** |
+| `stade` (recherche large) | 46 req/s, p95 1,3–1,4 s | **62–123 req/s, p95 0,46–1,0 s** |
+
+À 500 clients, la machine Windows elle-même coupe des connexions
+(`ECONNRESET`, déjà vu le 30/10) : ces passes ne comparent rien de fiable.
+**Aucun chiffre de capacité en production** n'en découle : il faudrait une
+recette aux ressources de Railway.
