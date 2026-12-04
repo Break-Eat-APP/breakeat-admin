@@ -3,6 +3,7 @@ import {
   Get,
   Header,
   ConflictException,
+  Logger,
   NotFoundException,
   Param,
   Query,
@@ -25,6 +26,7 @@ import { CacheCourt, dureeCacheLieux } from '../../common/helpers/cache-court';
 import { modeDeCommande } from '../../common/helpers/mode-de-commande';
 import { personnaliserLien, porteDesEtiquettes } from '../../common/helpers/personnaliser-lien';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
+import { empreinteEmail, mailDansLeLien } from '../../common/helpers/empreinte-email';
 
 /**
  * CE QU'UN LIEU PUBLIC LAISSE LIRE — une seule fois, pour les deux routes.
@@ -220,6 +222,8 @@ export class PublicVenuesController {
   static readonly MAX_RESULTATS_RECHERCHE = 20;
   /** En dessous de deux lettres, une recherche ramènerait tout le catalogue. */
   static readonly LETTRES_MIN_RECHERCHE = 2;
+
+  private readonly logger = new Logger('LienCommandeFlaix');
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -858,6 +862,16 @@ export class PublicVenuesController {
           })
         : null;
       url = personnaliserLien(url, client);
+      // « 0 commande lue » chez Flaix (03/12, 04/12) : ce journal dit si
+      // l'adresse est bien partie, et laquelle (empreinte, jamais l'adresse) —
+      // à comparer avec la ligne « Suivi demandé par l'app ».
+      this.logger.log(
+        `Lien de commande Flaix (${evenement.name}) : ${user?.sub ? 'client connecté' : 'SANS SESSION'}, e-mail ${
+          mailDansLeLien(url) ? `transmis (${empreinteEmail(client?.email)})` : 'ABSENT du lien'
+        }`,
+      );
+    } else {
+      this.logger.warn(`Lien de commande Flaix (${evenement.name}) SANS étiquettes d'identité : Flaix demandera l'e-mail au client`);
     }
 
     return { url, attendIdentite };

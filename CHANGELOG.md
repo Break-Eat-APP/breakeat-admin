@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.133] — 2026-12-04 — « 0 commande lue » chez Flaix : les journaux qui manquaient ; CI réparée
+
+- **Pourquoi** : le 04/12 au soir, Rémi relève de nouveau « commande pas (encore) dans la liste Flaix du client (0 commande(s) lue(s)) » (17:50 → 19:09 UTC), et rien dans « Mes commandes ». La correction 1.7.121 (session expirée) est en ligne : la cause est donc ailleurs, et aucun journal ne disait si l'e-mail était parti dans le lien Flaix. Règle du dépôt : diagnostiquer par les journaux.
+- **Serveur, journaux seulement (aucune règle changée)** : `GET /venues/:id/evenements/:eventId/commande` écrit « Lien de commande Flaix (match) : client connecté / SANS SESSION, e-mail transmis (`empreinte`) / ABSENT du lien » ; le suivi refusé ajoute « e-mail `empreinte` » et « Flaix INJOIGNABLE » quand c'est le cas. L'**empreinte** (`common/helpers/empreinte-email.ts`) = 8 caractères d'un hachage + le domaine (`3f2a91c0@privaterelay.appleid.com`) : on compare les deux lignes sans écrire l'adresse.
+- **CI rouge sur `e23324f`** : le premier rendu de `sac-kraft.test.tsx` charge React Native (~4 s sans cache) et dépassait la limite de 5 s de Jest quand toutes les suites tournent ensemble. Limite portée à 30 s pour ce fichier. Reproduit en local avec `--no-cache`, puis 326/326.
+- **Tests** : `empreinte-email.spec.ts` (nouveau, 5). Serveur 1372/1372 (103 suites), `pnpm run typecheck`, lint ; app 326/326 sans cache, `TZ=UTC CI=true`.
+
 ## [1.7.132] — 2026-12-04 — « Note ta commande » dit le lieu ; les avis disent lieu et buvette ; le calendrier du lieu par deux mois ; un sac kraft quand rien n'est en cours
 
 - **Pourquoi** : quatre demandes de Rémi (04/12, capture de la notification à l'appui).

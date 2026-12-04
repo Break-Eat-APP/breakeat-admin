@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.133 | 2026-12-04 | « 0 commande lue » chez Flaix : journaux du lien et du suivi (empreinte de l'e-mail) ; CI réparée (test du sac kraft) |
 | 1.7.132 | 2026-12-04 | « Note ta commande » dit le lieu ; avis : lieu et buvette ; calendrier du lieu par deux mois ; sac kraft quand rien n'est en cours |
 | 1.7.131 | 2026-12-04 | Écran verrouillé : fil des étapes du ticket, logo sans fond, « min » après le décompte (natif : build 1.1.6) |
 | 1.7.130 | 2026-12-04 | « Reçue » devient « Commande envoyée » dans la Live Activity (serveur ; app à distance ; Dynamic Island et accent jaune à la build 1.1.6) |

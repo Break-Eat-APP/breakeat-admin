@@ -22,6 +22,10 @@ jest.mock(
 
 import { SacKraft } from '../sac-kraft';
 
+// Le premier rendu charge React Native (Animated) : ~4 s sans cache, et plus de
+// 5 s (la limite par défaut) quand la CI fait tourner toutes les suites à la fois.
+jest.setTimeout(30_000);
+
 const rendre = async () => {
   let r!: TestRenderer.ReactTestRenderer;
   await act(async () => {

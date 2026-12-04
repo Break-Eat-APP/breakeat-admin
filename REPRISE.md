@@ -26,6 +26,13 @@ _Dernière mise à jour : 2026-12-04 (soir : 1.7.132, build 1.1.6 lancée, docum
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
+> **🔴 « 0 COMMANDE LUE » CHEZ FLAIX — DE RETOUR LE 04/12 AU SOIR (17:50 → 19:09 UTC), malgré 1.7.121.** Rien dans « Mes commandes » ; journal « Suivi demandé par l'app : commande pas (encore) dans la liste Flaix du client (0 commande(s) lue(s)) ». La session expirée (1.7.121) n'est donc PAS la seule cause. **1.7.133 ajoute les journaux qui manquaient** (aucune règle changée) : « Lien de commande Flaix (match) : client connecté / SANS SESSION, e-mail transmis (`empreinte`) / ABSENT du lien », et l'empreinte de l'e-mail dans la ligne du suivi refusé. **Au prochain essai, lire les DEUX lignes dans Railway (Deploy)** :
+> - « SANS SESSION » ou « ABSENT du lien » → l'e-mail n'est pas parti : le client l'a tapé chez Flaix ; chercher pourquoi l'app n'avait pas de session (ou un compte sans e-mail) ;
+> - e-mail transmis, et la même empreinte au suivi → Flaix a reçu l'adresse mais ne liste pas la commande sous elle : **question pour le développeur Flaix** (le client a-t-il pu changer l'adresse dans le formulaire ? la liste `/clients/commandes` attend-elle le paiement confirmé ? une adresse `privaterelay.appleid.com` est-elle gardée telle quelle ?) ;
+> - deux empreintes différentes → le compte BreakEat a changé d'adresse entre les deux ;
+> - « Flaix INJOIGNABLE » → panne ou clé API, pas le client.
+> À demander aussi à Rémi : quel compte (Apple, Google, e-mail), quel lieu, le formulaire Flaix montrait-il l'e-mail prérempli ?
+>
 > **1.7.132 (04/12, soir — Rémi absent, « continue sans moi, pousse, mets tout à jour »)** : « Note ta commande » dit le LIEU (« chez Le Dôme de Marseille ») ; les avis disent lieu ET buvette (console du club, back-office) ; le calendrier d'un lieu se construit par deux mois, la suite au défilement ; un sac kraft flottant quand aucune commande n'est en cours. Serveur et app testés (intégration comprise), vus à l'aperçu web. Le détail : CHANGELOG.
 >
 > **BUILD 1.1.6 LANCÉE (04/12, accord de Rémi)** : `version` 1.1.6 (`f9725e5`). **iOS build 50 FINIE** (EAS `594175db`) : le Swift de la Live Activity compile. **Envoi à TestFlight demandé par Rémi** : `eas submit` **TERMINÉ** côté EAS (envoi `4bc06382`, FINISHED) — Apple traite la build quelques minutes, puis elle paraît dans App Store Connect → TestFlight. **Android code 10 FINIE** (EAS `8e61146a`, `.aab` sur la page de la build dans expo.dev) ; l'`.aab` se dépose À LA MAIN dans la Play Console (pas de compte de service). Envoi en revue (Apple, Google) : à décider par Rémi.

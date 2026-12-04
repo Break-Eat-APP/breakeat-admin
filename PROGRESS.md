@@ -96,6 +96,10 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## 🔴 « 0 commande lue » chez Flaix revient (04/12 au soir) — journaux ajoutés en 1.7.133, cause à lire au prochain essai
+
+Voir REPRISE (en tête) : quelles lignes lire dans Railway, et ce qu'elles disent.
+
 ## Lieu dans « Note ta commande » et les avis, calendrier par deux mois, sac kraft — 1.7.132 (04/12)
 
 Serveur (notification, avis) en ligne au déploiement ; app par mise à jour à

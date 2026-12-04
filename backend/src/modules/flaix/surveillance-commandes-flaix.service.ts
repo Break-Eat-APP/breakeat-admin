@@ -284,6 +284,8 @@ export class SurveillanceCommandesFlaixService {
     userId: string,
     jeton: string,
     commandes: CommandeFlaix[],
+    /** Pour le journal seulement : l'empreinte de l'adresse lue, et Flaix injoignable. */
+    contexte?: { email: string; indisponible: boolean },
   ): Promise<EtatLiveActivityFlaix> {
     const commande = commandes.find((c) => c.id === jeton);
     if (commande) await this.surveiller(userId, [commande]);
@@ -291,7 +293,11 @@ export class SurveillanceCommandesFlaixService {
     // Même réponse qu'on ne la connaisse pas ou qu'elle soit à un autre : un
     // jeton ne doit rien révéler de la commande d'un autre client.
     if (!suivi) {
-      this.logger.warn(`Suivi demandé par l’app : commande pas (encore) dans la liste Flaix du client (${commandes.length} commande(s) lue(s))`);
+      this.logger.warn(
+        `Suivi demandé par l’app : commande pas (encore) dans la liste Flaix du client (${commandes.length} commande(s) lue(s)${
+          contexte ? `, e-mail ${contexte.email}${contexte.indisponible ? ', Flaix INJOIGNABLE' : ''}` : ''
+        })`,
+      );
       throw new NotFoundException('Commande introuvable pour le moment.');
     }
     this.logger.log(`Suivi demandé par l’app : commande n° ${suivi.numero}, état ${suivi.etat}`);

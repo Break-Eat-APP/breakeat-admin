@@ -18,6 +18,7 @@ import { GlobalRole } from '../../common/enums/role.enum';
 import { FlaixService } from './flaix.service';
 import { CommandesClientFlaixService, type CommandeFlaix } from './commandes-client-flaix.service';
 import { SurveillanceCommandesFlaixService } from './surveillance-commandes-flaix.service';
+import { empreinteEmail } from '../../common/helpers/empreinte-email';
 import { FORME_JETON, NoterCommandeFlaixDto, RegisterLiveActivityFlaixDto } from './dto/live-activity-flaix.dto';
 
 /**
@@ -116,7 +117,10 @@ export class FlaixController {
     if (!FORME_JETON.test(jeton)) throw new NotFoundException('Commande introuvable pour le moment.');
     const moi = await this.prisma.user.findUnique({ where: { id: user.sub }, select: { email: true } });
     const reponse = await this.commandesClient.pourEmail(moi?.email);
-    return this.surveillance.suivreDepuisLApp(user.sub, jeton, reponse.commandes);
+    return this.surveillance.suivreDepuisLApp(user.sub, jeton, reponse.commandes, {
+      email: empreinteEmail(moi?.email),
+      indisponible: reponse.indisponible === true,
+    });
   }
 
   /**
