@@ -60,10 +60,17 @@ describe('les copies locales partent avec le compte', () => {
   it('quand un AUTRE compte se connecte sans déconnexion', async () => {
     await useAuthStore.getState().setAuth('jeton', compte('a'));
     jest.clearAllMocks();
-    await useAuthStore.getState().setAuth('jeton', compte('b'));
+    let jetonVu: string | null = null;
+    mockChangerDeComptePush.mockImplementationOnce(() => {
+      jetonVu = useAuthStore.getState().token;
+    });
+    await useAuthStore.getState().setAuth('jeton-b', compte('b'));
     toutEfface();
-    // Le jeton push doit être réenregistré pour le nouveau compte (04/12/2026).
+    // Le jeton push doit être réenregistré pour le nouveau compte (04/12/2026),
+    // et la génération change APRÈS la pose de son jeton : un envoi parti avec
+    // l'ancien jeton reste de l'ancienne génération.
     expect(mockChangerDeComptePush).toHaveBeenCalled();
+    expect(jetonVu).toBe('jeton-b');
   });
 
   it('mais pas quand le même compte se reconnecte', async () => {

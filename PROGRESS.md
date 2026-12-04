@@ -50,6 +50,11 @@ le 04/12** (1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2
 connecté ; après changement de compte, un nouveau 200 pour le nouveau compte ;
 une commande Flaix marquée remise → « Note ta commande » arrive.
 
+Complément **1.7.123** (prêt, à publier sur accord de Rémi) : au changement de
+compte, la génération du jeton push change après la pose du nouveau jeton
+(une fenêtre de quelques millisecondes où l'ancien compte pouvait reprendre le
+téléphone).
+
 Dans la même version : **le numéro du talon** (« 1003 ») redevient lisible
 (BUG-2026-081, iOS le réduisait à ~8 points).
 

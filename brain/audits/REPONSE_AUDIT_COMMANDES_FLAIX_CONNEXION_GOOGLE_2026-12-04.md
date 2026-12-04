@@ -121,3 +121,19 @@ Pour les prochaines relectures de l'app : chercher aussi dans
 Profil, commande, rappel ; changement de compte sur le même téléphone).
 1.7.122 est publiée depuis le 04/12 (1.1.5 `5ece6acc`, `1.1.4 · ios`
 `1a71ddff`, `1.1.3 · android` `4a2fa30a`).
+
+
+## Vérification des deux réserves du réaudit, par Claude Code, sur demande de Rémi (04/12/2026, 1.7.123)
+
+| Réserve de Codex | Vérifiée dans | Verdict |
+|---|---|---|
+| « `enregistrerPush()` n'est pas branché à la connexion ni à la restauration de session » | `App.expo.tsx:197`, effet `[token]` (`:263`), composant chargé par `index.expo.js` ; même code dans `af64028` (1.7.120, publiée avant) | **Ne tient pas** |
+| « `ecouterRenouvellementJeton()` n'a aucun appelant » | `App.expo.tsx:204`, même effet ; présent dans `af64028` | **Ne tient pas** — la boucle existait donc bien dans l'app publiée |
+
+**Ce que la revérification a trouvé à la place** : `setAuth` changeait la
+génération du jeton push AVANT d'écrire et de poser le jeton du nouveau compte.
+Un enregistrement parti avec l'ancien jeton dans cet intervalle prenait la
+nouvelle génération : le téléphone se croyait inscrit pour le nouveau compte,
+alors que le serveur le rattachait à l'ancien. **Corrigé en 1.7.123** :
+`changerDeComptePush()` après `set({ token, user })` ; test qui échoue sans
+la correction. App 286/286, `tsc`, lint.

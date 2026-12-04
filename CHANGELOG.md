@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.123] — 2026-12-04 — Changement de compte : la génération du jeton push change après la pose du nouveau jeton
+
+- **Pourquoi** : en revérifiant le réaudit Codex de 1.7.122 (ses deux réserves ne tenaient pas : `enregistrerPush()` et l'écouteur sont branchés dans `App.expo.tsx`, effet `[token]`), une fenêtre réelle : `setAuth` changeait de génération AVANT d'écrire et de poser le jeton du nouveau compte. Un enregistrement parti avec l'ancien jeton pendant ces écritures (l'inscription décalée de 3 à 6 s après le démarrage) prenait la nouvelle génération : le téléphone se croyait inscrit pour le nouveau compte alors que le serveur le rattachait à l'ancien.
+- **App** (`store/auth.store.ts`) : `changerDeComptePush()` est appelé après `set({ token, user })`. Un envoi parti avec l'ancien jeton reste de l'ancienne génération : il est retiré, puis l'effet `[token]` inscrit le nouveau compte.
+- **Tests** : le jeton posé au moment du changement de génération est celui du nouveau compte (le test échoue sans la correction). App 286/286, `tsc`, lint. **Pas vu sur téléphone.**
+- **Pas encore publié** : JavaScript seulement — mise à jour à distance **sur accord de Rémi**.
+
 ## [1.7.122] — 2026-12-04 — Le téléphone s'inscrit pour le bon compte ; le numéro du talon se lit de nouveau
 
 - **Pourquoi (notifications)** : essais de Rémi du 04/12 (11:27-11:33, iPhone, build 49). Journal Railway : une rafale de ~15 `POST /push-tokens` en 401 dans la même seconde, un seul « Push token enregistré » pour un compte, une connexion Apple sur un AUTRE compte 6 s après, puis « Commande Flaix n° 1003 : « Note ta commande » non envoyée (aucun appareil inscrit) ».

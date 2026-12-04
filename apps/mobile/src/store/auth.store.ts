@@ -76,9 +76,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // UN AUTRE COMPTE se connecte sans déconnexion préalable (session
     // expirée, changement de compte) : les copies du précédent partent.
     const precedent = get().user?.id ?? (await idDuCompteEnregistre());
-    // Le jeton push n'est plus « déjà inscrit » : le nouveau compte doit
-    // l'enregistrer pour lui (04/12/2026, « aucun appareil inscrit »).
-    if (precedent !== user.id) changerDeComptePush();
     if (precedent && precedent !== user.id) {
       oublierLesFiches();
       await Promise.all([oublierFichesSurTelephone(), oublierLieuxRecents()]);
@@ -91,6 +88,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         : AsyncStorage.removeItem(REFRESH_KEY),
     ]);
     set({ token, user, refreshToken: refreshToken ?? null });
+    // Le jeton push n'est plus « déjà inscrit » : le nouveau compte doit
+    // l'enregistrer pour lui (04/12/2026, « aucun appareil inscrit »).
+    // APRÈS la pose du jeton, et non avant : un enregistrement parti avec le
+    // jeton de l'ancien compte pendant les écritures ci-dessus garderait
+    // sinon la nouvelle génération et ferait croire le téléphone inscrit
+    // pour le nouveau compte. Ici, il est forcément de l'ancienne : il est
+    // retiré, et l'effet `[token]` d'`App.expo.tsx` inscrit le nouveau compte.
+    if (precedent !== user.id) changerDeComptePush();
   },
 
   setToken: async (token, refreshToken) => {
