@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.120** sur les trois canaux ; **1.7.122** (jeton push, numéro du talon) prête, à publier sur accord de Rémi.
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.122** sur les trois canaux (04/12 : jeton push, numéro du talon).
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
@@ -27,7 +27,7 @@ passée plus de 15 min après l'ouverture de l'app doit remonter.
 serveur 1351/1351, intégration 248/248 sur base neuve, typage, lint).
 **Poussé le 04/12** (voir le CHANGELOG, 1.7.121, et `/health`).
 
-### Second problème vu le 04/12 (11:27-11:33) : les notifications — CORRIGÉ en 1.7.122, À PUBLIER
+### Second problème vu le 04/12 (11:27-11:33) : les notifications — CORRIGÉ et PUBLIÉ en 1.7.122 (04/12), à vérifier sur iPhone
 
 Journaux Railway pendant les essais de Rémi : une **rafale de ~15
 `POST /push-tokens` en 401 dans la même seconde** (iPhone, build 49), un seul
@@ -44,9 +44,9 @@ envoyée (**aucun appareil inscrit**) ».
    pour le nouveau.
 3. Retrait du jeton sans fin sur une session morte.
 
-**Corrigé (app seule, JavaScript)** — `lib/push-notifications.ts`. **À
-publier par mise à jour à distance, sur accord de Rémi.** Puis à vérifier sur
-iPhone : un seul `POST /push-tokens` 200 à l'ouverture, pour le compte
+**Corrigé (app seule, JavaScript)** — `lib/push-notifications.ts`. **Publié
+le 04/12** (1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2fa30a`). À vérifier sur iPhone
+(fermer et rouvrir l'app, parfois deux fois) : un seul `POST /push-tokens` 200 à l'ouverture, pour le compte
 connecté ; après changement de compte, un nouveau 200 pour le nouveau compte ;
 une commande Flaix marquée remise → « Note ta commande » arrive.
 

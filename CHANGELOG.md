@@ -16,7 +16,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi (ticket)** : capture de Rémi du 04/12 : « 1003 » minuscule dans le talon « AU COMPTOIR ». `adjustsFontSizeToFit` laissait iOS choisir la taille ; il la réduisait à ~8 points, bien sous son plancher (`minimumFontScale` 0,5 = 20 points) (BUG-2026-081).
 - **App** (`screens/order-history.screen.tsx`, `lib/taille-numero-talon.ts`) : la taille du numéro est calculée selon sa longueur et la largeur du talon (40 points en cours, 30 terminé, plancher 14) — dans le talon en cours, le talon terminé et le morceau arraché.
 - **Tests** : boucle iOS simulée (une seule demande, un seul envoi), appels simultanés, changement de compte, `POST` en retard, retrait sur session morte ; taille du numéro. App 286/286 (35 suites), `tsc`, lint. **Pas vu sur téléphone.**
-- **Pas encore publié** : JavaScript seulement (aucun changement natif, pas de nouvelle build) — mise à jour à distance **sur accord de Rémi**.
+- **Publié le 04/12** avec l'accord de Rémi (`76d82d7`, CI verte, aucun match en cours) : 1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2fa30a`. JavaScript seulement, pas de nouvelle build.
 
 ## [1.7.121] — 2026-12-04 — Incident du Dôme : un jeton expiré n'envoie plus le client chez Flaix sans son e-mail
 
