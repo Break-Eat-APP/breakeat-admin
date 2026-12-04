@@ -22,9 +22,16 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-04 (notifications, 1.7.122) — lire d'abord « ÉTAT AU 01/12/2026 » ci-dessous, à commencer par la note du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-04 (fin de journée : 1.7.126, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
-## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
+## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
+
+> **NOTE DU 04/12/2026 — la journée en une minute (1.7.121 → 1.7.126).** Compte rendu complet : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md).
+> - Serveur en ligne au commit `b1050fe` (CI verte) ; app publiée en 1.7.126 sur les trois versions.
+> - Six rapports Codex, tous répondus dans `brain/audits/` ; le dernier (test réseau de stade) ne trouve aucun défaut : la commande est **récupérable après reconnexion**, pas « toujours transparente ».
+> - **À faire par Rémi sur téléphone** : un seul `POST /push-tokens` 200 par compte (Railway) ; « Note ta commande » reçue ; numéro du talon lisible ; le Dôme sans novembre ; app ouverte 20 min puis données coupées avant « Commander » → « Connexion instable », session gardée, puis la bonne page Flaix après reconnexion.
+> - **Reste ouvert, côté Flaix** : sans webhook de création de commande, le serveur n'apprend une commande Flaix que quand l'app relit la liste (BUG-2026-039).
+> - Tous les documents passés le 04/12 (TESTING_STRATEGY, ARCHITECTURE, AGENTS, DEPLOIEMENT, DOMAIN_MODEL, CARTE_DU_CODE, ENGINEERING_MANUAL, SOMMAIRE, Word des phases).
 
 > **RÉSEAU DE STADE (04/12) — 1.7.126** : une panne pendant le renouvellement de session ne déconnecte plus (app : panne ≠ refus ; serveur : 60 s de grâce au jeton de renouvellement, ADR-0020). Serveur en ligne (`b1050fe`) ; app publiée (1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`). **Piège** : ne jamais traiter une absence de réponse comme un refus d'authentification.
 >

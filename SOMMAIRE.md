@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 01/12/2026** (version 1.7.121 ; 04/12 : PROJECT.md et PROGRESS.md). Ce fichier se met à jour avec
+> **Mis à jour le 04/12/2026** (version 1.7.126 : compte rendu du 04/12, `apps/mobile/PREVIEW.md`, audits Codex du jour ; PROJECT.md et PROGRESS.md créés le 04/12). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -87,6 +87,7 @@
 | Document | Rôle |
 |---|---|
 | [`brain/DEPLOIEMENT.md`](brain/DEPLOIEMENT.md) | Qui déploie quoi, builds, mises à jour à distance (trois publications), sauvegardes, retour arrière |
+| [`apps/mobile/PREVIEW.md`](apps/mobile/PREVIEW.md) | L'aperçu web de l'app en local : le vrai point d'entrée (`index.expo.js` → `App.expo.tsx`), et pourquoi il ne joint pas la production (CORS) — corrigé le 04/12 |
 | [`GUIDE_DEVELOPPEMENT/ENVIRONNEMENT_BETA.md`](GUIDE_DEVELOPPEMENT/ENVIRONNEMENT_BETA.md) | Mise en place de l'environnement bêta (08/2026) |
 | [`backend/scripts/banc-de-charge/LISEZ-MOI.md`](backend/scripts/banc-de-charge/LISEZ-MOI.md) | Le banc de charge, ses mesures (30/10, 29/11) |
 | `.env.example`, `backend/.env.example`, `apps/mobile/.env.example` | Les variables d'environnement, sans valeur |
@@ -137,7 +138,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 18 comptes rendus datés des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 19 comptes rendus datés (dernier : [`2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

@@ -270,6 +270,17 @@ confort de navigation — c'est la réponse à un écran qui se tait.**
   ouvert est gardé sur le téléphone (8 lieux, 12 h) et s'affiche aussitôt ;
   le lieu proche se prépare 0,3 à 1,5 s après la liste.
 
+## Évolutions du 04/12/2026 (1.7.124, demande de Rémi)
+
+- **Le mois en cours et la suite, rien avant** : les mois passés ne
+  s'affichent plus (`aPartirDuMoisCourant`, `lib/calendrier-saison.ts`).
+  Les matchs déjà joués du mois en cours restent, estompés (règle
+  d'opacité ci-dessus) ; un événement encore ouvert à la commande reste même
+  s'il a commencé le mois précédent. Moins d'images à charger à l'ouverture.
+- **L'affiche d'un concert en vignette** : sur la tuile, à la taille d'un
+  blason (88) ; sur la carte de l'événement, une vignette de 44 à côté du
+  titre, au lieu de l'affiche en pleine largeur.
+
 ---
 
 ## Lien avec l'existant

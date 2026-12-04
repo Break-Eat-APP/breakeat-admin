@@ -1,6 +1,6 @@
 # Architecture de BreakEat — l'état réel
 
-> **Mis à jour le 30/11/2026** (suivi Flaix corrigé par la liste, démarrage raté qui arrête le serveur, compétition, lectures reprises, recherche des lieux accélérée). **Le 29/11/2026** (fermeture Flaix suivie, Click & Collect
+> **Mis à jour le 04/12/2026** (inscription du téléphone une fois par compte, session gardée sur réseau de stade, grâce de 60 s du renouvellement). **Le 30/11/2026** (suivi Flaix corrigé par la liste, démarrage raté qui arrête le serveur, compétition, lectures reprises, recherche des lieux accélérée). **Le 29/11/2026** (fermeture Flaix suivie, Click & Collect
 > indisponible, blasons automatiques, import toutes les 5 min). **Le 26/11/2026** (lieux Flaix : commandes remontées, suivi en
 > base, Live Activity, flux des matchs, ouverture par match, notes ;
 > notifications : catégorie Android, reprise). Le 17/11 : rattachement et
@@ -235,6 +235,14 @@ se réessaie à 2, 5, 10 puis 30 min (1.7.110). Adresse publique :
 - Rattrapage de l'annonce « prête » chaque minute (`@Cron`). **Un envoi Expo
   ne lève jamais** : un bilan `sent: 0` laisse l'annonce due, et elle est
   reprise (BUG-2026-057).
+- **L'inscription du téléphone** (04/12, 1.7.122-1.7.125) : l'effet global de
+  `App.expo.tsx` suit l'**identité de session** (le compte), pas le jeton
+  d'accès qui tourne toutes les 15 min ; il inscrit le jeton push une fois par
+  compte (`lib/push-notifications.ts` : une seule inscription à la fois, un
+  compteur de « génération » par compte, l'écouteur iOS ignore le jeton que
+  l'app vient elle-même de demander). Un changement de compte est annoncé
+  **après** la pose du nouveau jeton ; une inscription tardive de l'ancien
+  compte est retirée (BUG-2026-080 à 082).
 
 ### 4.5 Les tâches planifiées (`@Cron`, dans le serveur)
 
@@ -297,6 +305,16 @@ côté serveur (rôles d'organisation ; super admin relu en base), validation
 stricte des entrées, CORS par liste, limitation de débit (Redis si présent),
 en-têtes de sécurité, webhooks Stripe et Flaix signés, aucun secret dans le
 dépôt.
+
+**La session du client** : jeton d'accès 15 min, jeton de renouvellement
+7 jours, tourné à chaque usage. Sur un 401, l'app (`req()`,
+`lib/api/mobile-api.ts`) lance UN renouvellement partagé (2 essais de 10 s,
+1,5 s d'écart) puis rejoue la requête. Trois issues : **ok** ; **refus**
+explicite (400/401/403) → déconnexion ; **panne** (réseau, 5xx, réponse
+illisible) → session gardée, erreur 503 « Connexion instable » à réessayer.
+Le serveur garde l'ancien jeton de renouvellement valable **60 s** après sa
+rotation, sans prolonger cette fenêtre, pour absorber une réponse perdue en
+stade (ADR-0020, 1.7.126).
 
 ---
 

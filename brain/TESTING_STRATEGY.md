@@ -128,6 +128,30 @@ Required for:
   token → 401 (Dôme incident). Field check still to do: an order placed
   more than 15 min after opening the app must show in the app.
 
+- push registration (1.7.122–1.7.123, `jeton-push.test.ts`): the iOS
+  token listener fired by our own `getDevicePushTokenAsync` call no longer
+  loops (one `POST /push-tokens` per account, not a burst); concurrent calls
+  share one registration; a POST that finishes after an account change is
+  withdrawn, not left on the new account; logout with a dead session keeps
+  the token to withdraw later. `auth-store-copies.test.ts` checks that the
+  account change is announced AFTER the new token is set (Codex re-audit).
+
+- ticket number size (1.7.122, `taille-numero-talon.test.ts`): the font is
+  computed from the stub width and the number of digits (floor 14 pt), not
+  left to `adjustsFontSizeToFit`, which shrank it to a few points on iOS.
+
+- venue calendar (1.7.124, `calendrier-saison.test.ts`,
+  `aPartirDuMoisCourant`): past months are dropped; an event still open
+  (`ouvert`) stays even if it started last month; an unreadable date stays.
+
+- session renewal on a stadium network (1.7.126):
+  `renouvellement-session.test.ts` (app) — expired token then successful
+  renewal → request replayed; network cut during the renewal → session KEPT,
+  retryable 503, two attempts; 502 then success → saved; explicit 401 → session
+  cleared after one attempt. `auth.service.spec.ts` (server) — the old refresh
+  token is accepted again within the 60 s grace (lost answer), refused after
+  it, and the grace is not extended by replays (ADR-0020).
+
 ## Integration Tests
 
 Required for:
@@ -231,6 +255,34 @@ They run in CI on a real PostgreSQL after replaying every migration
 | App network | `reprise-lecture.test.ts`, `delai-lecture.test.ts`, `derniere-requete.test.ts` |
 | App "My orders" tabs | `onglets-commandes.test.ts` |
 | Consoles | `mot-de-passe-oublie.spec.ts` (admin, back-office) |
+
+## Rules learnt on 04/12/2026 (1.7.122 → 1.7.126)
+
+- **Check that the test FAILS without the fix.** Each new test of the day
+  (push loop, late POST, account-change ordering, renewal outage) was run
+  against the code before the fix and seen red, then green with it.
+- **Integration tests run on a database of their own.** Codex runs its
+  checks in the same Docker containers: create a fresh database inside the
+  PostgreSQL container (`CREATE DATABASE claude_int_<timestamp>`), run
+  `prisma migrate deploy` on it, then `pnpm test:integration`, then `DROP` it.
+  Never truncate a database another agent may be using.
+- **The local web preview cannot reach production** (CORS, and the app needs
+  a login): a screen behind the login is checked with server answers
+  simulated in the page, or on a phone. Say so when it was not seen.
+- **Simulate time by its effect.** The 10/15/20-minute order scenario is
+  tested by answering 401 (expired token), not by waiting; field checks on
+  the installed app remain to be done (`REPRISE.md`).
+
+Counts on 04/12/2026 (1.7.126): app **293 tests / 36 suites**; server
+**1355 / 100 suites**; integration **248 / 30 suites** (fresh database);
+mobile and server type-checks and lint green.
+
+| Area | Tests (04/12/2026) |
+|---|---|
+| Push registration | `apps/mobile/src/lib/__tests__/jeton-push.test.ts`, `src/store/__tests__/auth-store-copies.test.ts` |
+| Ticket number | `apps/mobile/src/lib/__tests__/taille-numero-talon.test.ts` |
+| Venue calendar | `apps/mobile/src/lib/__tests__/calendrier-saison.test.ts` |
+| Session renewal | `apps/mobile/src/lib/__tests__/renouvellement-session.test.ts`, `backend/src/modules/auth/auth.service.spec.ts` |
 
 ## Capacity — not certified (Codex audit, 17/11/2026)
 

@@ -1,6 +1,6 @@
 # Les agents sur BreakEat — qui fait quoi, et comment
 
-> **Mis à jour le 26/11/2026** (limites de l'agent : builds, envoi aux stores, manuel). **Réécrit le 11/11/2026** (gouvernance, étape 3). La version du 01/06/2026
+> **Mis à jour le 04/12/2026** (audits Codex du jour : où chercher l'app, preuve par le test qui échoue, base d'intégration à soi). **Le 26/11/2026** (limites de l'agent : builds, envoi aux stores, manuel). **Réécrit le 11/11/2026** (gouvernance, étape 3). La version du 01/06/2026
 > est dans l'historique Git. Les **règles** communes à tous les agents sont
 > dans [`CLAUDE.md`](../CLAUDE.md) à la racine — ce fichier-ci dit les
 > **rôles**, la **coordination** et le **compte rendu**.
@@ -90,6 +90,22 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
   relecture de 1.7.118) : le correctif était bon dans le stockage, pas à
   l'écran. Pour 1.7.119, la réponse à l'audit sert d'auto-audit (testé / pas
   testé / où regarder).
+
+- **Exemple** (04/12, 1.7.122 → 1.7.126) : six rapports Codex en une
+  journée (notifications, compte, session à 10/15/20 min, réseau de stade).
+  Deux leçons :
+  - **l'app réelle est `apps/mobile/App.expo.tsx`** : un audit qui ne
+    cherche que dans `src/` conclut à tort qu'un effet n'existe pas, et un
+    document faux (`PREVIEW.md` disait l'inverse) induit l'auditeur en
+    erreur — corrigé en 1.7.125 ;
+  - **un audit sans défaut reçoit aussi une réponse**, qui dit ce qu'il a
+    vérifié et ce qui reste à faire sur un vrai téléphone (le test en stade,
+    le webhook de création de commande Flaix).
+- **La preuve d'un correctif, c'est un test qui échoue sans lui.** Chaque
+  correctif du 04/12 a son test vu rouge sur l'ancien code, puis vert.
+- **Codex partage les conteneurs Docker** : les tests d'intégration de Claude
+  Code tournent sur une base créée pour l'occasion, puis supprimée
+  (`brain/TESTING_STRATEGY.md`).
 
 ## La relecture
 

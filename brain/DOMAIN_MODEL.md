@@ -1,6 +1,6 @@
 # BREAK EAT Domain Model
 
-Version: V1 source of truth — updated 17/11/2026 (automatic opening, default
+Version: V1 source of truth — updated 04/12/2026 (refresh token grace, push registration per account); 17/11/2026 (automatic opening, default
 pickup points, invitations, « Au plus vite »). In case of doubt, `backend/prisma/schema.prisma` wins.
 
 ## Core Entities
@@ -431,6 +431,26 @@ Flaix order.
 
 All three tables use UUID foreign keys to `users` and cascade on account
 deletion.
+
+### RefreshToken — rotation with a 60 s grace (04/12/2026, ADR-0020)
+
+Table `refresh_tokens`: `tokenHash` (SHA-256 of the token, never the token
+itself), `userId`, `expiresAt` (7 days at creation).
+
+- Each `POST /auth/refresh` issues a new pair. The old row is no longer
+  deleted: its `expiresAt` is brought down to **now + 60 s**, once (a replay
+  inside the grace does not push it further). A lost answer on a stadium
+  network can thus be replayed; after 60 s, the old token is refused.
+- Logout and account deletion still delete the rows.
+- Access tokens (JWT, 15 min) are not stored.
+
+### PushToken — one registration per account (04/12/2026)
+
+The app registers its token once per account (`POST /push-tokens`). A token
+registered by a previous account after an account change is withdrawn
+(`DELETE`), and a withdrawal that fails on logout is retried later from the
+phone. The server row is unchanged; only the app's lifecycle changed
+(1.7.122-1.7.123).
 
 ### PushToken — Android "Commandes" channel (26/11/2026)
 

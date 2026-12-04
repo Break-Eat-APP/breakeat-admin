@@ -410,9 +410,10 @@ Aucune fonctionnalité n'est accessible sans auth. Les guards créés ici (`JwtA
 
 ### Code References
 
-- `backend/src/modules/auth/auth.service.ts:94` — méthode `login()` entrée principale
-- `backend/src/modules/auth/auth.service.ts:148` — méthode `generateTokens()` — génère access + refresh
-- `backend/src/modules/auth/auth.service.ts:160` — hashage SHA-256 du refresh token
+- `backend/src/modules/auth/auth.service.ts:130` — méthode `login()` entrée principale
+- `backend/src/modules/auth/auth.service.ts:490` — méthode `generateTokens()` — génère access + refresh
+- `backend/src/modules/auth/auth.service.ts:519` — hashage SHA-256 du refresh token
+- `backend/src/modules/auth/auth.service.ts:318` — méthode `refresh()` — rotation avec grâce de 60 s (`GRACE_ROTATION_MS`, ADR-0020)
 - `backend/src/modules/auth/strategies/jwt.strategy.ts:22` — `PassportStrategy` config (secret, extraction)
 - `backend/src/modules/users/users.service.ts:52` — méthode `toSafeUser()` — exclut passwordHash
 - `backend/src/modules/users/users.service.ts:36` — méthode `create()` — hash argon2 + persistence

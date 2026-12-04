@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.126** sur les trois canaux (réseau de stade : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`) ; avant elle, **1.7.125** (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
+**Dernière mise à jour : 04/12/2026 (fin de journée).** Serveur : **1.7.126** en ligne (`b1050fe` : grâce de 60 s du renouvellement ; 1.7.121 : correctif de l'incident du Dôme). Compte rendu de la journée : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md). App publiée à distance : **1.7.126** sur les trois canaux (réseau de stade : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`) ; avant elle, **1.7.125** (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
