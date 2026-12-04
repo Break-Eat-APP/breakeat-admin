@@ -96,6 +96,13 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Reçu Flaix → « Mes commandes » — 1.7.128 (04/12) : prête, PAS ENCORE PUBLIÉE
+
+La 1.7.127 n'a pas marché sur iPhone : la page Flaix envoie ses signaux
+(reçu, « Fermer ») à une page parente qui n'existe pas dans l'app. L'app les
+relaie maintenant. **À voir sur iPhone** : après le paiement, le reçu reste
+4 s puis « Mes commandes » s'ouvre ; « Fermer » y mène tout de suite.
+
 ## Commande Flaix → « Mes commandes » — 1.7.127 (04/12) : PUBLIÉE (1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`)
 
 Demande de Rémi : après le paiement sur la page Flaix, le client arrive tout

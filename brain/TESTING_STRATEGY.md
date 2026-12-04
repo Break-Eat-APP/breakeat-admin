@@ -256,7 +256,7 @@ They run in CI on a real PostgreSQL after replaying every migration
 | App "My orders" tabs | `onglets-commandes.test.ts` |
 | Consoles | `mot-de-passe-oublie.spec.ts` (admin, back-office) |
 
-## Rules learnt on 04/12/2026 (1.7.122 → 1.7.126)
+## Rules learnt on 04/12/2026 (1.7.122 → 1.7.128)
 
 - **Check that the test FAILS without the fix.** Each new test of the day
   (push loop, late POST, account-change ordering, renewal outage) was run
@@ -269,11 +269,12 @@ They run in CI on a real PostgreSQL after replaying every migration
 - **The local web preview cannot reach production** (CORS, and the app needs
   a login): a screen behind the login is checked with server answers
   simulated in the page, or on a phone. Say so when it was not seen.
+- **A test built on an assumed third-party behaviour proves nothing about it.** 1.7.127 was green but did nothing on the iPhone: the tests sent the message the app EXPECTED from the Flaix page; the page sends another one, to `window.parent`. Read the third-party page (or its traffic) first, then test against what it really sends (1.7.128).
 - **Simulate time by its effect.** The 10/15/20-minute order scenario is
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 04/12/2026 (1.7.127): app **301 tests / 37 suites**; server
+Counts on 04/12/2026 (1.7.128): app **311 tests / 37 suites**; server
 **1355 / 100 suites**; integration **248 / 30 suites** (fresh database);
 mobile and server type-checks and lint green.
 
@@ -283,7 +284,7 @@ mobile and server type-checks and lint green.
 | Ticket number | `apps/mobile/src/lib/__tests__/taille-numero-talon.test.ts` |
 | Venue calendar | `apps/mobile/src/lib/__tests__/calendrier-saison.test.ts` |
 | Session renewal | `apps/mobile/src/lib/__tests__/renouvellement-session.test.ts`, `backend/src/modules/auth/auth.service.spec.ts` |
-| Flaix order → « Mes commandes » (1.7.127) | `apps/mobile/src/components/__tests__/relais-flaix-renvoi.test.tsx` — real render of the relay, WebView replaced by a host element; guards checked by removing each one |
+| Flaix order → « Mes commandes » (1.7.127-1.7.128) | `apps/mobile/src/lib/__tests__/suivi-commande-flaix.test.ts` (the injected script run on a fake page), `apps/mobile/src/components/__tests__/relais-flaix-renvoi.test.tsx` — real render of the relay, WebView replaced by a host element; guards checked by removing each one |
 
 ## Capacity — not certified (Codex audit, 17/11/2026)
 

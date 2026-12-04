@@ -162,3 +162,72 @@ describe('après une commande Flaix, direction « Mes commandes »', () => {
     expect(mockEmit).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * LE REÇU FLAIX (essai de Rémi, 04/12/2026) : l'app restait sur le reçu, et
+ * « Fermer » n'y faisait rien. La page dit maintenant elle-même que la
+ * commande est passée (relayé par le script injecté).
+ */
+describe('le reçu Flaix et son bouton « Fermer »', () => {
+  const JETON = '362c748824d856997af7591ced54310b';
+  const recu = (liens: unknown[] = ['/o/plk/suivi', `/api/public/orders/${JETON}/receipt.pdf`]) =>
+    JSON.stringify({ type: 'flaix_commande_passee', liens });
+  const fermer = JSON.stringify({ type: 'flaix_fermer' });
+  const avancer = async (ms: number) => {
+    await act(async () => {
+      jest.advanceTimersByTime(ms);
+    });
+  };
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('reçu : suivi tout de suite, « Mes commandes » après le temps de lire le reçu', async () => {
+    const r = await ouvrir();
+    await message(r, recu());
+    expect(mockSuivreDansLApp).toHaveBeenCalledWith(JETON);
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await avancer(3_900);
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await avancer(200);
+    expect(mockNavigate).toHaveBeenCalledWith('Commandes');
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('reçu sans jeton dans les liens : la liste est relue, et « Mes commandes » s’ouvre quand même', async () => {
+    const r = await ouvrir();
+    const lecturesAvant = mockLireListe.mock.calls.length;
+    await message(r, recu(['/o/plk/suivi']));
+    expect(mockLireListe.mock.calls.length).toBeGreaterThan(lecturesAvant);
+    await avancer(4_000);
+    expect(mockNavigate).toHaveBeenCalledWith('Commandes');
+  });
+
+  it('« Fermer » sur le reçu : « Mes commandes » tout de suite, et une seule fois', async () => {
+    const r = await ouvrir();
+    await message(r, recu());
+    await message(r, fermer);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    await avancer(10_000);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('une deuxième commande sur la même page renvoie de nouveau', async () => {
+    const r = await ouvrir();
+    await message(r, recu());
+    await message(r, fermer);
+    await message(r, recu(['/o/plk/suivi', '/api/public/orders/autrejeton123/receipt.pdf']));
+    await avancer(4_000);
+    expect(mockNavigate).toHaveBeenCalledTimes(2);
+  });
+
+  it('page quittée avant la fin du délai : pas de renvoi', async () => {
+    const r = await ouvrir();
+    await message(r, recu());
+    await act(async () => {
+      r.unmount();
+    });
+    await avancer(10_000);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});

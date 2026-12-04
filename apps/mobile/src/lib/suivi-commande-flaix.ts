@@ -54,7 +54,7 @@ export function jetonDuMessage(data: string | null | undefined): string | null {
  * « FERMER » DANS LA PAGE FLAIX → « MES COMMANDES » (demande de Rémi, 25/11/2026).
  *
  * Le bouton est dans la page Flaix ; on ne sait pas ce qu'il fait. Deux voies :
- * la page appelle `window.close()`, que l'app remplace (`INTERCEPTION_FERMETURE`)
+ * la page appelle `window.close()`, que l'app remplace (`INTERCEPTION_PAGE_FLAIX`)
  * par ce message ; ou le développeur Flaix l'envoie lui-même.
  */
 export function estMessageFermer(data: string | null | undefined): boolean {
@@ -66,14 +66,79 @@ export function estMessageFermer(data: string | null | undefined): boolean {
   }
 }
 
-/** Injecté avant la page : `window.close()` prévient l'app au lieu de ne rien faire. */
-export const INTERCEPTION_FERMETURE = `(function () {
-  var envoyer = function () {
-    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'flaix_fermer' }));
+/**
+ * LA COMMANDE PASSÉE, DITE PAR LA PAGE FLAIX (04/12/2026).
+ *
+ * Constaté en lisant la page Flaix (essai de Rémi : l'app restait sur le reçu,
+ * et « Fermer » n'y faisait rien) : au reçu, la page envoie
+ * `{ source: 'flaix', type: 'order_created', order }` ; son bouton « Fermer »
+ * envoie `{ source: 'flaix', type: 'closed' }` puis remet la page à zéro. Elle
+ * les adresse à `window.parent` — prévu pour une page qui l'intègre en
+ * `iframe`. Dans l'app, la page est seule : `window.parent` est elle-même, le
+ * message lui revient et n'en sort pas. Et `window.close()` n'est jamais
+ * appelé : l'interception de 25/11 n'avait rien à intercepter.
+ *
+ * Le script ci-dessous écoute ces messages DANS la page et les fait suivre à
+ * l'app. De la commande, il ne transmet que ses deux liens (suivi, reçu) —
+ * d'où l'app tire le jeton. Rien d'autre : la commande porte aussi l'adresse
+ * e-mail du reçu.
+ */
+export function jetonDesLiens(liens: unknown): string | null {
+  if (!Array.isArray(liens)) return null;
+  for (const lien of liens) {
+    if (typeof lien !== 'string') continue;
+    const m = JETON_DANS_ADRESSE.exec(lien);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/**
+ * Le message « commande passée » relayé de la page Flaix : `{ jeton }` (null
+ * si les liens n'en portent pas), ou null pour tout autre message.
+ */
+export function commandePasseeDuMessage(data: string | null | undefined): { jeton: string | null } | null {
+  if (!data) return null;
+  try {
+    const m = JSON.parse(data) as { type?: unknown; liens?: unknown };
+    if (m.type !== 'flaix_commande_passee') return null;
+    return { jeton: jetonDesLiens(m.liens) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Injecté avant la page :
+ *  - `window.close()` prévient l'app au lieu de ne rien faire (25/11) ;
+ *  - les messages de la page Flaix (`order_created`, `closed`) sont relayés à
+ *    l'app (04/12). Seulement ceux que la page s'envoie à ELLE-MÊME
+ *    (`e.source === window`) : un cadre glissé dans la page ne parle pas à sa place.
+ */
+export const INTERCEPTION_PAGE_FLAIX = `(function () {
+  var envoyer = function (m) {
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m));
   };
-  try { window.close = envoyer; } catch (e) {}
+  try { window.close = function () { envoyer({ type: 'flaix_fermer' }); }; } catch (e) {}
+  window.addEventListener('message', function (e) {
+    var d = e && e.data;
+    if (!d || typeof d !== 'object' || d.source !== 'flaix') return;
+    if (e.source && e.source !== window) return;
+    if (d.type === 'order_created') {
+      var o = d.order || {};
+      envoyer({ type: 'flaix_commande_passee', liens: [o.live_url, o.receipt_url] });
+    } else if (d.type === 'closed') {
+      envoyer({ type: 'flaix_fermer' });
+    }
+  });
 })();
 true;`;
+
+/**
+ * Le temps laissé au reçu Flaix (référence, heure de retrait) avant « Mes
+ * commandes ». « Fermer » n'attend pas.
+ */
+export const DELAI_AVANT_MES_COMMANDES_MS = 4_000;
 
 /** La marge sur l'heure de commande : Flaix la donne à la minute près. */
 export const MARGE_HEURE_MS = 2 * 60_000;

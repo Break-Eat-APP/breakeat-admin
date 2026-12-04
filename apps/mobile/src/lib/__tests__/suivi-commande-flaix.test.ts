@@ -14,6 +14,9 @@ import {
   jetonDeLActivite,
   jetonDeLAdresse,
   estMessageFermer,
+  INTERCEPTION_PAGE_FLAIX,
+  commandePasseeDuMessage,
+  jetonDesLiens,
   jetonDuMessage,
   nouvellesCommandes,
   suivreCommandeFlaix,
@@ -135,5 +138,72 @@ describe('« Fermer » dans la page Flaix (25/11/2026)', () => {
     expect(estMessageFermer(JSON.stringify({ type: 'flaix_commande', jeton: JETON }))).toBe(false);
     expect(estMessageFermer('fermer')).toBe(false);
     expect(estMessageFermer(null)).toBe(false);
+  });
+});
+
+/**
+ * LE REÇU ET « FERMER » DE LA PAGE FLAIX (essai de Rémi, 04/12/2026) : la page
+ * envoie ses signaux à `window.parent`, c'est-à-dire à elle-même dans l'app.
+ * Le script injecté les relaie. On l'exécute ici sur une fausse page.
+ */
+function fausssePage() {
+  const envoyes: unknown[] = [];
+  let ecouteur: ((e: { source: unknown; data: unknown }) => void) | null = null;
+  const page: Record<string, unknown> = {
+    ReactNativeWebView: { postMessage: (m: string) => envoyes.push(JSON.parse(m)) },
+    addEventListener: (type: string, f: typeof ecouteur) => {
+      if (type === 'message') ecouteur = f;
+    },
+    close: () => undefined,
+  };
+  new Function('window', INTERCEPTION_PAGE_FLAIX)(page);
+  const recevoir = (data: unknown, source: unknown = page) => ecouteur?.({ source, data });
+  return { page, envoyes, recevoir };
+}
+
+describe('les signaux de la page Flaix relayés à l’app (04/12/2026)', () => {
+  const ORDER = {
+    external_ref: 'A12',
+    live_url: '/o/plk/suivi',
+    receipt_url: `/api/public/orders/${JETON}/receipt.pdf`,
+    receipt_email: 'client@exemple.fr',
+  };
+
+  it('reçu (« order_created ») : la commande passée est relayée avec ses liens, SANS l’e-mail', () => {
+    const f = fausssePage();
+    f.recevoir({ source: 'flaix', type: 'order_created', order: ORDER });
+    expect(f.envoyes).toEqual([{ type: 'flaix_commande_passee', liens: [ORDER.live_url, ORDER.receipt_url] }]);
+    expect(JSON.stringify(f.envoyes)).not.toContain('client@exemple.fr');
+  });
+
+  it('« Fermer » (« closed ») et window.close() : fermeture relayée', () => {
+    const f = fausssePage();
+    f.recevoir({ source: 'flaix', type: 'closed' });
+    (f.page.close as () => void)();
+    expect(f.envoyes).toEqual([{ type: 'flaix_fermer' }, { type: 'flaix_fermer' }]);
+  });
+
+  it('ignore les autres messages, et ceux d’un cadre glissé dans la page', () => {
+    const f = fausssePage();
+    f.recevoir({ source: 'flaix', type: 'ready' });
+    f.recevoir({ type: 'order_created', order: ORDER });
+    f.recevoir('texte');
+    f.recevoir({ source: 'flaix', type: 'closed' }, { autreCadre: true });
+    expect(f.envoyes).toEqual([]);
+  });
+
+  it('tire le jeton du lien de reçu ou de suivi', () => {
+    expect(jetonDesLiens(['/o/plk/suivi', `/api/public/orders/${JETON}/receipt.pdf`])).toBe(JETON);
+    expect(jetonDesLiens([`https://commande.flaix.bo.synertic.net/orders/${JETON}`, null])).toBe(JETON);
+    expect(jetonDesLiens(['/o/plk', undefined])).toBeNull();
+    expect(jetonDesLiens('pas une liste')).toBeNull();
+  });
+
+  it('lit le message relayé', () => {
+    const liens = [null, `/api/public/orders/${JETON}/receipt.pdf`];
+    expect(commandePasseeDuMessage(JSON.stringify({ type: 'flaix_commande_passee', liens }))).toEqual({ jeton: JETON });
+    expect(commandePasseeDuMessage(JSON.stringify({ type: 'flaix_commande_passee', liens: [] }))).toEqual({ jeton: null });
+    expect(commandePasseeDuMessage(JSON.stringify({ type: 'flaix_fermer' }))).toBeNull();
+    expect(commandePasseeDuMessage('{')).toBeNull();
   });
 });

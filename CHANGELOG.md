@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.128] — 2026-12-04 — Le reçu Flaix et son « Fermer » mènent vraiment à « Mes commandes »
+
+- **Pourquoi** : essai de Rémi sur iPhone avec la 1.7.127 — après le paiement, l'app restait sur le reçu Flaix (« commande envoyée »), et « Fermer » laissait sur la page Flaix (BUG-2026-084).
+- **Cause, lue dans la page Flaix** : au reçu, la page envoie `{ source: 'flaix', type: 'order_created', order }` ; « Fermer » envoie `{ source: 'flaix', type: 'closed' }` puis remet la page à zéro. Les deux partent vers `window.parent`, prévu pour une page qui l'intègre en `iframe` : dans l'app, la page est seule, le message lui revient et n'en sort pas. `window.close()`, que l'app attendait, n'est jamais appelé. Et le reçu s'affiche sans chargement de page : la relecture de la liste, déclenchée 3 s après un chargement, ne partait pas.
+- **App** (`lib/suivi-commande-flaix.ts`, `components/relais-flaix.native.tsx`) : le script injecté dans la page (`INTERCEPTION_PAGE_FLAIX`) écoute ces messages — seulement ceux que la page s'envoie à elle-même — et les relaie à l'app. De la commande, il ne transmet que ses liens de suivi et de reçu (l'app en tire le jeton) ; **jamais l'e-mail** qu'elle porte aussi. Au reçu : suivi de la commande tout de suite, puis « Mes commandes » **4 s** après, le temps de lire le reçu. « Fermer » : « Mes commandes » tout de suite. Une deuxième commande sur la même page renvoie de nouveau ; page quittée avant les 4 s : pas de renvoi.
+- **Tests** : script injecté exécuté sur une fausse page (relais du reçu sans l'e-mail, de « Fermer » et de `window.close()`, autres messages et cadres étrangers ignorés), jeton tiré des liens ; relais rendu : délai de 4 s, reçu sans jeton (liste relue), « Fermer » immédiat et unique, deuxième commande, page quittée. Les nouveaux tests échouent sur la 1.7.127. App 311/311 (37 suites), `tsc`, lint. **Pas vu sur téléphone.**
+- **Limite** : si Flaix renomme ces messages, le renvoi s'arrête (la détection par la liste reste). Version web inchangée.
+- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+
 ## [1.7.127] — 2026-12-04 — Commande Flaix passée : le client arrive sur « Mes commandes »
 
 - **Pourquoi** : demande de Rémi. Après avoir payé sur la page Flaix, le client restait sur cette page ; seul le bouton « Fermer » de Flaix (quand il appelle `window.close()`) menait à « Mes commandes », où l'attendent son ticket et le suivi.

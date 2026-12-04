@@ -11,7 +11,9 @@ import { creerSignalCommandeFlaix } from '@lib/signal-commande-flaix';
 import { apiGetMesCommandesFlaix, apiSuivreCommandeFlaix } from '@lib/api/mobile-api';
 import { useAuthStore } from '@store/auth.store';
 import {
-  INTERCEPTION_FERMETURE,
+  DELAI_AVANT_MES_COMMANDES_MS,
+  INTERCEPTION_PAGE_FLAIX,
+  commandePasseeDuMessage,
   estMessageFermer,
   jetonDeLAdresse,
   jetonDuMessage,
@@ -116,8 +118,14 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
    */
   const montee = useRef(true);
   const renvoye = useRef(false);
+  /** Le renvoi programmé après le reçu Flaix (`DELAI_AVANT_MES_COMMANDES_MS`). */
+  const minuteurRenvoi = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const annulerRenvoiProgramme = () => {
+    if (minuteurRenvoi.current) clearTimeout(minuteurRenvoi.current);
+    minuteurRenvoi.current = null;
+  };
   const versMesCommandes = () => {
-    // L'app à l'écran : `suivreJeton` n'arrive ici que dans ce cas.
+    // Appelé app à l'écran (`suivreJeton`) ou après le reçu Flaix (minuteur).
     if (renvoye.current || !montee.current) return;
     renvoye.current = true;
     navigateTo('Commandes');
@@ -162,8 +170,25 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
     // d'être passée y est suivie, et sa Live Activity démarre.
     if (estMessageFermer(e.nativeEvent.data)) {
       // Déjà sur « Mes commandes » : la commande reconnue ensuite n'y renvoie pas.
+      annulerRenvoiProgramme();
       renvoye.current = true;
       navigateTo('Commandes');
+      return;
+    }
+    // LE REÇU FLAIX (04/12/2026) : la page dit elle-même que la commande est
+    // passée. Le suivi part tout de suite ; « Mes commandes » s'ouvre quelques
+    // secondes après, le temps de lire le reçu. C'est une NOUVELLE commande :
+    // le renvoi vaut même si le client était déjà passé par « Mes commandes ».
+    const passee = commandePasseeDuMessage(e.nativeEvent.data);
+    if (passee) {
+      if (passee.jeton) suivreJeton(passee.jeton, false);
+      else void signal.maintenant();
+      annulerRenvoiProgramme();
+      renvoye.current = false;
+      minuteurRenvoi.current = setTimeout(() => {
+        minuteurRenvoi.current = null;
+        versMesCommandes();
+      }, DELAI_AVANT_MES_COMMANDES_MS);
       return;
     }
     const jeton = jetonDuMessage(e.nativeEvent.data);
@@ -209,6 +234,7 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
     });
     return () => {
       montee.current = false;
+      annulerRenvoiProgramme();
       abonnement.remove();
       void signal.maintenant();
     };
@@ -264,7 +290,7 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
         }}
         onShouldStartLoadWithRequest={resteChezFlaix}
         onMessage={surMessage}
-        injectedJavaScriptBeforeContentLoaded={INTERCEPTION_FERMETURE}
+        injectedJavaScriptBeforeContentLoaded={INTERCEPTION_PAGE_FLAIX}
         onNavigationStateChange={(nav: WebViewNavigation) => {
           setAilleurs(hoteHorsFlaix(nav.url));
           if (!nav.loading && estChezFlaix(nav.url)) signal.planifier();

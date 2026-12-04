@@ -316,6 +316,15 @@ inutiles : **B, E1, E2 et E3 suffisent.**
 > - Flaix ne met pas le jeton dans l'adresse après paiement : l'app repère la
 >   commande par différence de liste. Elle accepte aussi un `postMessage`
 >   `flaix_commande` si le développeur Flaix l'ajoute.
+> - **Constaté le 04/12/2026 en lisant la page Flaix** : au reçu, elle envoie
+>   `{ source: 'flaix', type: 'order_created', order }` (avec `live_url`,
+>   `receipt_url` — qui porte le jeton —, et `receipt_email`), et « Fermer »
+>   envoie `{ source: 'flaix', type: 'closed' }`, le tout vers `window.parent`.
+>   Dans l'app, la page est seule : l'app injecte un script qui écoute ces
+>   messages et les lui relaie, sans l'e-mail (1.7.128,
+>   `lib/suivi-commande-flaix.ts`, `INTERCEPTION_PAGE_FLAIX`). **Si Flaix
+>   change ces noms, le renvoi vers « Mes commandes » s'arrête** (la
+>   détection par la liste reste).
 >
 > Le texte d'origine est conservé ci-dessous pour l'historique.
 >
