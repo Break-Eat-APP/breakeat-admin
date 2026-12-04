@@ -11,7 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`lib/api/mobile-api.ts`) : le renouvellement rend `ok`, `refuse` (400, 401, 403 : seule cause de déconnexion) ou `panne` (réseau, délai de 10 s dépassé, 5xx, 429). Sur une panne : deux essais à 1,5 s d'écart, puis la session est GARDÉE et l'écran reçoit « Connexion instable : réessaie dans un instant. » (503).
 - **Serveur** (`auth/auth.service.ts`, ADR-0020) : à la rotation, l'ancien jeton de renouvellement reste valable **60 s** (`GRACE_ROTATION_MS`) au lieu d'être supprimé — une réponse perdue se rejoue. Révocations (déconnexion, mot de passe, suppression de compte) inchangées. Deux renouvellements simultanés passent tous les deux. **Règle de sécurité modifiée** : un jeton volé reste utilisable 60 s après un usage légitime (pratique courante).
 - **Tests** : app — renouvellement réussi, panne réseau (session gardée, deux essais), 502 puis succès, refus 401 (session effacée) ; serveur — grâce posée à la première rotation, réponse rejouée dans la grâce, révocation entre lecture et rotation (401), après la grâce (refusé, supprimé). App 293/293, serveur 1355/1355, intégration 248/248 (base neuve), typage, lint.
-- **Déploiement** : serveur par Railway au push ; **app pas encore publiée** — mise à jour à distance sur accord de Rémi. Le serveur seul aide déjà (une réponse perdue se rejoue au prochain essai de l'app).
+- **Déploiement** : serveur en ligne le 04/12 (CI verte, `/health` = `b1050fe`) ; app **publiée le 04/12** avec l'accord de Rémi (aucun match en cours) : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`.
 
 ## [1.7.125] — 2026-12-04 — Un renouvellement de session n'est plus compté comme une connexion
 
