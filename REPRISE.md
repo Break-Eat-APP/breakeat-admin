@@ -26,7 +26,7 @@ _Dernière mise à jour : 2026-12-04 (notifications, 1.7.122) — lire d'abord �
 
 ## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
 
-> **🟠 NOTIFICATIONS DU 04/12 — CORRIGÉ ET PUBLIÉ EN 1.7.122 (04/12, 1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2fa30a`).**
+> **🟠 NOTIFICATIONS DU 04/12 — CORRIGÉ ET PUBLIÉ EN 1.7.122 PUIS 1.7.123 (1.1.5 `5bd9fa00`, `1.1.4 · ios` `494b121b`, `1.1.3 · android` `eff7f057`) ; 1.7.122 (04/12, 1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2fa30a`).**
 > « Aucun appareil inscrit » pour la commande Flaix 1003, rafale de `POST /push-tokens`
 > en 401 : sur iOS, chaque demande de jeton réveille l'écouteur de renouvellement, qui
 > relançait l'enregistrement (boucle) ; et « déjà inscrit » ne regardait pas le compte

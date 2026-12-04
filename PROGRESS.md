@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.122** sur les trois canaux (04/12 : jeton push, numéro du talon).
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.123** sur les trois canaux (04/12 : jeton push, numéro du talon, changement de compte).
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
@@ -50,7 +50,7 @@ le 04/12** (1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2
 connecté ; après changement de compte, un nouveau 200 pour le nouveau compte ;
 une commande Flaix marquée remise → « Note ta commande » arrive.
 
-Complément **1.7.123** (prêt, à publier sur accord de Rémi) : au changement de
+Complément **1.7.123** (publié le 04/12 : 1.1.5 `5bd9fa00`, `1.1.4 · ios` `494b121b`, `1.1.3 · android` `eff7f057`) : au changement de
 compte, la génération du jeton push change après la pose du nouveau jeton
 (une fenêtre de quelques millisecondes où l'ancien compte pouvait reprendre le
 téléphone).
