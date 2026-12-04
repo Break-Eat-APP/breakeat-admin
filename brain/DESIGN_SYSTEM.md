@@ -155,6 +155,7 @@ BreakEat and Flaix orders).
   label. Dashes, notches and teeth are hidden from screen readers. To check on
   a phone with VoiceOver and TalkBack.
 - **« Reçue » became « Envoyée »** on the ticket (04/12/2026, 1.7.129) and « Commande envoyée » in the Live Activity text (1.7.130). The Dynamic Island word « Envoyée » and the **yellow** accent (#CA8A04) of a sent order are native: build 1.1.6.
+- **Lock-screen Live Activity (1.7.131, build 1.1.6)**: the ticket's step rail replaces the gauge — 22 pt rounds (receipt #FACC15 with ink icon, flame #FD4000, check #16A34A, white icons), 3 pt bars (#EEE5D9 to come, green dashes while preparing), word on the right (« Envoyée » #CA8A04, « En préparation » #DA3702, « Prête ! » #15803D). Static: Live Activities cannot loop animations. The logo sits on the white card with **no tinted disk**. The countdown reads « 12:30 min » over « avant retrait » (it is minutes:seconds, not a clock time). No countdown at all for a Flaix order (no live estimate from Flaix).
 
 ## A venue's picture (30/11/2026)
 

@@ -1,5 +1,6 @@
 import ActivityKit
 import SwiftUI
+import UIKit
 import WidgetKit
 
 // MARK: - Marque
@@ -18,6 +19,19 @@ private enum Brand {
   static let red = Color(red: 0.725, green: 0.110, blue: 0.110)    // #B91C1C
   /// Fond des pastilles et du rail de progression — beige très clair.
   static let track = Color(red: 0.960, green: 0.945, blue: 0.933)  // #F5F1EE
+
+  // Le fil des étapes (04/12/2026) : les couleurs du ticket de l'app
+  // (`apps/mobile/src/components/suivi-etapes.tsx`).
+  /// Le rond du reçu, allumé.
+  static let yellowFill = Color(red: 0.980, green: 0.800, blue: 0.082) // #FACC15
+  /// Le mot « En préparation » : orange plus sombre, lisible sur blanc.
+  static let orangeDark = Color(red: 0.855, green: 0.216, blue: 0.008) // #DA3702
+  /// Le mot « Prête ! » : vert plus sombre que celui des ronds.
+  static let greenText = Color(red: 0.082, green: 0.502, blue: 0.239)  // #15803D
+  /// Un rond à venir : bord et icône.
+  static let greyRound = Color(red: 0.890, green: 0.839, blue: 0.776)  // #E3D6C6
+  /// Une barre à venir.
+  static let greyBar = Color(red: 0.933, green: 0.898, blue: 0.851)    // #EEE5D9
 }
 
 /// Couleur de l'état : NE PAS renommer en `accentColor`, qui est aussi une
@@ -75,7 +89,7 @@ private struct IconeEtat: View {
   let state: BreakEatOrderAttributes.ContentState
   var taille: CGFloat = 21
   /// La taille du LOGO par rapport à `taille`. 1,3 dans la Dynamic Island ;
-  /// 2 sur l'écran verrouillé, où il remplit son disque (Rémi, 26/11/2026).
+  /// 1,4 sur l'écran verrouillé (logo de 42, posé sans disque — 04/12/2026).
   var echelleLogo: CGFloat = 1.3
 
   var body: some View {
@@ -210,14 +224,11 @@ private struct HeroRow: View {
 
   var body: some View {
     HStack(alignment: .center, spacing: 12) {
-      // L'icône vit dans un disque teinté plutôt que posée à nu : elle tient
-      // sa place quel que soit le symbole, et le regard trouve l'état d'un coup.
-      ZStack {
-        Circle()
-          .fill(statusColor(for: state).opacity(0.13))
-          .frame(width: 42, height: 42)
-        IconeEtat(state: state, taille: 21, echelleLogo: 2)
-      }
+      // Le logo POSÉ SUR LE BLANC, sans disque teinté derrière (Rémi,
+      // 04/12/2026 : « mon logo posé sans arrière-plan »). Le cadre fixe de 42
+      // garde la place, que ce soit le logo (42) ou un symbole (30).
+      IconeEtat(state: state, taille: 30, echelleLogo: 1.4)
+        .frame(width: 42, height: 42)
 
       VStack(alignment: .leading, spacing: 3) {
         Text(state.statusLabel)
@@ -248,8 +259,15 @@ private struct HeroRow: View {
       // traduit en temps qui reste.
       if let cible = cibleVisible(state, isStale: isStale) {
         VStack(alignment: .trailing, spacing: 0) {
-          Decompte(cible: cible, taille: 24, couleur: statusColor(for: state))
-            .frame(width: 78, alignment: .trailing)
+          // « min » après le chrono (Rémi, 04/12/2026) : « 12:30 » seul se
+          // lisait comme une heure. Ce sont des minutes:secondes qui défilent.
+          HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Decompte(cible: cible, taille: 24, couleur: statusColor(for: state))
+              .frame(width: 74, alignment: .trailing)
+            Text("min")
+              .font(.system(size: 13, weight: .bold))
+              .foregroundStyle(statusColor(for: state))
+          }
           Text("avant retrait")
             .font(.system(size: 9, weight: .medium))
             .tracking(0.6)
@@ -270,55 +288,133 @@ private struct HeroRow: View {
   }
 }
 
-/// Rail de progression continu : plus lisible d'un coup d'œil que trois
-/// segments séparés, et l'avancée se lit comme une jauge qui se remplit.
-private struct ProgressTrack: View {
-  let state: BreakEatOrderAttributes.ContentState
+// MARK: - Le fil des étapes
 
-  private let labels = ["Commandée", "Préparation", "Prête"]
+/// LE FIL DES ÉTAPES (04/12/2026) — le même que sur le ticket de l'app
+/// (`apps/mobile/src/components/suivi-etapes.tsx`, proposition D de Rémi) :
+///
+///   (reçu) ── (flamme) ── (✓)   En préparation
+///
+/// Il remplace la jauge et ses mots « Commandée / Préparation / Prête ».
+/// RIEN NE BOUGE : une Live Activity n'a pas d'animation en boucle (iOS ne la
+/// redessine qu'à une mise à jour). La barre verte est donc dessinée « en
+/// marche » (des tirets) pendant la préparation, sans avancer.
+///
+/// 22 de haut : un peu moins que l'ancienne jauge et ses mots (≈ 25) — la
+/// carte ne grandit pas (iOS rogne ce qui dépasse ≈ 160).
 
-  /// Remplissage visé. La première étape n'est pas à zéro : une jauge vide
-  /// donnerait l'impression que rien n'a été enregistré.
-  private var ratio: CGFloat {
-    switch state.stepIndex {
-    case 0: return 0.22
-    case 1: return 0.62
-    case 2: return 1.0
-    default: return 0
+/// `receipt` n'existe qu'à partir d'iOS 17 (SF Symbols 5) ; l'extension
+/// démarre à 16.2. Avant 17, une feuille — sinon le rond resterait vide.
+private let SYMBOLE_RECU: String = UIImage(systemName: "receipt") != nil ? "receipt" : "doc.text.fill"
+
+/// Le rang de l'étape : 0 envoyée, 1 en préparation (retard compris), 2 prête
+/// (récupérée comprise) ; -1 hors parcours (annulée, où le fil est masqué).
+private func rangEtape(_ state: BreakEatOrderAttributes.ContentState) -> Int {
+  switch state.status {
+  case "CREATED": return 0
+  case "PREPARING", "DELAYED": return 1
+  case "READY", "COLLECTED": return 2
+  default: return -1
+  }
+}
+
+/// Le mot à droite du fil, et sa couleur (lisible sur blanc).
+private func motEtape(_ state: BreakEatOrderAttributes.ContentState) -> (texte: String, couleur: Color) {
+  switch state.status {
+  case "PREPARING": return ("En préparation", Brand.orangeDark)
+  case "DELAYED": return ("En retard", Brand.orangeDark)
+  case "READY": return ("Prête\u{00A0}!", Brand.greenText)
+  case "COLLECTED": return ("Récupérée", Brand.greenText)
+  // « Envoyée », jamais « Reçue » (04/12/2026).
+  default: return ("Envoyée", Brand.yellow)
+  }
+}
+
+/// Un rond du fil : allumé dans sa couleur, ou blanc bordé de gris à venir.
+private struct RondEtape: View {
+  let symbole: String
+  let allume: Bool
+  let fond: Color
+  let encre: Color
+
+  var body: some View {
+    ZStack {
+      Circle()
+        .fill(allume ? fond : Color.white)
+      Circle()
+        .strokeBorder(allume ? fond : Brand.greyRound, lineWidth: 1.5)
+      Image(systemName: symbole)
+        .font(.system(size: 11, weight: .bold))
+        .foregroundStyle(allume ? encre : Brand.greyRound)
+    }
+    .frame(width: 22, height: 22)
+  }
+}
+
+private enum EtatBarre {
+  case vide
+  case enMarche
+  case pleine
+}
+
+/// Une barre du fil : grise à venir, pleine une fois passée, en tirets quand
+/// l'étape suivante est en cours.
+private struct BarreEtape: View {
+  let etat: EtatBarre
+  let couleur: Color
+
+  private var fond: Color {
+    switch etat {
+    case .pleine: return couleur
+    case .enMarche: return couleur.opacity(0.22)
+    case .vide: return Brand.greyBar
     }
   }
 
   var body: some View {
-    VStack(spacing: 7) {
-      GeometryReader { geo in
-        ZStack(alignment: .leading) {
-          Capsule()
-            .fill(Brand.track)
-          Capsule()
-            .fill(
-              LinearGradient(
-                colors: [Brand.orange, statusColor(for: state)],
-                startPoint: .leading,
-                endPoint: .trailing
-              )
-            )
-            .frame(width: max(geo.size.width * ratio, 12))
+    Capsule()
+      .fill(fond)
+      .overlay(alignment: .leading) {
+        if etat == .enMarche {
+          // Plus de tirets qu'il n'en faut : le surplus est coupé au bord.
+          HStack(spacing: 6) {
+            ForEach(0..<24, id: \.self) { _ in
+              Rectangle()
+                .fill(couleur)
+                .frame(width: 6)
+            }
+          }
         }
       }
-      .frame(height: 6)
+      .clipShape(Capsule())
+      .frame(maxWidth: .infinity)
+      .frame(height: 3)
+  }
+}
 
-      HStack(spacing: 6) {
-        ForEach(0..<labels.count, id: \.self) { index in
-          Text(labels[index])
-            .font(.system(size: 10, weight: index == state.stepIndex ? .bold : .medium))
-            .foregroundStyle(index <= state.stepIndex ? Brand.ink : Brand.inkSoft.opacity(0.7))
-            .frame(
-              maxWidth: .infinity,
-              alignment: index == 0 ? .leading : (index == labels.count - 1 ? .trailing : .center)
-            )
-        }
+private struct FilEtapes: View {
+  let state: BreakEatOrderAttributes.ContentState
+
+  var body: some View {
+    let rang = rangEtape(state)
+    let mot = motEtape(state)
+    HStack(spacing: 10) {
+      HStack(spacing: 3) {
+        RondEtape(symbole: SYMBOLE_RECU, allume: rang >= 0, fond: Brand.yellowFill, encre: Brand.ink)
+        BarreEtape(etat: rang >= 1 ? .pleine : .vide, couleur: Brand.orange)
+        RondEtape(symbole: "flame.fill", allume: rang >= 1, fond: Brand.orange, encre: .white)
+        BarreEtape(etat: rang >= 2 ? .pleine : (rang == 1 ? .enMarche : .vide), couleur: Brand.green)
+        RondEtape(symbole: "checkmark", allume: rang >= 2, fond: Brand.green, encre: .white)
       }
+      Text(mot.texte)
+        .font(.system(size: 13, weight: .bold))
+        .foregroundStyle(mot.couleur)
+        .lineLimit(1)
+        .fixedSize()
     }
+    // Pour VoiceOver : le mot suffit, les ronds sont une décoration.
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(mot.texte))
   }
 }
 
@@ -480,7 +576,7 @@ private struct LockScreenView: View {
       // Progression — masquée si la commande est annulée (le parcours n'a plus
       // de sens) mais conservée une fois récupérée, pour montrer l'aboutissement.
       if !state.isCancelled && !compacte {
-        ProgressTrack(state: state)
+        FilEtapes(state: state)
       }
 
       // L'action n'apparaît qu'au moment où elle a un sens : la commande attend
@@ -542,7 +638,9 @@ struct BreakEatLiveActivity: Widget {
             VStack(alignment: .trailing, spacing: 1) {
               Decompte(cible: cible, taille: 19, couleur: .white)
                 .frame(width: 64, alignment: .trailing)
-              Text("restant")
+              // « min » dit ce que compte le chrono (04/12/2026) ; sous le
+              // chiffre, la place manque à côté.
+              Text("min restantes")
                 .font(.system(size: 10))
                 .foregroundStyle(.white.opacity(0.6))
             }

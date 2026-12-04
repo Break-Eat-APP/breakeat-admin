@@ -22,10 +22,14 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-04 (soir : 1.7.130 publiée, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-04 (soir : 1.7.130 publiée, 1.7.131 pour la build 1.1.6, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
+> **BUILD 1.1.6 — CE QU'ELLE CONTIENDRA (04/12, 1.7.131)** : sur l'écran verrouillé, le **fil des étapes** du ticket (reçu → flamme → coche, mot à droite : « Envoyée », « En préparation », « Prête ! »), le **logo posé sans fond**, « **12:30 min** » / « avant retrait » ; dans la Dynamic Island, « **Envoyée** » au lieu de « Reçue », « min restantes » ; l'accent **jaune** d'une commande envoyée. Maquette validée par Rémi. **Swift jamais compilé ici** (pas de Mac) : une erreur ferait échouer la build EAS. Avant la build : monter `version` à 1.1.6 dans `app.config.js`, accord de Rémi. Non fait.
+>
+> **DÉCOMPTE D'UNE COMMANDE FLAIX : AUCUN (question de Rémi, 04/12)** : la Live Activity d'une commande Flaix n'a ni minuteur ni heure (`etat-widget-flaix.ts`, `estimatedReadyAt: null`). Flaix donne `retraitPrevu` (FIGÉ à la commande) et `retraitAffiche` (« 16:11 », plus frais, mais rien ne dit qu'il suit la file). Un vrai décompte demande à Flaix un `estimatedReadyAt` vivant (déjà au cahier des charges du flux des commandes). Les décomptes ne concernent aujourd'hui que les commandes BreakEat.
+>
 > **« REÇUE » → « ENVOYÉE » DANS LA LIVE ACTIVITY (04/12) — 1.7.130, PUBLIÉE (1.1.5 `bd45dcbb`, `1.1.4 · ios` `0cf69496`, `1.1.3 · android` `93c9f06c`)** : la phrase longue (« Commande envoyée ») vient du serveur, en ligne (`d3ee3fe`) ; la phrase de départ et l'écran de suivi sont publiés ; vu par Rémi sur iPhone ; le mot court de la Dynamic Island (« Envoyée ») et l'accent **jaune** d'une commande envoyée sont dans le Swift : **build 1.1.6** (monter `version`, accord de Rémi). D'ici là, la Dynamic Island dit encore « Reçue ».
 >
 > **TICKET : LES TROIS ÉTAPES (04/12) — 1.7.129, PUBLIÉE (1.1.5 `d1d2877a`, `1.1.4 · ios` `2631d007`, `1.1.3 · android` `6fd71a56`)** : proposition D choisie par Rémi (« le fil dit tout ») — reçu → flamme → coche sous « Retrait à … » et le prix, mot à droite ; « Reçue » devient « Envoyée » sur le ticket. **À voir sur iPhone.** **Piège** : vérifier la largeur à 375 pt — à 22 pt de rond, le mot passait sous le fil.
@@ -499,7 +503,8 @@ _Dernière mise à jour : 2026-12-04 (soir : 1.7.130 publiée, documents à jour
 >   - Tant que des téléphones restent en 1.1.4 (iOS) ou 1.1.3 (Android), les
 >     mises à jour à distance continuent en trois publications.
 >   - **Prochaine build : `version` 1.1.6.** Elle reprendra « Reçue » en jaune
->     dans le widget.
+>     dans le widget (fait : « Envoyée » en jaune, plus le fil des étapes —
+>     1.7.130 et 1.7.131).
 > - **BUILD 1.1.5 LANCÉE LE 26/11 (iOS ET Android)** : widget revu (1.7.66) et
 >   textes d'autorisation au tutoiement. `version` = 1.1.5 depuis `1.7.68`.
 >   **Mises à jour à distance, jusqu'à ce que tout le monde soit en 1.1.5** :

@@ -96,6 +96,12 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Écran verrouillé : le fil des étapes — 1.7.131 (04/12) : prête, BUILD 1.1.6 À FAIRE
+
+Fil reçu → flamme → coche sur la Live Activity, logo sans fond, « 12:30 min ».
+Natif : visible à la build 1.1.6 (accord de Rémi). Swift non compilé ici.
+Commande Flaix : pas de décompte (Flaix ne donne pas d'heure vivante).
+
 ## « Reçue » → « Commande envoyée » dans la Live Activity — 1.7.130 (04/12) : PUBLIÉE (1.1.5 `bd45dcbb`, `1.1.4 · ios` `0cf69496`, `1.1.3 · android` `93c9f06c`)
 
 Serveur : en ligne (`d3ee3fe`, phrase longue, toutes builds). App : publiée,

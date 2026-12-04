@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.131] — 2026-12-04 — Écran verrouillé : le fil des étapes du ticket, le logo posé sans fond, « min » après le décompte (build 1.1.6)
+
+- **Pourquoi** : demandes de Rémi sur iPhone (1.7.130) : la Live Activity de l'écran verrouillé devait montrer le même fil que le ticket (reçu → flamme → coche), avec « En préparation » en entier. Sur la maquette : « mon logo posé sans arrière-plan » (plus de disque orange pâle), et « 12:30 » se lisait comme une heure → « min ».
+- **Natif seulement** (`targets/live-activity/BreakEatLiveActivity.swift`) — **visible à la build 1.1.6**, pas par mise à jour à distance :
+  - `FilEtapes` remplace `ProgressTrack` (la jauge et ses mots « Commandée / Préparation / Prête ») : trois ronds de 22 (reçu jaune, flamme orange, coche verte) reliés par deux barres, le mot à droite — « Envoyée », « En préparation », « En retard », « Prête ! », « Récupérée ». Pendant la préparation, la barre verte est en tirets. **Rien ne bouge** : une Live Activity n'a pas d'animation en boucle. Le symbole `receipt` n'existe qu'à partir d'iOS 17 : avant, une feuille (`doc.text.fill`). Le fil reste masqué pour une commande annulée, et pour une commande BreakEat prête avec le bouton « je suis là » (hauteur : iOS rogne au-delà d'environ 160).
+  - Le logo est posé sur le blanc, sans disque teinté (42 de côté ; un symbole d'état, 30).
+  - Le décompte de l'écran verrouillé dit « 12:30 min » / « avant retrait » ; dans la Dynamic Island ouverte, « min restantes » sous le chiffre.
+- **Décompte d'une commande Flaix : aucun, et c'est voulu** (`etat-widget-flaix.ts`) : Flaix donne une heure de retrait FIGÉE à la commande (`retraitPrevu`) et une heure affichée (`retraitAffiche`) dont on ne sait pas si elle suit la file ; un minuteur faux serait pire que pas de minuteur. Il viendra avec l'`estimatedReadyAt` vivant demandé à Flaix (flux des commandes, cahier des charges).
+- **Vérifications** : maquette validée par Rémi ; accolades et parenthèses équilibrées. **Le Swift n'est pas compilé ici** (pas de Mac) : la build EAS le compilera — une erreur ferait échouer la build (une des 15 du mois).
+
 ## [1.7.130] — 2026-12-04 — « Reçue » devient « Commande envoyée » dans la Live Activity
 
 - **Pourquoi** : demande de Rémi, suite de la 1.7.129 — le même mot partout. « Reçue » pouvait se lire « j'ai reçu ma commande » (sujet ouvert depuis le 30/11). Mot choisi : **« Envoyée »**, comme sur le ticket.
