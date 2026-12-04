@@ -36,11 +36,29 @@ export function completerLienFlaix(lien: string): string {
   const coupure = lien.indexOf('?');
   const base = coupure === -1 ? lien : lien.slice(0, coupure);
   const requete = coupure === -1 ? '' : lien.slice(coupure + 1);
-  const segments = requete.split('&').filter(Boolean);
+  // SEULE EXCEPTION à « on ne remplace jamais » (audit Codex du 04/12/2026) :
+  // un `mail` VIDE ou FIXE (`mail=`, `mail=contact@club.fr`). C'est l'e-mail
+  // sous lequel Flaix range la commande : s'il n'est pas celui du client,
+  // « Mes commandes » et le suivi ne la retrouvent jamais. Il redevient donc
+  // l'étiquette, remplie à la remise du lien.
+  let remplace = false;
+  const segments = requete
+    .split('&')
+    .filter(Boolean)
+    .map((s) => {
+      const egal = s.indexOf('=');
+      const cle = (egal === -1 ? s : s.slice(0, egal)).trim().toLowerCase();
+      const valeur = egal === -1 ? '' : s.slice(egal + 1);
+      if (cle === 'mail' && !valeur.includes('[#')) {
+        remplace = true;
+        return 'mail=[#mail]';
+      }
+      return s;
+    });
   const presents = new Set(segments.map((s) => s.split('=')[0].trim().toLowerCase()));
   const manquants = PARAMETRES_LIEN_FLAIX.filter(([cle]) => !presents.has(cle)).map(
     ([cle, valeur]) => `${cle}=${valeur}`,
   );
-  if (manquants.length === 0) return lien;
+  if (manquants.length === 0 && !remplace) return lien;
   return `${base}?${[...segments, ...manquants].join('&')}`;
 }

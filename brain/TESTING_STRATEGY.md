@@ -123,6 +123,11 @@ Required for:
   account, then is removed; never sent to the server with another account's
   token.
 
+- optional auth guard (1.7.121, `optional-jwt-auth.guard.spec.ts`): valid
+  token → customer; no token → anonymous; present but expired or wrong
+  token → 401 (Dôme incident). Field check still to do: an order placed
+  more than 15 min after opening the app must show in the app.
+
 ## Integration Tests
 
 Required for:

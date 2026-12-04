@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.121] — 2026-12-04 — Incident du Dôme : un jeton expiré n'envoie plus le client chez Flaix sans son e-mail
+
+- **Pourquoi** : 03/12 au Dôme de Marseille, les commandes Flaix ne remontaient plus dans l'app et aucune notification ne partait. Journal Railway (20:27) : « commande pas (encore) dans la liste Flaix du client (0 commande(s) lue(s)) ». Cause : le jeton d'accès vit 15 min ; au toucher de « Commander », il était expiré, et le garde facultatif (`OptionalJwtAuthGuard`) laissait passer le client en ANONYME, sans erreur. L'app ne renouvelait donc pas sa session, et le lien Flaix partait sans l'e-mail (les étiquettes d'identité, faute de client, sont retirées). Le client tapait son e-mail chez Flaix ; le suivi, lui (route authentifiée, session renouvelée), cherchait la commande sous l'e-mail BreakEat : 0 commande. Les essais de Rémi (Apple, puis Gmail) marchaient : jeton tout neuf (BUG-2026-079).
+- **Serveur** (`common/guards/optional-jwt-auth.guard.ts`) : un jeton PRÉSENT mais refusé (expiré, faux) rend 401 ; l'app renouvelle sa session et rejoue la demande (`mobile-api.ts`, déjà en place) — le lien part avec l'identité. Un visiteur sans jeton reste anonyme. Vaut pour toutes les routes publiques qui reconnaissent un client (lieux, événements privés, fréquentation, commandes publiques).
+- **Lien Flaix — `mail` vide ou fixe** (audit Codex du 04/12, `completer-lien-flaix.ts`) : `mail=` ou `mail=adresse-fixe` était gardé tel quel ; il redevient l'étiquette de l'e-mail du client. Réponse : `brain/audits/REPONSE_AUDIT_COMMANDES_FLAIX_CONNEXION_GOOGLE_2026-12-04.md`.
+- **Pas de mise à jour de l'app** : le renouvellement existe déjà dans toutes les versions publiées.
+- **Tests** : garde (jeton valide, absent, expiré, faux) ; serveur 1351/1351, intégration 248/248 (base neuve), typage, lint. **À vérifier au prochain match** : une commande passée plus de 15 min après l'ouverture de l'app doit remonter.
+
 ## [1.7.120] — 2026-12-01 — Les favoris rangés par compte
 
 - **Pourquoi** : décision de Rémi (« par compte e-mail ») après 1.7.119 : sur un même téléphone, un compte voyait les favoris du précédent.

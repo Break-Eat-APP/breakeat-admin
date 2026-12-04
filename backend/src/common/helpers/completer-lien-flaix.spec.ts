@@ -34,4 +34,13 @@ describe('completerLienFlaix — le lien de commande d’un événement (28/11/2
       `https://flaix.bo.synertic.net/o/x?ref=club&${SUFFIXE}`,
     );
   });
+
+  it('un mail VIDE ou FIXE redevient l’étiquette du client (audit Codex du 04/12/2026)', () => {
+    expect(completerLienFlaix('https://flaix.bo.synertic.net/o/x?mail=&topbar=0')).toContain('mail=[#mail]');
+    const fixe = completerLienFlaix('https://flaix.bo.synertic.net/o/x?mail=contact@club.fr');
+    expect(fixe).toContain('mail=[#mail]');
+    expect(fixe).not.toContain('contact@club.fr');
+    // Une étiquette choisie par le club reste la sienne.
+    expect(completerLienFlaix('https://flaix.bo.synertic.net/o/x?mail=[#email]')).toContain('mail=[#email]');
+  });
 });

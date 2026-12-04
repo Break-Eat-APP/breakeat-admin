@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.121 | 2026-12-04 | Incident du Dôme : jeton expiré → 401 et renouvellement au lieu d'un passage en anonyme ; le lien Flaix garde l'e-mail du client |
 | 1.7.120 | 2026-12-01 | Favoris rangés par compte (décision de Rémi) ; l'ancienne liste rattachée au compte du téléphone |
 | 1.7.119 | 2026-12-01 | Relecture Codex : changer de compte vide l'écran, réponses tardives de l'ancien compte ignorées, effacement des copies fiable |
 | 1.7.118 | 2026-12-01 | Audit Codex : copies du téléphone (lieux, calendriers) rangées par compte, effacées à la déconnexion et au changement de compte |

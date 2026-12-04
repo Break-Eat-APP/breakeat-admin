@@ -5,10 +5,45 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur en production : `bb5f759`
-(1.7.116). App publiée à distance : **1.7.120** sur les trois canaux.
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.120** sur les trois canaux.
 
-## 🔴 Priorité 1 — incident du 03/12 au Dôme de Marseille (OUVERT)
+## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
+
+**Cause trouvée** : le jeton d'accès de l'app vit 15 minutes. Au toucher de
+« Commander », il était expiré ; le serveur traitait alors le client en
+**anonyme, sans erreur** : l'app ne renouvelait pas sa session, et le lien
+Flaix partait **sans l'e-mail**. Le client tapait le sien chez Flaix ; le
+suivi cherchait ensuite la commande sous l'e-mail BreakEat : 0 commande.
+Les essais de Rémi (Apple, puis Gmail) marchaient parce que le jeton était
+tout neuf — **ce n'était pas Google**.
+
+**Corrigé (serveur seul, pas de mise à jour d'app)** : un jeton présent mais
+expiré rend « session expirée » ; l'app renouvelle sa session et relance, et
+le lien part avec l'e-mail. **À vérifier** : au prochain match, une commande
+passée plus de 15 min après l'ouverture de l'app doit remonter.
+
+**État du correctif (04/12, fin de session)** : écrit et testé en local (garde
+`OptionalJwtAuthGuard` → 401 sur jeton expiré ; `mail` vide ou fixe remplacé ;
+serveur 1351/1351, intégration 248/248 sur base neuve, typage, lint).
+**Poussé le 04/12** (voir le CHANGELOG, 1.7.121, et `/health`).
+
+### Second problème vu le 04/12 (11:27-11:33) : les notifications
+
+Journaux Railway pendant les essais de Rémi :
+- une **rafale de ~15 `POST /push-tokens` en 401 dans la même seconde**
+  (11:32:07, iPhone, build 49), puis un seul « Push token enregistré pour user
+  498bf… » ;
+- 6 s après, **connexion Apple sur un AUTRE compte** (10b3e…) ;
+- « Commande Flaix n° 1003 : « Note ta commande » non envoyée (**aucun
+  appareil inscrit**) ».
+
+À examiner : (1) pourquoi l'enregistrement du jeton push part en rafale et en
+401 (jeton expiré ? plusieurs appels simultanés à `enregistrerPush`) ; (2) si
+le jeton push est bien ré-enregistré pour le NOUVEAU compte après un
+changement de compte ; (3) à quel compte appartient la commande 1003. Sans
+appareil inscrit pour le compte qui commande, aucune notification ne part.
+
+### Historique du diagnostic (pour mémoire)
 
 **Symptôme** (Rémi) : quand un client commandait, **rien ne remontait dans
 l'app** (ni la commande, ni ses étapes) **et aucune notification**.

@@ -9582,4 +9582,17 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
 48. **Un test de sécurité se vérifie en le cassant** : retirer la garde doit
     le faire échouer — sinon il ne teste rien.
 
+### Incident du Dôme (1.7.121, 04/12/2026)
+
+49. **Un échec silencieux de session est pire qu'une erreur** : un jeton
+    expiré traité en anonyme ne déclenche aucun renouvellement, et le
+    parcours continue avec une identité manquante. Jeton présent mais
+    refusé = 401 ; seul l'absence de jeton vaut anonyme.
+50. **Un essai qui marche juste après la connexion ne prouve rien** sur un
+    jeton de 15 min : au stade, le client ouvre l'app bien avant de
+    commander. Tester aussi « app ouverte depuis 20 min ».
+51. **Le journal a donné la cause en une ligne** (« 0 commande lue ») : le
+    lire avant toute hypothèse (CLAUDE.md § 3) — la piste Google était
+    fausse.
+
 ---

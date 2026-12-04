@@ -26,7 +26,11 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 
 ## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
 
-> **🔴 INCIDENT DU 03/12/2026 (Dôme de Marseille) — OUVERT, À DIAGNOSTIQUER PAR LES JOURNAUX.**
+> **🟠 INCIDENT DU 03/12/2026 (Dôme de Marseille) — CAUSE TROUVÉE, CORRIGÉ EN 1.7.121 (04/12), À VÉRIFIER AU PROCHAIN MATCH.**
+> **Cause** : jeton d'accès expiré (15 min) au toucher de « Commander » → le garde facultatif
+> laissait passer le client en anonyme → lien Flaix sans e-mail → « 0 commande ». Corrigé :
+> un jeton présent mais refusé rend 401 et l'app renouvelle sa session (BUG-2026-079).
+> Historique du diagnostic :
 > Rémi : lorsqu'un client commandait, **rien ne remontait dans l'app** (ni la
 > commande, ni ses étapes) **et aucune notification**. Constaté le 04/12 :
 > serveur sain, au commit `bb5f759` (inchangé depuis le 01/12 au soir) ;
