@@ -37,6 +37,7 @@ import { NoterCommande } from '@components/noter-commande';
 import { useAuthStore } from '@store/auth.store';
 import { showAlert } from '@lib/alert';
 import { THEME, shadowCard, HEAD, BLOC } from '@lib/theme';
+import { tailleNumeroTalon } from '@lib/taille-numero-talon';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { endTrackingForFinishedOrders } from '@lib/live-activity-tracking';
 import { EVT_COMMANDES_A_RECHARGER } from '@lib/hooks/use-deep-links';
@@ -96,6 +97,14 @@ const ENCOCHE = 22;
 /** Largeur du talon : en cours (il porte trois lignes), puis terminé. */
 const TALON_EN_COURS = 112;
 const TALON_TERMINE = 96;
+/** Largeur du morceau de talon arraché (ticket récupéré), `styles.morceauTalon`. */
+const MORCEAU_TALON = 86;
+
+/** La police du numéro à cette taille, avec son interligne. */
+function policeNumero(numero: string, largeur: number, max: number) {
+  const fontSize = tailleNumeroTalon(numero, largeur, max);
+  return { fontSize, lineHeight: Math.round(fontSize * 1.1) };
+}
 /** Assez de tirets et de dents pour le plus haut des tickets ; le surplus est rogné. */
 const TIRETS = Array.from({ length: 40 }, (_, i) => i);
 const DENTS = Array.from({ length: 40 }, (_, i) => i);
@@ -840,10 +849,12 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
             <>
               <Text style={[styles.talonPetit, { color: talon.texte }]}>AU COMPTOIR</Text>
               <Text
-                style={[styles.talonNumero, { color: talon.texte }]}
+                style={[
+                  styles.talonNumero,
+                  policeNumero(contenu.numero, largeur - 12, 40),
+                  { color: talon.texte },
+                ]}
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.5}
               >
                 {contenu.numero}
               </Text>
@@ -853,10 +864,13 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
             <>
               <Text style={[styles.talonPetit, { color: talon.texte }]}>N°</Text>
               <Text
-                style={[styles.talonNumeroTermine, { color: talon.texte }, annulee && styles.texteBarre]}
+                style={[
+                  styles.talonNumeroTermine,
+                  policeNumero(contenu.numero, largeur - 12, 30),
+                  { color: talon.texte },
+                  annulee && styles.texteBarre,
+                ]}
                 numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.5}
               >
                 {contenu.numero}
               </Text>
@@ -981,10 +995,12 @@ function TicketArrache({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ge
           <Dents cote="gauche" />
           <Text style={[styles.talonPetit, { color: THEME.inkSoft }]}>N°</Text>
           <Text
-            style={[styles.talonNumeroTermine, { color: THEME.ink }]}
+            style={[
+              styles.talonNumeroTermine,
+              policeNumero(contenu.numero, MORCEAU_TALON - 16, 30),
+              { color: THEME.ink },
+            ]}
             numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}
           >
             {contenu.numero}
           </Text>
@@ -1149,7 +1165,7 @@ const styles = StyleSheet.create({
 
   arrache: { flexDirection: 'row', alignItems: 'stretch', gap: 7 },
   morceauPrincipal: { flex: 1, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
-  morceauTalon: { width: 86, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
+  morceauTalon: { width: MORCEAU_TALON, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
   morceau: { flex: 1, overflow: 'hidden', backgroundColor: THEME.surface },
   morceauGauche: { borderTopLeftRadius: 22, borderBottomLeftRadius: 22, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   morceauDroit: {

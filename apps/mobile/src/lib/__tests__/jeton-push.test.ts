@@ -7,7 +7,8 @@ const mockRegister = jest.fn();
 const mockUnregister = jest.fn();
 const mockRetirer = jest.fn();
 const mockGetToken = jest.fn();
-let mockEcouteurJeton: (() => void) | null = null;
+const mockGetDevice = jest.fn();
+let mockEcouteurJeton: ((t?: { data: unknown }) => void) | null = null;
 
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('expo-constants', () => ({
@@ -37,13 +38,15 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: async () => ({ status: 'granted' }),
   requestPermissionsAsync: async () => ({ status: 'granted' }),
   getExpoPushTokenAsync: () => mockGetToken(),
-  addPushTokenListener: (cb: () => void) => {
+  getDevicePushTokenAsync: () => mockGetDevice(),
+  addPushTokenListener: (cb: (t?: { data: unknown }) => void) => {
     mockEcouteurJeton = cb;
     return { remove: () => (mockEcouteurJeton = null) };
   },
 }));
 
 import {
+  changerDeComptePush,
   ecouterRenouvellementJeton,
   enregistrerPush,
   oublierPush,
@@ -55,8 +58,9 @@ const JETON = 'ExponentPushToken[appareil]';
 
 beforeEach(async () => {
   mockStockage.clear();
-  [mockRegister, mockUnregister, mockRetirer, mockGetToken].forEach((m) => m.mockReset());
+  [mockRegister, mockUnregister, mockRetirer, mockGetToken, mockGetDevice].forEach((m) => m.mockReset());
   mockGetToken.mockResolvedValue({ data: JETON });
+  mockGetDevice.mockResolvedValue({ type: 'ios', data: 'apns-1' });
   // Repart d'un module sans jeton retenu.
   mockUnregister.mockResolvedValue(undefined);
   await oublierPush();
@@ -141,12 +145,99 @@ describe('renouvellement du jeton', () => {
     expect(mockRegister).toHaveBeenCalledTimes(1);
 
     const arreter = ecouterRenouvellementJeton();
+    mockGetDevice.mockResolvedValue({ type: 'ios', data: 'apns-2' });
     mockGetToken.mockResolvedValue({ data: 'ExponentPushToken[nouveau]' });
-    mockEcouteurJeton?.();
+    mockEcouteurJeton?.({ data: 'apns-2' });
     await new Promise<void>((r) => setImmediate(() => r()));
     expect(mockRegister).toHaveBeenLastCalledWith('ExponentPushToken[nouveau]', 'ios');
 
     arreter();
     expect(mockEcouteurJeton).toBeNull();
+  });
+});
+
+const attendre = () => new Promise<void>((r) => setImmediate(() => r()));
+
+describe('la boucle iOS du 04/12/2026 (BUG-2026-080)', () => {
+  it('notre propre demande de jeton réveille l’écouteur : il ne relance rien', async () => {
+    // Comme iOS : chaque demande de jeton d'appareil prévient l'écouteur.
+    mockGetDevice.mockImplementation(async () => {
+      mockEcouteurJeton?.({ data: 'apns-1' });
+      return { type: 'ios', data: 'apns-1' };
+    });
+    const arreter = ecouterRenouvellementJeton();
+    await enregistrerPush();
+    for (let i = 0; i < 5; i++) await attendre();
+    expect(mockGetDevice).toHaveBeenCalledTimes(1);
+    expect(mockRegister).toHaveBeenCalledTimes(1);
+    arreter();
+  });
+
+  it('le même jeton d’appareil, renvoyé plus tard, ne relance rien non plus', async () => {
+    const arreter = ecouterRenouvellementJeton();
+    await enregistrerPush();
+    mockEcouteurJeton?.({ data: 'apns-1' });
+    await attendre();
+    expect(mockGetDevice).toHaveBeenCalledTimes(1);
+    arreter();
+  });
+
+  it('des appels simultanés (accueil, profil) n’envoient qu’un enregistrement', async () => {
+    mockRegister.mockRejectedValue(new Error('401'));
+    const resultats = await Promise.all([enregistrerPush(), enregistrerPush(), enregistrerPush()]);
+    expect(resultats).toEqual([false, false, false]);
+    expect(mockRegister).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('« aucun appareil inscrit » après un changement de compte (04/12/2026)', () => {
+  it('un autre compte connecté sans déconnexion réenregistre le jeton pour lui', async () => {
+    await enregistrerPush();
+    changerDeComptePush();
+    await enregistrerPush();
+    expect(mockRegister).toHaveBeenCalledTimes(2);
+  });
+
+  it('le même compte ne réenvoie pas le jeton déjà inscrit', async () => {
+    await enregistrerPush();
+    await enregistrerPush();
+    expect(mockRegister).toHaveBeenCalledTimes(1);
+  });
+
+  it('un enregistrement de l’ancien compte arrivé en retard ne compte pas pour le nouveau', async () => {
+    let terminer: () => void = () => undefined;
+    mockRegister.mockImplementationOnce(() => new Promise<void>((r) => (terminer = r)));
+    mockRetirer.mockResolvedValue(undefined);
+    const ancien = enregistrerPush();
+    await attendre();
+    // Déconnexion, puis un autre compte, pendant que le POST voyage.
+    await oublierPush();
+    const nouveau = enregistrerPush();
+    await attendre();
+    expect(mockRegister).toHaveBeenCalledTimes(1);
+
+    terminer();
+    expect(await ancien).toBe(false);
+    expect(await nouveau).toBe(true);
+    // Le jeton est retiré à l'ancien compte, PUIS enregistré pour le nouveau.
+    expect(mockRetirer).toHaveBeenCalledWith(JETON);
+    expect(mockRegister).toHaveBeenCalledTimes(2);
+    expect(mockRetirer.mock.invocationCallOrder[0]).toBeLessThan(
+      mockRegister.mock.invocationCallOrder[1],
+    );
+  });
+});
+
+describe('déconnexion sur une session morte (04/12/2026)', () => {
+  it('le retrait refusé qui ramène à la déconnexion ne relance pas le même retrait', async () => {
+    await enregistrerPush();
+    // Le 401 du retrait mène à `clearAuth`, qui rappelle `oublierPush`.
+    mockUnregister.mockImplementationOnce(async () => {
+      await oublierPush();
+      throw new Error('401');
+    });
+    await oublierPush();
+    expect(mockUnregister).toHaveBeenCalledTimes(1);
+    expect(mockStockage.get(CLE)).toBe(JETON);
   });
 });

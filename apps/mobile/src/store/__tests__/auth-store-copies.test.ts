@@ -21,10 +21,15 @@ jest.mock('@react-native-async-storage/async-storage', () => {
   };
 });
 const mockOublierPush = jest.fn(() => Promise.resolve());
+const mockChangerDeComptePush = jest.fn();
 const mockOublierLesFiches = jest.fn();
 const mockOublierFichesSurTelephone = jest.fn(() => Promise.resolve());
 const mockOublierLieuxRecents = jest.fn(() => Promise.resolve());
-jest.mock('@lib/push-notifications', () => ({ oublierPush: () => mockOublierPush() }), { virtual: true });
+jest.mock(
+  '@lib/push-notifications',
+  () => ({ oublierPush: () => mockOublierPush(), changerDeComptePush: () => mockChangerDeComptePush() }),
+  { virtual: true },
+);
 jest.mock('@lib/lieu-en-memoire', () => ({ oublierLesFiches: () => mockOublierLesFiches() }), { virtual: true });
 jest.mock('@lib/fiches-sur-telephone', () => ({ oublierFichesSurTelephone: () => mockOublierFichesSurTelephone() }), {
   virtual: true,
@@ -57,6 +62,8 @@ describe('les copies locales partent avec le compte', () => {
     jest.clearAllMocks();
     await useAuthStore.getState().setAuth('jeton', compte('b'));
     toutEfface();
+    // Le jeton push doit être réenregistré pour le nouveau compte (04/12/2026).
+    expect(mockChangerDeComptePush).toHaveBeenCalled();
   });
 
   it('mais pas quand le même compte se reconnecte', async () => {
@@ -65,5 +72,6 @@ describe('les copies locales partent avec le compte', () => {
     await useAuthStore.getState().setAuth('jeton-neuf', compte('a'));
     expect(mockOublierLesFiches).not.toHaveBeenCalled();
     expect(mockOublierFichesSurTelephone).not.toHaveBeenCalled();
+    expect(mockChangerDeComptePush).not.toHaveBeenCalled();
   });
 });

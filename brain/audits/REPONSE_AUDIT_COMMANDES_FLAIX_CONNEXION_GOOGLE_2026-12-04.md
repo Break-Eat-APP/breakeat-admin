@@ -52,3 +52,43 @@ choisie par le club, `mail=[#email]`, reste). Test ajouté.
 
 Garde : jeton valide, absent, expiré, faux (4) ; `mail` vide/fixe (1) ;
 serveur complet 1351+ ; intégration ; typage ; lint.
+
+
+---
+
+## Réponse au complément « notification » et 401 push (04/12/2026, 1.7.122)
+
+**« Je ne trouve pas d'appel lors de la connexion réussie ni lors de la
+restauration de session » — inexact.** `App.expo.tsx` appelle
+`enregistrerPush()` dans l'effet qui suit le jeton de session (connexion ET
+session restaurée, 3 à 6 s après le démarrage), et y monte
+`ecouterRenouvellementJeton()`. La recherche s'est sans doute arrêtée à
+`src/` ; l'app réelle est `App.expo.tsx` (CLAUDE.md § 7).
+
+**Mais la conclusion tient : le téléphone n'était pas inscrit pour le compte
+de la commande.** Trois défauts réels, corrigés (BUG-2026-080) :
+
+| Défaut | Ce qu'il produisait | Correction |
+|---|---|---|
+| Sur iOS, chaque demande de jeton réveille `addPushTokenListener` (module natif : `didRegister` envoie l'événement à chaque fois) ; l'écouteur relançait l'enregistrement | Boucle ; session expirée, un `POST /push-tokens` 401 par tour — la rafale de la capture | L'écouteur n'agit que sur un jeton d'appareil nouveau, jamais pendant notre demande ; un seul enregistrement à la fois |
+| « Déjà inscrit » comparait le jeton, pas le compte | Changement de compte sans déconnexion, ou `POST` de l'ancien compte arrivé après la déconnexion : le nouveau compte n'était jamais inscrit — « aucun appareil inscrit » | Une génération par compte (`changerDeComptePush` dans `setAuth`, `oublierPush`) ; un envoi en retard est retiré puis laissé au nouveau compte |
+| `oublierPush` gardait le jeton pendant son retrait | Session morte : 401 → renouvellement raté → `clearAuth` → même retrait, sans fin | Le jeton est oublié avant le retrait |
+
+**Le rejeu après 401** : déjà assuré par `req` (renouvellement partagé puis
+rejeu unique) ; la rafale venait de la boucle, pas d'un défaut de rejeu.
+
+**Statut affiché au profil** : inchangé, déjà explicite (« téléphone non
+relié » quand le serveur n'a pas le jeton, audit du 26/11).
+
+**Tests** : boucle iOS simulée (une demande, un envoi), appels simultanés,
+changement de compte, envoi en retard, retrait sur session morte. App 286/286,
+`tsc`, lint. **Non vérifié sur téléphone** : à faire après la mise à jour à
+distance (un seul `POST /push-tokens` 200 par ouverture et par compte, puis
+« Note ta commande » reçue).
+
+## Réponse à « Vérification de l'expiration avant commande » (04/12/2026)
+
+D'accord sur toute la ligne : 15 min depuis l'émission du jeton, renouvellement
+au premier appel après la veille, échec propre (reconnexion) si le jeton de
+renouvellement est mort. La confirmation reste l'essai réel prévu au prochain
+match (commande passée plus de 15 min après la connexion). Rien à changer.

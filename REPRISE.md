@@ -22,9 +22,19 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » ci-dessous, à commencer par la note du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-04 (notifications, 1.7.122) — lire d'abord « ÉTAT AU 01/12/2026 » ci-dessous, à commencer par la note du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
+
+> **🟠 NOTIFICATIONS DU 04/12 — CORRIGÉ EN 1.7.122 (app), À PUBLIER SUR ACCORD DE RÉMI.**
+> « Aucun appareil inscrit » pour la commande Flaix 1003, rafale de `POST /push-tokens`
+> en 401 : sur iOS, chaque demande de jeton réveille l'écouteur de renouvellement, qui
+> relançait l'enregistrement (boucle) ; et « déjà inscrit » ne regardait pas le compte
+> (BUG-2026-080). Même version : numéro du talon lisible (BUG-2026-081). **Piège** :
+> `addPushTokenListener` n'est PAS un signal de changement sur iOS — ne jamais y
+> relancer une demande de jeton sans comparer le jeton d'appareil. **À vérifier sur
+> iPhone après publication** : un seul `POST /push-tokens` 200 par ouverture et par
+> compte, puis « Note ta commande » reçue. Détail : [`PROGRESS.md`](PROGRESS.md).
 
 > **🟠 INCIDENT DU 03/12/2026 (Dôme de Marseille) — CAUSE TROUVÉE, CORRIGÉ EN 1.7.121 (04/12), À VÉRIFIER AU PROCHAIN MATCH.**
 > **Cause** : jeton d'accès expiré (15 min) au toucher de « Commander » → le garde facultatif

@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.120** sur les trois canaux.
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.120** sur les trois canaux ; **1.7.122** (jeton push, numéro du talon) prête, à publier sur accord de Rémi.
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
@@ -27,21 +27,31 @@ passée plus de 15 min après l'ouverture de l'app doit remonter.
 serveur 1351/1351, intégration 248/248 sur base neuve, typage, lint).
 **Poussé le 04/12** (voir le CHANGELOG, 1.7.121, et `/health`).
 
-### Second problème vu le 04/12 (11:27-11:33) : les notifications
+### Second problème vu le 04/12 (11:27-11:33) : les notifications — CORRIGÉ en 1.7.122, À PUBLIER
 
-Journaux Railway pendant les essais de Rémi :
-- une **rafale de ~15 `POST /push-tokens` en 401 dans la même seconde**
-  (11:32:07, iPhone, build 49), puis un seul « Push token enregistré pour user
-  498bf… » ;
-- 6 s après, **connexion Apple sur un AUTRE compte** (10b3e…) ;
-- « Commande Flaix n° 1003 : « Note ta commande » non envoyée (**aucun
-  appareil inscrit**) ».
+Journaux Railway pendant les essais de Rémi : une **rafale de ~15
+`POST /push-tokens` en 401 dans la même seconde** (iPhone, build 49), un seul
+« Push token enregistré » pour un compte, une connexion Apple sur un AUTRE
+compte 6 s après, puis « Commande Flaix n° 1003 : « Note ta commande » non
+envoyée (**aucun appareil inscrit**) ».
 
-À examiner : (1) pourquoi l'enregistrement du jeton push part en rafale et en
-401 (jeton expiré ? plusieurs appels simultanés à `enregistrerPush`) ; (2) si
-le jeton push est bien ré-enregistré pour le NOUVEAU compte après un
-changement de compte ; (3) à quel compte appartient la commande 1003. Sans
-appareil inscrit pour le compte qui commande, aucune notification ne part.
+**Causes trouvées dans l'app** (BUG-2026-080) :
+1. **Boucle iOS** : chaque demande de jeton réveille l'écouteur de
+   renouvellement, qui relançait l'enregistrement → la rafale de 401.
+2. **« Déjà inscrit » sans regarder le compte** : après un changement de
+   compte (ou un envoi de l'ancien compte arrivé après la déconnexion), le
+   téléphone restait rattaché à l'ancien compte → « aucun appareil inscrit »
+   pour le nouveau.
+3. Retrait du jeton sans fin sur une session morte.
+
+**Corrigé (app seule, JavaScript)** — `lib/push-notifications.ts`. **À
+publier par mise à jour à distance, sur accord de Rémi.** Puis à vérifier sur
+iPhone : un seul `POST /push-tokens` 200 à l'ouverture, pour le compte
+connecté ; après changement de compte, un nouveau 200 pour le nouveau compte ;
+une commande Flaix marquée remise → « Note ta commande » arrive.
+
+Dans la même version : **le numéro du talon** (« 1003 ») redevient lisible
+(BUG-2026-081, iOS le réduisait à ~8 points).
 
 ### Historique du diagnostic (pour mémoire)
 

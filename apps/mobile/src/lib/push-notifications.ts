@@ -45,6 +45,26 @@ Notifications.setNotificationHandler({
 let jetonActuel: string | null = null;
 
 /**
+ * Le jeton d'APPAREIL (APNs, FCM) obtenu par notre dernière demande : l'écouteur
+ * de renouvellement ignore celui-là (04/12/2026, voir `ecouterRenouvellementJeton`).
+ */
+let dernierJetonAppareil: string | null = null;
+
+/**
+ * Le numéro de la session de compte en cours : il change à chaque déconnexion
+ * et à chaque changement de compte (04/12/2026). Un enregistrement commencé
+ * pour l'ancien compte et arrivé APRÈS ne compte pas pour le nouveau.
+ */
+let generation = 0;
+
+/**
+ * L'enregistrement en route, partagé (04/12/2026) : l'accueil, le profil et
+ * l'écouteur l'appelaient chacun de leur côté, et chaque appel envoyait son
+ * `POST /push-tokens`.
+ */
+let enCours: { generation: number; promesse: Promise<boolean> } | null = null;
+
+/**
  * Le retrait rejoué en cours, s'il y en a un. L'enregistrement l'ATTEND avant
  * d'enregistrer (vérification Codex du 22/11/2026) : sans cela, un retrait
  * parti avant la connexion d'un nouveau compte, mais arrivé APRÈS son
@@ -58,7 +78,25 @@ let retraitEnCours: Promise<void> | null = null;
  * Ne lève jamais : une notification est un confort. Un refus de permission, un
  * simulateur, un réseau coupé — rien de tout cela ne doit empêcher de commander.
  */
-export async function enregistrerPush(): Promise<boolean> {
+export function enregistrerPush(): Promise<boolean> {
+  // Un seul enregistrement à la fois pour un même compte : les appels voisins
+  // reçoivent la même réponse.
+  if (enCours && enCours.generation === generation) return enCours.promesse;
+  // Celui d'un compte précédent passe d'abord : sinon son `POST`, arrivé en
+  // retard, reprendrait le jeton au compte qui vient de se connecter.
+  const precedent = enCours?.promesse;
+  const gen = generation;
+  const promesse: Promise<boolean> = (async () => {
+    if (precedent) await precedent.catch(() => false);
+    return inscrire(gen);
+  })().finally(() => {
+    if (enCours?.promesse === promesse) enCours = null;
+  });
+  enCours = { generation: gen, promesse };
+  return promesse;
+}
+
+async function inscrire(gen: number): Promise<boolean> {
   // `true` seulement si CE téléphone est inscrit côté serveur : c'est ce que
   // le profil affiche désormais (audit Codex du 26/11/2026), et non la seule
   // permission du système.
@@ -85,9 +123,17 @@ export async function enregistrerPush(): Promise<boolean> {
       return false;
     }
 
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    // Le jeton d'appareil est demandé ICI, et retenu : sur iOS, cette demande
+    // réveille aussi l'écouteur de renouvellement, qui doit le reconnaître.
+    const appareil = await Notifications.getDevicePushTokenAsync();
+    dernierJetonAppareil = texteDuJeton(appareil.data);
+    const { data } = await Notifications.getExpoPushTokenAsync({
+      projectId,
+      devicePushToken: appareil,
+    });
     if (!data) return false;
-    // Déjà inscrit par cette session : rien à refaire.
+    // Déjà inscrit pour CE compte : rien à refaire. (`jetonActuel` est remis à
+    // zéro à chaque déconnexion et changement de compte.)
     if (data === jetonActuel) return true;
 
     // Un retrait rejoué encore en route passe AVANT : sinon il arriverait
@@ -98,6 +144,19 @@ export async function enregistrerPush(): Promise<boolean> {
     // déclarée au serveur, qui ne la vise que si elle existe (26/11/2026).
     if (await creerCanalCommandes()) await apiRegisterPushToken(data, Platform.OS, true);
     else await apiRegisterPushToken(data, Platform.OS);
+    // Le compte a changé (ou s'est déconnecté) pendant le trajet : ce jeton
+    // vient d'être rattaché à l'ANCIEN compte. On ne le retient pas — le
+    // compte suivant l'enregistrera pour lui, après nous — et on le retire,
+    // pour que l'appareil ne reçoive pas les annonces de l'ancien compte.
+    if (gen !== generation) {
+      try {
+        await AsyncStorage.setItem(CLE_RETRAIT_EN_ATTENTE, data);
+      } catch {
+        // Mémoire indisponible : le prochain compte reprendra le jeton.
+      }
+      await rejouerRetraitEnAttente();
+      return false;
+    }
     jetonActuel = data;
     // Le jeton appartient désormais au compte connecté : un retrait resté en
     // attente pour l'ancien compte ne doit SURTOUT pas le lui reprendre.
@@ -113,15 +172,39 @@ export async function enregistrerPush(): Promise<boolean> {
  * Suit le renouvellement du jeton par le système (BUG-2026-048, audit Codex du
  * 21/11/2026). Sans cela, un jeton renouvelé pendant que l'app reste ouverte
  * n'atteignait le serveur qu'à la connexion suivante : l'ancien recevait les
- * envois jusqu'à son rejet. Relancer l'enregistrement suffit : il redemande le
- * jeton Expo et ne l'envoie que s'il a changé.
+ * envois jusqu'à son rejet.
+ *
+ * LA BOUCLE DU 04/12/2026 (BUG-2026-080) : sur iOS, CHAQUE demande de jeton
+ * (`registerForRemoteNotifications`) réveille cet écouteur, même quand le
+ * jeton n'a pas changé. L'écouteur relançait l'enregistrement, qui redemandait
+ * le jeton, qui réveillait l'écouteur… Session expirée, chaque tour envoyait
+ * son `POST /push-tokens` : la rafale de 401 vue dans les journaux. Il ne
+ * réagit donc plus qu'à un jeton d'appareil NOUVEAU, et jamais pendant notre
+ * propre demande.
  */
 export function ecouterRenouvellementJeton(): () => void {
   if (Platform.OS === 'web') return () => undefined;
-  const abonnement = Notifications.addPushTokenListener(() => {
+  const abonnement = Notifications.addPushTokenListener((jeton) => {
+    if (enCours) return;
+    if (texteDuJeton(jeton?.data) === dernierJetonAppareil) return;
     void enregistrerPush();
   });
   return () => abonnement.remove();
+}
+
+/**
+ * Le compte connecté change sans déconnexion (une connexion par-dessus une
+ * session expirée, 04/12/2026) : le jeton n'est plus « déjà inscrit ». Rien à
+ * retirer : l'enregistrement du nouveau compte le reprend au serveur.
+ */
+export function changerDeComptePush(): void {
+  generation += 1;
+  jetonActuel = null;
+}
+
+function texteDuJeton(data: unknown): string | null {
+  if (data == null) return null;
+  return typeof data === 'string' ? data : JSON.stringify(data);
 }
 
 async function lireRetraitEnAttente(): Promise<string | null> {
@@ -254,19 +337,24 @@ export function oublierReponsesTraitees(): void {
  * l'ancien compte appartenait — y compris entre les mains de quelqu'un d'autre.
  */
 export async function oublierPush(): Promise<void> {
-  if (!jetonActuel) return;
+  // Un enregistrement encore en route ne comptera plus (`generation`).
+  generation += 1;
+  // Oublié AVANT le retrait, et non après (04/12/2026) : session morte, le
+  // retrait reçoit un 401, le renouvellement échoue et `clearAuth` revient
+  // ici — avec le jeton encore retenu, il relançait le même retrait, sans fin.
+  const jeton = jetonActuel;
+  jetonActuel = null;
+  if (!jeton) return;
   try {
-    await apiUnregisterPushToken(jetonActuel);
+    await apiUnregisterPushToken(jeton);
   } catch (e: unknown) {
     // Réseau coupé : le jeton resterait rattaché à l'ancien compte. On le
     // garde pour rejouer le retrait (`rejouerRetraitEnAttente`).
     console.warn('Retrait du jeton push échoué, il sera rejoué:', e);
     try {
-      await AsyncStorage.setItem(CLE_RETRAIT_EN_ATTENTE, jetonActuel);
+      await AsyncStorage.setItem(CLE_RETRAIT_EN_ATTENTE, jeton);
     } catch {
       // Mémoire indisponible : le prochain compte connecté reprendra le jeton.
     }
-  } finally {
-    jetonActuel = null;
   }
 }

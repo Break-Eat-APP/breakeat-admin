@@ -121,7 +121,10 @@ BreakEat and Flaix orders).
 - **Stub (talon)** on the right carries the number. While in progress:
   « AU COMPTOIR · 1015 · Montre ce numéro », coloured by state — yellow
   `#FACC15` with dark text (received), orange `#FD4000` (preparing), green
-  `#16A34A` (ready).
+  `#16A34A` (ready). The number is 40 pt in progress, 30 pt once finished,
+  shrinking only when it is longer than four characters (computed in
+  `lib/taille-numero-talon.ts`, never `adjustsFontSizeToFit`: iOS shrank
+  « 1003 » to ~8 pt, 04/12/2026).
 - **Cut line**: dashes drawn one by one (`#CDB89E`), passing through the
   CENTRE of the top and bottom notches (22 px, page colour).
 - **Collected**: the stub is TORN OFF along the cut line — two pieces 7 px

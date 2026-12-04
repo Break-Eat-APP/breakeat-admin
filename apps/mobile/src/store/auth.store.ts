@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { oublierPush } from '@lib/push-notifications';
+import { changerDeComptePush, oublierPush } from '@lib/push-notifications';
 import { oublierLesFiches } from '@lib/lieu-en-memoire';
 import { oublierFichesSurTelephone } from '@lib/fiches-sur-telephone';
 import { oublierLieuxRecents } from '@lib/lieux-recents';
@@ -76,6 +76,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // UN AUTRE COMPTE se connecte sans déconnexion préalable (session
     // expirée, changement de compte) : les copies du précédent partent.
     const precedent = get().user?.id ?? (await idDuCompteEnregistre());
+    // Le jeton push n'est plus « déjà inscrit » : le nouveau compte doit
+    // l'enregistrer pour lui (04/12/2026, « aucun appareil inscrit »).
+    if (precedent !== user.id) changerDeComptePush();
     if (precedent && precedent !== user.id) {
       oublierLesFiches();
       await Promise.all([oublierFichesSurTelephone(), oublierLieuxRecents()]);
