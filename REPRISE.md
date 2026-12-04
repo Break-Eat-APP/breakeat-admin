@@ -26,6 +26,18 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 
 ## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
 
+> **🔴 INCIDENT DU 03/12/2026 (Dôme de Marseille) — OUVERT, À DIAGNOSTIQUER PAR LES JOURNAUX.**
+> Rémi : lorsqu'un client commandait, **rien ne remontait dans l'app** (ni la
+> commande, ni ses étapes) **et aucune notification**. Constaté le 04/12 :
+> serveur sain, au commit `bb5f759` (inchangé depuis le 01/12 au soir) ;
+> 1.7.117 → 1.7.120 ne touchent que l'app et pas le suivi des commandes ; le
+> lien Flaix nu de la liste (1.7.112) et de la fiche (1.7.116) n'est PAS ouvert
+> par l'app (la commande passe par `GET :id/evenements/:eventId/commande`,
+> personnalisée). **Prochaine étape : journaux Railway (Deploy) du 03/12 au
+> soir** — chercher `Flaix`, `saturée`, `429`, `401`, `webhook`, `suivi`, `réf.` —
+> et savoir si les clients ont commandé DEPUIS l'app ou par le lien/QR Flaix
+> du lieu (e-mail saisi chez Flaix ≠ e-mail BreakEat ⇒ rien ne remonte).
+
 > **NOTE DU 01/12/2026 — la journée en une minute (1.7.107 → 1.7.116).**
 > - **Images** : Cloudflare R2 en service, domaine `breakeat-media.com`
 >   (acheté chez Cloudflare ; `breakeatapp.com` reste chez Wix). `/ready` →
