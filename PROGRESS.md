@@ -96,6 +96,13 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Ticket : les trois étapes — 1.7.129 (04/12) : prête, PAS ENCORE PUBLIÉE
+
+Proposition D (« le fil dit tout ») : reçu → flamme qui ondule → coche, avec
+le mot à droite ; « Reçue » devient « Envoyée » ; moins de blanc jusqu'à
+« Voir le détail ». Vu à l'aperçu web (375 pt) ; **à voir sur iPhone**.
+Reste à remplacer « Reçue » dans la Live Activity et la Dynamic Island.
+
 ## Reçu Flaix → « Mes commandes » — 1.7.128 (04/12) : PUBLIÉE (1.1.5 `9d190562`, `1.1.4 · ios` `932df221`, `1.1.3 · android` `9d7c7c6e`)
 
 La 1.7.127 n'a pas marché sur iPhone : la page Flaix envoie ses signaux

@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.129 | 2026-12-04 | Le ticket montre les trois étapes (« le fil dit tout ») ; « Reçue » devient « Envoyée » |
 | 1.7.128 | 2026-12-04 | Le reçu Flaix et son « Fermer » mènent vraiment à « Mes commandes » (messages de la page relayés) |
 | 1.7.127 | 2026-12-04 | Commande Flaix passée : le client arrive sur « Mes commandes » |
 | 1.7.126 | 2026-12-04 | Réseau de stade : panne de renouvellement sans déconnexion ; 60 s de grâce pour le jeton de renouvellement (ADR-0020) |

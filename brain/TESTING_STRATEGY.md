@@ -274,7 +274,7 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 04/12/2026 (1.7.128): app **311 tests / 37 suites**; server
+Counts on 04/12/2026 (1.7.129): app **319 tests / 38 suites**; server
 **1355 / 100 suites**; integration **248 / 30 suites** (fresh database);
 mobile and server type-checks and lint green.
 
@@ -284,6 +284,7 @@ mobile and server type-checks and lint green.
 | Ticket number | `apps/mobile/src/lib/__tests__/taille-numero-talon.test.ts` |
 | Venue calendar | `apps/mobile/src/lib/__tests__/calendrier-saison.test.ts` |
 | Session renewal | `apps/mobile/src/lib/__tests__/renouvellement-session.test.ts`, `backend/src/modules/auth/auth.service.spec.ts` |
+| Ticket step rail (1.7.129) | `apps/mobile/src/components/__tests__/suivi-etapes.test.tsx`; layout checked in a local web export with three simulated orders at 375 pt |
 | Flaix order → « Mes commandes » (1.7.127-1.7.128) | `apps/mobile/src/lib/__tests__/suivi-commande-flaix.test.ts` (the injected script run on a fake page), `apps/mobile/src/components/__tests__/relais-flaix-renvoi.test.tsx` — real render of the relay, WebView replaced by a host element; guards checked by removing each one |
 
 ## Capacity — not certified (Codex audit, 17/11/2026)

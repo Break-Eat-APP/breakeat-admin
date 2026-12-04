@@ -55,6 +55,7 @@ import {
 } from '@lib/onglets-commandes';
 import { MissingItemsBanner } from '@components/missing-items-banner';
 import { RemboursementBanner } from '@components/remboursement-banner';
+import { SuiviEtapes } from '@components/suivi-etapes';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -125,9 +126,9 @@ interface StatusUi {
 }
 
 const STATUS_UI: Record<string, StatusUi> = {
-  // « Reçue », court : « Commande reçue » était coupé à côté du prix.
-  PAID: { phase: 'received', label: 'Reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
-  ACCEPTED: { phase: 'received', label: 'Reçue', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
+  // « Envoyée » (04/12/2026) : « Reçue » se lisait « j'ai reçu ma commande ».
+  PAID: { phase: 'received', label: 'Envoyée', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
+  ACCEPTED: { phase: 'received', label: 'Envoyée', color: JAUNE_TEXTE, tint: JAUNE_FOND, icon: 'receipt-outline' },
   PREPARING: { phase: 'preparing', label: 'En préparation', color: THEME.orange, tint: THEME.orangeTint, icon: 'flame-outline' },
   READY: { phase: 'ready', label: 'Prête à retirer', color: GREEN, tint: GREEN_TINT, icon: 'ellipse' },
   PICKED_UP: { phase: 'done', label: 'Récupérée', color: GREEN, tint: GREEN_TINT, icon: 'checkmark-circle' },
@@ -735,7 +736,7 @@ function Ticket({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTic
 function CorpsTicket({ contenu, barre }: { contenu: ContenuTicket; barre?: boolean }) {
   const { etat } = contenu;
   const annulee = etat.phase === 'cancelled';
-  return (
+  const tete = (
     <>
       <Text style={styles.lieuDate} numberOfLines={2}>
         {contenu.lieu ? `${contenu.lieu} · ${contenu.date}` : contenu.date}
@@ -743,6 +744,37 @@ function CorpsTicket({ contenu, barre }: { contenu: ContenuTicket; barre?: boole
       <Text style={[styles.buvette, annulee && styles.texteEteint]} numberOfLines={1}>
         {contenu.buvette}
       </Text>
+    </>
+  );
+
+  /**
+   * EN COURS : « LE FIL DIT TOUT » (proposition D, Rémi, 04/12/2026). La
+   * ligne d'état laisse la place au fil des trois étapes ; le prix remonte à
+   * côté de l'heure de retrait.
+   */
+  if (etat.phase === 'received' || etat.phase === 'preparing' || etat.phase === 'ready') {
+    return (
+      <>
+        {tete}
+        <View style={styles.etatLigne}>
+          {contenu.retrait ? (
+            <Text style={[styles.retrait, styles.retraitEnLigne]} numberOfLines={1}>
+              {contenu.retrait.prefixe} <Text style={styles.retraitHeure}>{contenu.retrait.valeur}</Text>
+            </Text>
+          ) : (
+            <View />
+          )}
+          <Text style={styles.prix}>{contenu.prix}</Text>
+        </View>
+        <SuiviEtapes phase={etat.phase} />
+        {contenu.bandeaux}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {tete}
       <View style={styles.etatLigne}>
         <View style={styles.etat}>
           {etat.icon === 'ellipse' ? (
@@ -784,7 +816,7 @@ function Lien({
     <Pressable
       onPress={onPress}
       disabled={desactive}
-      hitSlop={6}
+      hitSlop={9}
       accessibilityRole="button"
       style={({ pressed }) => [styles.lien, pressed && styles.pressed]}
     >
@@ -1137,11 +1169,13 @@ const styles = StyleSheet.create({
   texteBarre: { color: GRIS_TEXTE, textDecorationLine: 'line-through' },
   retrait: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium },
   retraitHeure: { color: THEME.ink, fontFamily: HEAD.bold },
+  retraitEnLigne: { flexShrink: 1 },
 
-  liens: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 2, marginTop: 2 },
-  lien: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36 },
+  liens: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 2 },
+  // 26 de haut, 44 au doigt avec le `hitSlop` de 9 : moins de blanc sous le fil (Rémi, 04/12).
+  lien: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 26 },
   lienTexte: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
-  etoiles: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36 },
+  etoiles: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 26 },
 
   talon: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 10, paddingHorizontal: 6 },
   talonPetit: { fontSize: 10.5, fontFamily: HEAD.bold, letterSpacing: 1.3 },

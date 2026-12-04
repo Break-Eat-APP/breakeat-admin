@@ -115,9 +115,21 @@ BreakEat and Flaix orders).
   cancelled or returned orders close the « Récupérées » tab under their own
   title. Nothing in progress: « Aucune commande en cours », « Trouver un lieu »,
   « Voir mes commandes récupérées ».
-- **Ticket body**: « Lieu · date » (always the date), the counter name, the
-  state (icon + label in its colour) and the price on one line, the pickup time
-  while in progress.
+- **Ticket body**: « Lieu · date » (always the date), the counter name, then:
+  - **in progress — « le fil dit tout »** (proposal D, chosen by Rémi on
+    04/12/2026, `components/suivi-etapes.tsx`): « Retrait à 15:41 » and the
+    price on one line, then the step rail — receipt, bar, flame, bar, check
+    (20 pt rounds, 3 pt bars) — with the step word on the right:
+    « Envoyée » (`JAUNE_TEXTE`), « Préparation » (`orangeDark`), « Prête ! »
+    (`#15803D`). Done steps are filled in their colour (yellow, orange,
+    green), the next ones are white with a beige outline. Motion only where it
+    means something: the flame sways while preparing, green dashes move
+    towards the check, the check pops in once; nothing moves under « reduce
+    motion ». The rail is hidden from screen readers. « En préparation » was
+    shortened to « Préparation »: at 375 pt the bars became too short to see
+    the green one move;
+  - **finished**: the state (icon + label in its colour) and the price on
+    one line.
 - **Stub (talon)** on the right carries the number. While in progress:
   « AU COMPTOIR · 1015 · Montre ce numéro », coloured by state — yellow
   `#FACC15` with dark text (received), orange `#FD4000` (preparing), green
@@ -132,7 +144,7 @@ BreakEat and Flaix orders).
   (3° or −2°, fixed per order), white with the number in black.
 - **Cancelled**: grey stub `#F1ECE6`, price and number struck through, no link.
 - **Links, never bands**: an icon + an orange label (`orangeDark`) inside the
-  ticket. In progress: « Voir le détail ». Collected: « Note ta commande »
+  ticket. In progress: « Voir le détail » (26 pt high, 44 pt to the finger through `hitSlop` — less white under the rail, 04/12). Collected: « Note ta commande »
   (empty star) and « Voir le reçu »; once rated, the given stars replace
   « Note ta commande ». « Je suis arrivé » and « Y aller » are not in the list
   (the plan stays in the order detail).
@@ -142,7 +154,7 @@ BreakEat and Flaix orders).
   (« Note ta commande », « Voir le reçu »), and the given rating is in the
   label. Dashes, notches and teeth are hidden from screen readers. To check on
   a phone with VoiceOver and TalkBack.
-- **Open topic**: the word « Reçue » may read as « I got my order » (REPRISE).
+- **« Reçue » became « Envoyée »** on the ticket (04/12/2026, 1.7.129). Still « Reçue » in the Live Activity text (server) and the Dynamic Island (native, next build).
 
 ## A venue's picture (30/11/2026)
 

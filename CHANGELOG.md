@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.129] — 2026-12-04 — Le ticket montre les trois étapes de la commande ; « Reçue » devient « Envoyée »
+
+- **Pourquoi** : demande de Rémi — trois petites icônes sur le ticket pour suivre la commande, sans alourdir la partie blanche, et le mot « Reçue » remplacé (un client pouvait le lire « j'ai reçu ma commande », sujet ouvert depuis le 30/11). Quatre maquettes proposées ; Rémi a choisi la **D, « le fil dit tout »**, et demandé moins de blanc jusqu'à « Voir le détail ».
+- **App** (`components/suivi-etapes.tsx`, `screens/order-history.screen.tsx`) : sur un ticket EN COURS (BreakEat comme Flaix), la ligne d'état laisse la place au **fil des étapes** — reçu, barre, flamme, barre, coche — avec le mot à droite : « Envoyée » (jaune), « Préparation » (orange), « Prête ! » (vert). Le prix remonte sur la ligne « Retrait à 15:41 ». La flamme ondule pendant la préparation, la barre verte avance vers la coche, la coche arrive d'un petit rebond ; rien ne bouge si le téléphone demande de réduire les animations. Le fil est caché au lecteur d'écran (le ticket dit déjà l'état). Les tickets récupérés, annulés ou restitués ne changent pas.
+- **« Reçue » → « Envoyée »** sur le ticket et dans ce que lit le lecteur d'écran. **Pas encore** dans la Live Activity (texte du serveur) ni la Dynamic Island (natif : prochaine build).
+- **Moins de blanc** : le lien « Voir le détail » fait 26 de haut au lieu de 36 ; sa zone de toucher reste de 44 (`hitSlop`).
+- **Vu à l'aperçu web** (export local, trois commandes simulées dans la page, écran de 375) : à 22 points de rond et « En préparation », le mot passait sous le fil, puis les barres devenaient trop courtes pour voir la barre verte avancer → ronds de 20, mot « Préparation ». L'animation de la barre a été vue en mouvement. **Pas vu sur iPhone.**
+- **Tests** : `components/__tests__/suivi-etapes.test.tsx` (8 : étapes, barres, mots, rendu, caché au lecteur d'écran). App 319/319 (38 suites), `tsc`, lint.
+- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+
 ## [1.7.128] — 2026-12-04 — Le reçu Flaix et son « Fermer » mènent vraiment à « Mes commandes »
 
 - **Pourquoi** : essai de Rémi sur iPhone avec la 1.7.127 — après le paiement, l'app restait sur le reçu Flaix (« commande envoyée »), et « Fermer » laissait sur la page Flaix (BUG-2026-084).
