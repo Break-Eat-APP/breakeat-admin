@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.127] — 2026-12-04 — Commande Flaix passée : le client arrive sur « Mes commandes »
+
+- **Pourquoi** : demande de Rémi. Après avoir payé sur la page Flaix, le client restait sur cette page ; seul le bouton « Fermer » de Flaix (quand il appelle `window.close()`) menait à « Mes commandes », où l'attendent son ticket et le suivi.
+- **App** (`components/relais-flaix.native.tsx`) : dès que la commande payée est reconnue — message de la page, adresse `…/orders/<jeton>`, ou liste du client relue après le paiement —, l'app pousse « Mes commandes » par-dessus la page. Une seule fois par ouverture de la page ; seulement l'app à l'écran (en arrière-plan, la détection revient au retour) et la page encore ouverte (la relecture faite à sa fermeture n'emmène pas le client ailleurs). La page reste montée dessous : le suivi et le démarrage de la Live Activity continuent. Quand le suivi a abouti, « Mes commandes » se relit (Flaix peut lister la commande quelques secondes après).
+- **Prudence** : si la liste lue à l'ouverture de la page a échoué (réseau), une commande reconnue dans la liste n'emmène PAS le client — une commande passée juste avant pourrait passer pour la nouvelle et l'interrompre au milieu d'une deuxième commande. Elle est quand même suivie.
+- **Web** : inchangé (la page Flaix y est une `iframe` d'un autre domaine, dont l'app ne voit rien).
+- **Tests** : `components/__tests__/relais-flaix-renvoi.test.tsx` (8 tests, rendu réel du relais) ; les 4 tests du renvoi échouent sur l'ancien relais, et chaque garde retirée fait échouer son test. App 301/301 (37 suites), `tsc`, lint. **Pas vu sur téléphone.**
+- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+
 ## [1.7.126] — 2026-12-04 — Réseau de stade : une panne pendant le renouvellement de session ne déconnecte plus le client
 
 - **Pourquoi** : audit Codex du 04/12 (`brain/audits/AUDIT_SESSION_COMMANDE_FLAIX_10_15_20_MIN_1_7_125_2026-12-04.md`, réponse à côté). Quand le jeton d'accès (15 min) expire, l'app le renouvelle. Si ce renouvellement n'obtenait pas de réponse — réseau du stade qui lâche, 5xx, attente sans fin —, l'app le prenait pour un refus et **effaçait la session** : le client était déconnecté en plein match. Et côté serveur, l'ancien jeton de renouvellement était supprimé avant la réponse : une réponse perdue laissait l'app avec un jeton déjà mort, même résultat (BUG-2026-083).

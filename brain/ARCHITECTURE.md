@@ -133,7 +133,9 @@ on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)
    (`GET /flaix/mes-commandes`).
 2. Après le paiement, la page Flaix de l'app repère la nouvelle commande par
    différence de liste. Elle demande au serveur de la suivre
-   (`POST /flaix/commandes/:jeton/suivi`) et démarre la Live Activity.
+   (`POST /flaix/commandes/:jeton/suivi`) et démarre la Live Activity. Puis
+   elle mène le client à « Mes commandes », poussé PAR-DESSUS la page, qui
+   reste montée pour finir le suivi (04/12, 1.7.127).
 3. Le serveur suit la commande **en base** (`SuiviCommandeFlaix`) :
    - il lit son état toutes les 15 s, puis toutes les 60 s après « prête » ;
    - il pousse chaque étape à la Live Activity (APNs) ;

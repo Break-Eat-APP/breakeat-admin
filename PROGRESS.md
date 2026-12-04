@@ -96,6 +96,14 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Commande Flaix → « Mes commandes » — 1.7.127 (04/12) : prête, PAS ENCORE PUBLIÉE
+
+Demande de Rémi : après le paiement sur la page Flaix, le client arrive tout
+seul sur « Mes commandes » (ticket et suivi), sans chercher « Fermer ».
+Testé (8 tests, rendu réel du relais) ; **à voir sur iPhone** après la mise à
+jour à distance : payer une commande de test, l'app doit basculer sur « Mes
+commandes » quelques secondes après la confirmation.
+
 ## Réseau de stade — 1.7.126 (04/12) : serveur en ligne (`b1050fe`), app PUBLIÉE (1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`)
 
 Audit Codex : une panne pendant le renouvellement de session (toutes les 15 min)

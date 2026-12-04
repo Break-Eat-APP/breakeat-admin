@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, DeviceEventEmitter, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import type {
   ShouldStartLoadRequest,
@@ -19,6 +19,7 @@ import {
 } from '@lib/suivi-commande-flaix';
 import { navigateTo } from '@navigation/nav-ref';
 import { suivreCommandeFlaixDansLApp } from '@lib/live-activity-tracking';
+import { EVT_COMMANDES_A_RECHARGER } from '@lib/hooks/use-deep-links';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { THEME, FONT } from '@lib/theme';
@@ -96,7 +97,39 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
   /** Une tentative en cours : deux détections simultanées n'en lancent qu'une. */
   const enCours = useRef(new Set<string>());
 
-  const suivreJeton = (jeton: string) => {
+  /**
+   * LA COMMANDE PASSÉE MÈNE À « MES COMMANDES » (demande de Rémi, 04/12/2026).
+   *
+   * Dès que la commande payée est reconnue (message, adresse, ou liste relue
+   * après le paiement), le client arrive sur « Mes commandes », où son ticket
+   * l'attend — sans chercher le bouton « Fermer » de la page Flaix.
+   *
+   * - UNE FOIS par ouverture de la page (`renvoye`) : une seconde commande
+   *   passée en revenant sur la page ne le relance pas.
+   * - SEULEMENT L'APP À L'ÉCRAN et LA PAGE OUVERTE : en arrière-plan, la
+   *   détection reviendra au retour (et c'est elle qui démarre la Live
+   *   Activity) ; après la fermeture de la page, la relecture de filet ne doit
+   *   pas emmener le client ailleurs que là où il est allé.
+   * - On POUSSE « Mes commandes » par-dessus la page, sans la remplacer : la
+   *   page reste montée, et ses reprises (suivi, Live Activity au retour dans
+   *   l'app) continuent. C'est aussi ce que fait déjà « Fermer ».
+   */
+  const montee = useRef(true);
+  const renvoye = useRef(false);
+  const versMesCommandes = () => {
+    // L'app à l'écran : `suivreJeton` n'arrive ici que dans ce cas.
+    if (renvoye.current || !montee.current) return;
+    renvoye.current = true;
+    navigateTo('Commandes');
+  };
+
+  /**
+   * `renvoyer` : faut-il mener à « Mes commandes » ? Non quand la liste lue à
+   * l'ouverture manque (réseau) : une commande passée juste avant d'ouvrir la
+   * page passerait pour la nouvelle, et le client qui recommande serait
+   * emmené ailleurs au milieu de sa commande.
+   */
+  const suivreJeton = (jeton: string, renvoyer = true) => {
     if (suivies.current.has(jeton) || enCours.current.has(jeton) || !useAuthStore.getState().token) return;
     if (AppState.currentState !== 'active') {
       void apiSuivreCommandeFlaix(jeton).catch(() => undefined);
@@ -106,9 +139,13 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
     // (réseau, commande pas encore listée, iOS qui refuse) se retente à la
     // prochaine détection — page posée, quittée, retour dans l'app.
     enCours.current.add(jeton);
+    if (renvoyer) versMesCommandes();
     void suivreCommandeFlaixDansLApp(jeton)
       .then((r) => {
         if (r.issue !== 'a_retenter') suivies.current.add(jeton);
+        // Flaix a pu lister la commande APRÈS l'arrivée sur « Mes commandes »
+        // (le suivi attend jusqu'à 17 s) : l'écran se relit maintenant.
+        if (r.issue !== 'a_retenter') DeviceEventEmitter.emit(EVT_COMMANDES_A_RECHARGER);
       })
       .catch(() => undefined)
       .finally(() => enCours.current.delete(jeton));
@@ -124,6 +161,8 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
     // 25/11/2026). Quitter cet écran relit la liste : la commande qui vient
     // d'être passée y est suivie, et sa Live Activity démarre.
     if (estMessageFermer(e.nativeEvent.data)) {
+      // Déjà sur « Mes commandes » : la commande reconnue ensuite n'y renvoie pas.
+      renvoye.current = true;
       navigateTo('Commandes');
       return;
     }
@@ -134,8 +173,9 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
   /** Relit la liste (ce qui la met sous surveillance) et repère la nouvelle commande. */
   const lireEtReperer = async () => {
     const r = await apiGetMesCommandesFlaix();
+    const listeDeDepartLue = connues.current !== null;
     for (const jeton of nouvellesCommandes(r.commandes ?? [], connues.current ?? new Set(), ouverteLe.current)) {
-      suivreJeton(jeton);
+      suivreJeton(jeton, listeDeDepartLue);
     }
   };
 
@@ -163,10 +203,12 @@ export function RelaisFlaix({ url, titre }: { url: string; titre: string }) {
   useEffect(() => {
     // Au départ ET au retour : au retour, l'app est à l'écran, et c'est là
     // seulement qu'iOS laisse démarrer la Live Activity.
+    montee.current = true;
     const abonnement = AppState.addEventListener('change', () => {
       void signal.maintenant();
     });
     return () => {
+      montee.current = false;
       abonnement.remove();
       void signal.maintenant();
     };
