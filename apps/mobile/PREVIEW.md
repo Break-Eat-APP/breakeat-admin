@@ -4,8 +4,15 @@ Deux façons de voir le visuel. **Le web est recommandé** (le plus fiable, via 
 dans Safari ; build web déjà validé). Expo Go donne un rendu natif plus fidèle mais demande
 d'aligner des versions (verrous Expo Go).
 
-> Entrée de preview = `index.expo.js` → `App.expo.tsx` (réutilise les vrais écrans, sans la
-> caméra ni Sentry). L'entrée native de prod (`index.js` / `App.tsx`) est inchangée.
+> ⚠️ **`index.expo.js` → `App.expo.tsx` EST L'APP RÉELLE, sur toutes les plateformes**
+> (web, iOS, Android, builds EAS et mises à jour à distance) : c'est le `"main"` de
+> `package.json`. `index.js` / `App.tsx` / `root-navigator.tsx` ne sont **jamais livrés** :
+> y corriger un bug ne change rien (CLAUDE.md § 7). Cette page disait l'inverse jusqu'au
+> 04/12/2026 — une relecture Codex s'y est trompée et a cherché les branchements au mauvais
+> endroit.
+>
+> Aperçu web contre la production : le serveur refuse l'origine `localhost` (CORS) ; il
+> faut le serveur local (prérequis ci-dessous) pour voir des données.
 
 ---
 

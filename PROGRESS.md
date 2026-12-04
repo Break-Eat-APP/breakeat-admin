@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.123** sur les trois canaux (04/12 : jeton push, numéro du talon, changement de compte).
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.124** sur les trois canaux (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé) ; **1.7.125** (un renouvellement de session n'est plus compté comme connexion) prête, à publier sur accord de Rémi.
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
@@ -96,7 +96,7 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
-## Écran du lieu allégé — 1.7.124 (04/12), à publier sur accord de Rémi
+## Écran du lieu allégé — 1.7.124, PUBLIÉ le 04/12 (1.1.5 `e8465676`, `1.1.4 · ios` `c81f9e25`, `1.1.3 · android` `18f99698`)
 
 Demande de Rémi : les mois passés ne s'affichent plus (le mois en cours et la
 suite seulement) ; l'affiche d'un concert est à la taille d'un blason (88 dans

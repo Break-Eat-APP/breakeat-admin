@@ -1,5 +1,7 @@
 # Audit Codex — commandes Flaix absentes après connexion Google
 
+> **Statut :** réauditée et corrigée. La conclusion précédente sur l’absence de branchements d’inscription push et d’écouteur était erronée : elle manquait `apps/mobile/App.expo.tsx`. Voir [le réaudit 1.7.123](C:/dev/breakeat-admin/brain/audits/REAUDIT_NOTIFICATIONS_REMONTEE_FLAIX_1_7_123_2026-12-04.md), qui corrige ce point et les tests les plus récents.
+
 **Date :** 04/12/2026  
 **Dépôt relu :** `C:\dev\breakeat-admin`  
 **Périmètre :** connexion sociale Apple/Google, identité envoyée à Flaix, lecture « Mes commandes », enregistrement du suivi et journaux fournis par Rémi. Lecture seule : aucun code applicatif modifié, aucun appel effectué à Flaix ou à la production.

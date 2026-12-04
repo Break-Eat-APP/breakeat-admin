@@ -141,7 +141,17 @@ const LIENS = {
 
 export default function AppPreview() {
   const setReady = useAppStore((s) => s.setReady);
-  const { rehydrate, isLoading, token } = useAuthStore();
+  const { rehydrate, isLoading, token, user } = useAuthStore();
+  /**
+   * LE COMPTE CONNECTÉ, et non le jeton d'accès (audit Codex du 04/12/2026) :
+   * le jeton change à chaque renouvellement de session (15 min), et l'effet
+   * qui suivait `[token]` se relançait alors en entier — une visite « LOGIN »
+   * de plus, les favoris renvoyés, tous les écouteurs recréés. Il ne se relance
+   * plus qu'à la connexion, à la déconnexion et au changement de compte (qui
+   * réinscrit le jeton push pour le nouveau compte, 1.7.123). `connecte` : une
+   * session restaurée sans compte enregistré.
+   */
+  const session = token ? (user?.id ?? 'connecte') : null;
   const [routeName, setRouteName] = useState<string | undefined>(undefined);
   // Les liens entrants ne sont traites qu'une fois la navigation prete : plus
   // tot, `navigate` n'aurait aucun effet et l'app s'ouvrirait sur l'accueil.
@@ -185,7 +195,7 @@ export default function AppPreview() {
     // Personne de connecté : un retrait de jeton raté à la déconnexion (réseau
     // coupé) est rejoué, pour que l'appareil ne reçoive plus les annonces de
     // l'ancien compte (BUG-2026-045).
-    if (!token) {
+    if (!session) {
       void rejouerRetraitEnAttente();
       return;
     }
@@ -260,7 +270,7 @@ export default function AppPreview() {
       auPremierPlan.remove();
       clearInterval(battement);
     };
-  }, [token]);
+  }, [session]);
 
   // « Je suis arrive » depuis l'ecran verrouille, et appui sur la Live Activity.
   useDeepLinks(navigationPrete);

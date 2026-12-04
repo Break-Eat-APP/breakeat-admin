@@ -84,7 +84,7 @@ bloqués par CORS, client renvoyé vers `localhost` après avoir payé.
 ## App mobile (`apps/mobile/`) — React Native / Expo
 
 **Entrées de build (IMPORTANT) :**
-- `index.expo.js` → `App.expo.tsx` = **ce qui est livré** (web Vercel ET natif iOS EAS).
+- `index.expo.js` → `App.expo.tsx` = **ce qui est livré** (web Vercel ET natif iOS EAS). Son effet de connexion (visite `LOGIN`, jeton push, favoris, cloche, écouteurs) suit le **compte connecté**, pas le jeton d'accès (1.7.125) : un renouvellement de session ne le relance pas.
 - `index.js` → `App.tsx` → `src/navigation/root-navigator.tsx` = **code mort** (jamais livré).
 - `metro.config.js` = config bundler + **fix React singleton** (ne pas toucher).
 - `app.config.js` / `eas.json` = config build natif (icône, splash, EAS, Apple).

@@ -5,13 +5,21 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.125] — 2026-12-04 — Un renouvellement de session n'est plus compté comme une connexion
+
+- **Pourquoi** : réaudit Codex de 1.7.123 (`brain/audits/REAUDIT_NOTIFICATIONS_REMONTEE_FLAIX_1_7_123_2026-12-04.md`, qui retire ses deux réserves précédentes). L'effet de connexion d'`App.expo.tsx` suivait `[token]` : le jeton d'accès change à chaque renouvellement de session (15 min), et l'effet se relançait en entier — une visite `LOGIN` de plus dans la fréquentation, les favoris renvoyés, la cloche relue, tous les écouteurs recréés (BUG-2026-082).
+- **App** (`App.expo.tsx`) : l'effet suit le **compte connecté** (`user.id`, ou « connecté » pour une session restaurée sans compte enregistré). Il se relance à la connexion, à la déconnexion et au changement de compte — qui réinscrit toujours le jeton push pour le nouveau compte (1.7.123) —, plus au renouvellement de session.
+- **Documentation** (`apps/mobile/PREVIEW.md`) : disait encore que `App.expo.tsx` n'était qu'un aperçu et que `index.js`/`App.tsx` étaient l'entrée native de production — l'inverse de la réalité (CLAUDE.md § 7). C'est ce qui avait fait chercher les branchements au mauvais endroit. Corrigé.
+- **Tests** : app 289/289, `tsc`, lint (`src/` et `App.expo.tsx`). Aucun test ne monte `App.expo.tsx` (relevé par Codex) : comportement vérifié à la lecture. **Pas vu sur téléphone.**
+- **Pas encore publié** : JavaScript seulement — mise à jour à distance **sur accord de Rémi**.
+
 ## [1.7.124] — 2026-12-04 — L'écran du lieu : le mois en cours et la suite, l'affiche à la taille d'un blason
 
 - **Pourquoi** : demande de Rémi (capture du Dôme de Marseille, 04/12) pour alléger l'ouverture de l'écran d'un lieu. Les mois passés (« Novembre », Disney en Concert) s'affichaient encore avec leurs images ; et l'affiche d'un concert prenait toute la largeur de la carte du match, alors que la tuile juste au-dessus la montrait déjà.
 - **App — mois passés** (`lib/calendrier-saison.ts` → `aPartirDuMoisCourant`, `screens/saison.screen.tsx`) : seuls le mois en cours (entier) et les suivants s'affichent ; un événement encore ouvert à la commande reste, même d'un mois passé. Leurs images ne se chargent plus. L'en-tête (« Prochain événement dans … ») et le choix par défaut ne changent pas. **Règle d'affichage nouvelle**, décidée par Rémi.
 - **App — affiche** : dans une tuile, l'affiche est bornée à 88 points de haut, la taille d'un blason (au lieu de 120) ; dans la carte du match, elle se pose en petit à côté du titre, dans la case du blason (44 points de haut), au lieu de toute la largeur. Les tuiles d'un club sportif ne bougent pas.
 - **Tests** : mois passés retirés, mois en cours entier, événement ouvert gardé, 1er du mois à minuit. App 289/289, `tsc`, lint. **Rendu non vu** : l'aperçu web local n'atteint pas le serveur de production (CORS) ; à regarder sur téléphone.
-- **Pas encore publié** : JavaScript seulement — mise à jour à distance **sur accord de Rémi**.
+- **Publié le 04/12** avec l'accord de Rémi (`b0bfeea`, CI verte, aucun match en cours) : 1.1.5 `e8465676`, `1.1.4 · ios` `c81f9e25`, `1.1.3 · android` `18f99698`.
 
 ## [1.7.123] — 2026-12-04 — Changement de compte : la génération du jeton push change après la pose du nouveau jeton
 
