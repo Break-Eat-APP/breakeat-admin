@@ -116,8 +116,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 74 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 75 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
+| [`brain/audits/TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md`](brain/audits/TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md) | Le dernier test Codex (réseau de stade, 1.7.126 : aucun défaut, commande récupérable après reconnexion), et [sa réponse](brain/audits/REPONSE_TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md) |
 | [`brain/audits/AUDIT_SESSION_COMMANDE_FLAIX_10_15_20_MIN_1_7_125_2026-12-04.md`](brain/audits/AUDIT_SESSION_COMMANDE_FLAIX_10_15_20_MIN_1_7_125_2026-12-04.md) | Le dernier audit Codex (commande après 10, 15, 20 min ; réseau de stade), et [sa réponse](brain/audits/REPONSE_AUDIT_SESSION_COMMANDE_FLAIX_10_15_20_MIN_1_7_125_2026-12-04.md) (1.7.126, ADR-0020) |
 | [`brain/audits/REAUDIT_NOTIFICATIONS_REMONTEE_FLAIX_1_7_123_2026-12-04.md`](brain/audits/REAUDIT_NOTIFICATIONS_REMONTEE_FLAIX_1_7_123_2026-12-04.md) | Le dernier réaudit Codex (notifications 1.7.122-1.7.123, remontée Flaix), et [sa réponse](brain/audits/REPONSE_REAUDIT_NOTIFICATIONS_REMONTEE_FLAIX_1_7_123_2026-12-04.md) (1.7.125 : effet sur le compte, PREVIEW.md) |
 | [`brain/audits/AUDIT_COMMANDES_FLAIX_CONNEXION_GOOGLE_2026-12-04.md`](brain/audits/AUDIT_COMMANDES_FLAIX_CONNEXION_GOOGLE_2026-12-04.md) | Le dernier audit Codex (incident du Dôme, commandes Flaix non retrouvées), et [sa réponse](brain/audits/REPONSE_AUDIT_COMMANDES_FLAIX_CONNEXION_GOOGLE_2026-12-04.md) (1.7.121 : jeton expiré, `mail` fixe) |
