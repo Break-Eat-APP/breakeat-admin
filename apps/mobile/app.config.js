@@ -78,7 +78,10 @@ module.exports = {
   // 1.1.5 (26/11/2026) : le widget de la Live Activity revu (logo, numéro et
   // « récupérée » en vert, numéro dans la Dynamic Island) et les textes
   // d'autorisation au tutoiement — deux changements NATIFS.
-  version: process.env.VERSION_VISEE || '1.1.5',
+  // 1.1.6 (04/12/2026) : la Live Activity — fil des étapes du ticket sur
+  // l'écran verrouillé, logo sans fond, « min » après le décompte, « Envoyée »
+  // et le jaune dans la Dynamic Island (1.7.130, 1.7.131). Natif : le widget.
+  version: process.env.VERSION_VISEE || '1.1.6',
   orientation: 'portrait',
   scheme: 'breakeat',
   // L'ICONE A SON PROPRE FICHIER (10/11/2026). Le B occupait 83 % de la
