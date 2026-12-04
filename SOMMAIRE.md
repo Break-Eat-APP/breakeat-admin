@@ -1,6 +1,6 @@
 # Sommaire — tous les documents de BreakEat, classés
 
-> **Mis à jour le 01/12/2026** (version 1.7.120). Ce fichier se met à jour avec
+> **Mis à jour le 01/12/2026** (version 1.7.120 ; 04/12 : PROJECT.md et PROGRESS.md). Ce fichier se met à jour avec
 > les autres documents, à chaque livraison notable (CLAUDE.md § 3).
 >
 > Aucun document n'a été déplacé pour ce classement : les liens entre eux
@@ -38,6 +38,8 @@
 |---|---|
 | [`README.md`](README.md) | Présentation du dépôt, les deux orthographes (BreakEat / Break Eat) |
 | [`CLAUDE.md`](CLAUDE.md) | Règles permanentes pour les agents IA ; liste des documents à tenir |
+| [`PROJECT.md`](PROJECT.md) | **Le projet en une page** (04/12) : ce que c'est, les morceaux, comment on travaille — point d'entrée d'une reprise |
+| [`PROGRESS.md`](PROGRESS.md) | **L'avancement en une page** (04/12) : la priorité du moment, ce qui est fait, ce qui attend Rémi |
 | [`REPRISE.md`](REPRISE.md) | **L'état courant**, les sujets ouverts, les pièges — lu en premier à chaque session |
 | [`CHANGELOG.md`](CHANGELOG.md) | Chaque livraison, avec son *pourquoi* et ses tests |
 | [`brain/ROADMAP.md`](brain/ROADMAP.md) | Les phases et la ligne de chaque version |

@@ -20,6 +20,7 @@ Tous les documents, classés : [`SOMMAIRE.md`](SOMMAIRE.md).
 
 | Ordre | Lire | Pour |
 |---|---|---|
+| 0 | [`PROJECT.md`](PROJECT.md) puis [`PROGRESS.md`](PROGRESS.md) | Le projet et l'avancement en une page chacun (04/12/2026) |
 | 1 | [`REPRISE.md`](REPRISE.md) — d'abord « ÉTAT AU … — LIRE D'ABORD », puis « SUJETS OUVERTS » et « Pièges du moment » | L'état réel : ce qui tourne, ce qui reste, ce qui a cassé |
 | 2 | [`GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md`](GUIDE_DEVELOPPEMENT/CARTE_DU_CODE.md) | Où se trouve quoi |
 | 3 | [`brain/ARCHITECTURE.md`](brain/ARCHITECTURE.md) et [`brain/AGENTS.md`](brain/AGENTS.md) | Comment c'est construit ; qui fait quoi |

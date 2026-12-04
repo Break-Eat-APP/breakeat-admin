@@ -34,9 +34,11 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > lien Flaix nu de la liste (1.7.112) et de la fiche (1.7.116) n'est PAS ouvert
 > par l'app (la commande passe par `GET :id/evenements/:eventId/commande`,
 > personnalisée). **Prochaine étape : journaux Railway (Deploy) du 03/12 au
-> soir** — chercher `Flaix`, `saturée`, `429`, `401`, `webhook`, `suivi`, `réf.` —
-> et savoir si les clients ont commandé DEPUIS l'app ou par le lien/QR Flaix
-> du lieu (e-mail saisi chez Flaix ≠ e-mail BreakEat ⇒ rien ne remonte).
+> soir** — FAIT : à 20:27, Flaix répond **0 commande** pour l'e-mail du client
+> (« commande pas (encore) dans la liste Flaix du client »). **Piste de Rémi :
+> les comptes Google** (son compte Apple fonctionne). Autre piste : le lien du
+> Dôme sans étiquettes `[#mail]`. Vérifications et correction prête :
+> **[`PROGRESS.md`](PROGRESS.md), priorité 1.** Résumé du projet : [`PROJECT.md`](PROJECT.md).
 
 > **NOTE DU 01/12/2026 — la journée en une minute (1.7.107 → 1.7.116).**
 > - **Images** : Cloudflare R2 en service, domaine `breakeat-media.com`

@@ -1,0 +1,75 @@
+# PROGRESS — où en est BreakEat
+
+> Avancement en une page (créé le 04/12/2026 à la demande de Rémi). Le détail
+> de chaque version est dans [`CHANGELOG.md`](CHANGELOG.md), l'état complet et
+> les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
+> chaque livraison notable.
+
+**Dernière mise à jour : 04/12/2026.** Serveur en production : `bb5f759`
+(1.7.116). App publiée à distance : **1.7.120** sur les trois canaux.
+
+## 🔴 Priorité 1 — incident du 03/12 au Dôme de Marseille (OUVERT)
+
+**Symptôme** (Rémi) : quand un client commandait, **rien ne remontait dans
+l'app** (ni la commande, ni ses étapes) **et aucune notification**.
+
+**Ce que disent les journaux Railway** (03/12, 20:27) : l'app demande bien le
+suivi de la commande payée, mais Flaix répond **0 commande** pour l'e-mail du
+client (`SurveillanceCommandesFlaixService`, « commande pas (encore) dans la
+liste Flaix du client (0 commande(s) lue(s)) »). La commande existe chez
+Flaix, mais pas sous l'e-mail BreakEat du client. Sans commande trouvée :
+pas d'étapes, pas de notification.
+
+**Déjà écarté** : le serveur (sain, inchangé depuis le 01/12) ; les mises à
+jour 1.7.117 → 1.7.120 (app seulement, sans lien avec le suivi) ; le lien
+Flaix « nu » de la liste et de la fiche (jamais ouvert par l'app : la
+commande passe par la route personnalisée).
+
+**Pistes, par ordre de vraisemblance :**
+1. **Comptes Google** (piste de Rémi) : avec son compte **Apple** le suivi
+   marche ; les clients du Dôme se connectaient avec **Gmail**. Dans le code,
+   Google et Apple enregistrent l'e-mail de la même façon (minuscules) — la
+   différence est donc probablement côté Flaix ou dans le parcours du client.
+2. **Le lien de commande du Dôme sans étiquettes d'identité** (`mail=[#mail]`…) :
+   un lien collé à la main dans la console est gardé tel quel ; sans
+   étiquette, Flaix ne reçoit pas l'e-mail et le client tape le sien.
+3. Le client modifie l'e-mail pré-rempli dans le formulaire Flaix.
+
+**Les deux vérifications à faire (Rémi) :**
+- Console → le match du Dôme → lien de commande Flaix : contient-il `[#mail]` ?
+  Comparer avec un match des Spartiates.
+- Back-office Flaix → une commande du 03/12 vers 20:27 : **quel e-mail** porte-t-elle ?
+- Et un essai : commander avec un **compte Google** de test, puis regarder
+  l'e-mail de la commande chez Flaix.
+
+**Correction prête à écrire** (serveur seul, sans mise à jour d'app) : ajouter
+d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
+pas, pour que l'e-mail du client parte toujours chez Flaix.
+
+## Ce qui est fait (29/11 → 01/12)
+
+| Domaine | Versions | En bref |
+|---|---|---|
+| Images | 1.7.101 → 1.7.110, 1.7.113 | Dépôt d'images sur R2 (`breakeat-media.com`), contrôle au démarrage, blasons Wikimedia en miniature |
+| Clubs et blasons | 1.7.100, 1.7.103 → 1.7.109, 1.7.114 | Sport et ligue par club, logos sans fond, calendrier sans rond, bibliothèque filtrée par sport et niveau |
+| Affluence (stade) | 1.7.111 → 1.7.117 | Liste et fiche préparées une fois pour tout un stade (×6 à ×10 au banc local), copie locale, démarrage décalé, préchargement borné |
+| Confidentialité | 1.7.118 → 1.7.120 | Copies du téléphone, écrans et favoris rangés par compte, effacés à la déconnexion |
+| Back-office | 1.7.115 | Tableau de bord avec les ventes de l'ancienne plateforme (variables Railway `HISTORIQUE_*`) |
+| Flaix | 1.7.97 → 1.7.102 | Suivi des commandes tenu à 1 000-5 000 commandes, file d'appels bornée |
+
+## En attente de Rémi
+
+- Les vérifications de l'incident ci-dessus.
+- **Ancien développeur** : fournir, avec les 5 741 comptes de l'ancienne
+  plateforme, l'empreinte de chaque mot de passe et son algorithme (bcrypt,
+  argon2…) — sinon lien par e-mail à la première connexion.
+- Redéposer par la console les blasons de Chamonix (413 Ko) et Bordeaux (250 Ko).
+- Tester sur téléphone : ouverture d'un lieu, réouverture après fermeture,
+  changement de compte.
+- Décider d'une préproduction pour un vrai banc de charge (coût Railway).
+
+## Pas encore fait (à décider)
+
+- Petit chronomètre « texte / images » sur l'écran du lieu, réservé au super admin.
+- Polices au démarrage, copie de la fiche sur disque au-delà de 12 h : à mesurer sur téléphone d'abord.
+- Basculer les anciennes adresses d'images `r2.dev` vers `breakeat-media.com`.
