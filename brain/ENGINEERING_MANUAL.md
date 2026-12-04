@@ -385,7 +385,7 @@ Aucune fonctionnalité n'est accessible sans auth. Les guards créés ici (`JwtA
 **Flux refresh :**
 1. `POST /api/v1/auth/refresh` → `AuthService.refresh(rawToken)`
 2. SHA-256 du token reçu → cherche en DB → vérifie expiration
-3. Supprime l'ancien token (rotation) → génère nouveaux tokens
+3. Rotation : l'ancien token expire 60 s plus tard (délai de grâce, ADR-0020, 04/12/2026 — avant : supprimé sur-le-champ) → génère nouveaux tokens. Côté app, une panne du renouvellement (réseau, 10 s, 5xx) garde la session ; seul un refus 400/401/403 déconnecte
 4. Si token expiré : supprime + 401
 
 **Flux logout :**

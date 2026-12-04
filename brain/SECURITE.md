@@ -28,7 +28,7 @@
 |---|---|---|
 | Transport | **HTTPS seul** : les builds de l'app pointent `https://…/api/v1` (`apps/mobile/eas.json`) ; le serveur **redirige le HTTP** (301, constaté le 17/11/2026). Seule exception : l'adresse du poste de développement, dans les builds de développement | `apps/mobile/src/lib/config/env.ts`, Railway |
 | Mots de passe | **argon2** | `modules/auth`, `modules/organizations`, `modules/bootstrap` |
-| Sessions | Jeton d'accès court + **jeton de renouvellement haché en base, avec rotation** (un jeton déjà utilisé est refusé) | `modules/auth/auth.service.ts`, modèle `RefreshToken` |
+| Sessions | Jeton d'accès court + **jeton de renouvellement haché en base, avec rotation** (un jeton déjà utilisé est refusé **60 s après** sa rotation — délai de grâce pour une réponse perdue sur un réseau de stade, ADR-0020, 04/12/2026) | `modules/auth/auth.service.ts`, modèle `RefreshToken` |
 | Connexion Apple / Google | Jetons d'identité vérifiés par les clés publiques du fournisseur | `modules/auth/social-identity.service.ts` |
 | Rôles | Rôles d'organisation (`OrganizationMember`) ; le **super admin** relu **en base** à chaque contrôle, jamais pris du seul jeton | `common/guards/roles.guard.ts`, contrôleurs `orders`, `flaix`, `backoffice` |
 | Isolation du temps réel | Un client ne rejoint que les salons de son organisation / événement / buvette | `modules/realtime/` (`acces-salons.spec.ts`, `isolation-buvettes.spec.ts`) |

@@ -36,6 +36,12 @@ export interface AuthResponse {
 
 const REFRESH_TOKEN_EXPIRES_DAYS = 7;
 const ACCESS_TOKEN_EXPIRES = '15m';
+/**
+ * Combien de temps un jeton de renouvellement reste valable APRÈS sa rotation
+ * (04/12/2026) : de quoi rejouer une réponse perdue sur un réseau de stade,
+ * assez court pour qu'un jeton volé ne serve pas au-delà.
+ */
+export const GRACE_ROTATION_MS = 60_000;
 
 /**
  * AuthService owns all authentication logic.
@@ -305,8 +311,9 @@ export class AuthService {
 
   /**
    * Rotates a refresh token.
-   * Old token is deleted on use — prevents replay attacks.
-   * Throws UnauthorizedException if token is invalid or expired.
+   * The old token stays valid for `GRACE_ROTATION_MS` (a lost response can be
+   * replayed), then is refused. Throws UnauthorizedException if the token is
+   * invalid, expired or revoked.
    */
   async refresh(rawRefreshToken: string): Promise<AuthTokens> {
     const tokenHash = this.hashToken(rawRefreshToken);
@@ -329,19 +336,31 @@ export class AuthService {
       throw new UnauthorizedException('Ce compte a été désactivé.');
     }
 
-    // Rotation : on retire l'ancien jeton avant d'en emettre un nouveau.
+    // Rotation AVEC DÉLAI DE GRÂCE (audit Codex du 04/12/2026, « réseau de
+    // stade ») : l'ancien jeton n'est plus supprimé sur-le-champ, il expire
+    // `GRACE_ROTATION_MS` plus tard. Avant, si la réponse se perdait (réseau
+    // du stade qui lâche après que le serveur a fait la rotation), l'app
+    // gardait un jeton déjà supprimé : son nouvel essai recevait 401 et le
+    // client était déconnecté. Pendant la grâce, le même jeton rend une
+    // nouvelle paire ; ensuite, il est refusé (et sa ligne supprimée, plus
+    // haut). Deux appels simultanés passent tous les deux, sans 500.
     //
-    // `deleteMany` plutot que `delete`, et le compte est VERIFIE. Deux appels
-    // simultanes (deux onglets, ou un ecran qui rejoue sa requete) lisaient le
-    // meme jeton puis tentaient tous deux de le supprimer : le second levait
-    // une erreur Prisma « No record was found for a delete », rendue au client
-    // en 500. Une session perdue s'affichait donc comme une panne du serveur.
-    //
-    // Perdre la course signifie qu'un autre appel a deja consomme ce jeton :
-    // c'est un refus d'authentification, pas une erreur interne.
-    const rotation = await this.prisma.refreshToken.deleteMany({ where: { id: stored.id } });
+    // `updateMany` borné : seule la première rotation raccourcit la vie du
+    // jeton ; un appel dans la grâce ne la prolonge pas.
+    const finDeGrace = new Date(Date.now() + GRACE_ROTATION_MS);
+    const rotation = await this.prisma.refreshToken.updateMany({
+      where: { id: stored.id, expiresAt: { gt: finDeGrace } },
+      data: { expiresAt: finDeGrace },
+    });
     if (rotation.count === 0) {
-      throw new UnauthorizedException('Invalid or expired refresh token');
+      // Déjà dans sa grâce — ou révoqué entre-temps (déconnexion, mot de
+      // passe changé) : on vérifie qu'il existe encore et n'a pas expiré.
+      const encoreValable = await this.prisma.refreshToken.count({
+        where: { id: stored.id, expiresAt: { gt: new Date() } },
+      });
+      if (encoreValable === 0) {
+        throw new UnauthorizedException('Invalid or expired refresh token');
+      }
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

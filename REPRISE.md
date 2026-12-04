@@ -26,6 +26,8 @@ _Dernière mise à jour : 2026-12-04 (notifications, 1.7.122) — lire d'abord �
 
 ## 🟢 ÉTAT AU 01/12/2026 — LIRE D'ABORD
 
+> **RÉSEAU DE STADE (04/12) — 1.7.126** : une panne pendant le renouvellement de session ne déconnecte plus (app : panne ≠ refus ; serveur : 60 s de grâce au jeton de renouvellement, ADR-0020). Serveur au push ; app à publier sur accord de Rémi. **Piège** : ne jamais traiter une absence de réponse comme un refus d'authentification.
+>
 > **ÉCRAN DU LIEU (04/12) — 1.7.124 PUBLIÉE** (1.1.5 `e8465676`, `1.1.4 · ios` `c81f9e25`, `1.1.3 · android` `18f99698`) : mois passés masqués, affiche à la taille d'un blason. **1.7.125 PUBLIÉE** (1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`) : un renouvellement de session n'est plus compté comme connexion (réaudit Codex). **Piège** : l'effet de connexion d'`App.expo.tsx` suit le COMPTE (`user.id`), jamais le jeton d'accès, qui change toutes les 15 min.
 >
 > **🟠 NOTIFICATIONS DU 04/12 — CORRIGÉ ET PUBLIÉ EN 1.7.122 PUIS 1.7.123 (1.1.5 `5bd9fa00`, `1.1.4 · ios` `494b121b`, `1.1.3 · android` `eff7f057`) ; 1.7.122 (04/12, 1.1.5 `5ece6acc`, `1.1.4 · ios` `1a71ddff`, `1.1.3 · android` `4a2fa30a`).**

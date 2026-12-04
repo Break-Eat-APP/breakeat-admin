@@ -96,6 +96,12 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Réseau de stade — 1.7.126 (04/12) : serveur en ligne au push, app à publier sur accord de Rémi
+
+Audit Codex : une panne pendant le renouvellement de session (toutes les 15 min)
+déconnectait le client en plein match. Corrigé : l'app distingue panne et refus,
+le serveur garde 60 s de grâce au jeton de renouvellement (ADR-0020).
+
 ## Écran du lieu allégé — 1.7.124, PUBLIÉ le 04/12 (1.1.5 `e8465676`, `1.1.4 · ios` `c81f9e25`, `1.1.3 · android` `18f99698`)
 
 Demande de Rémi : les mois passés ne s'affichent plus (le mois en cours et la

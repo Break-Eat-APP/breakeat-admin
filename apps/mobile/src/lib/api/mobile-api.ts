@@ -44,9 +44,20 @@ export class ApiError extends Error {
  * Desormais un seul renouvellement part ; les requetes qui arrivent pendant
  * ce temps en attendent le resultat.
  */
-let renouvellementEnCours: Promise<string | null> | null = null;
+/**
+ * CE QUE REND UN RENOUVELLEMENT (audit Codex du 04/12/2026, « réseau de stade ») :
+ *  - `ok` : un jeton neuf ;
+ *  - `refuse` : le serveur a dit non (400, 401, 403) — la session est morte ;
+ *  - `panne` : pas de réponse utile (réseau coupé, délai dépassé, 5xx, 429).
+ *    La session est peut-être encore bonne : on ne la jette PAS. Avant, une
+ *    panne était prise pour un refus, et un client était déconnecté en plein
+ *    match parce que le réseau du stade avait lâché une seconde.
+ */
+export type Renouvellement = { etat: 'ok'; jeton: string } | { etat: 'refuse' } | { etat: 'panne' };
 
-function renouvelerSession(): Promise<string | null> {
+let renouvellementEnCours: Promise<Renouvellement> | null = null;
+
+function renouvelerSession(): Promise<Renouvellement> {
   if (!renouvellementEnCours) {
     renouvellementEnCours = renouveler().finally(() => {
       renouvellementEnCours = null;
@@ -55,22 +66,50 @@ function renouvelerSession(): Promise<string | null> {
   return renouvellementEnCours;
 }
 
-async function renouveler(): Promise<string | null> {
+/** L'attente d'un renouvellement, bornée : au-delà, c'est une panne (04/12/2026). */
+export const DELAI_RENOUVELLEMENT_MS = 10_000;
+/** Deux essais : une coupure d'une seconde ne doit pas coûter la session. */
+const ESSAIS_RENOUVELLEMENT = 2;
+const PAUSE_ENTRE_ESSAIS_MS = 1_500;
+
+async function renouveler(): Promise<Renouvellement> {
   const refresh = useAuthStore.getState().refreshToken;
-  if (!refresh) return null;
+  if (!refresh) return { etat: 'refuse' };
+  for (let essai = 1; essai <= ESSAIS_RENOUVELLEMENT; essai++) {
+    const r = await essaiDeRenouvellement(refresh);
+    if (r.etat !== 'panne') return r;
+    if (essai < ESSAIS_RENOUVELLEMENT) await new Promise<void>((ok) => setTimeout(() => ok(), PAUSE_ENTRE_ESSAIS_MS));
+  }
+  return { etat: 'panne' };
+}
+
+/**
+ * Un essai. Le MÊME jeton de renouvellement peut être renvoyé après une
+ * réponse perdue : le serveur le garde valable 60 s après sa rotation
+ * (`auth.service.ts`, `GRACE_ROTATION_MS`).
+ */
+async function essaiDeRenouvellement(refresh: string): Promise<Renouvellement> {
+  const arret = new AbortController();
+  const minuterie = setTimeout(() => arret.abort(), DELAI_RENOUVELLEMENT_MS);
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: refresh }),
+      signal: arret.signal,
     });
-    if (!res.ok) return null;
+    if (res.status === 400 || res.status === 401 || res.status === 403) return { etat: 'refuse' };
+    if (!res.ok) return { etat: 'panne' };
     const data = (await res.json()) as { accessToken?: string; refreshToken?: string };
-    if (!data.accessToken) return null;
+    if (!data.accessToken) return { etat: 'panne' };
     await useAuthStore.getState().setToken(data.accessToken, data.refreshToken);
-    return data.accessToken;
+    return { etat: 'ok', jeton: data.accessToken };
   } catch {
-    return null;
+    // Réseau coupé, délai dépassé, réponse illisible : rien ne dit que la
+    // session est morte.
+    return { etat: 'panne' };
+  } finally {
+    clearTimeout(minuterie);
   }
 }
 
@@ -117,8 +156,14 @@ async function req<T>(
     const courant = useAuthStore.getState().token;
     if (courant && courant !== token) return req<T>(path, options, true);
 
-    const nouveau = await renouvelerSession();
-    if (nouveau) return req<T>(path, options, true);
+    const r = await renouvelerSession();
+    if (r.etat === 'ok') return req<T>(path, options, true);
+    // Le renouvellement n'a pas pu joindre le serveur : la session est GARDÉE
+    // (04/12/2026). Le client réessaie quand le réseau revient ; seul un refus
+    // explicite du serveur le déconnecte.
+    if (r.etat === 'panne') {
+      throw new ApiError(503, 'Connexion instable : réessaie dans un instant.');
+    }
   }
 
   if (res.status === 401 && token) {
