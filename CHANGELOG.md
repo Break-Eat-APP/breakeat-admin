@@ -12,7 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`lib/suivi-commande-flaix.ts`, `components/relais-flaix.native.tsx`) : le script injecté dans la page (`INTERCEPTION_PAGE_FLAIX`) écoute ces messages — seulement ceux que la page s'envoie à elle-même — et les relaie à l'app. De la commande, il ne transmet que ses liens de suivi et de reçu (l'app en tire le jeton) ; **jamais l'e-mail** qu'elle porte aussi. Au reçu : suivi de la commande tout de suite, puis « Mes commandes » **4 s** après, le temps de lire le reçu. « Fermer » : « Mes commandes » tout de suite. Une deuxième commande sur la même page renvoie de nouveau ; page quittée avant les 4 s : pas de renvoi.
 - **Tests** : script injecté exécuté sur une fausse page (relais du reçu sans l'e-mail, de « Fermer » et de `window.close()`, autres messages et cadres étrangers ignorés), jeton tiré des liens ; relais rendu : délai de 4 s, reçu sans jeton (liste relue), « Fermer » immédiat et unique, deuxième commande, page quittée. Les nouveaux tests échouent sur la 1.7.127. App 311/311 (37 suites), `tsc`, lint. **Pas vu sur téléphone.**
 - **Limite** : si Flaix renomme ces messages, le renvoi s'arrête (la détection par la liste reste). Version web inchangée.
-- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+- **Publié le 04/12** avec l'accord de Rémi (`74119b3`, CI verte, aucun match en cours) : 1.1.5 `9d190562`, `1.1.4 · ios` `932df221`, `1.1.3 · android` `9d7c7c6e`.
 
 ## [1.7.127] — 2026-12-04 — Commande Flaix passée : le client arrive sur « Mes commandes »
 
