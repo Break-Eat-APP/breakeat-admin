@@ -22,11 +22,11 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-04 (soir : 1.7.130, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-04 (soir : 1.7.130 publiée, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
-> **« REÇUE » → « ENVOYÉE » DANS LA LIVE ACTIVITY (04/12) — 1.7.130** : la phrase longue (« Commande envoyée ») vient du serveur, en ligne au déploiement ; la phrase de départ et l'écran de suivi attendent la mise à jour à distance (**accord de Rémi**) ; le mot court de la Dynamic Island (« Envoyée ») et l'accent **jaune** d'une commande envoyée sont dans le Swift : **build 1.1.6** (monter `version`, accord de Rémi). D'ici là, la Dynamic Island dit encore « Reçue ».
+> **« REÇUE » → « ENVOYÉE » DANS LA LIVE ACTIVITY (04/12) — 1.7.130, PUBLIÉE (1.1.5 `bd45dcbb`, `1.1.4 · ios` `0cf69496`, `1.1.3 · android` `93c9f06c`)** : la phrase longue (« Commande envoyée ») vient du serveur, en ligne (`d3ee3fe`) ; la phrase de départ et l'écran de suivi sont publiés ; vu par Rémi sur iPhone ; le mot court de la Dynamic Island (« Envoyée ») et l'accent **jaune** d'une commande envoyée sont dans le Swift : **build 1.1.6** (monter `version`, accord de Rémi). D'ici là, la Dynamic Island dit encore « Reçue ».
 >
 > **TICKET : LES TROIS ÉTAPES (04/12) — 1.7.129, PUBLIÉE (1.1.5 `d1d2877a`, `1.1.4 · ios` `2631d007`, `1.1.3 · android` `6fd71a56`)** : proposition D choisie par Rémi (« le fil dit tout ») — reçu → flamme → coche sous « Retrait à … » et le prix, mot à droite ; « Reçue » devient « Envoyée » sur le ticket. **À voir sur iPhone.** **Piège** : vérifier la largeur à 375 pt — à 22 pt de rond, le mot passait sous le fil.
 >
@@ -1319,6 +1319,7 @@ cette liste à jour : elle est le premier endroit à relire en reprenant.**
 
 | Sujet | Où on en est | Ce qui manque |
 |---|---|---|
+| **`breakeatapp.com` en attente chez Cloudflare** (04/12) | Le domaine a été AJOUTÉ au compte Cloudflare (sans doute en cherchant un domaine pour les images, le 01/12), jamais déplacé : il reste chez Wix (`ns12`/`ns13.wixdns.net`), e-mails chez Google (`aspmx.l.google.com`, dont `contact@breakeatapp.com`, qui envoie les codes de connexion). Cloudflare envoie des rappels « not benefiting from our network ». Les images passent par `breakeat-media.com`, pas par ce domaine | **Ne PAS changer les serveurs de noms** (site Wix et e-mails coupés au moindre enregistrement oublié, pour aucun gain). À faire par Rémi, plus tard : tableau de bord Cloudflare (adresse tapée, pas les liens du mail) → `breakeatapp.com` → bas de l'aperçu → « Remove site from Cloudflare ». Sans effet sur le domaine ni sur `breakeat-media.com` |
 | **Sauvegarde nocturne** | ✅ Automatisée le 25/10 (GitHub Actions, chiffrée) ; **restauration réelle réussie le 11/11** depuis un artefact de nuit (BUG-2026-015), essai relancé le 1er de chaque mois | Un stockage SÉPARÉ de Railway et de GitHub reste conseillé |
 | **Apple Pay** | Retiré proprement de l'app (phase 40) | Créer un identifiant marchand `merchant.com.breakeat.app` À PART, son certificat Stripe, puis reposer `APPLE_MERCHANT_ID`. ⚠️ Ne JAMAIS activer le certificat de `merchant.com.shapper.breakeat` : ça révoquerait celui de l'app publiée |
 | **Sécurité, points 4 et 5** | Les trois premiers verrous sont posés (phase 42) | Verrouillage temporaire après plusieurs échecs de connexion, et confirmation d'adresse e-mail |
