@@ -26,7 +26,7 @@ _Dernière mise à jour : 2026-12-04 (fin de journée : 1.7.126, documents à jo
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
-> **COMMANDE FLAIX → « MES COMMANDES » (04/12) — 1.7.127, PAS ENCORE PUBLIÉE** : la commande payée reconnue (message, adresse ou liste relue), l'app pousse « Mes commandes » par-dessus la page Flaix, une fois. **Piège** : ne pas REMPLACER la page par « Mes commandes » — c'est elle qui relance le suivi et démarre la Live Activity au retour dans l'app ; et ne jamais renvoyer quand la liste de départ n'a pas pu être lue (le client qui recommande serait interrompu). Web inchangé (iframe).
+> **COMMANDE FLAIX → « MES COMMANDES » (04/12) — 1.7.127, PUBLIÉE (1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`)** : la commande payée reconnue (message, adresse ou liste relue), l'app pousse « Mes commandes » par-dessus la page Flaix, une fois. **Piège** : ne pas REMPLACER la page par « Mes commandes » — c'est elle qui relance le suivi et démarre la Live Activity au retour dans l'app ; et ne jamais renvoyer quand la liste de départ n'a pas pu être lue (le client qui recommande serait interrompu). Web inchangé (iframe).
 
 > **NOTE DU 04/12/2026 — la journée en une minute (1.7.121 → 1.7.126).** Compte rendu complet : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md).
 > - Serveur en ligne au commit `b1050fe` (CI verte) ; app publiée en 1.7.126 sur les trois versions.

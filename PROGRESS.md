@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026 (fin de journée).** Serveur : **1.7.126** en ligne (`b1050fe` : grâce de 60 s du renouvellement ; 1.7.121 : correctif de l'incident du Dôme). Compte rendu de la journée : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md). App publiée à distance : **1.7.126** sur les trois canaux (réseau de stade : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`) ; avant elle, **1.7.125** (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
+**Dernière mise à jour : 04/12/2026 (fin de journée).** Serveur : **1.7.126** en ligne (`b1050fe` : grâce de 60 s du renouvellement ; 1.7.121 : correctif de l'incident du Dôme). Compte rendu de la journée : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md). App publiée à distance : **1.7.127** sur les trois canaux (commande Flaix → « Mes commandes » : 1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`) ; avant elle **1.7.126** (réseau de stade : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`) ; avant elle, **1.7.125** (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 
@@ -96,7 +96,7 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
-## Commande Flaix → « Mes commandes » — 1.7.127 (04/12) : prête, PAS ENCORE PUBLIÉE
+## Commande Flaix → « Mes commandes » — 1.7.127 (04/12) : PUBLIÉE (1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`)
 
 Demande de Rémi : après le paiement sur la page Flaix, le client arrive tout
 seul sur « Mes commandes » (ticket et suivi), sans chercher « Fermer ».

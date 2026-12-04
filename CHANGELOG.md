@@ -12,7 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Prudence** : si la liste lue à l'ouverture de la page a échoué (réseau), une commande reconnue dans la liste n'emmène PAS le client — une commande passée juste avant pourrait passer pour la nouvelle et l'interrompre au milieu d'une deuxième commande. Elle est quand même suivie.
 - **Web** : inchangé (la page Flaix y est une `iframe` d'un autre domaine, dont l'app ne voit rien).
 - **Tests** : `components/__tests__/relais-flaix-renvoi.test.tsx` (8 tests, rendu réel du relais) ; les 4 tests du renvoi échouent sur l'ancien relais, et chaque garde retirée fait échouer son test. App 301/301 (37 suites), `tsc`, lint. **Pas vu sur téléphone.**
-- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+- **Publié le 04/12** avec l'accord de Rémi (`3ccd1ff`, CI verte, aucun match en cours) : 1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`.
 
 ## [1.7.126] — 2026-12-04 — Réseau de stade : une panne pendant le renouvellement de session ne déconnecte plus le client
 
