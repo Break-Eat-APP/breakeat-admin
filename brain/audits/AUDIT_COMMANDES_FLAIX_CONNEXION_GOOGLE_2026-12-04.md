@@ -132,3 +132,32 @@ La mise en veille ne change pas cette logique : si iOS suspend l'app sans requê
 Tests ciblés dans cet audit : **backend, 3 suites/61 tests réussis** (garde JWT facultatif, route venue, renouvellement auth); **mobile, 3 suites/21 tests réussis** (inscription push, permission, store de compte); `tsc --noEmit` mobile réussi. Ces tests ne prouvent pas que la version mobile installée sur le téléphone contient exactement le code local, ni que le serveur de production et le parcours de paiement bout en bout sont sains.
 
 Si le jeton de renouvellement est lui aussi expiré/révoqué, ou si le réseau ne permet pas l'appel `/auth/refresh`, la demande échoue et l'app efface la session; il faudra se reconnecter. Donc le scénario normal « application restée en veille 15 minutes » devrait fonctionner si la session a moins de 7 jours et que le réseau répond. La recommandation est de valider ce scénario sur un appareil avec une commande de test avant de considérer le correctif confirmé en production.
+
+## Réaudit du correctif notifications 1.7.122 (04/12/2026)
+
+Commit relu : `76d82d7 fix(app): jeton push inscrit pour le bon compte, fin de la boucle iOS`. Le dépôt est propre au moment du contrôle; les corrections sont commitées dans le checkout. Aucun push réel à Expo/APNs/FCM ni test sur téléphone n'a été exécuté.
+
+### Ce qui est amélioré
+
+- Les appels concurrents à `enregistrerPush()` sont regroupés en une seule promesse, ce qui évite plusieurs `POST /push-tokens` simultanés depuis les appels qui se chevauchent.
+- Le jeton est invalidé quand le compte change; une réponse d'inscription tardive pour l'ancien compte est retirée avant l'inscription suivante.
+- `oublierPush()` vide désormais son état local avant le retrait serveur, pour éviter une récursion si le retrait reçoit un 401 et déclenche `clearAuth()`.
+- Le listener, s'il est monté, ignore le jeton d'appareil identique et les demandes déclenchées par l'inscription elle-même.
+
+### Réserve d'intégration importante
+
+Le commit ne branche pas `enregistrerPush()` à la connexion ni à la restauration de session. Dans le code recherché, ses seuls appelants applicatifs restent `lireEtatNotifs()` et `demanderNotifs()` de `permission-notifs.ts`, utilisées dans le menu du profil. `setAuth()` appelle `changerDeComptePush()` au changement de compte, mais ne déclenche pas l'inscription derrière. Ainsi, pour un nouveau compte, le jeton ne sera associé à ce compte qu'au prochain passage par le menu Notifications du profil. Sans ce passage, le serveur peut encore journaliser « aucun appareil inscrit ».
+
+De même, `ecouterRenouvellementJeton()` est défini, mais aucun appelant applicatif n'est présent dans `apps/mobile/src` hors des tests. La protection de rotation du jeton ne s'exécute donc pas en production tant que ce listener n'est pas monté. Le test de boucle l'installe explicitement dans le test lui-même; il valide le helper mais ne démontre ni que la boucle existait dans l'app publiée, ni que le listener est actif dans l'app actuelle.
+
+### Tests du checkout après 1.7.122
+
+- Tests mobiles complets : **35 suites, 286 tests passés**.
+- TypeScript mobile (`tsc --noEmit`) : réussi.
+- ESLint ciblé sur `push-notifications.ts`, son test, le store d'authentification et son test : réussi.
+
+Ces tests donnent un bon signal pour les courses, les changements de compte et les erreurs simulées. Ils n'exercent pas l'inscription automatique après connexion/réhydratation, ne vérifient pas que le jeton du bon `userId` est inscrit après un changement de compte sans ouvrir Profil et ne confirment pas la réception d'un push réel.
+
+### Verdict actualisé
+
+Le correctif améliore la sûreté des fonctions d'inscription, de changement de compte et de déconnexion; les tests automatisés passent. **Je ne peux pas confirmer que la notification fonctionne désormais pour tous les clients.** Le lien entre changement de compte et réinscription, ainsi que le montage du listener de renouvellement, reste absent du branchement applicatif observé. Pour conclure, il faut brancher ces événements avec respect de la permission système, puis tester sur iPhone : connexion d'un compte sans ouvrir Profil, une commande et son rappel; changement de compte sur le même téléphone; enfin rotation du jeton push.

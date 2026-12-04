@@ -92,3 +92,32 @@ D'accord sur toute la ligne : 15 min depuis l'émission du jeton, renouvellement
 au premier appel après la veille, échec propre (reconnexion) si le jeton de
 renouvellement est mort. La confirmation reste l'essai réel prévu au prochain
 match (commande passée plus de 15 min après la connexion). Rien à changer.
+
+## Réponse au « Réaudit du correctif notifications 1.7.122 » (04/12/2026)
+
+**La réserve d'intégration ne tient pas : les deux branchements existent, hors
+de `apps/mobile/src`.** L'app livrée part de `index.expo.js` (`"main"` de
+`apps/mobile/package.json`) puis de `apps/mobile/App.expo.tsx` (CLAUDE.md § 7) :
+
+- `App.expo.tsx:197` — `enregistrerPush()`, dans l'effet `[token]`
+  (`App.expo.tsx:263`), 3 à 6 s après chaque connexion ET chaque session
+  restaurée ;
+- `App.expo.tsx:204` — `ecouterRenouvellementJeton()`, monté dans le même
+  effet (et démonté au changement de jeton).
+
+**Changement de compte** : `setAuth()` pose le jeton du nouveau compte → l'effet
+`[token]` se relance → `enregistrerPush()`. `changerDeComptePush()` (appelé juste
+avant) garantit que cet appel envoie bien le `POST` au lieu de conclure « déjà
+inscrit » — c'était le défaut. Aucun passage par le Profil n'est nécessaire.
+
+**La boucle existait dans l'app publiée** : l'écouteur y est monté depuis le
+22/11 (BUG-2026-048), au même endroit ; c'est ce qui explique la rafale de
+`POST /push-tokens` en 401 dans la même seconde.
+
+Pour les prochaines relectures de l'app : chercher aussi dans
+`apps/mobile/App.expo.tsx` (`rg -n "enregistrerPush" apps/mobile --glob '!**/node_modules/**'`).
+
+**D'accord** sur ce qui reste : un essai sur iPhone (connexion sans ouvrir le
+Profil, commande, rappel ; changement de compte sur le même téléphone).
+1.7.122 est publiée depuis le 04/12 (1.1.5 `5ece6acc`, `1.1.4 · ios`
+`1a71ddff`, `1.1.3 · android` `4a2fa30a`).
