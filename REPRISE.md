@@ -40,7 +40,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **Back-office** : blasons filtrés par sport et niveau (1.7.114) ; tableau
 >   de bord avec les ventes de l'ancienne plateforme (1.7.115, variables
 >   Railway `HISTORIQUE_*`).
-> - **App publiée** jusqu'à 1.7.119 sur les trois canaux.
+> - **App publiée** jusqu'à 1.7.120 sur les trois canaux.
 > - **En attente de Rémi** : empreintes des mots de passe de l'ancienne
 >   plateforme (rappel ci-dessous) ; blasons lourds de Chamonix et Bordeaux à
 >   redéposer ; préproduction
@@ -183,7 +183,7 @@ _Dernière mise à jour : 2026-12-01 — lire d'abord « ÉTAT AU 01/12/2026 » 
 > - **1.7.120 (01/12) — FAVORIS PAR COMPTE** (décision de Rémi, « par compte
 >   e-mail ») : chaque compte a ses favoris sur le téléphone, gardés après la
 >   déconnexion ; l'ancienne liste va au compte qui utilise le téléphone.
->   **App : mise à jour à distance à publier (accord de Rémi).**
+>   **App publiée le 01/12** : 1.1.5 `cdd8bdcd`, `1.1.4 · ios` `8e906e7c`, `1.1.3 · android` `ef89adb7`.
 > - **1.7.119 (01/12) — FRONTIÈRE DE COMPTE À L'ÉCRAN** (relecture Codex) :
 >   changer de compte vide l'accueil et le calendrier avant l'affichage ; une
 >   réponse de l'ancien compte est ignorée ; l'effacement des copies est

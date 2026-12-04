@@ -11,6 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`lib/favoris.ts`, accueil, `App.expo.tsx`) : chaque compte a ses favoris (`break_eat_favoris:<compte>`, `…:-` sans compte). Ils restent sur le téléphone après la déconnexion et reviennent à la reconnexion ; aucun autre compte ne les lit. Au changement de compte, l'accueil efface ceux du précédent et relit ceux du nouveau. La copie serveur ne part que pour le compte connecté (jamais la liste de A avec le jeton de B).
 - **Rien ne se perd** : l'ancienne liste sans compte va au premier compte qui la lit (la personne qui utilise le téléphone), puis disparaît ; un cœur posé sans être connecté suit le compte qui se connecte ensuite.
 - **Tests** : favoris de A ni lus par B ni sans compte ; cœurs du visiteur rattachés une fois ; ancienne liste rattachée puis effacée ; copie serveur refusée pour un autre compte. App 275/275, `tsc`, lint. Aperçu web : 4 favoris affichés, rangés sous le compte. **Pas vu sur téléphone.**
+- **Publié le 01/12** avec l'accord de Rémi (`af64028`, CI verte) : 1.1.5 `cdd8bdcd`, `1.1.4 · ios` `8e906e7c`, `1.1.3 · android` `ef89adb7`.
 
 ## [1.7.119] — 2026-12-01 — Changer de compte vide l'écran ; les réponses tardives de l'ancien compte sont ignorées
 
