@@ -195,3 +195,11 @@ BreakEat and Flaix orders).
   keeps the line, so tiles stay aligned.
 - No opening hour known: say « La commande n'est pas encore ouverte », never a
   sentence with a missing value.
+
+## The venue calendar — what it shows (Rémi, 04/12/2026)
+
+- Only the **current month** (whole) and the months after it; past months are
+  not shown (`aPartirDuMoisCourant`), except an event still open to orders.
+- A concert poster is shown **at a crest's size**: at most 88 pt high in a tile
+  (like a team crest), and small next to the title in the event card (44 pt
+  high, in the crest's slot) — never full width.

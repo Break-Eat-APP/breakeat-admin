@@ -96,6 +96,13 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
+## Écran du lieu allégé — 1.7.124 (04/12), à publier sur accord de Rémi
+
+Demande de Rémi : les mois passés ne s'affichent plus (le mois en cours et la
+suite seulement) ; l'affiche d'un concert est à la taille d'un blason (88 dans
+une tuile, en petit à côté du titre dans la carte). Rendu à regarder sur
+téléphone.
+
 ## Ce qui est fait (29/11 → 01/12)
 
 | Domaine | Versions | En bref |

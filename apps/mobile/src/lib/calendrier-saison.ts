@@ -80,6 +80,25 @@ export function parMois(saison: readonly EvenementDeSaison[], maintenant: Date):
   return groupes;
 }
 
+/**
+ * LE MOIS EN COURS ET CE QUI ARRIVE (Rémi, 04/12/2026) : les mois déjà passés
+ * ne s'affichent plus — leurs tuiles et leurs images alourdissaient l'écran du
+ * lieu pour des événements où l'on ne peut plus commander. Le mois en cours
+ * reste entier. Un événement dont la commande est encore OUVERTE reste
+ * toujours, même d'un mois passé : c'est pour lui qu'on est venu.
+ */
+export function aPartirDuMoisCourant<T extends { startAt: string; ouvert?: boolean }>(
+  saison: readonly T[],
+  maintenant: Date,
+): T[] {
+  const debutDuMois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1).getTime();
+  return saison.filter((m) => {
+    if (m.ouvert) return true;
+    const t = new Date(m.startAt).getTime();
+    return Number.isNaN(t) || t >= debutDuMois;
+  });
+}
+
 /** « sam 31 » — ce qui s'écrit sous un blason du ruban. */
 export function libelleJour(iso: string): string {
   const d = new Date(iso);

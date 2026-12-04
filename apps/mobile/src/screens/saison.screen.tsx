@@ -29,6 +29,7 @@ import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
+  aPartirDuMoisCourant,
   delaiAvantEvenement,
   enRangees,
   libelleAttente,
@@ -218,7 +219,12 @@ export function SaisonScreen({ route, navigation }: Props) {
   const selectionId = choisi && saison.some((m) => m.id === choisi) ? choisi : parDefaut;
   const selection = saison.find((m) => m.id === selectionId) ?? null;
 
-  const mois = useMemo(() => parMois(saison, new Date()), [saison]);
+  // Les mois passés ne s'affichent plus (Rémi, 04/12/2026) : le mois en cours
+  // et la suite, plus un événement encore ouvert à la commande.
+  const mois = useMemo(() => {
+    const maintenant = new Date();
+    return parMois(aPartirDuMoisCourant(saison, maintenant), maintenant);
+  }, [saison]);
   const rienAVenir = saison.length > 0 && !saison.some((m) => !m.passe);
 
   // ── Ouvrir la commande ────────────────────────────────────────────
@@ -395,9 +401,17 @@ export function SaisonScreen({ route, navigation }: Props) {
           largeur de la carte, à la vraie forme du fichier — une affiche en
           paysage n'est plus une bande de 88 points. Sans affiche, le blason
           reste à côté du titre. */}
-      {afficheAMontrer(selection) ? <AfficheEnGrand uri={afficheAMontrer(selection) as string} /> : null}
+      {/* L'AFFICHE EN PETIT, COMME LE BLASON (Rémi, 04/12/2026) : la carte
+          ne la répète plus sur toute sa largeur — la tuile juste au-dessus la
+          montre déjà. Elle se pose à côté du titre, dans la case du blason. */}
       <View style={styles.carteHaut}>
-        {afficheAMontrer(selection) ? null : <VignetteEvenement evenement={selection} taille={44} role="lecture" sansRond />}
+        {afficheAMontrer(selection) ? (
+          <View style={styles.carteAffiche}>
+            <AfficheEnGrand uri={afficheAMontrer(selection) as string} hauteurMax={TAILLE_VIGNETTE_CARTE} compact />
+          </View>
+        ) : (
+          <VignetteEvenement evenement={selection} taille={TAILLE_VIGNETTE_CARTE} role="lecture" sansRond />
+        )}
         <View style={styles.carteTextes}>
           <Text style={styles.carteNom} numberOfLines={2}>
             {selection.opponentName ?? selection.name}
@@ -746,10 +760,12 @@ function TuileMatch({
         côte à côte gardent leur nom à la même hauteur.
       */}
       <View style={styles.tuileImage}>
+        {/* L'AFFICHE À LA TAILLE DU BLASON (Rémi, 04/12/2026) : bornée à
+            88 points, comme l'écusson d'une équipe, et non plus 120. */}
         {afficheAMontrer(match) ? (
-          <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={HAUTEUR_AFFICHE_TUILE} compact />
+          <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={TAILLE_BLASON_TUILE} compact />
         ) : (
-          <VignetteEvenement evenement={match} taille={88} sansRond />
+          <VignetteEvenement evenement={match} taille={TAILLE_BLASON_TUILE} sansRond />
         )}
       </View>
       <Text style={styles.tuileNom} numberOfLines={1}>
@@ -768,8 +784,16 @@ function TuileMatch({
   );
 }
 
-/** La hauteur d'une affiche dans une tuile du calendrier (27/11/2026). */
+/**
+ * La hauteur de la case de l'image d'une tuile (27/11/2026). Gardée à 120 :
+ * les tuiles d'un club sportif ne bougent pas ; l'affiche, elle, n'y prend
+ * plus que la taille du blason (04/12/2026).
+ */
 const HAUTEUR_AFFICHE_TUILE = 120;
+/** Le blason d'une tuile, et désormais l'affiche d'un concert (04/12/2026). */
+const TAILLE_BLASON_TUILE = 88;
+/** Le blason — ou l'affiche en petit — à côté du titre de la carte du match. */
+const TAILLE_VIGNETTE_CARTE = 44;
 
 /** Le vert de « commande ouverte » — celui de « Prête » dans Mes commandes. */
 const VERT_OUVERT = '#16a34a';
@@ -892,6 +916,9 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   carteHaut: { flexDirection: 'row', alignItems: 'center', gap: 13 },
+  // La case de l'affiche en petit : la largeur d'un blason posé en paysage
+  // (2 × 44), pour qu'une couverture Flaix 1200 × 630 ne soit pas un timbre.
+  carteAffiche: { width: TAILLE_VIGNETTE_CARTE * 2, alignItems: 'center', justifyContent: 'center' },
   carteTextes: { flex: 1 },
   carteNom: { color: THEME.ink, fontSize: 16, fontFamily: HEAD.bold },
   carteDate: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: FONT.medium, marginTop: 3 },

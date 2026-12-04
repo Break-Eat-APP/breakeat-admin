@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.124] — 2026-12-04 — L'écran du lieu : le mois en cours et la suite, l'affiche à la taille d'un blason
+
+- **Pourquoi** : demande de Rémi (capture du Dôme de Marseille, 04/12) pour alléger l'ouverture de l'écran d'un lieu. Les mois passés (« Novembre », Disney en Concert) s'affichaient encore avec leurs images ; et l'affiche d'un concert prenait toute la largeur de la carte du match, alors que la tuile juste au-dessus la montrait déjà.
+- **App — mois passés** (`lib/calendrier-saison.ts` → `aPartirDuMoisCourant`, `screens/saison.screen.tsx`) : seuls le mois en cours (entier) et les suivants s'affichent ; un événement encore ouvert à la commande reste, même d'un mois passé. Leurs images ne se chargent plus. L'en-tête (« Prochain événement dans … ») et le choix par défaut ne changent pas. **Règle d'affichage nouvelle**, décidée par Rémi.
+- **App — affiche** : dans une tuile, l'affiche est bornée à 88 points de haut, la taille d'un blason (au lieu de 120) ; dans la carte du match, elle se pose en petit à côté du titre, dans la case du blason (44 points de haut), au lieu de toute la largeur. Les tuiles d'un club sportif ne bougent pas.
+- **Tests** : mois passés retirés, mois en cours entier, événement ouvert gardé, 1er du mois à minuit. App 289/289, `tsc`, lint. **Rendu non vu** : l'aperçu web local n'atteint pas le serveur de production (CORS) ; à regarder sur téléphone.
+- **Pas encore publié** : JavaScript seulement — mise à jour à distance **sur accord de Rémi**.
+
 ## [1.7.123] — 2026-12-04 — Changement de compte : la génération du jeton push change après la pose du nouveau jeton
 
 - **Pourquoi** : en revérifiant le réaudit Codex de 1.7.122 (ses deux réserves ne tenaient pas : `enregistrerPush()` et l'écouteur sont branchés dans `App.expo.tsx`, effet `[token]`), une fenêtre réelle : `setAuth` changeait de génération AVANT d'écrire et de poser le jeton du nouveau compte. Un enregistrement parti avec l'ancien jeton pendant ces écritures (l'inscription décalée de 3 à 6 s après le démarrage) prenait la nouvelle génération : le téléphone se croyait inscrit pour le nouveau compte alors que le serveur le rattachait à l'ancien.

@@ -14,6 +14,7 @@
  *    les phrases de l'écran se trompent avec elle.
  */
 import {
+  aPartirDuMoisCourant,
   delaiAvantEvenement,
   enRangees,
   heureDuJour,
@@ -221,5 +222,31 @@ describe('les matchs d’un mois en rangées (01/12/2026)', () => {
   it('un mois vide n’a pas de rangée ; un pas absurde vaut 1', () => {
     expect(enRangees([], 2)).toEqual([]);
     expect(enRangees(['A', 'B'], 0)).toEqual([['A'], ['B']]);
+  });
+});
+
+describe('le mois en cours et ce qui arrive (Rémi, 04/12/2026)', () => {
+  const LE_4_DECEMBRE = new Date('2026-12-04T11:00');
+  const ids = (l: EvenementDeSaison[]) => l.map((m) => m.id);
+
+  it('les mois passés disparaissent, le mois en cours reste entier', () => {
+    const saison = [
+      match('disney', '2026-11-27T20:00', { passe: true }),
+      match('orelsan-2', '2026-12-02T19:30', { passe: true }),
+      match('orelsan-3', '2026-12-03T19:30', { passe: true }),
+      match('suivant', '2026-12-06T20:00'),
+      match('janvier', '2027-01-10T20:00'),
+    ];
+    expect(ids(aPartirDuMoisCourant(saison, LE_4_DECEMBRE))).toEqual(['orelsan-2', 'orelsan-3', 'suivant', 'janvier']);
+  });
+
+  it('un événement d’un mois passé encore ouvert à la commande reste', () => {
+    const saison = [match('ouvert', '2026-11-30T20:00', { passe: true, ouvert: true })];
+    expect(ids(aPartirDuMoisCourant(saison, LE_4_DECEMBRE))).toEqual(['ouvert']);
+  });
+
+  it('le 1er du mois à minuit compte dans le mois', () => {
+    const saison = [match('minuit', '2026-12-01T00:00'), match('veille', '2026-11-30T23:59')];
+    expect(ids(aPartirDuMoisCourant(saison, LE_4_DECEMBRE))).toEqual(['minuit']);
   });
 });
