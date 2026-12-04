@@ -154,7 +154,7 @@ export function TousLesAvis({ clubId }: { clubId: string }) {
                 <span style={{ fontSize: 13.5, fontWeight: 700, color: BRAND.ink }}>
                   {n.club?.nom ?? 'Club non identifié'}
                 </span>
-                <span style={{ fontSize: 13, color: BRAND.inkSoft }}>{n.buvette ?? 'Buvette inconnue'}</span>
+                <span style={{ fontSize: 13, color: BRAND.inkSoft }}>{[n.lieu, n.buvette ?? 'Buvette inconnue'].filter(Boolean).join(' · ')}</span>
                 <span style={{ fontSize: 12.5, color: BRAND.grey }}>
                   {n.commande != null ? `commande ${n.commande} · ` : ''}
                   {new Date(n.createdAt).toLocaleDateString('fr-FR', {

@@ -23,6 +23,7 @@ import {
 } from './commandes-client-flaix.service';
 import { entierEnv, traiterEnParallele } from './limiteur';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
+import { nomsDesLieuxFlaix, texteRelanceNote } from './lieu-commande-flaix';
 
 /**
  * LE SUIVI DES COMMANDES FLAIX : « Ta commande est prête » ET LA LIVE ACTIVITY.
@@ -452,21 +453,25 @@ export class SurveillanceCommandesFlaixService {
     userId: string;
     numero: string;
     pointDeRetrait: string | null;
+    lieuFlaix: string | null;
+    evenementFlaix: string | null;
   }): Promise<string> {
     const pushTokens = this.pushTokens as PushTokensService;
     const expoPush = this.expoPush as ExpoPushService;
     const jetons = await pushTokens.tokensForUsers([s.userId]);
     if (jetons.length === 0) return 'aucun appareil inscrit';
     const canaux = (await pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
+    // Le LIEU (« Le Dôme de Marseille »), pas la buvette (Rémi, 04/12/2026).
+    // Une lecture ratée ne doit pas coûter le rappel : on se passe du nom.
+    const lieu = await nomsDesLieuxFlaix(this.prisma, [s])
+      .then((nom) => nom(s))
+      .catch(() => null);
     const r = await expoPush.send(
       jetons.map((to) => ({
         to,
         ...(canaux.has(to) ? { channelId: CANAL_COMMANDES } : {}),
         title: 'Note ta commande',
-        body:
-          `Commande n° ${s.numero}` +
-          (s.pointDeRetrait ? ` chez ${s.pointDeRetrait}` : '') +
-          ' : dis-nous comment ça s’est passé.',
+        body: texteRelanceNote(s.numero, lieu, s.pointDeRetrait),
         sound: 'default' as const,
         data: { type: 'noter_commande', source: 'flaix', jeton: s.jeton },
       })),

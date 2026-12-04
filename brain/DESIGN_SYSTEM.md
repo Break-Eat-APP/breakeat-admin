@@ -157,6 +157,9 @@ BreakEat and Flaix orders).
 - **« Reçue » became « Envoyée »** on the ticket (04/12/2026, 1.7.129) and « Commande envoyée » in the Live Activity text (1.7.130). The Dynamic Island word « Envoyée » and the **yellow** accent (#CA8A04) of a sent order are native: build 1.1.6.
 - **Lock-screen Live Activity (1.7.131, build 1.1.6)**: the ticket's step rail replaces the gauge — 22 pt rounds (receipt #FACC15 with ink icon, flame #FD4000, check #16A34A, white icons), 3 pt bars (#EEE5D9 to come, green dashes while preparing), word on the right (« Envoyée » #CA8A04, « En préparation » #DA3702, « Prête ! » #15803D). Static: Live Activities cannot loop animations. The logo sits on the white card with **no tinted disk**. The countdown reads « 12:30 min » over « avant retrait » (it is minutes:seconds, not a clock time). No countdown at all for a Flaix order (no live estimate from Flaix).
 
+- **Empty « En cours » tab (1.7.132)**: a drawn **kraft paper bag** (#C8955C body, #B07D45 fold, #8A5A2B handles, the brand's orange lightning on it) floats gently on the white card (5 pt up and down, 1.4 s each way) over a soft ground shadow. No tinted disc behind it (Rémi: « sans le contour rond orange pastel »). Still if the phone asks to reduce motion; hidden from screen readers. `components/sac-kraft.tsx`.
+- **Ratings in the consoles (1.7.132)**: each rating reads « Lieu · Buvette » (« Le Dôme de Marseille · Buvette J »), in the club console and the back-office.
+
 ## A venue's picture (30/11/2026)
 
 - The venue PHOTO fills the « près de toi » card (`cover`) — unless its real
@@ -210,6 +213,8 @@ BreakEat and Flaix orders).
   sentence with a missing value.
 
 ## The venue calendar — what it shows (Rémi, 04/12/2026)
+
+- **Two months at a time (1.7.132)**: the screen builds only the first two months that have events; two more arrive as the finger nears the bottom (400 px before it), or at once if the screen isn't full. A « Voir les mois suivants » link (with a small spinner) stays below for screen readers.
 
 - Only the **current month** (whole) and the months after it; past months are
   not shown (`aPartirDuMoisCourant`), except an event still open to orders.

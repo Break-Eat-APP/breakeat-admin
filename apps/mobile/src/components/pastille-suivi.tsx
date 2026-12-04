@@ -18,7 +18,7 @@ import { BLEU_REMBOURSEMENT } from '@components/remboursement-banner';
  * Un VECTEUR et non une image : c'est ce qui permet de le recolorer à chaque
  * étape, là où l'éclair néon avait ses couleurs figées dans le fichier.
  */
-const ECLAIR = {
+export const ECLAIR = {
   largeur: 467,
   hauteur: 778,
   trace:

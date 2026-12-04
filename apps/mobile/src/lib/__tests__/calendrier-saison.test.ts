@@ -16,6 +16,8 @@
 import {
   aPartirDuMoisCourant,
   delaiAvantEvenement,
+  doitMontrerLaSuite,
+  MOIS_PAR_PAGE,
   enRangees,
   heureDuJour,
   initialesAdversaire,
@@ -248,5 +250,25 @@ describe('le mois en cours et ce qui arrive (Rémi, 04/12/2026)', () => {
   it('le 1er du mois à minuit compte dans le mois', () => {
     const saison = [match('minuit', '2026-12-01T00:00'), match('veille', '2026-11-30T23:59')];
     expect(ids(aPartirDuMoisCourant(saison, LE_4_DECEMBRE))).toEqual(['minuit']);
+  });
+});
+
+/** Deux mois à l'ouverture, la suite au défilement (Rémi, 04/12/2026). */
+describe('doitMontrerLaSuite', () => {
+  it('deux mois par page', () => {
+    expect(MOIS_PAR_PAGE).toBe(2);
+  });
+
+  it('près du bas : oui ; loin du bas : non', () => {
+    expect(doitMontrerLaSuite({ hauteurVue: 800, decalage: 1300, hauteurContenu: 2400 })).toBe(true);
+    expect(doitMontrerLaSuite({ hauteurVue: 800, decalage: 0, hauteurContenu: 2400 })).toBe(false);
+  });
+
+  it('écran pas rempli (pas de défilement possible) : oui', () => {
+    expect(doitMontrerLaSuite({ hauteurVue: 800, decalage: 0, hauteurContenu: 600 })).toBe(true);
+  });
+
+  it('vue pas encore mesurée : non (pas de cascade au premier rendu)', () => {
+    expect(doitMontrerLaSuite({ hauteurVue: 0, decalage: 0, hauteurContenu: 600 })).toBe(false);
   });
 });

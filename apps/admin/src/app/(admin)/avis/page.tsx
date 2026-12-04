@@ -207,7 +207,7 @@ export default function AvisPage() {
                     ))}
                   </span>
                   <span style={{ fontSize: 13.5, fontWeight: 700, color: BRAND.ink }}>
-                    {n.buvette ?? 'Buvette supprimée'}
+                    {[n.lieu, n.buvette ?? 'Buvette supprimée'].filter(Boolean).join(' · ')}
                   </span>
                   <span style={{ fontSize: 12.5, color: BRAND.grey }}>
                     {n.commande != null ? `commande ${n.commande} · ` : ''}

@@ -203,7 +203,8 @@ personnalisé ; seule la distance est recalculée.
 L'écran d'un lieu ne fait pas attendre (1.7.113) : sa fiche se prépare dès
 que le doigt se pose, se garde 10 min en mémoire (`lib/lieu-en-memoire.ts`)
 et apporte ses images ; le lieu où l'on se trouve se prépare une fois au
-démarrage. Côté serveur, un blason pris sur l'original Wikimedia est servi en
+démarrage. Depuis 1.7.132, l'écran ne construit que deux mois de la saison,
+la suite au défilement (la saison arrive entière : du texte, léger). Côté serveur, un blason pris sur l'original Wikimedia est servi en
 miniature 250 px vérifiée (`common/helpers/image-legere.ts`).
 
 ### 4.3 bis Les images déposées (30/11/2026, ADR-0019)

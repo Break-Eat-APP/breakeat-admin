@@ -99,6 +99,29 @@ export function aPartirDuMoisCourant<T extends { startAt: string; ouvert?: boole
   });
 }
 
+/**
+ * LE CALENDRIER PAR DEUX MOIS (Rémi, 04/12/2026) : à l'ouverture d'un lieu,
+ * l'écran ne construit que les DEUX premiers mois (ceux qui ont des
+ * événements) — leurs tuiles et leurs images. Les suivants viennent par deux
+ * quand le doigt approche du bas. La saison, elle, arrive entière du serveur
+ * (du texte, léger) : ce qui coûtait, c'étaient les tuiles et leurs images.
+ */
+export const MOIS_PAR_PAGE = 2;
+/** La suite se prépare un peu AVANT le bas, pour que le doigt ne l'attende pas. */
+export const SEUIL_SUITE_PX = 400;
+
+/** Faut-il montrer les mois suivants ? Oui près du bas, ou si l'écran n'est pas rempli. */
+export function doitMontrerLaSuite(p: {
+  hauteurVue: number;
+  decalage: number;
+  hauteurContenu: number;
+  seuil?: number;
+}): boolean {
+  const seuil = p.seuil ?? SEUIL_SUITE_PX;
+  if (p.hauteurVue <= 0) return false;
+  return p.decalage + p.hauteurVue >= p.hauteurContenu - seuil;
+}
+
 /** « sam 31 » — ce qui s'écrit sous un blason du ruban. */
 export function libelleJour(iso: string): string {
   const d = new Date(iso);

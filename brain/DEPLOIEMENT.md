@@ -115,6 +115,8 @@ builds… »). Constaté le 26/11 avec la build 49. L'envoi vers Apple se lance
 depuis le poste de Rémi. L'agent en a été empêché le 26/11 par le mode
 automatique de Claude Code.
 
+**Build 1.1.6 (04/12/2026)** : iOS build 50 (EAS `594175db`, finie ; envoi TestFlight `4bc06382` demandé par Rémi, terminé), Android code 10 (EAS `8e61146a`, finie ; `.aab` à déposer à la main dans la Play Console). Lancées de ce poste, sans blocage du mode automatique cette fois.
+
 **Limite : 15 builds EAS par mois** (forfait de Rémi, rappelé le 26/11). Aucune
 build sans son accord explicite. Une build annulée compte aussi. Grouper les
 changements natifs.
@@ -137,12 +139,13 @@ l'applique au suivant (fermer et rouvrir l'app, parfois deux fois).
 
 **Plusieurs versions installées en même temps : publier une fois PAR
 version.** Une mise à jour ne s'installe que sur la version qu'elle vise
-(`runtimeVersion` = version de l'app). Au 26/11, il y a trois publications par
-livraison :
+(`runtimeVersion` = version de l'app). **Depuis le 04/12 (`version` 1.1.6), il y a
+QUATRE publications par livraison** (trois du 26/11 au 04/12) :
 
 | Pour | Workflow GitHub | En local (`apps/mobile`) |
 |---|---|---|
-| 1.1.5 (iOS et Android) | plateforme `all`, version visée vide | `npx eas-cli update --channel production --environment production --platform all --message "…" --non-interactive` |
+| 1.1.6 (iOS et Android, build du 04/12) | plateforme `all`, version visée vide | `npx eas-cli update --channel production --environment production --platform all --message "…" --non-interactive` |
+| 1.1.5 (le public, iOS et Android) | plateforme `all`, version visée `1.1.5` | même commande, précédée de `VERSION_VISEE=1.1.5` |
 | iPhones restés en 1.1.4 | plateforme `ios`, version visée `1.1.4` | même commande, précédée de `VERSION_VISEE=1.1.4`, avec `--platform ios` |
 | Android restés en 1.1.3 | plateforme `android`, version visée `1.1.3` | même commande, précédée de `VERSION_VISEE=1.1.3`, avec `--platform android` |
 

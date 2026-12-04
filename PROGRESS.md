@@ -96,7 +96,14 @@ commande passe par la route personnalisée).
 d'office les étiquettes d'identité à tout lien de commande Flaix qui n'en a
 pas, pour que l'e-mail du client parte toujours chez Flaix.
 
-## Écran verrouillé : le fil des étapes — 1.7.131 (04/12) : prête, BUILD 1.1.6 À FAIRE
+## Lieu dans « Note ta commande » et les avis, calendrier par deux mois, sac kraft — 1.7.132 (04/12)
+
+Serveur (notification, avis) en ligne au déploiement ; app par mise à jour à
+distance. Vu à l'aperçu web, pas sur iPhone.
+
+## Build 1.1.6 — lancée le 04/12 : iOS 50 envoyée à TestFlight ; Android 10 finie (l'`.aab` à déposer à la main)
+
+## Écran verrouillé : le fil des étapes — 1.7.131 (04/12) : dans la build 1.1.6
 
 Fil reçu → flamme → coche sur la Live Activity, logo sans fond, « 12:30 min ».
 Natif : visible à la build 1.1.6 (accord de Rémi). Swift non compilé ici.

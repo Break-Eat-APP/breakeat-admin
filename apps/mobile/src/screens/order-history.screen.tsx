@@ -56,6 +56,7 @@ import {
 import { MissingItemsBanner } from '@components/missing-items-banner';
 import { RemboursementBanner } from '@components/remboursement-banner';
 import { SuiviEtapes } from '@components/suivi-etapes';
+import { SacKraft } from '@components/sac-kraft';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -533,9 +534,8 @@ function RienEnCours({
   return (
     <View style={styles.vide}>
       <View style={styles.videCarte}>
-        <View style={styles.videIcone}>
-          <Ionicons name="ticket-outline" size={30} color={THEME.orange} />
-        </View>
+        {/* Un sac kraft qui flotte sur le blanc, sans rond derrière (Rémi, 04/12/2026). */}
+        <SacKraft />
         <Text style={styles.videTitre}>Aucune commande en cours</Text>
         <Text style={styles.videTexte}>
           Ta prochaine commande apparaîtra ici, avec son numéro à montrer au comptoir.
@@ -1128,7 +1128,6 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.surface,
     ...shadowCard,
   },
-  videIcone: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFF1EA', alignItems: 'center', justifyContent: 'center' },
   videTitre: { color: THEME.ink, fontSize: 21, fontFamily: HEAD.extrabold, textAlign: 'center' },
   videTexte: { color: THEME.inkSoft, fontSize: 14, lineHeight: 20, fontFamily: HEAD.medium, textAlign: 'center' },
   videLien: { minHeight: 40, justifyContent: 'center' },

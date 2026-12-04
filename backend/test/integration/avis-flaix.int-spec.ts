@@ -43,7 +43,7 @@ decrire('avis : les notes des commandes Flaix (base réelle)', () => {
         flaixEventId: match,
       },
     });
-    return { orgId: o.org.id, lieu, match };
+    return { orgId: o.org.id, lieu, match, nomDuLieu: o.venue.name };
   }
 
   async function noter(
@@ -97,7 +97,10 @@ decrire('avis : les notes des commandes Flaix (base réelle)', () => {
     expect(avisA.repartition.find((r) => r.stars === 3)?.nombre).toBe(1);
     expect(avisA.notes.map((n) => n.commande).sort()).toEqual(['1001', '1002']);
     const premiere = avisA.notes.find((n) => n.commande === '1001');
-    expect(premiere).toMatchObject({ stars: 5, comment: 'Rapide !', buvette: 'Burger king' });
+    // Le LIEU et la buvette (Rémi, 04/12/2026).
+    expect(premiere).toMatchObject({ stars: 5, comment: 'Rapide !', lieu: a.nomDuLieu, buvette: 'Burger king' });
+    // Match inconnu : le lieu se lit par le lieu Flaix.
+    expect(avisA.notes.find((n) => n.commande === '1002')).toMatchObject({ lieu: a.nomDuLieu });
     // Le jeton Flaix est un droit d'accès : il ne sort jamais.
     expect(JSON.stringify(avisA)).not.toContain(parMatch);
 
@@ -151,7 +154,14 @@ decrire('back-office : tous les avis de la plateforme (base réelle)', () => {
 
     const { notes } = await stats.getToutesLesNotes();
     const la = notes.find((n) => n.commande === '2001' && n.club?.id === o.org.id);
-    expect(la).toMatchObject({ source: 'flaix', stars: 4, comment: 'Top', buvette: 'Bar', club: { nom: o.org.name } });
+    expect(la).toMatchObject({
+      source: 'flaix',
+      stars: 4,
+      comment: 'Top',
+      lieu: o.venue.name,
+      buvette: 'Bar',
+      club: { nom: o.org.name },
+    });
     expect(JSON.stringify(notes)).not.toContain(jeton);
     const dates = notes.map((n) => n.createdAt);
     expect([...dates].sort().reverse()).toEqual(dates);

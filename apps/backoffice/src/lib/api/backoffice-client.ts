@@ -718,6 +718,8 @@ export interface AvisClient {
   /** Facultatif : la plupart des clients notent sans écrire. */
   comment: string | null;
   createdAt: string;
+  /** Le LIEU (« Le Dôme de Marseille »), en plus de la buvette (04/12/2026). Null si inconnu. */
+  lieu?: string | null;
   /** La buvette notée. Null si elle a été supprimée depuis. */
   buvette: string | null;
   commande: number | string | null;

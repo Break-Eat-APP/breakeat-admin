@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
+import { nomsDesLieuxFlaix } from '../flaix/lieu-commande-flaix';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
 import {
   requireOrgAccess,
@@ -168,7 +169,8 @@ export class StatsService {
           comment: true,
           createdAt: true,
           supplierId: true,
-          order: { select: { publicOrderNumber: true, dailyNumber: true } },
+          venueId: true,
+          order: { select: { publicOrderNumber: true, dailyNumber: true, venueId: true } },
         },
       }),
       this.prisma.orderRating.groupBy({
@@ -186,6 +188,11 @@ export class StatsService {
       select: { id: true, name: true },
     });
     const nomDe = new Map(buvettes.map((b) => [b.id, b.name]));
+    // LE LIEU de chaque avis, en plus de la buvette (Rémi, 04/12/2026).
+    const [lieuBreakEat, lieuFlaix] = await Promise.all([
+      this.nomsDesLieux(notes),
+      nomsDesLieuxFlaix(this.prisma, notesFlaix),
+    ]);
 
     // Les notes BreakEat ET Flaix comptent ensemble (27/11/2026).
     const parEtoiles = new Map<number, number>(repartition.map((r) => [r.stars, r._count._all]));
@@ -207,6 +214,7 @@ export class StatsService {
           stars: n.stars,
           comment: n.comment,
           createdAt: n.createdAt.toISOString(),
+          lieu: lieuBreakEat(n),
           buvette: nomDe.get(n.supplierId) ?? null,
           commande: n.order?.dailyNumber ?? n.order?.publicOrderNumber ?? null,
         })),
@@ -217,6 +225,7 @@ export class StatsService {
           stars: n.stars,
           comment: n.comment,
           createdAt: n.createdAt.toISOString(),
+          lieu: lieuFlaix(n),
           buvette: n.pointDeRetrait,
           commande: n.numero || null,
         })),
@@ -251,7 +260,8 @@ export class StatsService {
           createdAt: true,
           organizationId: true,
           supplierId: true,
-          order: { select: { publicOrderNumber: true, dailyNumber: true } },
+          venueId: true,
+          order: { select: { publicOrderNumber: true, dailyNumber: true, venueId: true } },
         },
       }),
       this.prisma.noteCommandeFlaix.findMany({
@@ -315,6 +325,10 @@ export class StatsService {
     const nomClub = new Map(clubs.map((c) => [c.id, c.name]));
     const nomBuvette = new Map(buvettes.map((b) => [b.id, b.name]));
     const club = (id: string | null) => (id ? { id, nom: nomClub.get(id) ?? 'Club supprimé' } : null);
+    const [lieuBreakEat, lieuFlaix] = await Promise.all([
+      this.nomsDesLieux(breakeat),
+      nomsDesLieuxFlaix(this.prisma, flaix),
+    ]);
 
     const notes = [
       ...breakeat.map((n) => ({
@@ -324,6 +338,7 @@ export class StatsService {
         comment: n.comment,
         createdAt: n.createdAt.toISOString(),
         club: club(n.organizationId),
+        lieu: lieuBreakEat(n),
         buvette: nomBuvette.get(n.supplierId) ?? null,
         commande: n.order?.dailyNumber ?? n.order?.publicOrderNumber ?? null,
       })),
@@ -335,6 +350,7 @@ export class StatsService {
         comment: n.comment,
         createdAt: n.createdAt.toISOString(),
         club: club(clubId),
+        lieu: lieuFlaix(n),
         buvette: n.pointDeRetrait,
         commande: n.numero || null,
       })),
@@ -358,6 +374,25 @@ export class StatsService {
    *  2. à défaut, par le lieu (`Venue.flaixVenueId`), SAUF si son match est
    *     connu chez un AUTRE club : une note ne passe jamais d'un club à l'autre.
    */
+  /**
+   * Le nom du LIEU d'avis BreakEat : celui de l'avis, sinon celui de la
+   * commande. Lu à part, comme la buvette : un lieu renommé suit.
+   */
+  private async nomsDesLieux(
+    notes: { venueId: string | null; order: { venueId: string } | null }[],
+  ): Promise<(n: { venueId: string | null; order: { venueId: string } | null }) => string | null> {
+    const id = (n: { venueId: string | null; order: { venueId: string } | null }) => n.venueId ?? n.order?.venueId ?? null;
+    const ids = [...new Set(notes.map(id).filter((x): x is string => !!x))];
+    const lieux = ids.length
+      ? await this.prisma.venue.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } })
+      : [];
+    const nom = new Map(lieux.map((l) => [l.id, l.name]));
+    return (n) => {
+      const v = id(n);
+      return v ? (nom.get(v) ?? null) : null;
+    };
+  }
+
   private async notesFlaixDuClub(orgId: string) {
     const [matchs, lieux] = await Promise.all([
       this.prisma.event.findMany({
@@ -390,6 +425,7 @@ export class StatsService {
         numero: true,
         pointDeRetrait: true,
         evenementFlaix: true,
+        lieuFlaix: true,
       },
     });
 

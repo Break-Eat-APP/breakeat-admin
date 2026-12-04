@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Image,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -31,6 +34,8 @@ import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
   aPartirDuMoisCourant,
   delaiAvantEvenement,
+  doitMontrerLaSuite,
+  MOIS_PAR_PAGE,
   enRangees,
   libelleAttente,
   libelleDateLongue,
@@ -226,6 +231,51 @@ export function SaisonScreen({ route, navigation }: Props) {
     return parMois(aPartirDuMoisCourant(saison, maintenant), maintenant);
   }, [saison]);
   const rienAVenir = saison.length > 0 && !saison.some((m) => !m.passe);
+
+  /**
+   * DEUX MOIS À L'OUVERTURE, LA SUITE AU DÉFILEMENT (Rémi, 04/12/2026) : les
+   * tuiles et leurs images ne se construisent que pour les mois montrés. Près
+   * du bas (ou si l'écran n'est pas rempli), deux mois de plus.
+   */
+  const [moisMontres, setMoisMontres] = useState(MOIS_PAR_PAGE);
+  const moisAffiches = useMemo(() => mois.slice(0, moisMontres), [mois, moisMontres]);
+  const resteDesMois = mois.length > moisMontres;
+  const hauteurVue = useRef(0);
+  // Une demande à la fois : plusieurs évènements de défilement arrivent avant
+  // que les nouveaux mois soient posés.
+  const suiteDemandee = useRef(false);
+  useEffect(() => {
+    suiteDemandee.current = false;
+  }, [moisMontres]);
+  const montrerLaSuite = useCallback(() => {
+    if (!resteDesMois || suiteDemandee.current) return;
+    suiteDemandee.current = true;
+    setMoisMontres((n) => n + MOIS_PAR_PAGE);
+  }, [resteDesMois]);
+  const surDefilement = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+      if (
+        doitMontrerLaSuite({
+          hauteurVue: layoutMeasurement.height,
+          decalage: contentOffset.y,
+          hauteurContenu: contentSize.height,
+        })
+      ) {
+        montrerLaSuite();
+      }
+    },
+    [montrerLaSuite],
+  );
+  const surTailleDuContenu = useCallback(
+    (_l: number, h: number) => {
+      if (doitMontrerLaSuite({ hauteurVue: hauteurVue.current, decalage: 0, hauteurContenu: h })) montrerLaSuite();
+    },
+    [montrerLaSuite],
+  );
+  const surMiseEnPage = useCallback((e: LayoutChangeEvent) => {
+    hauteurVue.current = e.nativeEvent.layout.height;
+  }, []);
 
   // ── Ouvrir la commande ────────────────────────────────────────────
 
@@ -565,6 +615,10 @@ export function SaisonScreen({ route, navigation }: Props) {
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: espaceBas }]}
         showsVerticalScrollIndicator={false}
+        onScroll={surDefilement}
+        scrollEventThrottle={100}
+        onContentSizeChange={surTailleDuContenu}
+        onLayout={surMiseEnPage}
       >
         {chargement ? (
           <View style={styles.centre}>
@@ -580,7 +634,7 @@ export function SaisonScreen({ route, navigation }: Props) {
           </View>
         ) : (
           <>
-            {mois.map((m) => (
+            {moisAffiches.map((m) => (
               <View key={m.cle} style={styles.mois}>
                 <Text style={styles.moisTitre}>{m.libelle}</Text>
                 {/*
@@ -615,6 +669,22 @@ export function SaisonScreen({ route, navigation }: Props) {
                 ))}
               </View>
             ))}
+
+            {/*
+              La suite arrive seule près du bas ; ce lien sert au lecteur
+              d'écran, et à qui s'arrête juste avant.
+            */}
+            {resteDesMois ? (
+              <Pressable
+                onPress={montrerLaSuite}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={styles.suite}
+              >
+                <ActivityIndicator size="small" color={THEME.orange} />
+                <Text style={styles.suiteTexte}>Voir les mois suivants</Text>
+              </Pressable>
+            ) : null}
 
             {/*
               RIEN DE PROGRAMMÉ ENCORE — et il faut le dire.
@@ -850,6 +920,8 @@ const styles = StyleSheet.create({
   pastillePlan: { backgroundColor: '#fff' },
 
   mois: { marginBottom: 18 },
+  suite: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginBottom: 12 },
+  suiteTexte: { color: THEME.orangeDark, fontFamily: HEAD.bold, fontSize: 14 },
   moisTitre: {
     // En NOIR, et non en gris : c'est un repère de navigation dans une liste
     // qu'on fait défiler, pas une légende.
