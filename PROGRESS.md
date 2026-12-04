@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.124** sur les trois canaux (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé) ; **1.7.125** (un renouvellement de session n'est plus compté comme connexion) prête, à publier sur accord de Rémi.
+**Dernière mise à jour : 04/12/2026.** Serveur : 1.7.121 (correctif de l'incident du Dôme). App publiée à distance : **1.7.125** sur les trois canaux (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
 
 ## 🟠 Priorité 1 — incident du 03/12 au Dôme : CORRIGÉ en 1.7.121 (04/12), à vérifier au prochain match
 

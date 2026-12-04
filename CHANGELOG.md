@@ -11,7 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`App.expo.tsx`) : l'effet suit le **compte connecté** (`user.id`, ou « connecté » pour une session restaurée sans compte enregistré). Il se relance à la connexion, à la déconnexion et au changement de compte — qui réinscrit toujours le jeton push pour le nouveau compte (1.7.123) —, plus au renouvellement de session.
 - **Documentation** (`apps/mobile/PREVIEW.md`) : disait encore que `App.expo.tsx` n'était qu'un aperçu et que `index.js`/`App.tsx` étaient l'entrée native de production — l'inverse de la réalité (CLAUDE.md § 7). C'est ce qui avait fait chercher les branchements au mauvais endroit. Corrigé.
 - **Tests** : app 289/289, `tsc`, lint (`src/` et `App.expo.tsx`). Aucun test ne monte `App.expo.tsx` (relevé par Codex) : comportement vérifié à la lecture. **Pas vu sur téléphone.**
-- **Pas encore publié** : JavaScript seulement — mise à jour à distance **sur accord de Rémi**.
+- **Publié le 04/12** avec l'accord de Rémi (`ed9664c`, CI verte, aucun match en cours) : 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`.
 
 ## [1.7.124] — 2026-12-04 — L'écran du lieu : le mois en cours et la suite, l'affiche à la taille d'un blason
 
