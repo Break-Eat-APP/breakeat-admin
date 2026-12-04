@@ -154,7 +154,7 @@ BreakEat and Flaix orders).
   (« Note ta commande », « Voir le reçu »), and the given rating is in the
   label. Dashes, notches and teeth are hidden from screen readers. To check on
   a phone with VoiceOver and TalkBack.
-- **« Reçue » became « Envoyée »** on the ticket (04/12/2026, 1.7.129). Still « Reçue » in the Live Activity text (server) and the Dynamic Island (native, next build).
+- **« Reçue » became « Envoyée »** on the ticket (04/12/2026, 1.7.129) and « Commande envoyée » in the Live Activity text (1.7.130). The Dynamic Island word « Envoyée » and the **yellow** accent (#CA8A04) of a sent order are native: build 1.1.6.
 
 ## A venue's picture (30/11/2026)
 

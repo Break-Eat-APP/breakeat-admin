@@ -335,6 +335,15 @@ describe('LiveActivityService', () => {
       expect(etat?.status).toBe('PREPARING');
     });
 
+    it('commande payée : « Commande envoyée », jamais « reçue » (Rémi, 04/12/2026)', async () => {
+      commandeDansEtat(OrderStatus.PAID);
+
+      const etat = await service.buildContentState(ORDER_A);
+
+      expect(etat?.status).toBe('CREATED');
+      expect(etat?.statusLabel).toBe('Commande envoyée');
+    });
+
     it('laisse passer « prête » quand le comptoir l’a dit', async () => {
       commandeDansEtat(OrderStatus.READY);
 

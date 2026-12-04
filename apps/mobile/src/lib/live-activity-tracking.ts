@@ -83,7 +83,7 @@ export async function startOrderTracking(params: {
 
   const state: LiveActivityState = {
     status: 'CREATED',
-    statusLabel: 'Commande reçue',
+    statusLabel: 'Commande envoyée',
     orderNumber: params.orderNumber,
     pickupPoint: params.pickupPoint ?? null,
     estimatedReadyAt: null,

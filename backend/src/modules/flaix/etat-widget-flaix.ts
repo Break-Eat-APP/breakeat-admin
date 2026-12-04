@@ -10,12 +10,14 @@
  * `ready`, `delivered`…) ou de la liste, déjà normalisée par
  * `commandes-client-flaix.service.ts` (`en_preparation` → `preparing`…).
  * Contrat Flaix, § 6 : une valeur inattendue est traitée comme inconnue, sans
- * erreur — ici, « Commande reçue ».
+ * erreur — ici, « Commande envoyée ».
  */
 export type StatutWidget = 'CREATED' | 'PREPARING' | 'READY' | 'COLLECTED' | 'CANCELLED';
 
 const LIBELLES: Record<StatutWidget, string> = {
-  CREATED: 'Commande reçue',
+  // « Commande envoyée » (04/12/2026), comme le ticket : « reçue » se lisait
+  // « j'ai reçu ma commande ».
+  CREATED: 'Commande envoyée',
   PREPARING: 'En préparation',
   READY: 'Commande prête',
   COLLECTED: 'Commande récupérée',

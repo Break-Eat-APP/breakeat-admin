@@ -22,11 +22,13 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-04 (fin de journée : 1.7.126, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-04 (soir : 1.7.130, documents à jour) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
-> **TICKET : LES TROIS ÉTAPES (04/12) — 1.7.129, PAS ENCORE PUBLIÉE** : proposition D choisie par Rémi (« le fil dit tout ») — reçu → flamme → coche sous « Retrait à … » et le prix, mot à droite ; « Reçue » devient « Envoyée » sur le ticket. **Reste « Reçue »** dans la Live Activity (texte du serveur, `WIDGET_LABELS`) et la Dynamic Island (natif, build 1.1.6) : à décider avec Rémi. **Piège** : vérifier la largeur à 375 pt — à 22 pt de rond, le mot passait sous le fil.
+> **« REÇUE » → « ENVOYÉE » DANS LA LIVE ACTIVITY (04/12) — 1.7.130** : la phrase longue (« Commande envoyée ») vient du serveur, en ligne au déploiement ; la phrase de départ et l'écran de suivi attendent la mise à jour à distance (**accord de Rémi**) ; le mot court de la Dynamic Island (« Envoyée ») et l'accent **jaune** d'une commande envoyée sont dans le Swift : **build 1.1.6** (monter `version`, accord de Rémi). D'ici là, la Dynamic Island dit encore « Reçue ».
+>
+> **TICKET : LES TROIS ÉTAPES (04/12) — 1.7.129, PUBLIÉE (1.1.5 `d1d2877a`, `1.1.4 · ios` `2631d007`, `1.1.3 · android` `6fd71a56`)** : proposition D choisie par Rémi (« le fil dit tout ») — reçu → flamme → coche sous « Retrait à … » et le prix, mot à droite ; « Reçue » devient « Envoyée » sur le ticket. **À voir sur iPhone.** **Piège** : vérifier la largeur à 375 pt — à 22 pt de rond, le mot passait sous le fil.
 >
 > **REÇU FLAIX → « MES COMMANDES » (04/12) — 1.7.128, PUBLIÉE (1.1.5 `9d190562`, `1.1.4 · ios` `932df221`, `1.1.3 · android` `9d7c7c6e`)** : la 1.7.127 ne marchait pas sur iPhone (essai de Rémi). La page Flaix parle à `window.parent` (`order_created` au reçu, `closed` sur « Fermer ») ; l'app relaie désormais ces messages par un script injecté. Reçu → « Mes commandes » 4 s après ; « Fermer » → tout de suite. **Piège** : un signal d'une page web intégrée ne sort pas de la WebView sans `window.ReactNativeWebView.postMessage` — lire la page avant de supposer ce que fait un bouton (BUG-2026-084).
 >
@@ -394,7 +396,7 @@ _Dernière mise à jour : 2026-12-04 (fin de journée : 1.7.126, documents à jo
 >   l'adversaire dans le calendrier de l'app. **App : publiée le 30/11**
 >   (`8993c49`) : défaut 1.1.5 (`4b08d065`), `1.1.4 · ios` (`aa4f4c2b`),
 >   `1.1.3 · android` (`9b68d966`).
-> - **SUJET OUVERT (30/11) — LE MOT « REÇUE »** (04/12 : remplacé par « Envoyée » sur le ticket, 1.7.129 ; reste la Live Activity et la Dynamic Island) : Rémi craint qu'un client lise
+> - **SUJET OUVERT (30/11) — LE MOT « REÇUE »** (04/12 : remplacé par « Envoyée » sur le ticket, 1.7.129, et dans la Live Activity, 1.7.130 ; la Dynamic Island suivra à la build 1.1.6 — sujet clos à cette build) : Rémi craint qu'un client lise
 >   « Reçue » comme « j'ai reçu ma commande ». Mis de côté à sa demande. Où il
 >   vit : ticket (`order-history.screen.tsx`, mise à jour à distance), phrase
 >   longue de la Live Activity (`WIDGET_LABELS` du serveur + `etat-widget-flaix.ts`

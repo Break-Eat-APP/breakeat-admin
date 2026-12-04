@@ -274,8 +274,8 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 04/12/2026 (1.7.129): app **319 tests / 38 suites**; server
-**1355 / 100 suites**; integration **248 / 30 suites** (fresh database);
+Counts on 04/12/2026 (1.7.130): app **319 tests / 38 suites**; server
+**1359 / 101 suites**; integration **248 / 30 suites** (fresh database, last run 1.7.126);
 mobile and server type-checks and lint green.
 
 | Area | Tests (04/12/2026) |

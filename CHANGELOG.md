@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.130] — 2026-12-04 — « Reçue » devient « Commande envoyée » dans la Live Activity
+
+- **Pourquoi** : demande de Rémi, suite de la 1.7.129 — le même mot partout. « Reçue » pouvait se lire « j'ai reçu ma commande » (sujet ouvert depuis le 30/11). Mot choisi : **« Envoyée »**, comme sur le ticket.
+- **Serveur — en ligne dès le déploiement** (`live-activity/live-activity.service.ts` → `WIDGET_LABELS.CREATED`, `flaix/etat-widget-flaix.ts` → `LIBELLES.CREATED`) : la phrase longue de la Live Activity d'une commande payée, BreakEat comme Flaix, devient « Commande envoyée ». Elle arrive avec la prochaine mise à jour de l'activité, **sur toutes les builds déjà installées**.
+- **App — mise à jour à distance** (`lib/live-activity-tracking.ts`, `screens/order-tracking.screen.tsx`) : la phrase avec laquelle l'app démarre l'activité (avant la première mise à jour du serveur) ; l'écran de suivi dit « Ta commande est envoyée. En attente de confirmation du stand. ».
+- **Natif — prochaine build (1.1.6)** (`targets/live-activity/BreakEatLiveActivity.swift`, `modules/live-activity/ios/LiveActivityModule.swift`) : le mot court de la Dynamic Island devient « Envoyée », et l'accent de l'activité est **jaune** (#CA8A04) tant que la commande n'est pas en préparation, comme le ticket (souhait de Rémi du 26/11). Jusqu'à cette build, la Dynamic Island dit encore « Reçue ».
+- **Tests** : serveur — commande payée → « Commande envoyée » ; Flaix en file → « Commande envoyée », état inconnu → « Commande envoyée », aucune phrase ne contient « reçue » (`flaix/etat-widget-flaix.spec.ts`, nouveau). Les nouveaux tests échouent sur l'ancien code (4). Serveur 1359/1359 (101 suites), `pnpm run typecheck`, lint ; app 319/319 (38 suites), `tsc`, lint. Le Swift n'est pas compilé ici (pas de Mac) : il le sera à la build EAS.
+
 ## [1.7.129] — 2026-12-04 — Le ticket montre les trois étapes de la commande ; « Reçue » devient « Envoyée »
 
 - **Pourquoi** : demande de Rémi — trois petites icônes sur le ticket pour suivre la commande, sans alourdir la partie blanche, et le mot « Reçue » remplacé (un client pouvait le lire « j'ai reçu ma commande », sujet ouvert depuis le 30/11). Quatre maquettes proposées ; Rémi a choisi la **D, « le fil dit tout »**, et demandé moins de blanc jusqu'à « Voir le détail ».
@@ -13,7 +21,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Moins de blanc** : le lien « Voir le détail » fait 26 de haut au lieu de 36 ; sa zone de toucher reste de 44 (`hitSlop`).
 - **Vu à l'aperçu web** (export local, trois commandes simulées dans la page, écran de 375) : à 22 points de rond et « En préparation », le mot passait sous le fil, puis les barres devenaient trop courtes pour voir la barre verte avancer → ronds de 20, mot « Préparation ». L'animation de la barre a été vue en mouvement. **Pas vu sur iPhone.**
 - **Tests** : `components/__tests__/suivi-etapes.test.tsx` (8 : étapes, barres, mots, rendu, caché au lecteur d'écran). App 319/319 (38 suites), `tsc`, lint.
-- **Pas encore publié** : demande l'accord de Rémi pour la mise à jour à distance.
+- **Publié le 04/12** avec l'accord de Rémi (`d73b8cf`, CI verte, aucun match en cours) : 1.1.5 `d1d2877a`, `1.1.4 · ios` `2631d007`, `1.1.3 · android` `6fd71a56`.
 
 ## [1.7.128] — 2026-12-04 — Le reçu Flaix et son « Fermer » mènent vraiment à « Mes commandes »
 

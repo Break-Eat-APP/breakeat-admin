@@ -52,7 +52,7 @@ export const STATUS_MAP: Record<string, StatusConfig> = {
     icon: 'card-outline',
     color: THEME.orange,
     bg: THEME.orangeTint,
-    description: 'Ta commande a été reçue. En attente de confirmation du stand.',
+    description: 'Ta commande est envoyée. En attente de confirmation du stand.',
     isFinal: false,
   },
   /**

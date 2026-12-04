@@ -26,7 +26,7 @@ import {
 const JETON = '362c748824d856997af7591ced54310b';
 const ETAT = {
   status: 'CREATED',
-  statusLabel: 'Commande reçue',
+  statusLabel: 'Commande envoyée',
   orderNumber: '1003',
   pickupPoint: 'Burger king',
   updatedAt: '2026-11-24T20:00:00Z',

@@ -5,7 +5,7 @@ import ExpoModulesCore
 /// Les champs optionnels reflètent une commande sans créneau ni estimation.
 struct ContentStateRecord: Record {
   @Field var status: String = "CREATED"
-  @Field var statusLabel: String = "Commande reçue"
+  @Field var statusLabel: String = "Commande envoyée"
   @Field var orderNumber: String = ""
   @Field var pickupPoint: String?
   @Field var estimatedReadyAt: String?

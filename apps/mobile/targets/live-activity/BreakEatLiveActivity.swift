@@ -10,6 +10,8 @@ import WidgetKit
 private enum Brand {
   static let orange = Color(red: 0.992, green: 0.251, blue: 0.000) // #FD4000
   static let green = Color(red: 0.086, green: 0.639, blue: 0.290)  // #16A34A
+  /// Le jaune de « Envoyée », celui du texte du ticket (lisible sur clair et sur noir).
+  static let yellow = Color(red: 0.792, green: 0.541, blue: 0.016) // #CA8A04
   static let ink = Color(red: 0.141, green: 0.122, blue: 0.114)    // #241F1D
   static let inkSoft = Color(red: 0.420, green: 0.392, blue: 0.376) // #6B6460
   /// Produit manquant — même rouge que le poste opérateur.
@@ -25,11 +27,14 @@ private enum Brand {
 /// Couleur d'accent selon l'état : orange pendant la préparation, vert quand
 /// c'est prêt ET une fois récupérée (Rémi, 26/11/2026 : la barre finissait en
 /// gris, « elle devrait finir verte »), gris seulement pour une annulation.
+/// Jaune tant que la commande est envoyée et pas encore en préparation, comme
+/// le ticket et la flamme de l'app (Rémi, 26/11/2026 ; fait le 04/12/2026).
 private func statusColor(for state: BreakEatOrderAttributes.ContentState) -> Color {
   if state.hasMissingItems { return Brand.red }
   if state.isCancelled { return Brand.inkSoft }
   if state.isReady { return Brand.green }
   if state.status == "COLLECTED" { return Brand.green }
+  if state.status == "CREATED" { return Brand.yellow }
   return Brand.orange
 }
 
@@ -41,7 +46,8 @@ private func etapeCourte(_ state: BreakEatOrderAttributes.ContentState) -> Strin
   case "COLLECTED": return "Récupérée"
   case "CANCELLED": return "Annulée"
   case "DELAYED": return "Retard"
-  default: return "Reçue"
+  // « Envoyée » (04/12/2026) : « Reçue » se lisait « j'ai reçu ma commande ».
+  default: return "Envoyée"
   }
 }
 

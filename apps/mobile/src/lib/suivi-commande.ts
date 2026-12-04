@@ -23,7 +23,7 @@ export type EtatPastille =
   | 'remboursee';
 
 /**
- * Le jaune de « Commande reçue ».
+ * Le jaune de « Commande envoyée » (« reçue » avant le 04/12/2026).
  *
  * Deux teintes, et ce n'est pas du zèle : le jaune vif se voit sur un trait
  * ou un anneau, mais écrit en texte sur fond blanc il ne se lit presque pas.

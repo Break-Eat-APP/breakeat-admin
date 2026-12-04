@@ -90,7 +90,9 @@ export type WidgetStatus =
   | 'CANCELLED';
 
 const WIDGET_LABELS: Record<WidgetStatus, string> = {
-  CREATED: 'Commande reçue',
+  // « Commande envoyée » (04/12/2026) : « reçue » se lisait « j'ai reçu ma
+  // commande » (Rémi). Même mot que le ticket (« Envoyée »).
+  CREATED: 'Commande envoyée',
   PREPARING: 'En préparation',
   READY: 'Commande prête',
   DELAYED: 'Léger retard',
