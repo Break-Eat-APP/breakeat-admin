@@ -253,7 +253,7 @@ They run in CI on a real PostgreSQL after replaying every migration
 | Competition | `events/competition.spec.ts`, `events.service.spec.ts`, `flux-matchs-flaix.spec.ts` |
 | Flaix tracking | `test/integration/suivi-commandes-flaix.int-spec.ts` (back-step after "collected", hand-over seen in the list → rateable + reminder) |
 | App network | `reprise-lecture.test.ts`, `delai-lecture.test.ts`, `derniere-requete.test.ts` |
-| App "My orders" tabs | `onglets-commandes.test.ts` |
+| App "My orders" tabs | `onglets-commandes.test.ts` (since 1.7.140: one thread by order date in « Récupérées », a recent cancelled order ahead of older picked-up ones, nothing lost; checked in a local web export with five simulated orders) |
 | Consoles | `mot-de-passe-oublie.spec.ts` (admin, back-office) |
 
 ## Rules learnt on 04/12/2026 (1.7.122 → 1.7.128)
@@ -274,7 +274,7 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 05/12/2026 (1.7.139): app **326 tests / 39 suites**; server
+Counts on 05/12/2026 (1.7.140): app **328 tests / 39 suites**; server
 **1393 / 106 suites**; integration **248 / 30 suites** (fresh database, run for 1.7.132);
 mobile and server type-checks and lint green.
 

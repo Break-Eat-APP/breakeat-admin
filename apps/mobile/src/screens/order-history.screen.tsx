@@ -4,8 +4,8 @@ import {
   Animated,
   AppState,
   DeviceEventEmitter,
+  FlatList,
   Linking,
-  SectionList,
   Platform,
   Pressable,
   RefreshControl,
@@ -44,13 +44,12 @@ import { EVT_COMMANDES_A_RECHARGER } from '@lib/hooks/use-deep-links';
 import { useCartStore } from '@store/cart.store';
 import { useSuiviStore } from '@store/suivi.store';
 import { JAUNE_FOND, JAUNE_TEXTE } from '@lib/suivi-commande';
-import { plusRecentesDabord } from '@lib/ordre-commandes';
 import { avecEtatEnDirect, statutCommandeFlaix } from '@lib/etat-commande-flaix';
 import {
   ONGLET_PAR_DEFAUT,
+  commandesDeLOnglet,
   compteDeLOnglet,
-  sectionsDeLOnglet,
-  titreDesAutres,
+  rangerLesCommandes,
   type Onglet,
 } from '@lib/onglets-commandes';
 import { MissingItemsBanner } from '@components/missing-items-banner';
@@ -157,8 +156,8 @@ const isLive = (status: string): boolean => {
  * RÉCUPÉRÉE, et pas seulement « terminée ».
  *
  * Une commande annulée ou restituée est terminée aussi, mais le client ne l'a
- * pas eue entre les mains : elle ne se note pas (le serveur refuse), et elle
- * ferme l'onglet « Récupérées » sous son propre titre.
+ * pas eue entre les mains : elle ne se note pas (le serveur refuse). Elle
+ * reste pourtant dans l'onglet « Récupérées », à sa date (05/12/2026).
  */
 const estRecuperee = (status: string): boolean => status === 'PICKED_UP' || status === 'COMPLETED';
 
@@ -269,38 +268,18 @@ export function OrderHistoryScreen() {
   /** L'écran s'ouvre sur « En cours » (Rémi, 30/11/2026). */
   const [onglet, setOnglet] = useState<Onglet>(ONGLET_PAR_DEFAUT);
 
-  const rangement = useMemo(() => {
-    const enCours = plusRecentesDabord<Entree>(
-      [...flaix.filter((c) => c.enCours), ...orders.filter((o) => isLive(o.status))],
-      dateDe,
-    );
-    // Triées par date : mises bout à bout, les Flaix récentes tombaient sous
-    // des BreakEat de septembre (Rémi, 26/11/2026).
-    const recuperees = plusRecentesDabord<Entree>(
-      [
-        ...orders.filter((o) => estRecuperee(o.status)),
-        ...flaix.filter((c) => !c.enCours && ETATS_FLAIX_RECUPERES.has(c.etat ?? '')),
-      ],
-      dateDe,
-    );
-    const autres = plusRecentesDabord<Entree>(
-      [
-        ...orders.filter((o) => !isLive(o.status) && !estRecuperee(o.status)),
-        ...flaix.filter((c) => !c.enCours && !ETATS_FLAIX_RECUPERES.has(c.etat ?? '')),
-      ],
-      dateDe,
-    );
-    return { enCours, recuperees, autres };
-  }, [orders, flaix]);
-
-  const titreAutres = useMemo(
-    () => titreDesAutres(rangement.autres.map((e) => (estFlaix(e) ? (e.etat ?? '') : e.status))),
-    [rangement],
+  // Triées par date de commande, BreakEat et Flaix mêlées (26/11/2026) ; les
+  // annulées et restituées à leur date, parmi les récupérées (Rémi, 05/12/2026).
+  const rangement = useMemo(
+    () =>
+      rangerLesCommandes<Entree>(
+        [...flaix, ...orders],
+        (e) => (estFlaix(e) ? e.enCours : isLive(e.status)),
+        dateDe,
+      ),
+    [orders, flaix],
   );
-  const sections = useMemo(
-    () => sectionsDeLOnglet(onglet, rangement, titreAutres),
-    [onglet, rangement, titreAutres],
-  );
+  const commandes = useMemo(() => commandesDeLOnglet(onglet, rangement), [onglet, rangement]);
 
   useEffect(() => {
     if (!token || !hasLive) return;
@@ -421,7 +400,7 @@ export function OrderHistoryScreen() {
             <Text style={styles.ctaText}>Réessayer</Text>
           </Pressable>
         </View>
-      ) : sections.length === 0 ? (
+      ) : commandes.length === 0 ? (
         onglet === 'encours' ? (
           <RienEnCours
             onTrouverUnLieu={() => navigation.navigate('Lieux')}
@@ -433,20 +412,15 @@ export function OrderHistoryScreen() {
           </View>
         )
       ) : (
-        <SectionList
-          sections={sections}
+        <FlatList
+          data={commandes}
           keyExtractor={(e) => (estFlaix(e) ? `flaix-${e.id}` : e.id)}
           contentContainerStyle={[styles.list, { paddingBottom: espaceBas }]}
-          stickySectionHeadersEnabled={false}
-          // L'écart entre tickets par un séparateur, pas par `gap` : `gap`
-          // s'appliquait aussi aux en-têtes vides des sections et creusait un
-          // grand vide sous les onglets (vu à l'aperçu, 30/11).
+          // L'écart entre tickets par un séparateur, pas par `gap` (un `gap`
+          // creusait un grand vide sous les onglets, vu à l'aperçu le 30/11).
           ItemSeparatorComponent={Separateur}
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={THEME.orange} />
-          }
-          renderSectionHeader={({ section }) =>
-            section.titre ? <Text style={styles.sectionTitre}>{section.titre}</Text> : null
           }
           renderItem={({ item }) =>
             estFlaix(item) ? (
@@ -1134,15 +1108,6 @@ const styles = StyleSheet.create({
 
   list: { paddingHorizontal: 18, paddingTop: 18 },
   separateur: { height: 28 },
-  sectionTitre: {
-    color: THEME.inkSoft,
-    fontSize: 12.5,
-    fontFamily: HEAD.bold,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginTop: 30,
-    marginBottom: 14,
-  },
 
   /**
    * L'OMBRE ET LE ROGNAGE SUR DEUX VUES : sur iOS, une vue en

@@ -111,9 +111,11 @@ Reference board: the private canvas « Mes commandes — design final »
 BreakEat and Flaix orders).
 
 - **Page**: cream background `#F5EEE4`, white tickets, 28 px between tickets.
-  Two tabs only — **En cours** (opened by default) and **Récupérées**;
-  cancelled or returned orders close the « Récupérées » tab under their own
-  title. Nothing in progress: « Aucune commande en cours », « Trouver un lieu »,
+  Two tabs only — **En cours** (opened by default) and **Récupérées**.
+  Since 05/12/2026 (1.7.140, Rémi), « Récupérées » is **one thread by order
+  date**, most recent first: picked-up, cancelled and returned orders follow
+  each other, with no section title — each ticket says what it is
+  (« Annulée » in red, grey stub, struck number). Nothing in progress: « Aucune commande en cours », « Trouver un lieu »,
   « Voir mes commandes récupérées ».
 - **Ticket body**: « Lieu · date » (always the date), the counter name, then:
   - **in progress — « le fil dit tout »** (proposal D, chosen by Rémi on

@@ -9596,4 +9596,30 @@ Réponse : `brain/audits/REPONSE_AUDIT_FLAIX_CORRECTIONS_CAPACITE_POLLING_2026-1
     lire avant toute hypothèse (CLAUDE.md § 3) — la piste Google était
     fausse.
 
+### Les commandes du Dôme absentes de l'API Flaix (1.7.133 → 1.7.139, 05/12/2026)
+
+Compte rendu : `brain/taches/2026-12-05-incident-commandes-flaix-dome.md`.
+
+52. **Un essai réussi dans une boutique Flaix ne prouve rien pour une
+    autre.** Aix (`/o/saez`) remontait en 5 s ; le Dôme (`/o/plk`), jamais.
+    Tester chaque lieu, dans ce lieu.
+53. **Journaliser ce que le partenaire REND, à la source**, pas seulement ce
+    qu'on en déduit : tant que le journal disait « 0 commande lue » ou « pas
+    dans la liste », trois pistes plausibles (paiement, retour de Stripe,
+    date mal lue) ont tenu. « Liste Flaix lue », avec la date brute, les a
+    toutes fermées en une ligne.
+54. **Un journal de diagnostic se construit sans donnée personnelle** :
+    empreinte de l'e-mail (8 caractères d'un hachage + domaine), noms des
+    champs remplis, forme du jeton — jamais les valeurs. Le dépôt est public,
+    les journaux partent dans des captures.
+55. **Rien à corriger chez soi est une conclusion valable** : la preuve
+    (back-office du partenaire sous le même e-mail, API qui ne rend pas la
+    commande) vaut mieux qu'un contournement écrit à l'aveugle.
+
+### « Récupérées » en un seul fil (1.7.140, 05/12/2026)
+
+56. **Ne pas ranger à la place du client** : mettre les annulées à part, en
+    bas, obligeait Rémi à chercher ce qui s'était passé. Un seul fil par date
+    de commande ; le ticket dit lui-même son état.
+
 ---
