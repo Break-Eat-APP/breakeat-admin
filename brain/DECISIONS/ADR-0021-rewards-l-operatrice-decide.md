@@ -1,4 +1,4 @@
-# ADR-0021 — Rewards V1 : Éclairs sur le total TTC remonté par Flaix, un plan par lieu, l'opératrice remet au scan
+# ADR-0021 — Rewards V1 : Éclairs sur le total TTC remonté par Flaix, un chemin par lieu, l'opératrice remet au scan
 
 - **Date :** 05/12/2026
 - **Statut :** ACCEPTÉE — rien n'est encore construit
@@ -14,7 +14,7 @@ remettre un produit offert à la buvette. Toutes les commandes passent par Flaix
 BreakEat suit déjà les commandes Flaix passées depuis l'app : leur état, le
 moment où l'opérateur Flaix les marque « remise », leur total TTC.
 
-Quatre messages de Rémi, le 05/12, fixent la V1 :
+Les messages de Rémi, le 05/12, fixent la V1 :
 - sur la remise : « il ne faut pas faire confiance au client et les laisser
   faire trop de choses ; il faut que ce soit l'opératrice qui ait 100 % des
   décisions » ;
@@ -27,10 +27,11 @@ Quatre messages de Rémi, le 05/12, fixent la V1 :
   lieu […] on peut mettre à côté du profil un éclair […] qui affiche les clubs
   où il a des points » ;
 - enfin, sur les récompenses : « il n'y a pas de remboursement, car il fait sa
-  commande classique, il la paye » ; un niveau débloque un produit, ou un
-  catalogue fixe un prix en Éclairs (« à voir si on fait de l'hybride ») ; à
-  la buvette, « il montre le QR code qui s'active lorsqu'il veut activer ses
-  rewards pour un produit ».
+  commande classique, il la paye » ; à la buvette, « il montre le QR code qui
+  s'active lorsqu'il veut activer ses rewards pour un produit » ; et, pour
+  choisir entre paliers et catalogue : « un chemin qui débloque à chaque total
+  d'Éclairs […] un peu comme un jeu vidéo avec un chemin qui te fait arriver à
+  un produit ».
 
 ## Décision
 1. **Aucun développement à demander à Flaix pour la V1.** Elle se sert de ce
@@ -44,9 +45,12 @@ Quatre messages de Rémi, le 05/12, fixent la V1 :
    Le client a un portefeuille par lieu. Le plan s'affiche sur l'écran du lieu ;
    un éclair à côté de l'avatar du profil ouvre la liste des lieux où le client
    a des Éclairs.
-4. **Les récompenses** : un produit débloqué à un palier (niveau atteint), ou un
-   catalogue où chaque produit coûte des Éclairs — l'hybride est proposé, Rémi
-   tranche (audit § 4.4).
+4. **Les récompenses : un chemin**, « un peu comme un jeu vidéo » (Rémi) :
+   chaque lieu dessine une suite d'étapes, chacune à un total d'Éclairs, chacune
+   avec un produit offert. On avance, on ne dépense pas : le total ne fait que
+   monter, franchir une étape débloque son produit. Pas de catalogue en V1.
+   Au bout du chemin : un nouveau tour (proposé) ; nouvelle saison : retour au
+   début (audit § 4.4).
 5. **La remise d'une récompense** : à la buvette, le client touche « Utiliser » ;
    un QR code apparaît pour cette récompense seulement (actif 15 minutes,
    renouvelé à l'écran). L'opératrice le scanne avec l'appareil photo de son
@@ -71,9 +75,9 @@ Quatre messages de Rémi, le 05/12, fixent la V1 :
   clients risquent de ne rien gagner.
 - Chaque buvette participante a besoin d'un compte `OPERATOR` rattaché à elle
   et d'un téléphone avec réseau au comptoir.
-- Le prix d'un produit du catalogue est réservé (`HOLD`) à l'activation,
-  dépensé (`REDEEM`) à la remise, rendu (`RELEASE`) si l'activation expire ou
-  si l'opératrice refuse. Un cadeau de palier ne coûte rien au solde.
+- Aucune réservation ni dépense d'Éclairs : une récompense débloquée est un
+  bon (une par étape, par tour, par client) ; activée, elle dure 15 minutes ;
+  sans scan ou refusée, elle redevient disponible.
 
 ## Écarté
 - **Le client glisse « récupérer » lui-même** : refusé par Rémi.
@@ -81,3 +85,5 @@ Quatre messages de Rémi, le 05/12, fixent la V1 :
   une version intermédiaire de l'audit, écarté — le total TTC vient de Flaix.
 - **Un programme général à l'app** : le plan appartient au lieu.
 - **Une application de scan dédiée** : l'appareil photo du téléphone suffit.
+- **Un catalogue où l'on dépense ses Éclairs** (et l'hybride) : remplacé par le
+  chemin ; pourra s'ajouter plus tard.

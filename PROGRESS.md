@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Rewards (fidélité en Éclairs) — à l'étude (05/12)
 
-Cahier de Rémi, audit de phase 0 et demandes à Flaix (V2) dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : **V1 : Éclairs sur le total TTC que Flaix remonte déjà** (à la « remise »), **un plan par lieu** (écran du lieu, éclair à côté du profil), récompenses par palier et/ou catalogue (hybride proposé), QR code activé par le client à la buvette et scanné par l'opératrice qui remet ; rien à demander à Flaix (V2, demandes prêtes, pas envoyées). Rien n'est construit : Rémi tranche paliers / catalogue / hybride, l'économie et les arbitrages.
+Cahier de Rémi, audit de phase 0 et demandes à Flaix (V2) dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : **V1 : Éclairs sur le total TTC que Flaix remonte déjà** (à la « remise »), **un plan par lieu** (écran du lieu, éclair à côté du profil), récompenses en **chemin** (étapes à totaux d'Éclairs, chacune débloque un produit), QR code activé par le client à la buvette et scanné par l'opératrice qui remet ; rien à demander à Flaix (V2, demandes prêtes, pas envoyées). Rien n'est construit : Rémi tranche la fin du chemin, l'économie et les arbitrages.
 
 ## Avatar aux initiales — 1.7.142 (05/12)
 
