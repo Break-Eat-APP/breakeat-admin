@@ -142,4 +142,34 @@ Nouvelle capture Railway, déploiement `ea202c8b` **Active**. Le log du lien de 
 
 Ce flux de suivi est une lecture et une association locale : un échec de remontée dans BreakEat **n’annule pas** une commande déjà acceptée/payée chez Flaix. Pour trancher, le développeur Flaix doit vérifier dans la fiche de la commande PLK l’adresse réellement enregistrée, puis si cette commande apparaît dans la réponse de `/api/public/clients/commandes` pour le compte concerné. Comparer les empreintes ou confirmer « correspond / ne correspond pas »; ne pas transmettre e-mail ni jeton en clair.
 
+## Relecture Gmail après la commande PLK (05/12/2026, 13:17–13:19)
+
+Capture du déploiement `aaec3bdf`, **Active**. Trois lectures « Mes commandes » ont abouti pour la même empreinte Gmail que le lien PLK. À chaque fois, le journal indique **1 commande rendue par Flaix, 1 gardée**, lieu **Stade Marie-Marvingt**, et **aucune commande de moins de 30 minutes**.
+
+Cette preuve confirme que l’application a bien relu la liste après la commande : ce n’est donc pas l’absence du signal mobile ou une panne générale de connexion. À ces instants, la réponse Flaix de cette adresse ne contenait que la commande du Stade Marie-Marvingt; la commande PLK du Dôme n’était pas dans cette réponse. La cause prioritaire est désormais côté enregistrement/filtrage de la commande chez Flaix (adresse effectivement enregistrée sur la commande, ou exposition de la commande PLK par `/api/public/clients/commandes`).
+
+**Action suivante sans repasser commande :** demander au développeur Flaix de vérifier la commande PLK payée par sa référence dans leur base, comparer son adresse client à l’adresse BreakEat en privé, puis tester si l’API de liste la renvoie pour cette identité. Si Flaix la trouve mais ne la renvoie pas, c’est un défaut de leur liste/filtre; si l’API la renvoie, partager uniquement la preuve sans jeton ni adresse pour poursuivre côté BreakEat. Le paiement déjà accepté n’est pas annulé par la non-remontée.
+
+## Relecture des routes API et du parcours mobile (05/12/2026)
+
+La documentation fournie définit trois fonctions distinctes, que le code utilise séparément :
+
+1. `GET /api/public/lieux/{slug}/evenements` publie le calendrier et les liens de commande d’un lieu; cette route ne donne pas l’historique client.
+2. `POST /api/public/clients/commandes` avec l’e-mail du compte et `X-Api-Key` fournit la liste historique. BreakEat consomme `corps.commandes`, convertit les entrées ayant `jeton` et `passeeLe`, les trie par date décroissante et garde au plus 50. Le champ `paiement` de la réponse n’est pas utilisé pour décider si une entrée est importable.
+3. `GET /api/public/orders/{jeton}/status` fournit l’état de suivi d’une commande déjà identifiée.
+
+Le lien public `/o/plk` est le formulaire de commande du Dôme; les journaux confirment que prénom, nom, e-mail et téléphone y sont préremplis. Côté mobile, une commande nouvelle est suivie si Flaix transmet un message contenant son jeton, si l’URL expose `/orders/{jeton}`, ou si la commande apparaît dans la liste comme récente et inconnue. Sinon aucun suivi serveur, Live Activity ni notification ne peut démarrer.
+
+Pour le compte Gmail de l’essai, les journaux `MesCommandesFlaix` du déploiement actif montrent que l’API a répondu trois fois, avec **une commande brute et une commande conservée**, à chaque fois du Stade Marie-Marvingt; aucune commande récente n’est présente. Ce n’est pas un rejet par le parseur, la limite de 50, une indisponibilité du réseau ou l’absence de rafraîchissement mobile. **À la date de ces lectures, l’API Flaix n’a pas rendu la commande du Dôme pour cet e-mail.**
+
+La cause se resserre donc sur deux vérifications chez Flaix : la commande PLK existe-t-elle sous le compte/e-mail client attendu après paiement, et l’API-key actuellement configurée pour BreakEat a-t-elle accès au compte/boutique du Dôme (périmètre du lieu)? Si l’enregistrement est correct mais absent de l’API, Flaix doit corriger le filtre/la portée de `/clients/commandes`. Si l’API la renvoie ensuite avec jeton et date valides mais BreakEat ne la suit pas, l’analyse repasse côté détection mobile/jeton.
+
+## Détail de la commande réellement renvoyée (05/12/2026, 13:29 Paris)
+
+Nouvelle capture du déploiement actif `b7621505` : Flaix renvoie toujours une seule ligne pour l’empreinte Gmail. C’est la commande n° **1004**, du **Stade Marie-Marvingt**, événement **Le Mans FC vs Strasbourg**, datée **11:26**, statut **Annulée**. Il n’y a aucune commande de moins de 30 minutes.
+
+Le statut « Annulée » concerne donc cette ancienne commande n° 1004 du Stade Marie-Marvingt, **pas** la commande payée du Dôme. Cette réponse confirme de nouveau que l’API de liste n’expose pas le ticket du Dôme à BreakEat, même plusieurs relectures après l’essai. Le paiement du Dôme reste à vérifier dans la fiche de commande Flaix; cette capture ne montre ni annulation ni remboursement de celui-ci.
+
 **Réponse de Claude Code (05/12, 1.7.135)** : les 11 écartées sont « sans jeton, la plus récente du 2026-06-29 » (anciennes, sans conséquence) ; journal en `debug` sauf écartée récente. Clé API Flaix : remplacement demandé à Rémi (INC-2026-005), rien de secret dans ce dépôt (vérifié).
+
+**Réponse de Claude Code (05/12, 13:35 Paris, 1.7.139)** : la ligne « Liste Flaix lue » avec les dates brutes tranche : pour l'adresse Gmail, Flaix rend uniquement la commande n° 1004 (« 2026-12-05T11:26:00+01:00 », Annulée, Le Mans FC vs Strasbourg). La commande PLK payée vers 13:08, visible sous la même adresse dans le back-office Flaix (vérifié par Rémi), est absente de la réponse de `/api/public/clients/commandes`. Date bien formée : la lecture BreakEat n'est pas en cause. Question transmise au développeur Flaix par Rémi.
