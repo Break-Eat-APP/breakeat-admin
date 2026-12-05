@@ -89,6 +89,8 @@
 - Les **anciens secrets GitHub** Vercel (`VERCEL_TOKEN`…) ne servent plus
   depuis le 26/10 : à retirer.
 
+- **Clé API Flaix** (05/12/2026, INC-2026-005) : exposée dans un extrait transmis pour un audit — à REMPLACER chez Flaix puis dans Railway.
+
 ## Si un secret fuit
 
 1. Le **remplacer** aussitôt chez le fournisseur (Stripe, Railway, Apple,

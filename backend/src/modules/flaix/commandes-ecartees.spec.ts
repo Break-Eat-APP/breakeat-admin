@@ -1,4 +1,4 @@
-import { pourquoiEcartee, resumeDesEcartees } from './commandes-client-flaix.service';
+import { aUneEcarteeRecente, pourquoiEcartee, resumeDesEcartees } from './commandes-client-flaix.service';
 
 /**
  * LES COMMANDES FLAIX ÉCARTÉES (05/12/2026) : essai de Rémi, « 11 sur 78
@@ -40,5 +40,18 @@ describe('resumeDesEcartees', () => {
     const r = resumeDesEcartees([{ jeton: 'secret.jeton.123', passeeLe: '2026-12-01' }]) ?? '';
     expect(r).not.toContain('secret');
     expect(r).toContain('longueur 16');
+  });
+});
+
+describe('aUneEcarteeRecente', () => {
+  const maintenant = new Date('2026-12-05T02:00:00Z');
+
+  it('les vieilles commandes sans jeton (juin) ne comptent pas — le cas du compte de Rémi', () => {
+    expect(aUneEcarteeRecente([{ passeeLe: '2026-06-29T10:00:00Z' }, { jeton: 'abcdefgh12', passeeLe: '2026-12-05' }], maintenant)).toBe(false);
+  });
+
+  it('une écartée de moins de 7 jours, ou sans date, compte', () => {
+    expect(aUneEcarteeRecente([{ passeeLe: '2026-12-04T20:00:00Z' }], maintenant)).toBe(true);
+    expect(aUneEcarteeRecente([{ jeton: 'abcdefgh12' }], maintenant)).toBe(true);
   });
 });

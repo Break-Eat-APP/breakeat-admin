@@ -5,6 +5,13 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.135] — 2026-12-05 — Webhooks : joker nommé pour Express 5 ; les vieilles commandes écartées ne crient plus
+
+- **Pourquoi** : Rémi relève au démarrage « Unsupported route path: "webhooks/(.*)" … Attempting to auto-convert ». Depuis Express 5 (`path-to-regexp` 8), un joker doit être nommé ; `/webhooks/stripe` et `/webhooks/flaix` ne restaient hors de `/api/v1` que grâce à la conversion automatique de NestJS.
+- **Serveur** : `setGlobalPrefix('api/v1', { exclude: ROUTES_HORS_PREFIXE })`, avec `webhooks/*path` (`common/helpers/routes-hors-prefixe.ts`). `routes-hors-prefixe.spec.ts` monte une vraie application Nest sur un port libre : `POST /webhooks/stripe` et `/webhooks/flaix` → 200 à la racine, 404 sous `/api/v1` ; `/health` à la racine ; le reste sous `/api/v1`. Avertissement vérifié absent (0 occurrence, journaux Nest allumés).
+- **Les 11 commandes écartées du compte de Rémi** (journal 1.7.134) : « 11 sans jeton, la plus récente passée le 2026-06-29 » — d'avant les jetons Flaix, sans conséquence. Le journal ne passe donc en avertissement que si une écartée a moins de 7 jours ou pas de date (`aUneEcarteeRecente`) ; sinon en `debug`.
+- **Tests** : `routes-hors-prefixe.spec.ts` (nouveau, 4), `commandes-ecartees.spec.ts` (+2). Serveur 1384/1384 (105 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.134] — 2026-12-05 — Les commandes Flaix écartées disent pourquoi
 
 - **Pourquoi** : essai de Rémi du 05/12 (commande 1011 sans paiement, suivie en 5 s — la piste du paiement est écartée) ; le journal disait aussi « 11 sur 78 écartée(s) (jeton ou date illisible) ». Pour savoir si ce sont de vieilles commandes ou un format Flaix changé, il faut la raison.

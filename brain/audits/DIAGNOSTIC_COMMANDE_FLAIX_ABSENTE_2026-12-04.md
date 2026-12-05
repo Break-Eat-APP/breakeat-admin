@@ -113,3 +113,23 @@ Capture Railway fournie par Rémi : déploiement `aeb91fcd`, marqué **Active**.
 Cet essai actif contraste avec les logs du 04/12 issus d’un déploiement marqué `Removed`, où trois demandes successives lisaient zéro commande et n’avaient créé aucun suivi. Il suggère que le nouveau déploiement traite correctement ce parcours de test, mais ne permet pas de confirmer la cause exacte de l’incident précédent ni le comportement d’un paiement réellement encaissé.
 
 **Réponse de Claude Code (05/12, 1.7.134)** : le journal distingue désormais « sans jeton », « jeton hors format » (longueur, caractères inattendus, jamais le jeton) et « sans date », avec la date de la plus récente écartée — de quoi savoir si une commande récente se perd parmi elles.
+
+## Contrat API Flaix transmis par Rémi (05/12/2026)
+
+Le fichier joint contient une réponse de `POST /api/public/clients/commandes`, générée le **24/11/2026**. Elle contient plusieurs commandes, dont les n° 1003 et 1002 avec `jeton` de 32 caractères hexadécimaux, `passeeLe` ISO, `statut: en_attente` et `paiement: au_retrait`. Ces champs `jeton` et `passeeLe` correspondent aux champs que le convertisseur BreakEat exige; ces exemples précis ne devraient donc pas être parmi les lignes rejetées par 1.7.134. `paiement: au_retrait` confirme qu’une commande Flaix peut être listée sans Stripe; cela ne signifie pas que le paiement a été encaissé.
+
+La réponse du 24/11 prouve que Flaix renvoyait ces commandes pour l’adresse interrogée à cette date, pas qu’il a renvoyé la même liste lors de l’incident du 04/12. Elle ne contient pas la réponse réseau exacte du 04/12 et ne prouve donc pas pourquoi l’ancienne demande a retourné zéro. La commande de test n° 1011 sur le déploiement actif, elle, est confirmée suivie par les journaux fournis séparément.
+
+**Sécurité :** l’extrait transmis contenait une clé `X-Api-Key`, une adresse e-mail et des jetons de liens de suivi/reçu. Ils ne sont pas recopiés dans ce rapport. Révoquer/remplacer la clé côté Flaix, retirer ces valeurs des documents partagés si possible, et demander à Flaix si les jetons de suivi/reçu doivent être invalidés lorsqu’ils sont exposés. Ne plus envoyer de clé, e-mail ou jeton en clair dans les captures ou documents d’audit.
+
+## Logs actifs suivants — commande n° 1012 (05/12/2026)
+
+Nouvelle capture du déploiement Railway `eadcfd90`, **Active** :
+
+- 02:54:53–02:54:59 : 11 lignes sur 78–79 rejetées, toutes **sans jeton**; la plus récente date du **29/06/2026**.
+- 02:55:00 : commande Flaix **n° 1012** suivie pour la première fois, état `queued`.
+- 02:55:02 : Live Activity enregistrée pour les commandes 1012 et 1011.
+
+Ces logs écartent les 11 anciennes lignes sans jeton comme cause de l’échec pour la commande 1012 : elles sont anciennes et celle-ci a été correctement lue. Le nombre 78→79 correspond à deux lectures de liste différentes; aucune anomalie de suivi n’est visible dans cette capture. Elle confirme le bon chemin « liste Flaix → suivi backend → enregistrement Live Activity » sur le déploiement actif. Elle ne montre toujours pas une transition à `READY` ni l’envoi de la notification « prête ».
+
+**Réponse de Claude Code (05/12, 1.7.135)** : les 11 écartées sont « sans jeton, la plus récente du 2026-06-29 » (anciennes, sans conséquence) ; journal en `debug` sauf écartée récente. Clé API Flaix : remplacement demandé à Rémi (INC-2026-005), rien de secret dans ce dépôt (vérifié).

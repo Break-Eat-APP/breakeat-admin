@@ -170,6 +170,26 @@ export function pourquoiEcartee(b: { jeton?: unknown; passeeLe?: unknown }): Rai
 }
 
 /**
+ * UNE COMMANDE ÉCARTÉE RÉCENTE ? (05/12/2026) Le compte de Rémi porte 11
+ * commandes SANS JETON, la plus récente du 29/06/2026 : d'avant les jetons
+ * Flaix, sans conséquence. Le journal ne crie donc (warn) que si une écartée a
+ * moins de `JOURS_ECARTEE_RECENTE` jours, ou pas de date lisible — là, une
+ * vraie commande pourrait manquer dans « Mes commandes ».
+ */
+export const JOURS_ECARTEE_RECENTE = 7;
+export function aUneEcarteeRecente(
+  brutes: readonly { jeton?: unknown; passeeLe?: unknown }[],
+  maintenant: Date,
+): boolean {
+  const limite = maintenant.getTime() - JOURS_ECARTEE_RECENTE * 86_400_000;
+  return brutes.some((b) => {
+    if (!pourquoiEcartee(b)) return false;
+    const t = new Date(texte(b.passeeLe) ?? '').getTime();
+    return Number.isNaN(t) || t >= limite;
+  });
+}
+
+/**
  * LES COMMANDES ÉCARTÉES, EN CLAIR MAIS SANS RIEN DE SECRET (05/12/2026).
  *
  * Essai de Rémi : « 11 sur 78 écartée(s) ». Pour savoir s'il s'agit de
@@ -397,7 +417,9 @@ export class CommandesClientFlaixService {
     // Flaix changé (jeton, date) ferait d'une liste pleine une liste vide, et
     // le journal du suivi dirait seulement « 0 ».
     if (lisibles.length < brutes.length) {
-      this.logger.warn(`Commandes Flaix : ${resumeDesEcartees(brutes) ?? `${brutes.length - lisibles.length} écartée(s)`}`);
+      const phrase = `Commandes Flaix : ${resumeDesEcartees(brutes) ?? `${brutes.length - lisibles.length} écartée(s)`}`;
+      if (aUneEcarteeRecente(brutes, maintenant)) this.logger.warn(phrase);
+      else this.logger.debug(phrase);
     }
     const commandes = lisibles
       .sort((a, b) => new Date(b.passeeLe).getTime() - new Date(a.passeeLe).getTime())

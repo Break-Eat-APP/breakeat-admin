@@ -12,6 +12,7 @@ import { originesCors } from './common/helpers/origines-cors';
 import { AdaptateurRedis } from './modules/realtime/adaptateur-redis';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { JsonLogger } from './logger/json-logger';
+import { ROUTES_HORS_PREFIXE } from './common/helpers/routes-hors-prefixe';
 
 async function bootstrap(): Promise<void> {
   // Use structured JSON logger in production; NestJS default in other envs.
@@ -91,7 +92,7 @@ async function bootstrap(): Promise<void> {
   // /webhooks/stripe doit rester stable pour Stripe ; /health est la preuve
   // de vie interrogee par Railway ; /ready dit si le conteneur peut
   // REELLEMENT prendre une commande (base joignable, migrations finies).
-  app.setGlobalPrefix('api/v1', { exclude: ['health', 'ready', 'webhooks/(.*)'] });
+  app.setGlobalPrefix('api/v1', { exclude: ROUTES_HORS_PREFIXE });
 
   verifierConfigurationProduction(logger);
 
