@@ -11,6 +11,8 @@ import type { RootStackParamList } from '@navigation/root-navigator';
 import { useAuthStore } from '@store/auth.store';
 import { useUserLocation } from '@lib/hooks/use-user-location';
 import { PageHeader } from '@components/page-header';
+import { AvatarClient } from '@components/avatar-client';
+import { initialesClient } from '@lib/initiales-client';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { showAlert, confirmAction } from '@lib/alert';
 import { DemandeCoordonnees } from '@components/demande-coordonnees';
@@ -103,11 +105,18 @@ export function ProfileScreen() {
 
       {token && user ? (
         <View style={[styles.card, shadowCard]}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {(profil?.displayName ?? user.displayName ?? user.email).charAt(0).toUpperCase()}
-            </Text>
-          </View>
+          {/* Prénom et nom lus au serveur : « RN » plutôt que « R » (05/12/2026). */}
+          <AvatarClient
+            initiales={initialesClient({
+              firstName: profil?.firstName,
+              lastName: profil?.lastName,
+              displayName: profil?.displayName ?? user.displayName,
+              email: user.email,
+            })}
+            taille={72}
+            variante="orange"
+            style={styles.avatar}
+          />
           <Text style={styles.name}>{profil?.displayName ?? user.displayName}</Text>
           <Text style={styles.email}>{user.email}</Text>
 
@@ -454,16 +463,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: THEME.orange,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  avatarText: { color: '#fff', fontSize: 30, fontFamily: FONT.bold },
+  avatar: { marginBottom: 12 },
   name: { color: THEME.ink, fontSize: 18, fontFamily: FONT.bold },
   email: { color: THEME.inkSoft, fontSize: 14, marginTop: 2 },
 

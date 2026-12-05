@@ -5,11 +5,19 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.142] — 2026-12-05 — Un client connecté voit ses initiales, plus une silhouette vide
+
+- **Pourquoi** : Rémi, le 05/12 : « évitons d'avoir un profil vide, on dirait que la personne n'est pas connectée ». En haut de l'accueil, un client CONNECTÉ voyait la même silhouette grise qu'un visiteur. Deux choix posés à Rémi : l'avatar d'office (il retient **les initiales**, plutôt que des pictos à choisir) et la photo perso (**plus tard** : sur téléphone, elle demande le sélecteur de photos, un module natif, donc une build 1.1.7).
+- **App** (`+ lib/initiales-client.ts`, `+ components/avatar-client.tsx`, `venue-discovery.screen.tsx`, `profile.screen.tsx`) : `initialesClient` prend la première lettre du prénom et du nom (« RN »), à défaut le premier et le dernier mot du nom affiché, à défaut la première lettre de l'e-mail. `AvatarClient` les pose sur un rond : blanc à lettres orange sur le bandeau orange de l'accueil (38 pt), orange à lettres blanches sur la carte du profil (72 pt, deux lettres au lieu d'une). Sans rien de lisible, la silhouette reste — elle veut dire « pas connecté ». Les lettres sont cachées aux lecteurs d'écran : le bouton dit « Mon profil ». Aucun changement serveur, aucune build : part en mise à jour à distance.
+- **Tests** : `initiales-client.test.ts` (nouveau, 7 : prénom composé, particule, accents, adresse masquée d'Apple, rien du tout). App 335/335 (40 suites, sans cache), `tsc`, lint. Vu à l'aperçu web (export local, client simulé « Rémi Aperçu ») : « RA » blanc sur le bandeau, « RA » orange au profil.
+- **Photo perso — pour la build 1.1.7** (décision de Rémi) : ajouter `expo-image-picker` (natif, monter `version`), un usage `avatar` au dépôt R2 (`modules/images`, aujourd'hui réservé aux clubs), une colonne `users.avatar_url` (migration), et « Changer ma photo » au profil ; `AvatarClient` montrera la photo quand elle existe, les initiales sinon.
+
 ## [1.7.141] — 2026-12-05 — L'affiche reprend toute la tuile du calendrier ; la carte « Commander » garde la petite
 
 - **Pourquoi** : Rémi, le 05/12 : « Je t'avais demandé de rétrécir l'image dans l'onglet du lieu pour commander. Toi, tu as rétréci les deux images. » En 1.7.124 (04/12), l'affiche avait été réduite à DEUX endroits : dans la carte du bouton « Commander » (44 points, demandé) ET dans la tuile du calendrier qui présente l'événement (88 points au lieu de 120, pas demandé). Les affiches du Dôme sont en portrait (Flaix, 1080 × 1350) : dans la tuile, elles tombaient à 70 × 88 points.
 - **App** (`screens/saison.screen.tsx`, `TuileMatch`) : l'affiche d'une tuile est de nouveau bornée à `HAUTEUR_AFFICHE_TUILE` (120 points, toute la case). La carte « Commander » ne change pas (`TAILLE_VIGNETTE_CARTE`, 44 points, à côté du titre). Le blason d'un club reste à 88 dans sa tuile.
 - **Vérifié à l'aperçu web** (export local, fiche réelle du Dôme et vraies affiches Flaix, 375 pt) : tuiles Orelsan et PLK à 94 × 118, carte « Commander » à 33 × 42. App 328/328 (39 suites, sans cache), `tsc`, lint.
+- **Publié le 05/12** avec l'accord de Rémi (`63a3ac6`, CI verte, aucun match en cours), avec 1.7.140 : 1.1.6 `4204bf4f`, 1.1.5 `4b046642`, `1.1.4 · ios` `7d4ebb31`, `1.1.3 · android` `6187ed73`.
 
 ## [1.7.140] — 2026-12-05 — « Récupérées » : un seul fil par date, annulées comprises
 
@@ -17,6 +25,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`lib/onglets-commandes.ts`, `order-history.screen.tsx`) : `rangerLesCommandes` trie TOUTES les commandes (BreakEat et Flaix mêlées) par date de commande, la plus récente en tête, puis les répartit : « En cours » d'un côté, toutes les autres de l'autre — récupérées, annulées et restituées mêlées, sans titre de section. Chaque ticket dit lui-même ce qu'il est (« Annulée » en rouge, talon gris, numéro barré). `SectionList` devient `FlatList` ; `titreDesAutres` et le style du titre disparaissent. Le nom de l'onglet (« Récupérées », choix de Rémi du 30/11) et « En cours » ne changent pas. **Règle d'affichage changée à la demande de Rémi**, aucune règle métier.
 - **Tests** : `onglets-commandes.test.ts` réécrit (7 : une annulée plus récente passe devant les récupérées, une date illisible en dernier, aucune commande ne disparaît). App 328/328 (39 suites, sans cache), `tsc`, lint. Vu à l'aperçu web (export local, 5 commandes simulées, 375 pt) : n° 1004 annulée (5 déc.), 3 récupérée, 2 annulée (4 déc.), 998 récupérée (2 déc.), 1 récupérée (1 déc.).
 - **Documents** : compte rendu de l'incident du Dôme (`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`, chronologie heure par heure, pistes écartées) ; REPRISE regroupe ses douze notes éparses en un seul bloc.
+- **Publié le 05/12** avec l'accord de Rémi (`63a3ac6`, CI verte, aucun match en cours), avec 1.7.140 : 1.1.6 `4204bf4f`, 1.1.5 `4b046642`, `1.1.4 · ios` `7d4ebb31`, `1.1.3 · android` `6187ed73`.
 
 ## [1.7.139] — 2026-12-05 — La liste Flaix dit la date brute de ses premières commandes
 

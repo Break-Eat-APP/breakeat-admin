@@ -9630,4 +9630,13 @@ Compte rendu : `brain/taches/2026-12-05-incident-commandes-flaix-dome.md`.
     voir le rendu avec de vraies données (ici, les affiches portrait du
     Dôme) avant de publier.
 
+### L'avatar aux initiales (1.7.142, 05/12/2026)
+
+58. **Une silhouette vide dit « pas connecté »** : la montrer à un client
+    connecté le trompe. L'état de connexion se lit dans l'avatar.
+59. **Un choix qui demande une build se pose à Rémi avant d'écrire** : la photo
+    perso exige un module natif (sélecteur de photos) ; les initiales partent
+    en mise à jour à distance. Il a choisi les initiales maintenant, la photo
+    avec la build 1.1.7.
+
 ---

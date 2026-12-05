@@ -184,6 +184,14 @@ BreakEat and Flaix orders).
   match is shown by the tile's outline, and its card (order, opening time)
   sits right under the ROW of the chosen tile, never at the end of the month. Orange text must be `orangeDark` (#DA3702, 4.6:1) or darker:
   the bright #FD4000 is only 3.6:1 on white.
+- **The customer's avatar** (05/12/2026, 1.7.142, Rémi chose initials):
+  `components/avatar-client.tsx`. A signed-in customer never sees an empty
+  silhouette (it read as « not signed in »): their initials (first name +
+  last name, else the display name's first and last words, else the e-mail's
+  first letter) on a round — **white with orange letters** on the orange home
+  band (38 pt), **orange with white letters** on the profile card (72 pt).
+  The grey silhouette stays only when nothing is readable. A personal photo
+  comes with build 1.1.7 (native photo picker).
 - **Filter chips** (back-office, 1.7.114): rounded chips, orange when active, with the count (« Football · 34 »); a second, smaller row for the level. Crests in the consoles are shown whole, never cropped into a circle.
 - **No waiting on a venue** (1.7.113): touching a venue starts loading its
   sheet and crests; a venue seen in the last 10 min opens at once. Crests

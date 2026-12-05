@@ -22,7 +22,7 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-05 (après-midi : incident du Dôme établi chez Flaix, 1.7.140) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par le bloc « INCIDENT DU DÔME », puis la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-05 (après-midi : incident du Dôme établi chez Flaix, 1.7.140 → 1.7.142, mise à jour à distance 1.7.141 publiée) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par le bloc « INCIDENT DU DÔME », puis la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
@@ -44,9 +44,13 @@ _Dernière mise à jour : 2026-12-05 (après-midi : incident du Dôme établi ch
 >
 > **🔐 CLÉ API FLAIX À REMPLACER (05/12)** : un extrait de réponse Flaix transmis à Codex contenait la clé `X-Api-Key`, un e-mail et des jetons de suivi/reçu (non recopiés dans le dépôt — vérifié). Demander au développeur Flaix une NOUVELLE clé, la mettre dans Railway (variable de la clé des commandes Flaix), redéployer, vérifier qu'une commande remonte ; puis faire révoquer l'ancienne. Procédure : `brain/SECURITE.md` → « Si un secret fuit ». INC-2026-005.
 >
-> **1.7.141 (05/12, après-midi)** : écran du lieu — l'affiche de l'événement reprend toute la tuile du calendrier (120 points) ; seule l'image de la carte « Commander » reste petite (44 points), comme Rémi l'avait demandé le 04/12 (1.7.124 avait réduit les deux). Vu à l'aperçu web avec les vraies affiches du Dôme. **À publier avec 1.7.140**, accord de Rémi.
+> **1.7.142 (05/12, après-midi)** : un client connecté voit **ses initiales** en haut de l'accueil (rond blanc, lettres orange) et au profil (rond orange, deux lettres), au lieu d'une silhouette vide qui faisait croire qu'il n'était pas connecté. Choix de Rémi : les initiales d'office ; **la photo perso plus tard, avec la build 1.1.7** (sélecteur de photos natif, usage `avatar` au dépôt R2, colonne `users.avatar_url` — le plan est dans le CHANGELOG 1.7.142). Testé (app 335/335), vu à l'aperçu web. **Mise à jour à distance : à publier avec l'accord de Rémi.**
 >
-> **1.7.140 (05/12, après-midi)** : dans « Mes commandes », l'onglet « Récupérées » est **un seul fil par date de commande**, la plus récente en tête — récupérées, annulées et restituées mêlées (Rémi : « que les commandes se suivent, qu'elles soient annulées ou validées »). Plus de section « Annulées » en bas. « En cours » inchangé, nom de l'onglet inchangé. Testé (app 328/328), vu à l'aperçu web. **Mise à jour à distance : à publier avec l'accord de Rémi**, sur les quatre canaux.
+> **MISE À JOUR À DISTANCE 1.7.141 PUBLIÉE (05/12, ~14:00, accord de Rémi)** — 1.7.140 (« Récupérées » en un seul fil) et 1.7.141 (affiche de la tuile) : 1.1.6 `4204bf4f` (all), 1.1.5 `4b046642` (all), 1.1.4 `7d4ebb31` (ios), 1.1.3 `6187ed73` (android). Aucun match en cours, CI verte (`63a3ac6`).
+>
+> **1.7.141 (05/12, après-midi)** : écran du lieu — l'affiche de l'événement reprend toute la tuile du calendrier (120 points) ; seule l'image de la carte « Commander » reste petite (44 points), comme Rémi l'avait demandé le 04/12 (1.7.124 avait réduit les deux). Vu à l'aperçu web avec les vraies affiches du Dôme. Publiée (ci-dessus).
+>
+> **1.7.140 (05/12, après-midi)** : dans « Mes commandes », l'onglet « Récupérées » est **un seul fil par date de commande**, la plus récente en tête — récupérées, annulées et restituées mêlées (Rémi : « que les commandes se suivent, qu'elles soient annulées ou validées »). Plus de section « Annulées » en bas. « En cours » inchangé, nom de l'onglet inchangé. Testé (app 328/328), vu à l'aperçu web. Publiée le 05/12 avec 1.7.141 (ci-dessus).
 >
 > **1.7.135** : `/webhooks/*` exclu du préfixe par un joker nommé (`webhooks/*path`) — l'avertissement « Unsupported route path » ne sort plus ; test qui prouve que Stripe et Flaix restent à la racine.
 >
@@ -1357,6 +1361,7 @@ cette liste à jour : elle est le premier endroit à relire en reprenant.**
 
 | Sujet | Où on en est | Ce qui manque |
 |---|---|---|
+| **Photo de profil perso** (05/12) | Avatar aux initiales livré en 1.7.142 (choix de Rémi) | Pour la build 1.1.7, décidé par Rémi : `expo-image-picker` (natif → monter `version`), usage `avatar` au dépôt R2, colonne `users.avatar_url` (migration ; une colonne texte, sans clé étrangère), « Changer ma photo » au profil, photo dans `AvatarClient`. Sur le web, le dépôt marcherait sans build. |
 | **`breakeatapp.com` en attente chez Cloudflare** (04/12) | Le domaine a été AJOUTÉ au compte Cloudflare (sans doute en cherchant un domaine pour les images, le 01/12), jamais déplacé : il reste chez Wix (`ns12`/`ns13.wixdns.net`), e-mails chez Google (`aspmx.l.google.com`, dont `contact@breakeatapp.com`, qui envoie les codes de connexion). Cloudflare envoie des rappels « not benefiting from our network ». Les images passent par `breakeat-media.com`, pas par ce domaine | **Ne PAS changer les serveurs de noms** (site Wix et e-mails coupés au moindre enregistrement oublié, pour aucun gain). À faire par Rémi, plus tard : tableau de bord Cloudflare (adresse tapée, pas les liens du mail) → `breakeatapp.com` → bas de l'aperçu → « Remove site from Cloudflare ». Sans effet sur le domaine ni sur `breakeat-media.com` |
 | **Sauvegarde nocturne** | ✅ Automatisée le 25/10 (GitHub Actions, chiffrée) ; **restauration réelle réussie le 11/11** depuis un artefact de nuit (BUG-2026-015), essai relancé le 1er de chaque mois | Un stockage SÉPARÉ de Railway et de GitHub reste conseillé |
 | **Apple Pay** | Retiré proprement de l'app (phase 40) | Créer un identifiant marchand `merchant.com.breakeat.app` À PART, son certificat Stripe, puis reposer `APPLE_MERCHANT_ID`. ⚠️ Ne JAMAIS activer le certificat de `merchant.com.shapper.breakeat` : ça révoquerait celui de l'app publiée |

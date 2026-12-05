@@ -34,6 +34,8 @@ import { chargerFiche } from '@lib/lieu-en-memoire';
 import { apresUnInstant } from '@lib/demarrage-decale';
 import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
+import { AvatarClient } from '@components/avatar-client';
+import { initialesClient } from '@lib/initiales-client';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandLaCommandeOuvre } from '@lib/ouverture-lieu';
 import { cadrageDeLaPhoto, visuelDeLieu } from '@lib/visuel-lieu';
@@ -108,6 +110,9 @@ export function VenueDiscoveryScreen() {
   // Les copies locales sont rangées PAR COMPTE (audit Codex du 01/12/2026) :
   // elles peuvent contenir des lieux et des matchs de groupe privés.
   const compte = useAuthStore((s) => s.user?.id ?? null);
+  // L'AVATAR DU BANDEAU (05/12/2026, Rémi) : un client connecté voit ses
+  // initiales — la silhouette vide laissait croire qu'il ne l'était pas.
+  const initiales = useAuthStore((s) => (s.token && s.user ? initialesClient(s.user) : null));
   const serveurAReponduRef = useRef(false);
   const prepareRef = useRef(false);
 
@@ -382,12 +387,12 @@ export function VenueDiscoveryScreen() {
         <View style={styles.headerRow}>
           <Image source={LOGO_FULL_WHITE} style={styles.lockup} resizeMode="contain" />
           <Pressable
-            style={styles.avatar}
             onPress={() => navigation.navigate('Profile')}
             hitSlop={8}
+            accessibilityRole="button"
             accessibilityLabel="Mon profil"
           >
-            <Ionicons name="person" size={20} color="#fff" />
+            <AvatarClient initiales={initiales} taille={38} variante="blanc" />
           </Pressable>
         </View>
 
@@ -839,11 +844,6 @@ const styles = StyleSheet.create({
     prochain export.
   */
   lockup: { height: 46, width: 46 * (741 / 212) },
-  avatar: {
-    width: 38, height: 38, borderRadius: 19,
-    alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-  },
 
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
