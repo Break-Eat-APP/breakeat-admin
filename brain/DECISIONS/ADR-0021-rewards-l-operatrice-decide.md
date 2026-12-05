@@ -49,8 +49,9 @@ Les messages de Rémi, le 05/12, fixent la V1 :
    chaque lieu dessine une suite d'étapes, chacune à un total d'Éclairs, chacune
    avec un produit offert. On avance, on ne dépense pas : le total ne fait que
    monter, franchir une étape débloque son produit. Pas de catalogue en V1.
-   Au bout du chemin : un nouveau tour (proposé) ; nouvelle saison : retour au
-   début (audit § 4.4).
+   Au bout du chemin : un nouveau tour (Rémi) ; nouvelle saison : retour au
+   début. Tout est personnalisable par le lieu (nom, étapes, seuils, produits,
+   images, couleurs) : rien d'écrit en dur dans l'app (audit § 4.4).
 5. **La remise d'une récompense** : à la buvette, le client touche « Utiliser » ;
    un QR code apparaît pour cette récompense seulement (actif 15 minutes,
    renouvelé à l'écran). L'opératrice le scanne avec l'appareil photo de son

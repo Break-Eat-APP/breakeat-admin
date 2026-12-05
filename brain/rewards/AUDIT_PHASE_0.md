@@ -196,6 +196,12 @@ jeu vidéo avec un chemin qui te fait arriver à un produit ».
 
   Les seuils et produits sont des exemples : le club les fixe, Break Eat
   valide (économie, § 6).
+- **Tout est personnalisable par le lieu** (Rémi : « tout doit rester
+  personnalisable ») : nom du programme et du chemin, nombre d'étapes, seuils,
+  produits, images et noms des étapes, barème, couleurs et habillage. Rien de
+  tout cela n'est écrit en dur dans l'app : tout vient du plan publié par la
+  console du club. Le design de l'écran, Rémi le travaille (05/12) ; le code
+  attendra sa maquette pour l'habillage.
 - **On avance, on ne dépense pas** : le total d'Éclairs ne fait que monter.
   Franchir une étape **débloque** son produit ; le client garde ses Éclairs et
   continue vers l'étape suivante. Pas de solde à dépenser, pas de réservation.
@@ -206,7 +212,7 @@ jeu vidéo avec un chemin qui te fait arriver à un produit ».
   avec « encore 340 Éclairs », les suivantes grisées. Le passage d'une étape
   se fête (animation, notification « Tu as débloqué une canette ») après la
   confirmation du serveur.
-- **Au bout du chemin** (à trancher) : proposition, le chemin **recommence** (un
+- **Au bout du chemin** (décidé par Rémi le 05/12) : le chemin **recommence** (un
   nouveau tour, le compteur du tour repart de 0, le total de la saison continue)
   — un supporter fidèle ne se retrouve jamais sans but. Et **à chaque nouvelle
   saison**, tout le monde repart du début ; les récompenses débloquées et non
@@ -309,7 +315,7 @@ phase 20 (paiement BreakEat, en attente) suit le portefeuille par lieu.
 | **1. Gain** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde, niveau et historique sur l'écran du lieu ; l'éclair à côté du profil |
 | **2. Le chemin** | Étapes (console du club) ; dessin du chemin dans l'app ; déblocage au franchissement ; « Mes récompenses » ; « Utiliser » (QR code actif 15 min) ; page de scan « Remettre » / « Refuser » dans `apps/operator` |
 | **3. Chiffres** | Tableaux du club et du back-office ; rapport mensuel par buvette (contribution, compensations), export |
-| **Plus tard** | Studio du club (noms, badges, couleurs), campagnes « double Éclairs » |
+| **Plus tard** | Campagnes « double Éclairs », badges (la personnalisation du chemin, elle, est dans l'étape 2) |
 | **V2** | Avec Flaix (§ 5) |
 
 L'app : écran Rewards, éclair et carte sont du JavaScript (le QR code se
