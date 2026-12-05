@@ -4,7 +4,7 @@
 **Éléments :** logs Railway fournis par Rémi, comptes rendus du 04/12, code `main` 1.7.132 (`e23324f`).  
 **Aucun code produit modifié.**
 
-**Mise à jour du diagnostic (05/12) :** le commit `377a699` / 1.7.133 est depuis apparu sur `main` et `origin/main`. Il ajoute des journaux de diagnostic, sans modifier la règle d’association des commandes. Le fichier `commandes-client-flaix.service.ts` porte aussi un changement local non commité qui journalise le nombre d’entrées Flaix écartées au formatage.
+**Mise à jour du diagnostic (05/12) :** après la première rédaction, `377a699` puis `cb07275` (1.7.133) ont été intégrés à `main`. Ils ajoutent des journaux de diagnostic, sans modifier la règle d’association des commandes. `cb07275` journalise aussi le nombre d’entrées Flaix écartées, regroupe les lectures de noms de lieux pour les rappels et remplace l’indicateur de chargement inactif du calendrier par une flèche.
 
 ## Ce que le log prouve
 
@@ -46,14 +46,15 @@ Ce mécanisme peut récupérer une courte latence, mais ne garantit pas la récu
 ## Tests exécutés
 
 - `commandes-client-flaix.service.spec.ts` et `flaix.controller.spec.ts` : **30/30 réussis**.
-- Après l’arrivée de 1.7.133 et du changement local de journalisation : `commandes-client-flaix.service.spec.ts`, `flaix.controller.spec.ts`, `empreinte-email.spec.ts` : **35/35 réussis**; typecheck backend réussi.
+- Après l’arrivée de 1.7.133 : `commandes-client-flaix.service.spec.ts`, `flaix.controller.spec.ts`, `empreinte-email.spec.ts` : **35/35 réussis**; typecheck backend réussi.
+- Relecture de `cb07275` : `commandes-client-flaix.service.spec.ts` **29/29**, test calendrier mobile **31/31**, typecheck backend et mobile réussis; `git diff --check` propre et arbre Git sans modification locale.
 - Le test serveur existant confirme qu’une panne Flaix rend `indisponible: true` avec une liste vide.
 - Le chemin de code confirme que le contrôleur transmet cette liste vide au suivi, qui journalise « 0 commande(s) lue(s) ».
 - Aucun accès aux journaux détaillés Flaix/Railway ni au compte client n’était disponible; je n’ai ni utilisé ni demandé l’adresse ou le jeton complet.
 
 ## Ce que change réellement la 1.7.133
 
-Le commit ajoute une empreinte d’e-mail pour comparer le lien de départ et la lecture du compte, indique « Flaix INJOIGNABLE » lors d’un échec upstream et journalise aussi combien d’entrées brutes Flaix ont été écartées par le convertisseur (ce dernier ajout est encore local/non commité). Ce sont des indices qui permettront de trancher après le déploiement et une nouvelle tentative; **ils ne changent pas le comportement et ne réparent pas la commande déjà absente**.
+Les commits ajoutent une empreinte d’e-mail pour comparer le lien de départ et la lecture du compte, indiquent « Flaix INJOIGNABLE » lors d’un échec upstream et journalisent le nombre d’entrées brutes Flaix écartées par le convertisseur. Ce sont des indices qui permettront de trancher après le déploiement et une nouvelle tentative; **ils ne changent pas le comportement et ne réparent pas la commande déjà absente**. `cb07275` réduit séparément les lectures SQL associées aux notifications « Note ta commande » : c’est une amélioration de charge, sans effet sur la remontée des commandes.
 
 Deux limites de l’instrumentation : `mailDansLeLien()` ne reconnait que `mail=`, alors que `personnaliserLien()` accepte aussi `email=` et `courriel=`; une telle adresse pourrait donc être signalée « ABSENT » à tort. Et huit caractères hexadécimaux d’un SHA-256 simple sont un pseudonyme corrélable, pas une anonymisation résistante : une empreinte HMAC avec secret serveur et une longueur plus grande est préférable.
 
@@ -86,3 +87,11 @@ Pour départager les causes sans exposer de données personnelles :
 - **Déploiement servi** : `/health` → `commit` `377a699` = `origin/main` le 05/12 à 01:15 UTC.
 - **`indisponible` jusqu'à l'app, cache contourné au premier suivi, reprise différée au-delà de 17 s** : retenus, PAS faits cette nuit. Ils changent le parcours client, et la cause n'est pas encore lue. À trancher avec Rémi une fois les nouveaux journaux lus (REPRISE, en tête).
 - **Recherche par jeton ou webhook signé chez Flaix** : à demander au développeur Flaix, avec la question de l'adresse (formulaire modifiable ? Relais privé gardé tel quel ?).
+
+## Relecture Codex après intégration (05/12/2026, `cb07275`)
+
+- Les changements ci-dessus sont maintenant commités; le dépôt était propre à la vérification.
+- Tests indépendants ciblés : client Flaix **29/29**, calendrier mobile **31/31**, typecheck backend et mobile réussis.
+- Le nouveau log « N sur M écartée(s) » aidera à distinguer une réponse Flaix rejetée par le convertisseur d’une vraie liste vide. Il ne prouve toujours pas le rattachement de la commande au bon e-mail.
+- **Diagnostic final inchangé :** les logs fournis montrent que le suivi a interrogé le backend, mais que BreakEat avait zéro commande lisible pour l’e-mail du compte. Ils ne suffisent pas à établir si l’adresse diffère, si Flaix n’avait pas encore indexé la commande, ou si la réponse Flaix a échoué.
+- **Aucune commande réelle n’a été créée ou suivie par Codex.** Les tests utilisent des réponses simulées; l’environnement de production et le compte Flaix du client n’étaient pas accessibles.

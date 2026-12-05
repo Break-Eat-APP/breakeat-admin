@@ -23,6 +23,11 @@ describe('mailDansLeLien', () => {
     expect(mailDansLeLien('https://x.fr/c?topbar=0&mail=a%40b.fr&phone=')).toBe(true);
   });
 
+  it('vrai aussi sous « email » ou « courriel » (relecture Codex du 05/12)', () => {
+    expect(mailDansLeLien('https://x.fr/c?email=a%40b.fr')).toBe(true);
+    expect(mailDansLeLien('https://x.fr/c?courriel=a@b.fr&mail=')).toBe(true);
+  });
+
   it('faux sans paramètre, vide ou encore en étiquette', () => {
     expect(mailDansLeLien('https://x.fr/c?topbar=0')).toBe(false);
     expect(mailDansLeLien('https://x.fr/c?mail=&phone=1')).toBe(false);

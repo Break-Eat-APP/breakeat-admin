@@ -21,15 +21,20 @@ export function empreinteEmail(email: string | null | undefined): string {
   return `${hachage}@${domaine}`;
 }
 
-/** Le lien porte-t-il une adresse remplie (`mail=` non vide, sans étiquette) ? */
+/**
+ * Le lien porte-t-il une adresse remplie, sans étiquette ? Les trois noms que
+ * `personnaliserLien` sait remplir : `mail`, `email`, `courriel`.
+ */
 export function mailDansLeLien(url: string): boolean {
-  const m = /[?&]mail=([^&#]*)/.exec(url);
-  if (!m || !m[1]) return false;
-  let valeur = m[1];
-  try {
-    valeur = decodeURIComponent(valeur);
-  } catch {
-    // On garde la valeur brute.
+  const motif = /[?&](?:mail|email|courriel)=([^&#]*)/gi;
+  for (let m = motif.exec(url); m; m = motif.exec(url)) {
+    let valeur = m[1];
+    try {
+      valeur = decodeURIComponent(valeur);
+    } catch {
+      // On garde la valeur brute.
+    }
+    if (valeur.includes('@') && !valeur.includes('[#')) return true;
   }
-  return valeur.includes('@') && !valeur.includes('[#');
+  return false;
 }
