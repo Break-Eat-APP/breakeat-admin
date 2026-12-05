@@ -2,9 +2,9 @@
 
 - **Date :** 05/12/2026
 - **Agent / développeur :** Claude Code (Opus 5.5)
-- **Commit(s) :** voir CHANGELOG 1.7.143
+- **Commit(s) :** `13850cd`
 - **Bug / décision liés :** ADR-0021 ; audit `brain/rewards/AUDIT_PHASE_0.md` (§ 8, étape 1) ; limite BUG-2026-085 (Dôme)
-- **Statut :** TERMINÉ côté code et serveur ; l'app attend la mise à jour à distance (accord de Rémi)
+- **Statut :** TERMINÉ — serveur en ligne, mise à jour à distance publiée le 05/12 (1.1.6 `82bbdad0`, 1.1.5 `cee5dfef`, `1.1.4 · ios` `ae655536`, `1.1.3 · android` `7e067275`)
 
 ## Objectif
 
@@ -125,9 +125,10 @@ phases. AGENTS : rien à changer (vérifié).
 
 ## Déploiement
 
-Serveur : push sur `main` → Railway applique la migration ; vérifier
-`/health` (commit = `origin/main`). Console : Vercel. App : **mise à jour à
-distance, sur accord de Rémi** — aucune build : tout est du JavaScript (aucun
+Serveur : push sur `main` (`13850cd`) → Railway a appliqué la migration ; CI
+verte, `/health` = `13850cd`, `GET /rewards/venues/:id` répond en production. Console : Vercel. App : **mise à jour à distance publiée le 05/12 avec
+l'accord de Rémi** (1.1.6 `82bbdad0`, 1.1.5 `cee5dfef`, `1.1.4 · ios` `ae655536`,
+`1.1.3 · android` `7e067275`) — aucune build : tout est du JavaScript (aucun
 module natif nouveau).
 
 ## Retour arrière
