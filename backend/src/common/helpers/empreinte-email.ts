@@ -38,3 +38,30 @@ export function mailDansLeLien(url: string): boolean {
   }
   return false;
 }
+
+/**
+ * LES CHAMPS D'IDENTITÉ REMPLIS DANS LE LIEN (05/12/2026, question de Rémi :
+ * « le lien fait-il bien remonter l'e-mail, le numéro, le prénom et le nom au
+ * Dôme ? »). Leurs NOMS seulement, jamais leurs valeurs.
+ */
+export function champsRemplisDuLien(url: string): string {
+  const noms: Array<[string, RegExp]> = [
+    ['prénom', /[?&]firstname=([^&]*)/i],
+    ['nom', /[?&]lastname=([^&]*)/i],
+    ['e-mail', /[?&](?:mail|email|courriel)=([^&]*)/i],
+    ['téléphone', /[?&]phone=([^&]*)/i],
+  ];
+  const remplis = noms.filter(([, motif]) => {
+    const m = motif.exec(url);
+    return !!m && m[1] !== '' && !decodeURIComponentSur(m[1]).includes('[#');
+  });
+  return remplis.length ? remplis.map(([nom]) => nom).join(', ') : 'aucun';
+}
+
+function decodeURIComponentSur(v: string): string {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+}

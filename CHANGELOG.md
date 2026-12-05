@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.137] — 2026-12-05 — Le journal dit les lieux de la liste Flaix et les champs remplis du lien
+
+- **Pourquoi** : Rémi précise que l'Aréna d'Aix marche AVEC Stripe et un paiement réel — la piste « retour de Stripe » s'affaiblit. Ce qui distingue le Dôme : sa page Flaix (`/o/plk`) et, peut-être, son COMPTE Flaix. BreakEat lit les commandes avec UNE clé d'API Flaix : si elle ne couvre pas le compte du Dôme, aucune commande du Dôme n'apparaît jamais, quel que soit le client — exactement ce qu'on voit (50 commandes rendues, aucune du Dôme). Et Rémi demande si le lien du Dôme fait bien remonter e-mail, téléphone, prénom et nom.
+- **Serveur, journal seulement** : le suivi refusé ajoute « lieux de la liste : Aréna d'Aix (30), Le Mans (12)… » (`lieuxDeLaListe`) ; « Lien de commande Flaix » ajoute « champs remplis : prénom, nom, e-mail, téléphone » (`champsRemplisDuLien`, les noms des champs, jamais leurs valeurs). Le lien est construit de la même façon pour tous les lieux (`completerLienFlaix`).
+- **Tests** : `diagnostic-suivi-flaix.spec.ts` (+1), `empreinte-email.spec.ts` (+2 — dont une étiquette `[#firstname]` non remplie, qu'une première écriture comptait remplie). Serveur 1391/1391 (106 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.136] — 2026-12-05 — Dôme, paiement réel : le suivi refusé dit ce que la liste contient
 
 - **Pourquoi** : commande RÉELLE de Rémi au Dôme (PLK), payée par Stripe, le 05/12 à 11:34 UTC. « Lien de commande Flaix (PLK) : client connecté, e-mail transmis » ; puis quatre fois « Suivi … pas (encore) dans la liste Flaix du client (50 commande(s) lue(s), e-mail `même empreinte`) ». L'adresse part et revient la même ; Flaix répond ; mais la commande payée n'est pas trouvée sous le jeton que l'app demande. À l'Aréna d'Aix (paiement au retrait), 1011 et 1012 sont suivies en 1 à 5 s.

@@ -26,7 +26,7 @@ import { CacheCourt, dureeCacheLieux } from '../../common/helpers/cache-court';
 import { modeDeCommande } from '../../common/helpers/mode-de-commande';
 import { personnaliserLien, porteDesEtiquettes } from '../../common/helpers/personnaliser-lien';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
-import { empreinteEmail, mailDansLeLien } from '../../common/helpers/empreinte-email';
+import { champsRemplisDuLien, empreinteEmail, mailDansLeLien } from '../../common/helpers/empreinte-email';
 
 /**
  * CE QU'UN LIEU PUBLIC LAISSE LIRE — une seule fois, pour les deux routes.
@@ -868,7 +868,7 @@ export class PublicVenuesController {
       this.logger.log(
         `Lien de commande Flaix (${evenement.name}) : ${user?.sub ? 'client connecté' : 'SANS SESSION'}, e-mail ${
           mailDansLeLien(url) ? `transmis (${empreinteEmail(client?.email)})` : 'ABSENT du lien'
-        }`,
+        } ; champs remplis : ${champsRemplisDuLien(url)}`,
       );
     } else {
       this.logger.warn(`Lien de commande Flaix (${evenement.name}) SANS étiquettes d'identité : Flaix demandera l'e-mail au client`);

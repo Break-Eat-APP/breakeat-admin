@@ -1,4 +1,4 @@
-import { empreinteEmail, mailDansLeLien } from './empreinte-email';
+import { champsRemplisDuLien, empreinteEmail, mailDansLeLien } from './empreinte-email';
 
 describe('empreinteEmail', () => {
   it('rend huit caractères et le domaine, jamais l’adresse', () => {
@@ -32,5 +32,19 @@ describe('mailDansLeLien', () => {
     expect(mailDansLeLien('https://x.fr/c?topbar=0')).toBe(false);
     expect(mailDansLeLien('https://x.fr/c?mail=&phone=1')).toBe(false);
     expect(mailDansLeLien('https://x.fr/c?mail=[#mail]')).toBe(false);
+  });
+});
+
+describe('champsRemplisDuLien', () => {
+  it('nomme les champs remplis, jamais leurs valeurs', () => {
+    const r = champsRemplisDuLien(
+      'https://x.fr/o/plk?topbar=0&firstname=Remi&lastname=&mail=a%40b.fr&phone=0600000000',
+    );
+    expect(r).toBe('prénom, e-mail, téléphone');
+    expect(r).not.toContain('Remi');
+  });
+
+  it('une étiquette restée telle quelle ne compte pas', () => {
+    expect(champsRemplisDuLien('https://x.fr/o/plk?firstname=[#firstname]')).toBe('aucun');
   });
 });

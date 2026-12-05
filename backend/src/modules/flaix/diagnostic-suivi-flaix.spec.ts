@@ -1,4 +1,4 @@
-import { diagnosticSuiviRefuse, formeDuJeton } from './diagnostic-suivi-flaix';
+import { diagnosticSuiviRefuse, formeDuJeton, lieuxDeLaListe } from './diagnostic-suivi-flaix';
 
 describe('diagnosticSuiviRefuse', () => {
   const maintenant = new Date('2026-12-05T11:35:00Z');
@@ -17,7 +17,7 @@ describe('diagnosticSuiviRefuse', () => {
       maintenant,
     );
     expect(r).toBe(
-      'jeton demandé 32 car., « abc… » ; commandes de moins de 30 min dans la liste : n° 1013 (Le Dôme, il y a 2 min)',
+      'jeton demandé 32 car., « abc… » ; commandes de moins de 30 min dans la liste : n° 1013 (Le Dôme, il y a 2 min) ; lieux de la liste : Le Dôme (1), Aréna (1)',
     );
     expect(r).not.toContain('abcdef0123');
   });
@@ -34,5 +34,12 @@ describe('diagnosticSuiviRefuse', () => {
         maintenant,
       ),
     ).toContain('1 à la date illisible');
+  });
+
+  it('compte les commandes par lieu, les plus nombreux d’abord', () => {
+    expect(
+      lieuxDeLaListe([{ lieu: 'Aréna' }, { lieu: 'Le Mans' }, { lieu: 'Aréna' }, { lieu: null }]),
+    ).toBe('Aréna (2), Le Mans (1), lieu ? (1)');
+    expect(lieuxDeLaListe([])).toBe('aucun');
   });
 });

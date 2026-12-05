@@ -45,5 +45,24 @@ export function diagnosticSuiviRefuse(
   const illisibles = commandes.filter((c) => Number.isNaN(new Date(c.passeeLe).getTime())).length;
   return `jeton demandé ${formeDuJeton(jeton)} ; commandes de moins de 30 min dans la liste : ${liste}${
     illisibles ? ` ; ${illisibles} à la date illisible` : ''
-  }`;
+  } ; lieux de la liste : ${lieuxDeLaListe(commandes)}`;
+}
+
+/**
+ * LES LIEUX PRÉSENTS DANS LA LISTE (05/12/2026). Aix remonte, le Dôme jamais :
+ * si la clé d'API Flaix de BreakEat ne couvre pas le compte Flaix du Dôme,
+ * aucune commande du Dôme n'apparaîtra ici, quel que soit le client.
+ */
+export function lieuxDeLaListe(commandes: readonly { lieu: string | null }[]): string {
+  const parLieu = new Map<string, number>();
+  for (const c of commandes) {
+    const nom = c.lieu ?? 'lieu ?';
+    parLieu.set(nom, (parLieu.get(nom) ?? 0) + 1);
+  }
+  if (parLieu.size === 0) return 'aucun';
+  return [...parLieu]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([nom, n]) => `${nom} (${n})`)
+    .join(', ');
 }
