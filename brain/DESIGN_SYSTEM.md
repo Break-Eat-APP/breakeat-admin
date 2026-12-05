@@ -220,6 +220,8 @@ BreakEat and Flaix orders).
 
 - Only the **current month** (whole) and the months after it; past months are
   not shown (`aPartirDuMoisCourant`), except an event still open to orders.
-- A concert poster is shown **at a crest's size**: at most 88 pt high in a tile
-  (like a team crest), and small next to the title in the event card (44 pt
-  high, in the crest's slot) — never full width.
+- A concert poster **fills its calendar tile** (at most 120 pt high, the
+  tile's image slot — restored on 05/12/2026, 1.7.141: the tile presents the
+  event), and is shown **small** next to the title in the event card with the
+  « Commander » button (44 pt high, in the crest's slot) — never full width
+  there. A team crest stays 88 pt in its tile.

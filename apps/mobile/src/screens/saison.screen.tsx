@@ -831,10 +831,12 @@ function TuileMatch({
         côte à côte gardent leur nom à la même hauteur.
       */}
       <View style={styles.tuileImage}>
-        {/* L'AFFICHE À LA TAILLE DU BLASON (Rémi, 04/12/2026) : bornée à
-            88 points, comme l'écusson d'une équipe, et non plus 120. */}
+        {/* L'AFFICHE GARDE TOUTE LA CASE (Rémi, 05/12/2026) : 120 points.
+            Le 04/12, seule l'image de la carte « Commander » devait rétrécir ;
+            la tuile avait été bornée à 88 par erreur — c'est elle qui
+            présente l'événement. */}
         {afficheAMontrer(match) ? (
-          <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={TAILLE_BLASON_TUILE} compact />
+          <AfficheEnGrand uri={afficheAMontrer(match) as string} hauteurMax={HAUTEUR_AFFICHE_TUILE} compact />
         ) : (
           <VignetteEvenement evenement={match} taille={TAILLE_BLASON_TUILE} sansRond />
         )}
@@ -856,14 +858,16 @@ function TuileMatch({
 }
 
 /**
- * La hauteur de la case de l'image d'une tuile (27/11/2026). Gardée à 120 :
- * les tuiles d'un club sportif ne bougent pas ; l'affiche, elle, n'y prend
- * plus que la taille du blason (04/12/2026).
+ * La hauteur de la case de l'image d'une tuile (27/11/2026) : l'affiche d'un
+ * concert la remplit (120 points), le blason d'un club y reste à 88.
  */
 const HAUTEUR_AFFICHE_TUILE = 120;
-/** Le blason d'une tuile, et désormais l'affiche d'un concert (04/12/2026). */
+/** Le blason d'une tuile. */
 const TAILLE_BLASON_TUILE = 88;
-/** Le blason — ou l'affiche en petit — à côté du titre de la carte du match. */
+/**
+ * Le blason — ou l'affiche en petit — à côté du titre de la carte du match,
+ * celle du bouton « Commander » (04/12/2026, gardé ainsi par Rémi le 05/12).
+ */
 const TAILLE_VIGNETTE_CARTE = 44;
 
 /** Le vert de « commande ouverte » — celui de « Prête » dans Mes commandes. */

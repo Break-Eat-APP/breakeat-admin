@@ -9622,4 +9622,12 @@ Compte rendu : `brain/taches/2026-12-05-incident-commandes-flaix-dome.md`.
     bas, obligeait Rémi à chercher ce qui s'était passé. Un seul fil par date
     de commande ; le ticket dit lui-même son état.
 
+### L'affiche de la tuile rendue (1.7.141, 05/12/2026)
+
+57. **Une demande sur UNE image ne touche qu'à cette image** : « rétrécir
+    l'image de l'onglet pour commander » avait aussi réduit la tuile qui
+    présente l'événement (1.7.124). Nommer à Rémi chaque endroit changé, et
+    voir le rendu avec de vraies données (ici, les affiches portrait du
+    Dôme) avant de publier.
+
 ---

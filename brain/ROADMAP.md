@@ -614,6 +614,7 @@ l'app.
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
 | 1.7.139 | 2026-12-05 | Journal « Liste Flaix lue » : date brute, état, en cours, lieu / événement des trois premières commandes |
 | 1.7.140 | 2026-12-05 | « Mes commandes » : l'onglet « Récupérées » devient un seul fil par date de commande, annulées comprises |
+| 1.7.141 | 2026-12-05 | Écran du lieu : l'affiche reprend toute la tuile du calendrier (120 pt) ; la carte « Commander » garde la petite (44 pt) |
 | 1.7.138 | 2026-12-05 | Journal « Liste Flaix lue » : ce que Flaix rend pour « Mes commandes » (récentes, lieux) |
 | 1.7.137 | 2026-12-05 | Journal : lieux présents dans la liste Flaix du client, champs d'identité remplis dans le lien |
 | 1.7.136 | 2026-12-05 | Dôme, paiement réel : le suivi refusé dit les commandes récentes de la liste, la forme du jeton, le nombre rendu par Flaix |

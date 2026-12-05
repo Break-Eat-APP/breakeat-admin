@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.141] — 2026-12-05 — L'affiche reprend toute la tuile du calendrier ; la carte « Commander » garde la petite
+
+- **Pourquoi** : Rémi, le 05/12 : « Je t'avais demandé de rétrécir l'image dans l'onglet du lieu pour commander. Toi, tu as rétréci les deux images. » En 1.7.124 (04/12), l'affiche avait été réduite à DEUX endroits : dans la carte du bouton « Commander » (44 points, demandé) ET dans la tuile du calendrier qui présente l'événement (88 points au lieu de 120, pas demandé). Les affiches du Dôme sont en portrait (Flaix, 1080 × 1350) : dans la tuile, elles tombaient à 70 × 88 points.
+- **App** (`screens/saison.screen.tsx`, `TuileMatch`) : l'affiche d'une tuile est de nouveau bornée à `HAUTEUR_AFFICHE_TUILE` (120 points, toute la case). La carte « Commander » ne change pas (`TAILLE_VIGNETTE_CARTE`, 44 points, à côté du titre). Le blason d'un club reste à 88 dans sa tuile.
+- **Vérifié à l'aperçu web** (export local, fiche réelle du Dôme et vraies affiches Flaix, 375 pt) : tuiles Orelsan et PLK à 94 × 118, carte « Commander » à 33 × 42. App 328/328 (39 suites, sans cache), `tsc`, lint.
+
 ## [1.7.140] — 2026-12-05 — « Récupérées » : un seul fil par date, annulées comprises
 
 - **Pourquoi** : Rémi, le 05/12 : « Je ne veux pas que tu mettes les commandes annulées plus basses. Je veux que ce soit dans l'ordre de l'heure et de la date de commande et que les commandes se suivent, qu'elles soient annulées ou validées et pas mises de côté. Comme ça, je n'ai pas besoin de chercher ce qui s'est passé dans mes commandes. » Depuis 1.7.92, l'onglet « Récupérées » montrait les récupérées, puis les annulées et restituées dans une section à part, en bas : une commande annulée ce matin (la n° 1004 de son essai) tombait sous des commandes récupérées de novembre.

@@ -44,6 +44,8 @@ _Dernière mise à jour : 2026-12-05 (après-midi : incident du Dôme établi ch
 >
 > **🔐 CLÉ API FLAIX À REMPLACER (05/12)** : un extrait de réponse Flaix transmis à Codex contenait la clé `X-Api-Key`, un e-mail et des jetons de suivi/reçu (non recopiés dans le dépôt — vérifié). Demander au développeur Flaix une NOUVELLE clé, la mettre dans Railway (variable de la clé des commandes Flaix), redéployer, vérifier qu'une commande remonte ; puis faire révoquer l'ancienne. Procédure : `brain/SECURITE.md` → « Si un secret fuit ». INC-2026-005.
 >
+> **1.7.141 (05/12, après-midi)** : écran du lieu — l'affiche de l'événement reprend toute la tuile du calendrier (120 points) ; seule l'image de la carte « Commander » reste petite (44 points), comme Rémi l'avait demandé le 04/12 (1.7.124 avait réduit les deux). Vu à l'aperçu web avec les vraies affiches du Dôme. **À publier avec 1.7.140**, accord de Rémi.
+>
 > **1.7.140 (05/12, après-midi)** : dans « Mes commandes », l'onglet « Récupérées » est **un seul fil par date de commande**, la plus récente en tête — récupérées, annulées et restituées mêlées (Rémi : « que les commandes se suivent, qu'elles soient annulées ou validées »). Plus de section « Annulées » en bas. « En cours » inchangé, nom de l'onglet inchangé. Testé (app 328/328), vu à l'aperçu web. **Mise à jour à distance : à publier avec l'accord de Rémi**, sur les quatre canaux.
 >
 > **1.7.135** : `/webhooks/*` exclu du préfixe par un joker nommé (`webhooks/*path`) — l'avertissement « Unsupported route path » ne sort plus ; test qui prouve que Stripe et Flaix restent à la racine.
