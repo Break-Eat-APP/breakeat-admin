@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Rewards (fidélité en Éclairs) — à l'étude (05/12)
 
-Cahier de Rémi, audit de phase 0 et message pour Flaix dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : l'opératrice valide seule chaque remise (scan du QR code pour commencer, récompense dans la commande Flaix pour cible). Rien n'est construit : Rémi tranche l'économie et les arbitrages, Flaix répond sur le webhook et l'API.
+Cahier de Rémi, audit de phase 0 et demandes à Flaix (V2) dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : **V1 = l'app et le QR code, sans Flaix** ; l'opératrice scanne la carte du client, crédite et remet, le client ne valide rien. Flaix en V2 (demandes prêtes, pas envoyées). Rien n'est construit : Rémi confirme le mode de gain, l'économie et les arbitrages.
 
 ## Avatar aux initiales — 1.7.142 (05/12)
 

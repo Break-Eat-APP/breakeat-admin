@@ -1,6 +1,11 @@
-# Message au développeur Flaix — programme de fidélité BreakEat (05/12/2026)
+# Message au développeur Flaix — programme de fidélité BreakEat, V2 (05/12/2026)
 
-> Rédigé pour Rémi, qui l'envoie lui-même. Contexte et justification :
+> ⏸️ **À NE PAS ENVOYER POUR L'INSTANT.** Rémi, le 05/12 : « pour le moment, on
+> ne dépend pas de Flaix […] Flaix, on verra pour une V2 ». La V1 de Rewards
+> tient dans l'app et le QR code (ADR-0021). Ce brouillon garde les demandes
+> prêtes pour la V2 ; le relire avant de l'envoyer.
+>
+> Rédigé pour Rémi, qui l'enverra lui-même. Contexte et justification :
 > [`AUDIT_PHASE_0.md`](AUDIT_PHASE_0.md), § 3.4 et § 4 ;
 > [ADR-0021](../DECISIONS/ADR-0021-rewards-l-operatrice-decide.md).
 > Aucun secret, aucune adresse e-mail réelle dans ce message. La clé d'API et
@@ -65,10 +70,10 @@ plus simple chez vous :
 Dans les deux cas, il nous faut dans le webhook l'information « bon X utilisé
 dans la commande n° Y », puis « remise ». Un même bon ne doit pouvoir servir
 qu'une seule fois : si Flaix le reçoit deux fois, la seconde est refusée.
-D'ici là, nous ferons la remise du produit offert hors de Flaix : l'opérateur
-scanne un QR code sur une page BreakEat et valide lui-même.
+Aujourd'hui (V1), le programme tourne sans Flaix : l'opérateur scanne le QR
+code du client sur une page BreakEat, crédite et remet lui-même.
 
-**5. Rappel : les commandes du Dôme de Marseille**
+**5. Rappel : les commandes du Dôme de Marseille** (si ce n'est pas déjà réglé)
 `POST /api/public/clients/commandes` ne rend toujours pas les commandes passées
 au Dôme, alors qu'elles existent bien (statut lisible par leur jeton). C'est le
 problème que nous vous avons signalé le 05/12 ; il bloque aussi la fidélité
