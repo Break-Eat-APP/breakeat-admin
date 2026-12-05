@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## Rewards (fidélité en Éclairs) — à l'étude (05/12)
+
+Cahier de Rémi, audit de phase 0 et message pour Flaix dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : l'opératrice valide seule chaque remise (scan du QR code pour commencer, récompense dans la commande Flaix pour cible). Rien n'est construit : Rémi tranche l'économie et les arbitrages, Flaix répond sur le webhook et l'API.
+
 ## Avatar aux initiales — 1.7.142 (05/12)
 
 Un client connecté voit ses initiales (accueil, profil), plus une silhouette vide. La photo perso viendra avec la build 1.1.7 (choix de Rémi). Publiée le 05/12 (1.1.6 `082792ca`, 1.1.5 `5a0618d6`, `1.1.4 · ios` `8ff0135f`, `1.1.3 · android` `c14f474c`).

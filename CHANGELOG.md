@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [docs] — 2026-12-05 — Rewards : audit de phase 0, l'opératrice décide (ADR-0021)
+
+- **Pourquoi** : Rémi a déposé son cahier des charges « Rewards » (fidélité en Éclairs) et demandé ce qui est possible. Le moteur de fidélité existe (phase 20) mais ne voit que les commandes BreakEat, et toutes passent par Flaix : il fallait dire ce qui dépend de Flaix avant d'écrire une ligne. Rémi a tranché la remise : « il faut que ce soit l'opératrice qui ait 100 % des décisions ».
+- **Documents** (`+ brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md`, déplacé depuis la racine ; `+ brain/rewards/AUDIT_PHASE_0.md` ; `+ brain/rewards/MESSAGE_FLAIX.md` ; `+ brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md`) : corrections du cahier (pas de Supabase, Flaix, BreakEat, `#FD4000`), audit de l'existant et des données Flaix, point économique (1 % rendu), schéma proposé, découpage en étapes, arbitrages proposés, risques ; demandes à Flaix (webhook signé, identifiant client, identifiants buvette / produit, produit offert dans une commande).
+- **Aucun code, aucune migration, aucune mise à jour de l'app.**
+
 ## [1.7.142] — 2026-12-05 — Un client connecté voit ses initiales, plus une silhouette vide
 
 - **Pourquoi** : Rémi, le 05/12 : « évitons d'avoir un profil vide, on dirait que la personne n'est pas connectée ». En haut de l'accueil, un client CONNECTÉ voyait la même silhouette grise qu'un visiteur. Deux choix posés à Rémi : l'avatar d'office (il retient **les initiales**, plutôt que des pictos à choisir) et la photo perso (**plus tard** : sur téléphone, elle demande le sélecteur de photos, un module natif, donc une build 1.1.7).

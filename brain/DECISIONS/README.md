@@ -41,3 +41,4 @@ ne jamais réutiliser un numéro. Une décision remplacée passe en
 | [0018](ADR-0018-import-du-flux-des-matchs-flaix.md) | Les matchs viennent du flux Flaix, importé toutes les 10 minutes | 24/11/2026 | ACCEPTÉE |
 | [0019](ADR-0019-depot-d-images.md) | Les images se déposent dans un compartiment S3, préparées par la console | 30/11/2026 | ACCEPTÉE — en service (01/12) |
 | [0020](ADR-0020-jeton-de-renouvellement-delai-de-grace.md) | Le jeton de renouvellement garde 60 s de grâce après sa rotation ; une panne réseau ne déconnecte plus | 04/12/2026 | ACCEPTÉE |
+| [0021](ADR-0021-rewards-l-operatrice-decide.md) | Rewards : l'opératrice valide seule chaque remise ; le scan du QR code pour commencer, la récompense dans la commande Flaix pour cible | 05/12/2026 | ACCEPTÉE — à construire |

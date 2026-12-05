@@ -111,7 +111,13 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0020 (… dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0021 (… dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards, l'opératrice décide, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+
+## 9 bis. Projets à l'étude
+
+| Document | Rôle |
+|---|---|
+| [`brain/rewards/`](brain/rewards/) | Programme de fidélité « Éclairs » (05/12/2026) : le [cahier des charges de Rémi](brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md) (v2), [l'audit de phase 0](brain/rewards/AUDIT_PHASE_0.md) (ce qui existe, ce qui dépend de Flaix, l'économie, le découpage) et [le message au développeur Flaix](brain/rewards/MESSAGE_FLAIX.md). Rien n'est construit |
 
 ## 10. Audits
 
