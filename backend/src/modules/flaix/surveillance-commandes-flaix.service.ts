@@ -404,6 +404,11 @@ export class SurveillanceCommandesFlaixService {
       },
       take: 100,
     });
+    if (dues.length === 0) return 0;
+    // Les noms de lieu UNE FOIS PAR LOT (audit du 04/12/2026, P2) : deux
+    // lectures au plus pour 100 rappels, et non deux par rappel. Une lecture
+    // ratée ne coûte pas les rappels : ils partent avec la buvette.
+    const nomDuLieu = await nomsDesLieuxFlaix(this.prisma, dues).catch(() => () => null);
     let envoyees = 0;
     for (const s of dues) {
       // RÉSERVÉE avant l'envoi : deux tours (ou deux instances) n'envoient
@@ -417,7 +422,7 @@ export class SurveillanceCommandesFlaixService {
       if (pris.count === 0) continue;
       let issue: string;
       try {
-        issue = await this.envoyerRelanceNote(s);
+        issue = await this.envoyerRelanceNote(s, nomDuLieu(s));
       } catch (e: unknown) {
         issue = `erreur ${String(e)}`;
       }
@@ -461,17 +466,14 @@ export class SurveillanceCommandesFlaixService {
     pointDeRetrait: string | null;
     lieuFlaix: string | null;
     evenementFlaix: string | null;
-  }): Promise<string> {
+  }, lieu: string | null): Promise<string> {
     const pushTokens = this.pushTokens as PushTokensService;
     const expoPush = this.expoPush as ExpoPushService;
     const jetons = await pushTokens.tokensForUsers([s.userId]);
     if (jetons.length === 0) return 'aucun appareil inscrit';
     const canaux = (await pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
-    // Le LIEU (« Le Dôme de Marseille »), pas la buvette (Rémi, 04/12/2026).
-    // Une lecture ratée ne doit pas coûter le rappel : on se passe du nom.
-    const lieu = await nomsDesLieuxFlaix(this.prisma, [s])
-      .then((nom) => nom(s))
-      .catch(() => null);
+    // Le LIEU (« Le Dôme de Marseille »), pas la buvette (Rémi, 04/12/2026) :
+    // `lieu` vient du lot (`relancerNotes`).
     const r = await expoPush.send(
       jetons.map((to) => ({
         to,

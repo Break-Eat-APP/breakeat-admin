@@ -335,9 +335,18 @@ export class CommandesClientFlaixService {
 
     // Les plus récentes d'abord, et pas plus de MAX_COMMANDES (audit Codex du
     // 21/11, P2 : rien ne bornait la liste ni les lectures d'état).
-    const commandes = brutes
+    const lisibles = brutes
       .map((b) => this.convertir(b, maintenant))
-      .filter((c): c is CommandeFlaix => c !== null)
+      .filter((c): c is CommandeFlaix => c !== null);
+    // UNE COMMANDE ÉCARTÉE SE DIT (04/12/2026, « 0 commande lue ») : un format
+    // Flaix changé (jeton, date) ferait d'une liste pleine une liste vide, et
+    // le journal du suivi dirait seulement « 0 ».
+    if (lisibles.length < brutes.length) {
+      this.logger.warn(
+        `Commandes Flaix : ${brutes.length - lisibles.length} sur ${brutes.length} écartée(s) (jeton ou date illisible)`,
+      );
+    }
+    const commandes = lisibles
       .sort((a, b) => new Date(b.passeeLe).getTime() - new Date(a.passeeLe).getTime())
       .slice(0, MAX_COMMANDES);
 

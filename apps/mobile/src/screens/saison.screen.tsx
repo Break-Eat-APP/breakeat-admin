@@ -681,8 +681,9 @@ export function SaisonScreen({ route, navigation }: Props) {
                 hitSlop={8}
                 style={styles.suite}
               >
-                <ActivityIndicator size="small" color={THEME.orange} />
+                {/* Une flèche, pas un indicateur qui tourne au repos (audit du 04/12/2026, P3). */}
                 <Text style={styles.suiteTexte}>Voir les mois suivants</Text>
+                <Ionicons name="chevron-down" size={16} color={THEME.orange} />
               </Pressable>
             ) : null}
 

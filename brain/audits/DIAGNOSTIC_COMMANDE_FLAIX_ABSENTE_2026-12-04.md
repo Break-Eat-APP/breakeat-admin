@@ -1,0 +1,88 @@
+# Diagnostic — commande Flaix absente de « Mes commandes »
+
+**Date :** 4 décembre 2026  
+**Éléments :** logs Railway fournis par Rémi, comptes rendus du 04/12, code `main` 1.7.132 (`e23324f`).  
+**Aucun code produit modifié.**
+
+**Mise à jour du diagnostic (05/12) :** le commit `377a699` / 1.7.133 est depuis apparu sur `main` et `origin/main`. Il ajoute des journaux de diagnostic, sans modifier la règle d’association des commandes. Le fichier `commandes-client-flaix.service.ts` porte aussi un changement local non commité qui journalise le nombre d’entrées Flaix écartées au formatage.
+
+## Ce que le log prouve
+
+À 17:50:22Z, 17:50:25Z et 17:50:30Z, le serveur a reçu des demandes de suivi, mais la lecture Flaix utilisée par ces demandes ne contenait **aucune commande après conversion côté BreakEat** (`0 commande(s) lue(s)`). Apple avait créé un compte environ 15 secondes avant la première alerte.
+
+Cela confirme que l’authentification Apple a fonctionné et qu’une tentative de suivi est arrivée au backend. Le jeton de l’appareil push, lui, n’a aucun effet sur la lecture de la liste de commandes.
+
+Le message ne prouve pas si Flaix a réellement rendu zéro commande, si l’adresse envoyée par BreakEat ne correspond pas à celle de la commande, ou si Flaix était en panne. Il ne contient ni adresse, ni contenu de réponse, ni statut HTTP de la lecture Flaix. Le statut `Removed` du déploiement affiché dans Railway signifie aussi que ces logs peuvent provenir d’une ancienne révision; il faut confirmer quelle version recevait ces appels.
+
+## Cause architecturale confirmée
+
+Le chemin est actuellement :
+
+1. `FlaixController.suivre()` lit l’adresse e-mail du compte connecté depuis la base.
+2. `CommandesClientFlaixService.pourEmail()` envoie cette adresse à `POST /api/public/clients/commandes` chez Flaix.
+3. Le backend cherche le jeton demandé dans la liste renvoyée.
+4. Si le jeton n’y est pas, il répond 404; aucun suivi BreakEat n’est créé, donc l’app n’a pas de ticket Flaix à afficher.
+
+Le suivi est donc conditionné à la présence préalable de la commande dans la liste **associée à l’e-mail du compte BreakEat**. Une commande existante dans Flaix mais rattachée à une autre adresse ne peut pas être récupérée par ce chemin.
+
+### Causes à départager pour cette commande précise
+
+1. **Adresse différente chez Flaix — hypothèse la plus probable à vérifier.** Le log indique `Compte créé via apple`, pas « compte existant ». Si la commande Flaix est sous l’adresse personnelle du client, mais que l’app Apple a créé le compte avec une adresse Relais privé Apple, BreakEat interroge la mauvaise liste. Cela arrive aussi si l’adresse du formulaire Flaix a été changée manuellement. Le code préremplit l’adresse du compte, mais ne peut pas empêcher l’utilisateur ou Flaix de la remplacer.
+2. **Retard de visibilité chez Flaix.** Le service ne tente que quatre lectures de suivi aux délais 0, 2, 5 et 10 secondes (environ 17 secondes cumulées). Si Flaix ne rend la commande qu’après cette fenêtre, le flux ne la rattrape pas automatiquement tant qu’un autre événement ne relance pas une lecture.
+3. **Réponse Flaix indisponible ou erreur d’API.** Les réponses non-2xx et les coupures sont converties en liste vide avec `indisponible: true`. Le endpoint de suivi reçoit quand même une liste vide et journalise le même « 0 commande »; il faut consulter les warnings `Commandes Flaix : réponse ...` ou `Commandes Flaix injoignables ...` au même instant pour le distinguer.
+4. **Réponse renvoyée mais commande écartée.** Le convertisseur rejette une entrée sans jeton de 8–128 caractères correspondant à `[A-Za-z0-9_-]` ou sans `passeeLe`. Un changement de format Flaix peut donc transformer une réponse contenant une commande en liste BreakEat vide.
+5. **Liste vide mise en cache juste avant le paiement.** La liste est gardée 5 secondes par adresse. Une première lecture faite à l’ouverture de la page peut être réutilisée par le suivi juste après le paiement. Les reprises ultérieures devraient sortir de ce cache après sa péremption; le cache seul explique surtout un retard court, pas une absence durable.
+
+## Défaut d’affichage certain
+
+Le backend sait distinguer `indisponible: true` d’une liste réellement vide, mais `apiGetMesCommandesFlaix()` ne déclare que `{ active, commandes }`, et `order-history.screen.tsx` affiche directement `r.commandes ?? []`. L’app masque donc l’information « Flaix est indisponible » et peut présenter « Aucune commande en cours » pendant une panne de Flaix. Cela n’explique pas forcément le zéro de ce log, mais c’est un défaut concret qui rend le diagnostic et l’expérience client trompeurs.
+
+## Retentatives et récupération
+
+Après détection du reçu, `suivreCommandeFlaix()` retente le POST de suivi quatre fois en 17 secondes environ. Si aucune tentative ne réussit, il rend `a_retenter` et n’émet pas l’événement qui recharge « Mes commandes ». L’écran ne sonde ensuite que s’il voit déjà une commande en cours; l’utilisateur peut donc rester sur une liste vide jusqu’à ce qu’il rouvre l’écran, revienne de l’arrière-plan ou qu’un autre signal relance la détection.
+
+Ce mécanisme peut récupérer une courte latence, mais ne garantit pas la récupération d’une commande que Flaix publie plus tard.
+
+## Tests exécutés
+
+- `commandes-client-flaix.service.spec.ts` et `flaix.controller.spec.ts` : **30/30 réussis**.
+- Après l’arrivée de 1.7.133 et du changement local de journalisation : `commandes-client-flaix.service.spec.ts`, `flaix.controller.spec.ts`, `empreinte-email.spec.ts` : **35/35 réussis**; typecheck backend réussi.
+- Le test serveur existant confirme qu’une panne Flaix rend `indisponible: true` avec une liste vide.
+- Le chemin de code confirme que le contrôleur transmet cette liste vide au suivi, qui journalise « 0 commande(s) lue(s) ».
+- Aucun accès aux journaux détaillés Flaix/Railway ni au compte client n’était disponible; je n’ai ni utilisé ni demandé l’adresse ou le jeton complet.
+
+## Ce que change réellement la 1.7.133
+
+Le commit ajoute une empreinte d’e-mail pour comparer le lien de départ et la lecture du compte, indique « Flaix INJOIGNABLE » lors d’un échec upstream et journalise aussi combien d’entrées brutes Flaix ont été écartées par le convertisseur (ce dernier ajout est encore local/non commité). Ce sont des indices qui permettront de trancher après le déploiement et une nouvelle tentative; **ils ne changent pas le comportement et ne réparent pas la commande déjà absente**.
+
+Deux limites de l’instrumentation : `mailDansLeLien()` ne reconnait que `mail=`, alors que `personnaliserLien()` accepte aussi `email=` et `courriel=`; une telle adresse pourrait donc être signalée « ABSENT » à tort. Et huit caractères hexadécimaux d’un SHA-256 simple sont un pseudonyme corrélable, pas une anonymisation résistante : une empreinte HMAC avec secret serveur et une longueur plus grande est préférable.
+
+## Vérification opérationnelle minimale
+
+Pour départager les causes sans exposer de données personnelles :
+
+1. Dans Flaix, vérifier que la commande existe et comparer, sans transmettre les adresses en clair, si l’e-mail de la commande est le même que l’adresse du compte Apple BreakEat (penser au Relais privé Apple).
+2. Autour de 17:50:22–17:50:40Z, chercher les lignes `Commandes Flaix : réponse ...` et `Commandes Flaix injoignables ...`; leur présence indique une panne/API, leur absence avec zéro indique plutôt une liste vide/cachée ou une entrée rejetée.
+3. Dans les logs réseau Railway, confirmer les statuts du `POST /api/v1/flaix/commandes/:jeton/suivi` et du `GET /api/v1/flaix/mes-commandes`; ne pas partager le jeton.
+4. Confirmer le commit réellement servi par le déploiement, car la capture montre un déploiement `Removed`.
+
+## Correctifs recommandés à Claude Code
+
+1. Faire remonter `indisponible` à l’app et afficher un état « Flaix temporairement indisponible — Réessayer » au lieu de « Aucune commande ».
+2. À la confirmation Flaix, bypasser le cache de liste pour le premier suivi, sans désactiver le single-flight/cache des lectures normales.
+3. Garder une reprise différée et bornée au-delà des 17 secondes, avec backoff et arrêt quand le suivi est créé ou que le client se déconnecte. Prévoir le rafraîchissement de l’écran si le suivi réussit plus tard.
+4. Demander à Flaix une recherche de commande par jeton qui vérifie côté Flaix que l’e-mail du compte correspond, ou un webhook signé de création de commande avec l’identité client. Éviter d’attacher un jeton à un compte sans preuve de propriété.
+5. Enrichir les logs de diagnostic sans données personnelles : `cacheHit`, `indisponible`, statut upstream, nombre d’entrées brutes, nombre d’entrées converties, jeton correspondant oui/non. Ne jamais journaliser l’e-mail ni le jeton complet.
+
+## Conclusion
+
+**Le défaut certain est une dépendance stricte à la liste Flaix indexée par e-mail, combinée à une erreur Flaix masquée par l’interface et à une fenêtre de retentatives finie.** L’hypothèse prioritaire pour ce cas est que le nouveau compte Apple interroge une adresse différente de celle enregistrée par Flaix; le log seul ne permet pas de la confirmer. Il faut comparer les deux adresses côté opérateur puis vérifier les warnings upstream à la même seconde.
+
+---
+
+## Réponse de Claude Code (05/12/2026, 1.7.133)
+
+- **Journaux sans donnée personnelle — FAIT** (`377a699` et suivant) : le lien de commande dit « client connecté / SANS SESSION, e-mail transmis (empreinte) / ABSENT du lien » ; le suivi refusé ajoute l'empreinte de l'adresse lue et « Flaix INJOIGNABLE » ; la lecture Flaix dit combien de commandes brutes ont été écartées (jeton ou date illisible). Empreinte = 8 caractères d'un hachage + le domaine (`common/helpers/empreinte-email.ts`) : elle distingue un Relais privé Apple sans écrire l'adresse. Ni e-mail ni jeton complet journalisés.
+- **Déploiement servi** : `/health` → `commit` `377a699` = `origin/main` le 05/12 à 01:15 UTC.
+- **`indisponible` jusqu'à l'app, cache contourné au premier suivi, reprise différée au-delà de 17 s** : retenus, PAS faits cette nuit. Ils changent le parcours client, et la cause n'est pas encore lue. À trancher avec Rémi une fois les nouveaux journaux lus (REPRISE, en tête).
+- **Recherche par jeton ou webhook signé chez Flaix** : à demander au développeur Flaix, avec la question de l'adresse (formulaire modifiable ? Relais privé gardé tel quel ?).

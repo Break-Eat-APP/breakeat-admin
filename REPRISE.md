@@ -30,7 +30,9 @@ _Dernière mise à jour : 2026-12-04 (soir : 1.7.132, build 1.1.6 lancée, docum
 > - « SANS SESSION » ou « ABSENT du lien » → l'e-mail n'est pas parti : le client l'a tapé chez Flaix ; chercher pourquoi l'app n'avait pas de session (ou un compte sans e-mail) ;
 > - e-mail transmis, et la même empreinte au suivi → Flaix a reçu l'adresse mais ne liste pas la commande sous elle : **question pour le développeur Flaix** (le client a-t-il pu changer l'adresse dans le formulaire ? la liste `/clients/commandes` attend-elle le paiement confirmé ? une adresse `privaterelay.appleid.com` est-elle gardée telle quelle ?) ;
 > - deux empreintes différentes → le compte BreakEat a changé d'adresse entre les deux ;
-> - « Flaix INJOIGNABLE » → panne ou clé API, pas le client.
+> - « Flaix INJOIGNABLE » → panne ou clé API, pas le client ;
+> - « Commandes Flaix : N sur M écartée(s) » → Flaix a changé de format : la commande est là, c'est notre lecture qui la jette.
+> Diagnostic écrit à part (sans code) : `brain/audits/DIAGNOSTIC_COMMANDE_FLAIX_ABSENTE_2026-12-04.md`, avec trois correctifs retenus mais PAS faits (dire « Flaix indisponible » dans l'app au lieu de « Aucune commande » ; contourner le cache au premier suivi ; reprise différée au-delà des 17 s de l'app) — à trancher avec Rémi une fois la cause lue.
 > À demander aussi à Rémi : quel compte (Apple, Google, e-mail), quel lieu, le formulaire Flaix montrait-il l'e-mail prérempli ?
 >
 > **1.7.132 (04/12, soir — Rémi absent, « continue sans moi, pousse, mets tout à jour »)** : « Note ta commande » dit le LIEU (« chez Le Dôme de Marseille ») ; les avis disent lieu ET buvette (console du club, back-office) ; le calendrier d'un lieu se construit par deux mois, la suite au défilement ; un sac kraft flottant quand aucune commande n'est en cours. Serveur et app testés (intégration comprise), vus à l'aperçu web. Le détail : CHANGELOG.
