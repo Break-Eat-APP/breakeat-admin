@@ -83,12 +83,42 @@ export function lieuxDeLaListe(commandes: readonly { lieu: string | null }[]): s
  * depuis le cache de 5 s), dit ce que Flaix a rendu pour ce client.
  */
 export function resumeDeLaListe(
-  commandes: readonly { numero: string; lieu: string | null; passeeLe: string }[],
+  commandes: readonly CommandeResumee[],
   brutes: number,
   maintenant: Date,
 ): string {
   return `${brutes} rendue(s) par Flaix, ${commandes.length} gardée(s) ; moins de 30 min : ${recentesDeLaListe(
     commandes,
     maintenant,
-  )} ; lieux : ${lieuxDeLaListe(commandes)}`;
+  )} ; lieux : ${lieuxDeLaListe(commandes)} ; premières : ${premieresDeLaListe(commandes)}`;
+}
+
+interface CommandeResumee {
+  numero: string;
+  lieu: string | null;
+  passeeLe: string;
+  evenement?: string | null;
+  etatLibelle?: string | null;
+  enCours?: boolean;
+}
+
+/**
+ * LES TROIS PREMIÈRES TELLES QUE FLAIX LES ÉCRIT (05/12/2026). Compte Gmail de
+ * Rémi : Flaix rend UNE commande, au lieu « Stade Marie-Marvingt », qui ne
+ * compte pas parmi celles de moins de 30 min — alors que sa commande du Dôme a
+ * 9 min. Une date mal écrite (fuseau, format) la ferait passer pour ancienne :
+ * ni « en cours » dans « Mes commandes », ni repérée après le paiement. Ici, la
+ * DATE BRUTE (pas une donnée personnelle), l'événement, l'état et « en cours ».
+ */
+export function premieresDeLaListe(commandes: readonly CommandeResumee[]): string {
+  if (commandes.length === 0) return 'aucune';
+  return commandes
+    .slice(0, 3)
+    .map(
+      (c) =>
+        `n° ${c.numero || '?'} « ${c.passeeLe} » ${c.etatLibelle ?? '?'}${c.enCours ? ', en cours' : ', PAS en cours'} (${
+          c.lieu ?? 'lieu ?'
+        } / ${c.evenement ?? 'événement ?'})`,
+    )
+    .join(' | ');
 }

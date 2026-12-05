@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.139] — 2026-12-05 — La liste Flaix dit la date brute de ses premières commandes
+
+- **Pourquoi** : « Liste Flaix lue » du compte Gmail de Rémi (13:17, Paris) : **1 commande rendue par Flaix, lieu « Stade Marie-Marvingt », aucune de moins de 30 min** — alors que sa commande du Dôme a 9 min. Rémi confirme que l'e-mail enregistré chez Flaix est le bon, et Flaix que l'API couvre toutes les commandes. Hypothèse : c'est la commande du Dôme, avec une DATE mal lue (fuseau ou format) et un nom de lieu Flaix inattendu. Elle ne serait alors ni « en cours » (moins de 12 h) dans « Mes commandes », ni repérée après le paiement (passée après l'ouverture de la page), et sortirait des 50 plus récentes gardées pour un compte chargé (hotmail, 12:34).
+- **Serveur, journal seulement** (`premieresDeLaListe`) : « Liste Flaix lue » ajoute les trois premières commandes : numéro, date BRUTE telle que Flaix l'écrit, état, « en cours » ou non, lieu / événement.
+- **Tests** : `diagnostic-suivi-flaix.spec.ts` (+1). Serveur 1393/1393 (106 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.138] — 2026-12-05 — « Mes commandes » dit ce que Flaix a rendu
 
 - **Pourquoi** : essai de Rémi au Dôme, compte Gmail neuf, 13:08 (heure de Paris). « Lien de commande Flaix (PLK) : client connecté, e-mail transmis ; champs remplis : prénom, nom, e-mail, téléphone » — le lien est complet. Paiement confirmé par Flaix dans l'app… et AUCUNE ligne « Suivi demandé » : l'app n'a pas trouvé la commande, ni par l'adresse, ni par le message de la page, ni dans la liste du client. Rien dans « Mes commandes ». Avec le compte hotmail (12:34), le suivi était demandé mais la commande manquait dans la liste. Même conclusion : la liste Flaix du client ne contient pas les commandes du Dôme.

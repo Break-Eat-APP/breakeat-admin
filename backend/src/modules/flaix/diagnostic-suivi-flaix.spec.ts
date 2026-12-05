@@ -2,6 +2,7 @@ import {
   diagnosticSuiviRefuse,
   formeDuJeton,
   lieuxDeLaListe,
+  premieresDeLaListe,
   resumeDeLaListe,
 } from './diagnostic-suivi-flaix';
 
@@ -57,6 +58,23 @@ describe('resumeDeLaListe', () => {
         3,
         new Date('2026-12-05T12:10:00Z'),
       ),
-    ).toBe('3 rendue(s) par Flaix, 1 gardée(s) ; moins de 30 min : aucune ; lieux : Aréna (1)');
+    ).toBe(
+      '3 rendue(s) par Flaix, 1 gardée(s) ; moins de 30 min : aucune ; lieux : Aréna (1) ; premières : n° 1012 « 2026-12-05T01:55:00Z » ?, PAS en cours (Aréna / événement ?)',
+    );
+  });
+
+  it('les premières disent la date brute, l’état, « en cours », le lieu et l’événement', () => {
+    expect(
+      premieresDeLaListe([
+        {
+          numero: '1015',
+          lieu: 'Stade Marie-Marvingt',
+          passeeLe: '2026-12-05 13:08',
+          evenement: 'PLK',
+          etatLibelle: 'Commande passée',
+          enCours: true,
+        },
+      ]),
+    ).toBe('n° 1015 « 2026-12-05 13:08 » Commande passée, en cours (Stade Marie-Marvingt / PLK)');
   });
 });
