@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.138] — 2026-12-05 — « Mes commandes » dit ce que Flaix a rendu
+
+- **Pourquoi** : essai de Rémi au Dôme, compte Gmail neuf, 13:08 (heure de Paris). « Lien de commande Flaix (PLK) : client connecté, e-mail transmis ; champs remplis : prénom, nom, e-mail, téléphone » — le lien est complet. Paiement confirmé par Flaix dans l'app… et AUCUNE ligne « Suivi demandé » : l'app n'a pas trouvé la commande, ni par l'adresse, ni par le message de la page, ni dans la liste du client. Rien dans « Mes commandes ». Avec le compte hotmail (12:34), le suivi était demandé mais la commande manquait dans la liste. Même conclusion : la liste Flaix du client ne contient pas les commandes du Dôme.
+- **Serveur, journal seulement** (`flaix.controller.ts`, `GET /flaix/mes-commandes` ; `diagnostic-suivi-flaix.ts` → `resumeDeLaListe`) : à chaque lecture FRAÎCHE chez Flaix (pas depuis le cache de 5 s), « Liste Flaix lue (empreinte) : N rendue(s) par Flaix, M gardée(s) ; moins de 30 min : … ; lieux : … » ; « Liste Flaix NON lue … Flaix injoignable » sinon.
+- **Tests** : `diagnostic-suivi-flaix.spec.ts` (+1). Serveur 1392/1392 (106 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.137] — 2026-12-05 — Le journal dit les lieux de la liste Flaix et les champs remplis du lien
 
 - **Pourquoi** : Rémi précise que l'Aréna d'Aix marche AVEC Stripe et un paiement réel — la piste « retour de Stripe » s'affaiblit. Ce qui distingue le Dôme : sa page Flaix (`/o/plk`) et, peut-être, son COMPTE Flaix. BreakEat lit les commandes avec UNE clé d'API Flaix : si elle ne couvre pas le compte du Dôme, aucune commande du Dôme n'apparaît jamais, quel que soit le client — exactement ce qu'on voit (50 commandes rendues, aucune du Dôme). Et Rémi demande si le lien du Dôme fait bien remonter e-mail, téléphone, prénom et nom.

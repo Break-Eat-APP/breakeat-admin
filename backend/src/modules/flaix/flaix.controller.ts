@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
+  Logger,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -19,6 +20,7 @@ import { FlaixService } from './flaix.service';
 import { CommandesClientFlaixService, type CommandeFlaix } from './commandes-client-flaix.service';
 import { SurveillanceCommandesFlaixService } from './surveillance-commandes-flaix.service';
 import { empreinteEmail } from '../../common/helpers/empreinte-email';
+import { resumeDeLaListe } from './diagnostic-suivi-flaix';
 import { FORME_JETON, NoterCommandeFlaixDto, RegisterLiveActivityFlaixDto } from './dto/live-activity-flaix.dto';
 
 /**
@@ -35,6 +37,8 @@ import { FORME_JETON, NoterCommandeFlaixDto, RegisterLiveActivityFlaixDto } from
 @UseGuards(JwtAuthGuard)
 @Controller('flaix')
 export class FlaixController {
+  private readonly logger = new Logger('MesCommandesFlaix');
+
   constructor(
     private readonly flaixService: FlaixService,
     private readonly prisma: PrismaService,
@@ -55,6 +59,15 @@ export class FlaixController {
       select: { email: true },
     });
     const reponse = await this.commandesClient.pourEmail(moi?.email);
+    // Lecture FRAÎCHE chez Flaix seulement (`brutes` absent = cache) : une ligne
+    // par client toutes les 5 s au plus, sans rien de personnel (05/12/2026).
+    if (reponse.brutes !== undefined) {
+      this.logger.log(
+        `Liste Flaix lue (${empreinteEmail(moi?.email)}) : ${resumeDeLaListe(reponse.commandes, reponse.brutes, new Date())}`,
+      );
+    } else if (reponse.indisponible) {
+      this.logger.warn(`Liste Flaix NON lue (${empreinteEmail(moi?.email)}) : Flaix injoignable`);
+    }
     // Les commandes en cours sont surveillées pour « Ta commande est prête ».
     // Un incident de surveillance ne doit pas priver le client de sa liste.
     await this.surveillance.surveiller(user.sub, reponse.commandes).catch(() => undefined);

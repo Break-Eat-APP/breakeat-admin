@@ -1,4 +1,9 @@
-import { diagnosticSuiviRefuse, formeDuJeton, lieuxDeLaListe } from './diagnostic-suivi-flaix';
+import {
+  diagnosticSuiviRefuse,
+  formeDuJeton,
+  lieuxDeLaListe,
+  resumeDeLaListe,
+} from './diagnostic-suivi-flaix';
 
 describe('diagnosticSuiviRefuse', () => {
   const maintenant = new Date('2026-12-05T11:35:00Z');
@@ -41,5 +46,17 @@ describe('diagnosticSuiviRefuse', () => {
       lieuxDeLaListe([{ lieu: 'Aréna' }, { lieu: 'Le Mans' }, { lieu: 'Aréna' }, { lieu: null }]),
     ).toBe('Aréna (2), Le Mans (1), lieu ? (1)');
     expect(lieuxDeLaListe([])).toBe('aucun');
+  });
+});
+
+describe('resumeDeLaListe', () => {
+  it('dit ce que Flaix a rendu, les récentes et les lieux', () => {
+    expect(
+      resumeDeLaListe(
+        [{ numero: '1012', lieu: 'Aréna', passeeLe: '2026-12-05T01:55:00Z' }],
+        3,
+        new Date('2026-12-05T12:10:00Z'),
+      ),
+    ).toBe('3 rendue(s) par Flaix, 1 gardée(s) ; moins de 30 min : aucune ; lieux : Aréna (1)');
   });
 });

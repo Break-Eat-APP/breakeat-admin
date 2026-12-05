@@ -19,8 +19,8 @@ export function formeDuJeton(jeton: string): string {
   return `${jeton.length} car., « ${jeton.slice(0, 3)}… »`;
 }
 
-export function diagnosticSuiviRefuse(
-  jeton: string,
+/** Les commandes de moins de 30 min de la liste : « n° 1013 (Le Dôme, il y a 2 min) », ou « aucune ». */
+export function recentesDeLaListe(
   commandes: readonly { numero: string; lieu: string | null; passeeLe: string }[],
   maintenant: Date,
 ): string {
@@ -40,6 +40,15 @@ export function diagnosticSuiviRefuse(
         })
         .join(', ')
     : 'aucune';
+  return liste;
+}
+
+export function diagnosticSuiviRefuse(
+  jeton: string,
+  commandes: readonly { numero: string; lieu: string | null; passeeLe: string }[],
+  maintenant: Date,
+): string {
+  const liste = recentesDeLaListe(commandes, maintenant);
   // Une date que Flaix écrirait autrement (« 5 déc. 12h34 ») ne se trie pas :
   // la commande tomberait n'importe où, peut-être au-delà des 50 gardées.
   const illisibles = commandes.filter((c) => Number.isNaN(new Date(c.passeeLe).getTime())).length;
@@ -65,4 +74,21 @@ export function lieuxDeLaListe(commandes: readonly { lieu: string | null }[]): s
     .slice(0, 8)
     .map(([nom, n]) => `${nom} (${n})`)
     .join(', ');
+}
+
+/**
+ * CE QUE « MES COMMANDES » A REÇU DE FLAIX (05/12/2026). Au Dôme, après un
+ * paiement confirmé, l'app n'a même pas demandé le suivi : elle n'a pas trouvé
+ * la commande. Cette ligne, écrite à chaque lecture FRAÎCHE chez Flaix (pas
+ * depuis le cache de 5 s), dit ce que Flaix a rendu pour ce client.
+ */
+export function resumeDeLaListe(
+  commandes: readonly { numero: string; lieu: string | null; passeeLe: string }[],
+  brutes: number,
+  maintenant: Date,
+): string {
+  return `${brutes} rendue(s) par Flaix, ${commandes.length} gardée(s) ; moins de 30 min : ${recentesDeLaListe(
+    commandes,
+    maintenant,
+  )} ; lieux : ${lieuxDeLaListe(commandes)}`;
 }
