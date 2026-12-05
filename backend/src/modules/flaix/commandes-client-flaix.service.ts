@@ -155,6 +155,61 @@ const texte = (v: unknown): string | null =>
   typeof v === 'string' && v.trim() !== '' ? v.trim() : typeof v === 'number' ? String(v) : null;
 const nombre = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
+/** Le jeton d'une commande Flaix tel que nous l'acceptons (il finit dans une URL). */
+const FORME_JETON_FLAIX = /^[A-Za-z0-9_-]{8,128}$/;
+
+export type RaisonEcartee = 'sans jeton' | 'jeton hors format' | 'sans date';
+
+/** Pourquoi une commande brute est inutilisable — `null` si elle passe. Seule règle, lue par `convertir`. */
+export function pourquoiEcartee(b: { jeton?: unknown; passeeLe?: unknown }): RaisonEcartee | null {
+  const id = texte(b.jeton);
+  if (!id) return 'sans jeton';
+  if (!FORME_JETON_FLAIX.test(id)) return 'jeton hors format';
+  if (!texte(b.passeeLe)) return 'sans date';
+  return null;
+}
+
+/**
+ * LES COMMANDES ÉCARTÉES, EN CLAIR MAIS SANS RIEN DE SECRET (05/12/2026).
+ *
+ * Essai de Rémi : « 11 sur 78 écartée(s) ». Pour savoir s'il s'agit de
+ * vieilles commandes ou d'un format Flaix changé, le journal dit : combien
+ * par raison ; pour un jeton hors format, sa longueur et les caractères
+ * inattendus (jamais le jeton) ; et la date de la plus récente. `null` si
+ * aucune n'est écartée.
+ */
+export function resumeDesEcartees(brutes: readonly { jeton?: unknown; passeeLe?: unknown }[]): string | null {
+  const parRaison = new Map<RaisonEcartee, number>();
+  const longueurs: number[] = [];
+  const caracteres = new Set<string>();
+  let plusRecente: string | null = null;
+  let ecartees = 0;
+  for (const b of brutes) {
+    const raison = pourquoiEcartee(b);
+    if (!raison) continue;
+    ecartees += 1;
+    parRaison.set(raison, (parRaison.get(raison) ?? 0) + 1);
+    if (raison === 'jeton hors format') {
+      const id = texte(b.jeton) ?? '';
+      longueurs.push(id.length);
+      for (const c of id) if (!/[A-Za-z0-9_-]/.test(c)) caracteres.add(c === ' ' ? 'espace' : c);
+    }
+    const date = texte(b.passeeLe);
+    if (date && !Number.isNaN(new Date(date).getTime()) && (!plusRecente || date > plusRecente)) plusRecente = date;
+  }
+  if (ecartees === 0) return null;
+  const morceaux = [...parRaison].map(([raison, n]) => {
+    if (raison !== 'jeton hors format') return `${n} ${raison}`;
+    const min = Math.min(...longueurs);
+    const max = Math.max(...longueurs);
+    const longueur = min === max ? `longueur ${min}` : `longueur ${min} à ${max}`;
+    const autres = caracteres.size ? `, caractères « ${[...caracteres].slice(0, 8).join(' ')} »` : '';
+    return `${n} ${raison} (${longueur}${autres})`;
+  });
+  const quand = plusRecente ? `, la plus récente passée le ${plusRecente.slice(0, 10)}` : '';
+  return `${ecartees} sur ${brutes.length} écartée(s) : ${morceaux.join(', ')}${quand}`;
+}
+
 /** Libellés de secours quand l'état n'a pas pu être lu chez Flaix. */
 const LIBELLES_STATUT: Record<string, string> = {
   en_attente: 'En attente',
@@ -342,9 +397,7 @@ export class CommandesClientFlaixService {
     // Flaix changé (jeton, date) ferait d'une liste pleine une liste vide, et
     // le journal du suivi dirait seulement « 0 ».
     if (lisibles.length < brutes.length) {
-      this.logger.warn(
-        `Commandes Flaix : ${brutes.length - lisibles.length} sur ${brutes.length} écartée(s) (jeton ou date illisible)`,
-      );
+      this.logger.warn(`Commandes Flaix : ${resumeDesEcartees(brutes) ?? `${brutes.length - lisibles.length} écartée(s)`}`);
     }
     const commandes = lisibles
       .sort((a, b) => new Date(b.passeeLe).getTime() - new Date(a.passeeLe).getTime())
@@ -367,7 +420,7 @@ export class CommandesClientFlaixService {
   convertir(b: CommandeBrute, maintenant: Date): CommandeFlaix | null {
     const id = texte(b.jeton);
     const passeeLe = texte(b.passeeLe);
-    if (!id || !/^[A-Za-z0-9_-]{8,128}$/.test(id) || !passeeLe) return null;
+    if (pourquoiEcartee(b) !== null || !id || !passeeLe) return null;
     const statut = texte(b.statut);
     const recente = maintenant.getTime() - new Date(passeeLe).getTime() < FENETRE_EN_COURS_MS;
     // « remise » est le mot de l'OPÉRATRICE Flaix ; le client lit

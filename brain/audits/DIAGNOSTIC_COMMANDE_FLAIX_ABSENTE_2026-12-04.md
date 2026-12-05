@@ -95,3 +95,21 @@ Pour départager les causes sans exposer de données personnelles :
 - Le nouveau log « N sur M écartée(s) » aidera à distinguer une réponse Flaix rejetée par le convertisseur d’une vraie liste vide. Il ne prouve toujours pas le rattachement de la commande au bon e-mail.
 - **Diagnostic final inchangé :** les logs fournis montrent que le suivi a interrogé le backend, mais que BreakEat avait zéro commande lisible pour l’e-mail du compte. Ils ne suffisent pas à établir si l’adresse diffère, si Flaix n’avait pas encore indexé la commande, ou si la réponse Flaix a échoué.
 - **Aucune commande réelle n’a été créée ou suivie par Codex.** Les tests utilisent des réponses simulées; l’environnement de production et le compte Flaix du client n’étaient pas accessibles.
+
+## Essai de Rémi — commande de test sans Stripe (05/12/2026)
+
+Capture Railway fournie par Rémi : déploiement `aeb91fcd`, marqué **Active**. Les lignes visibles montrent :
+
+- 02:41:55 (heure affichée Railway) : `11 sur 77` commandes Flaix écartées (jeton ou date illisible).
+- 02:42:04 : `11 sur 78` écartées, puis commande Flaix **n° 1011** nouvellement suivie, état `queued`.
+- 02:42:06 : Live Activity enregistrée pour la commande 1011.
+- 02:42:14 : mise à jour Live Activity `CREATED`.
+- 02:42:18 : encore `11 sur 78` écartées.
+
+**Conclusion de cet essai :** la commande de test sans paiement Stripe a bien traversé la découverte Flaix, le suivi backend et le démarrage de la Live Activity. C’est cohérent avec le chemin Flaix : ces opérations se déclenchent sur la commande Flaix visible et son état, pas sur une confirmation Stripe. Cela ne démontre ni paiement encaissé ni livraison d’une notification « prête » : la capture ne montre que l’état initial `CREATED`, pas de transition `READY` ni de journal d’envoi de notification.
+
+**Point à investiguer séparément :** 11 lignes sur 77–78 sont rejetées par le convertisseur, soit environ 14 %. La commande 1011 est, elle, correctement convertie et suivie. Le compteur ne dit pas si les lignes rejetées sont des commandes encore valides ou de vieilles entrées mal formées; il faut demander à Flaix un exemple anonymisé et distinguer dans le journal « jeton invalide » de « date invalide ». Si une commande client figure parmi ces lignes, elle peut être invisible dans BreakEat.
+
+Cet essai actif contraste avec les logs du 04/12 issus d’un déploiement marqué `Removed`, où trois demandes successives lisaient zéro commande et n’avaient créé aucun suivi. Il suggère que le nouveau déploiement traite correctement ce parcours de test, mais ne permet pas de confirmer la cause exacte de l’incident précédent ni le comportement d’un paiement réellement encaissé.
+
+**Réponse de Claude Code (05/12, 1.7.134)** : le journal distingue désormais « sans jeton », « jeton hors format » (longueur, caractères inattendus, jamais le jeton) et « sans date », avec la date de la plus récente écartée — de quoi savoir si une commande récente se perd parmi elles.

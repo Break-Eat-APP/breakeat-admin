@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.134] — 2026-12-05 — Les commandes Flaix écartées disent pourquoi
+
+- **Pourquoi** : essai de Rémi du 05/12 (commande 1011 sans paiement, suivie en 5 s — la piste du paiement est écartée) ; le journal disait aussi « 11 sur 78 écartée(s) (jeton ou date illisible) ». Pour savoir si ce sont de vieilles commandes ou un format Flaix changé, il faut la raison.
+- **Serveur, journal seulement** (`flaix/commandes-client-flaix.service.ts` → `pourquoiEcartee`, `resumeDesEcartees`) : « 11 sur 78 écartée(s) : 9 sans jeton, 2 jeton hors format (longueur 6, caractères « . »), la plus récente passée le 2026-11-20 ». Jamais le jeton. `convertir` lit la même règle (une seule source).
+- **Tests** : `commandes-ecartees.spec.ts` (nouveau, 6). Serveur 1378/1378 (104 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.133] — 2026-12-04 — « 0 commande lue » chez Flaix : les journaux qui manquaient ; CI réparée
 
 - **Pourquoi** : le 04/12 au soir, Rémi relève de nouveau « commande pas (encore) dans la liste Flaix du client (0 commande(s) lue(s)) » (17:50 → 19:09 UTC), et rien dans « Mes commandes ». La correction 1.7.121 (session expirée) est en ligne : la cause est donc ailleurs, et aucun journal ne disait si l'e-mail était parti dans le lien Flaix. Règle du dépôt : diagnostiquer par les journaux.
