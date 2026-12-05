@@ -1,8 +1,9 @@
 # Message au développeur Flaix — programme de fidélité BreakEat, V2 (05/12/2026)
 
 > ⏸️ **À NE PAS ENVOYER POUR L'INSTANT.** Rémi, le 05/12 : « pour le moment, on
-> ne dépend pas de Flaix […] Flaix, on verra pour une V2 ». La V1 de Rewards
-> tient dans l'app et le QR code (ADR-0021). Ce brouillon garde les demandes
+> ne dépend pas de Flaix […] Flaix, on verra pour une V2 ». La V1 de Rewards se
+> sert de ce que Flaix remonte déjà (état et total TTC) et ne lui demande rien
+> (ADR-0021). Ce brouillon garde les demandes
 > prêtes pour la V2 ; le relire avant de l'envoyer.
 >
 > Rédigé pour Rémi, qui l'enverra lui-même. Contexte et justification :
@@ -70,8 +71,9 @@ plus simple chez vous :
 Dans les deux cas, il nous faut dans le webhook l'information « bon X utilisé
 dans la commande n° Y », puis « remise ». Un même bon ne doit pouvoir servir
 qu'une seule fois : si Flaix le reçoit deux fois, la seconde est refusée.
-Aujourd'hui (V1), le programme tourne sans Flaix : l'opérateur scanne le QR
-code du client sur une page BreakEat, crédite et remet lui-même.
+Aujourd'hui (V1), les points se calculent sur le total TTC que vous nous
+remontez déjà, à la remise ; le produit offert est remis par l'opérateur, qui
+scanne le QR code du client sur une page BreakEat.
 
 **5. Rappel : les commandes du Dôme de Marseille** (si ce n'est pas déjà réglé)
 `POST /api/public/clients/commandes` ne rend toujours pas les commandes passées

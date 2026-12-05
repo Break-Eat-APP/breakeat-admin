@@ -1,4 +1,4 @@
-# ADR-0021 — Rewards V1 : l'app et le QR code, sans Flaix ; l'opératrice décide de tout
+# ADR-0021 — Rewards V1 : Éclairs sur le total TTC remonté par Flaix, un plan par lieu, l'opératrice remet au scan
 
 - **Date :** 05/12/2026
 - **Statut :** ACCEPTÉE — rien n'est encore construit
@@ -10,61 +10,64 @@
 
 ## Contexte
 Le programme de fidélité (« Éclairs ») fait gagner des points sur les achats et
-remettre un produit offert à la buvette. Toutes les commandes passent par Flaix,
-que BreakEat ne pilote pas, et ce que Flaix nous transmet est incomplet (client
-relié par l'e-mail seul, le Dôme ne remonte pas, aucun remboursement).
+remettre un produit offert à la buvette. Toutes les commandes passent par Flaix.
+BreakEat suit déjà les commandes Flaix passées depuis l'app : leur état, le
+moment où l'opérateur Flaix les marque « remise », leur total TTC.
 
-Plusieurs façons de remettre la récompense ont été discutées : le client glisse
-un bouton « récupérer » devant l'opératrice ; l'opératrice scanne un QR code ;
-le produit est ajouté à 0 € dans la commande Flaix ; une commande à 0 € est
-créée chez Flaix. Rémi a écarté tout geste du client : « il ne faut pas faire
-confiance au client et les laisser faire trop de choses ; il faut que ce soit
-l'opératrice qui ait 100 % des décisions ».
-
-Puis il a fixé le périmètre : « pour le moment, on ne dépend pas de Flaix. Pour
-l'instant, c'est que BreakEat qui fait le système des rewards. Flaix, on verra
-pour une V2. […] une V1 qui est consacrée qu'à l'application et le QR code ».
+Trois messages de Rémi, le 05/12, fixent la V1 :
+- sur la remise : « il ne faut pas faire confiance au client et les laisser
+  faire trop de choses ; il faut que ce soit l'opératrice qui ait 100 % des
+  décisions » ;
+- sur Flaix : « pour le moment, on ne dépend pas de Flaix […] Flaix, on verra
+  pour une V2 » — compris d'abord, à tort, comme « la V1 ne lit rien de Flaix » ;
+- puis, pour corriger : « lorsque le client fait une commande qui passe par
+  Flaix, Flaix fait remonter l'état de commande avec un prix total de la
+  commande en TTC. L'application doit se baser sur ça pour donner les éclairs.
+  […] un plan rewards n'est pas généraliste à l'application, mais plutôt à un
+  lieu […] on peut mettre à côté du profil un éclair […] qui affiche les clubs
+  où il a des points ».
 
 ## Décision
-1. **La V1 ne dépend pas de Flaix.** Elle n'utilise ni l'API Flaix, ni ses
-   commandes, ni aucun développement à demander à Flaix. Rien n'est envoyé à
-   Flaix pour l'instant.
-2. **Aucun geste du client ne crédite des Éclairs ni ne consomme un bon.** Le
+1. **Aucun développement à demander à Flaix pour la V1.** Elle se sert de ce
+   que Flaix fait déjà remonter. Rien n'est envoyé à Flaix pour l'instant.
+2. **Le gain** : quand l'opérateur Flaix marque une commande « remise »,
+   BreakEat crédite `total TTC × barème du lieu` (arrondi inférieur) au
+   portefeuille du client pour ce lieu, une seule fois par commande (clé : le
+   jeton Flaix). Remise annulée dans Flaix, ou commande vue « remboursée » /
+   « annulée » : écriture inverse.
+3. **Un plan par lieu** (`Venue`) : nom, barème, niveaux, catalogue, buvettes.
+   Le client a un portefeuille par lieu. Le plan s'affiche sur l'écran du lieu ;
+   un éclair à côté de l'avatar du profil ouvre la liste des lieux où le client
+   a des Éclairs.
+4. **La remise d'une récompense** : l'opératrice scanne le QR code du client
+   avec l'appareil photo de son téléphone (aucune application à installer) ;
+   une page s'ouvre dans la console opérateur (`apps/operator`), connectée avec
+   un compte rattaché à SA buvette (`OrganizationMember.supplierId`) ; elle
+   touche « Remettre ». Le bon passe « utilisé » une seule fois (transaction et
+   verrou), journalisé avec son nom. Aucune validation hors ligne.
+5. **Aucun geste du client ne crédite des Éclairs ni ne consomme un bon.** Le
    client consulte et choisit sa récompense, rien de plus.
-3. **Le QR code** : le client a dans l'app une carte personnelle (QR code
-   renouvelé à l'écran, code court de secours). L'opératrice la vise avec
-   l'appareil photo de son téléphone (aucune application à installer) ; une
-   page BreakEat s'ouvre dans la console opérateur (`apps/operator`), où elle
-   est connectée avec un compte rattaché à SA buvette
-   (`OrganizationMember.supplierId`). Elle y **remet** les récompenses en
-   attente pour sa buvette (« Remettre » : le bon passe « utilisé » une seule
-   fois, transaction et verrou, journalisé avec son nom). Aucune validation
-   hors ligne.
-4. **Le gain d'Éclairs en V1** — proposé dans l'audit (§ 4.2), à confirmer par
-   Rémi : au même scan, l'opératrice tape le montant de la commande et
-   « Crédite ». Autre possibilité : créditer automatiquement les commandes Flaix
-   que l'app suit déjà, ce qui redépend de Flaix.
-5. **La V2 avec Flaix** (plus tard) : gain automatique à la remise, remboursements,
-   récompense à 0 € dans la commande Flaix. Les demandes sont prêtes dans
-   `brain/rewards/MESSAGE_FLAIX.md`, à ne pas envoyer avant la V2.
+6. **La V2 avec Flaix** (plus tard) : webhook signé (rien de manqué,
+   remboursements partiels), identifiants de produits, récompense à 0 € dans la
+   commande Flaix. Brouillon dans `brain/rewards/MESSAGE_FLAIX.md`, à ne pas
+   envoyer avant la V2.
 
 ## Conséquences
-- Chaque buvette participante a besoin d'au moins un compte `OPERATOR`
-  rattaché à elle, et d'un téléphone avec réseau au comptoir.
-- Le catalogue commence par ce qui se remet sans préparation (canette,
-  bouteille, paquet, café).
-- Les Éclairs d'un échange sont réservés (`HOLD`) à la naissance du bon,
-  dépensés (`REDEEM`) à la remise, rendus (`RELEASE`) à l'expiration ou
-  quand l'opératrice annule. Une erreur se corrige par une écriture inverse,
-  jamais par un effacement.
-- Le Dôme et les remboursements Flaix ne bloquent plus le programme : la V1 ne
-  passe ni par l'e-mail ni par l'API Flaix.
-- Un client qui ne montre pas sa carte ne gagne rien : pas de rattrapage
-  automatique en V1.
+- Le total TTC est gardé sur le suivi de commande Flaix (nouvelle colonne) ; le
+  portefeuille existant passe de « par club » à « par lieu » (il n'a jamais
+  servi en production).
+- Seules les commandes que BreakEat voit sont créditées. Au Dôme, l'API Flaix
+  ne rend pas les commandes (BUG-2026-085) : sans correction chez Flaix, ses
+  clients risquent de ne rien gagner.
+- Un remboursement partiel n'est pas connu en V1 ; correction par le super admin.
+- Chaque buvette participante a besoin d'un compte `OPERATOR` rattaché à elle
+  et d'un téléphone avec réseau au comptoir.
+- Les Éclairs d'un échange sont réservés (`HOLD`), dépensés (`REDEEM`) à la
+  remise, rendus (`RELEASE`) à l'expiration ou quand l'opératrice annule.
 
 ## Écarté
-- **Le client glisse « récupérer » lui-même** : le bon dépend de sa bonne foi
-  et de l'attention de l'opératrice ; refusé par Rémi.
-- **Une application de scan dédiée** : l'appareil photo du téléphone suffit,
-  puisque le QR code contient une adresse web.
-- **Attendre Flaix pour ouvrir le programme** : remplacé par la V1 sans Flaix.
+- **Le client glisse « récupérer » lui-même** : refusé par Rémi.
+- **L'opératrice tape le montant de chaque commande au comptoir** : proposé dans
+  une version intermédiaire de l'audit, écarté — le total TTC vient de Flaix.
+- **Un programme général à l'app** : le plan appartient au lieu.
+- **Une application de scan dédiée** : l'appareil photo du téléphone suffit.
