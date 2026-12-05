@@ -14,7 +14,7 @@ remettre un produit offert à la buvette. Toutes les commandes passent par Flaix
 BreakEat suit déjà les commandes Flaix passées depuis l'app : leur état, le
 moment où l'opérateur Flaix les marque « remise », leur total TTC.
 
-Trois messages de Rémi, le 05/12, fixent la V1 :
+Quatre messages de Rémi, le 05/12, fixent la V1 :
 - sur la remise : « il ne faut pas faire confiance au client et les laisser
   faire trop de choses ; il faut que ce soit l'opératrice qui ait 100 % des
   décisions » ;
@@ -25,7 +25,12 @@ Trois messages de Rémi, le 05/12, fixent la V1 :
   commande en TTC. L'application doit se baser sur ça pour donner les éclairs.
   […] un plan rewards n'est pas généraliste à l'application, mais plutôt à un
   lieu […] on peut mettre à côté du profil un éclair […] qui affiche les clubs
-  où il a des points ».
+  où il a des points » ;
+- enfin, sur les récompenses : « il n'y a pas de remboursement, car il fait sa
+  commande classique, il la paye » ; un niveau débloque un produit, ou un
+  catalogue fixe un prix en Éclairs (« à voir si on fait de l'hybride ») ; à
+  la buvette, « il montre le QR code qui s'active lorsqu'il veut activer ses
+  rewards pour un produit ».
 
 ## Décision
 1. **Aucun développement à demander à Flaix pour la V1.** Elle se sert de ce
@@ -33,22 +38,27 @@ Trois messages de Rémi, le 05/12, fixent la V1 :
 2. **Le gain** : quand l'opérateur Flaix marque une commande « remise »,
    BreakEat crédite `total TTC × barème du lieu` (arrondi inférieur) au
    portefeuille du client pour ce lieu, une seule fois par commande (clé : le
-   jeton Flaix). Remise annulée dans Flaix, ou commande vue « remboursée » /
-   « annulée » : écriture inverse.
+   jeton Flaix). Remise défaite dans Flaix : écriture inverse. Pas de
+   remboursement en V1 : le client commande et paie normalement.
 3. **Un plan par lieu** (`Venue`) : nom, barème, niveaux, catalogue, buvettes.
    Le client a un portefeuille par lieu. Le plan s'affiche sur l'écran du lieu ;
    un éclair à côté de l'avatar du profil ouvre la liste des lieux où le client
    a des Éclairs.
-4. **La remise d'une récompense** : l'opératrice scanne le QR code du client
-   avec l'appareil photo de son téléphone (aucune application à installer) ;
+4. **Les récompenses** : un produit débloqué à un palier (niveau atteint), ou un
+   catalogue où chaque produit coûte des Éclairs — l'hybride est proposé, Rémi
+   tranche (audit § 4.4).
+5. **La remise d'une récompense** : à la buvette, le client touche « Utiliser » ;
+   un QR code apparaît pour cette récompense seulement (actif 15 minutes,
+   renouvelé à l'écran). L'opératrice le scanne avec l'appareil photo de son
+   téléphone (aucune application à installer) ;
    une page s'ouvre dans la console opérateur (`apps/operator`), connectée avec
    un compte rattaché à SA buvette (`OrganizationMember.supplierId`) ; elle
    touche « Remettre ». Le bon passe « utilisé » une seule fois (transaction et
    verrou), journalisé avec son nom. Aucune validation hors ligne.
-5. **Aucun geste du client ne crédite des Éclairs ni ne consomme un bon.** Le
-   client consulte et choisit sa récompense, rien de plus.
-6. **La V2 avec Flaix** (plus tard) : webhook signé (rien de manqué,
-   remboursements partiels), identifiants de produits, récompense à 0 € dans la
+6. **Aucun geste du client ne crédite des Éclairs ni ne consomme un bon.**
+   Activer n'est pas valider : le client montre qu'il veut sa récompense,
+   l'opératrice la remet ou la refuse.
+7. **La V2 avec Flaix** (plus tard) : webhook signé (rien de manqué), identifiants de produits, récompense à 0 € dans la
    commande Flaix. Brouillon dans `brain/rewards/MESSAGE_FLAIX.md`, à ne pas
    envoyer avant la V2.
 
@@ -59,11 +69,11 @@ Trois messages de Rémi, le 05/12, fixent la V1 :
 - Seules les commandes que BreakEat voit sont créditées. Au Dôme, l'API Flaix
   ne rend pas les commandes (BUG-2026-085) : sans correction chez Flaix, ses
   clients risquent de ne rien gagner.
-- Un remboursement partiel n'est pas connu en V1 ; correction par le super admin.
 - Chaque buvette participante a besoin d'un compte `OPERATOR` rattaché à elle
   et d'un téléphone avec réseau au comptoir.
-- Les Éclairs d'un échange sont réservés (`HOLD`), dépensés (`REDEEM`) à la
-  remise, rendus (`RELEASE`) à l'expiration ou quand l'opératrice annule.
+- Le prix d'un produit du catalogue est réservé (`HOLD`) à l'activation,
+  dépensé (`REDEEM`) à la remise, rendu (`RELEASE`) si l'activation expire ou
+  si l'opératrice refuse. Un cadeau de palier ne coûte rien au solde.
 
 ## Écarté
 - **Le client glisse « récupérer » lui-même** : refusé par Rémi.

@@ -27,20 +27,22 @@
 
 - **Faisable avec ce que Flaix envoie déjà.** BreakEat suit les commandes Flaix
   passées depuis l'app (`SuiviCommandeFlaix`) : il voit leur état, le moment où
-  l'opérateur Flaix les marque « remise », leur **total TTC**, et l'état
-  « remboursée ». C'est assez pour créditer les Éclairs.
+  l'opérateur Flaix les marque « remise », et leur **total TTC**. C'est assez
+  pour créditer les Éclairs.
 - **Le moteur existe en partie** (fidélité « phase 20 ») : portefeuille, journal
   des mouvements immuable, idempotence, réservation de points.
 - **Gain** : quand l'opérateur Flaix marque la commande « remise », BreakEat
   crédite `total TTC × barème du lieu` sur le portefeuille du client **pour ce
-  lieu**. Une seule fois par commande. Remise annulée dans Flaix, ou commande
-  remboursée : l'écriture est annulée par une écriture inverse.
+  lieu**. Une seule fois par commande. Pas de remboursement en V1 : le client
+  commande et paie normalement.
 - **Par lieu** : chaque lieu a son plan (nom, barème, niveaux, catalogue), et le
   client un portefeuille par lieu. Dans l'app : un onglet / une carte
   « Rewards » sur l'écran du lieu, et un éclair à côté de l'avatar du profil.
-- **Retrait d'une récompense** : l'opératrice scanne le QR code du client avec
-  l'appareil photo de son téléphone (page BreakEat de sa buvette) et touche
-  « Remettre ».
+- **Récompenses** : un produit débloqué à un palier, ou un catalogue où chaque
+  produit coûte des Éclairs — ou les deux (hybride, proposé ; § 4.4).
+- **Retrait** : à la buvette, le client active sa récompense ; un QR code
+  apparaît ; l'opératrice le scanne avec l'appareil photo de son téléphone
+  (page BreakEat de sa buvette) et touche « Remettre ».
 - **Limite connue** : seules les commandes que BreakEat voit sont créditées.
   Au Dôme, l'API Flaix ne rend pas les commandes (BUG-2026-085) : tant que ce
   n'est pas corrigé chez Flaix, les clients du Dôme risquent de ne rien gagner.
@@ -110,7 +112,7 @@ BreakEat lit les commandes Flaix du client (liste par e-mail,
 | Total TTC | Oui, dans la liste (`total.ttc`) — **pas encore gardé** sur le suivi | Base du calcul des Éclairs ; à enregistrer sur le suivi (nouvelle colonne) |
 | État « remise » | Oui : `remiseLe` sur le suivi, posé quand le statut ou la liste dit « remise » | Déclenche le gain — c'est le geste de l'opérateur Flaix |
 | Remise annulée dans Flaix | Oui : le suivi le voit et efface `remiseLe` (« remise en arrière dans Flaix ») | Annule le gain |
-| État « remboursée » / « annulée » | Oui, dans la liste (`remboursee`, `annulee`) | Annule le gain s'il avait été crédité |
+| État « annulée » | Oui, dans la liste (`annulee`) | Une commande annulée n'est jamais « remise » : rien n'est crédité |
 | Le lieu | Oui, indirectement : l'événement Flaix (`Event.flaixEventId`) ou le lieu Flaix (`Venue.flaixVenueId`) mènent à notre `Venue` (`lieu-commande-flaix.ts`, déjà utilisé pour « Note ta commande ») | Choisit le portefeuille. Si le lieu est ambigu ou inconnu : pas de crédit, journalisé |
 | Le client | Oui : le suivi appartient au compte BreakEat qui a vu la commande | Le portefeuille de ce compte |
 | Buvette, produits | Texte libre, noms de produits sans identifiant | Pas utilisé en V1 (gain sur le total) |
@@ -118,8 +120,8 @@ BreakEat lit les commandes Flaix du client (liste par e-mail,
 **Limites, sans rien demander à Flaix :**
 - Une commande que BreakEat ne voit pas n'est pas créditée (client non
   connecté au moment de commander, autre adresse e-mail, et le Dôme — BUG-2026-085).
-- Un remboursement n'est vu que si la commande repasse dans la liste du client
-  avec l'état « remboursée » ; un remboursement partiel n'est pas connu.
+- Pas de remboursement en V1 (Rémi, 05/12 : le client commande et paie
+  normalement). Si un cas arrivait, le super admin corrige à la main.
 - Le total TTC est celui de la commande entière : pas de produit exclu, pas de
   catégorie (une V2 avec identifiants de produits le permettrait).
 
@@ -155,9 +157,8 @@ choisit ; aucun de ses gestes ne crédite des Éclairs ni ne consomme un bon.
    (`EARN`, clé unique `jeton` + type). Le compteur de progression avance.
 4. L'app montre la notification / l'animation « +120 Éclairs » **après** la
    confirmation du serveur, jamais avant.
-5. Remise annulée dans Flaix, ou commande vue « remboursée » / « annulée » après
-   un gain : écriture inverse (`ADJUST`, liée au gain), une seule fois. Si le
-   solde devient négatif, il se comble avec les gains suivants (arbitrage 7).
+5. Remise défaite dans Flaix (erreur de l'opérateur Flaix, que le suivi voit
+   déjà) : écriture inverse (`ADJUST`, liée au gain), une seule fois.
 6. Les commandes remises avant l'ouverture du plan ne sont pas créditées.
 
 ### 4.3 Dans l'app
@@ -165,8 +166,8 @@ choisit ; aucun de ses gestes ne crédite des Éclairs ni ne consomme un bon.
 - **L'écran du lieu** : une carte ou un onglet « Rewards » quand le lieu a un
   plan : solde, niveau, barre de progression vers le niveau suivant, catalogue
   des récompenses (avec ce qu'il manque pour chacune), historique (« +120 —
-  commande n° 1004 »), et l'accès à « Ma carte » quand une récompense est
-  échangée.
+  commande n° 1004 »), et le bouton « Utiliser » sur chaque récompense
+  disponible (§ 4.5).
 - **À côté de l'avatar du profil** (en-tête de l'accueil) : un éclair. Il ouvre
   la liste des lieux où le client a des Éclairs (logo, nom, solde, niveau) ; un
   appui ouvre les Rewards de ce lieu. Sans Éclairs nulle part : l'éclair mène à
@@ -174,30 +175,53 @@ choisit ; aucun de ses gestes ne crédite des Éclairs ni ne consomme un bon.
 - Visiteur non connecté : le plan se lit, mais pas de portefeuille (« Connecte-toi
   pour gagner des Éclairs »).
 
-### 4.4 Échanger et récupérer une récompense — l'opératrice remet
+### 4.4 Les récompenses : paliers, catalogue, ou les deux (à trancher par Rémi)
 
-1. Sur l'écran Rewards du lieu, le client échange ses Éclairs contre un produit
-   du catalogue, dans une buvette qui le propose : le coût est **réservé**
-   (`HOLD`), un bon naît, jusqu'à une date limite.
-2. L'app affiche « Ma carte » : un QR code renouvelé toutes les 30 secondes (une
-   capture partagée ne sert à rien), qui contient une adresse web, et un code
-   court de secours.
-3. L'opératrice le vise avec **l'appareil photo de son téléphone** (aucune
+Le client commande et paie normalement chez Flaix ; ses Éclairs s'accumulent.
+Quand il en a assez, l'app le lui dit (notification, et sur l'écran du lieu) :
+
+| Mécanique | Comment | Les Éclairs |
+|---|---|---|
+| **A. Palier débloqué** | Atteindre un niveau (Bronze, Argent…) débloque un produit offert (« Niveau Argent : un café offert ») | Se fonde sur le **compteur de progression** ; rien n'est dépensé, le solde reste |
+| **B. Catalogue** | Chaque produit a un prix en Éclairs (« Canette : 1 500 Éclairs ») ; le client dépense son solde | Le **solde** baisse du prix du produit |
+| **C. Hybride** | Les deux : un cadeau à chaque niveau atteint, et le catalogue pour dépenser le solde | Progression pour les paliers, solde pour le catalogue |
+
+**Proposition : l'hybride (C).** Le cahier sépare déjà la progression (qui fait
+le niveau, ne baisse jamais en saison) et le solde (qui se dépense). Pour le
+code, un cadeau de palier et un produit du catalogue sont le même objet : un
+bon. Le bon de palier naît au passage de niveau, sans rien coûter ; celui du
+catalogue naît à l'activation, en réservant son prix. Coût de l'hybride :
+quelques écrans, pas un second moteur. On peut ouvrir avec A seul ou B seul et
+ajouter l'autre ensuite sans rien défaire.
+
+### 4.5 Activer et récupérer une récompense — l'opératrice remet
+
+1. **Le client active sa récompense quand il est à la buvette** : sur l'écran
+   Rewards du lieu, il touche « Utiliser » sur le cadeau débloqué ou le produit
+   du catalogue. Pour un produit du catalogue, son prix en Éclairs est
+   **réservé** (`HOLD`) — pas encore dépensé.
+2. **Le QR code n'apparaît qu'à ce moment-là**, pour cette récompense : renouvelé
+   toutes les 30 secondes (une capture partagée ne sert à rien), avec un code
+   court de secours. Il reste actif un temps court (proposition : 15 minutes) ;
+   passé ce délai sans scan, la récompense redevient disponible et la
+   réservation est rendue (`RELEASE`).
+3. **L'opératrice le scanne** avec l'appareil photo de son téléphone (aucune
    application à installer). La page s'ouvre dans la console opérateur
    (`apps/operator`), où elle est connectée avec un compte `OPERATOR` rattaché
-   à sa buvette (`OrganizationMember.supplierId`). Elle voit les récompenses en
-   attente **pour sa buvette**, ou « rien pour cette buvette ».
-4. Elle remet le produit et touche « Remettre ». Le bon passe « utilisé » une
+   à sa buvette (`OrganizationMember.supplierId`). Elle voit le produit à
+   remettre, ou « pas proposé dans cette buvette », « déjà remis le … à … ».
+4. **Elle remet le produit et touche « Remettre ».** Le bon passe « utilisé » une
    seule fois (transaction, verrou) ; la réservation devient une dépense
-   (`REDEEM`), journalisée avec son nom. Un second scan affiche « déjà remis le
-   … à …, buvette … ».
-5. Bon expiré, ou annulé par l'opératrice (produit indisponible) → les Éclairs
-   reviennent (`RELEASE`), motif journalisé.
+   (`REDEEM`), journalisée avec son nom. L'écran du client passe à « Remis ✓ ».
+5. Elle peut aussi **refuser** (produit épuisé) : la récompense redevient
+   disponible, les Éclairs sont rendus, motif journalisé.
 
-Pas de validation hors ligne. Le catalogue commence par ce qui se remet sans
-préparation (canette, bouteille, paquet, café).
+Activer n'est pas valider : le client montre qu'il veut sa récompense, c'est
+l'opératrice qui la remet (ADR-0021). Pas de validation hors ligne. Le
+catalogue commence par ce qui se remet sans préparation (canette, bouteille,
+paquet, café).
 
-### 4.5 Les consoles
+### 4.6 Les consoles
 
 - **Console opérateur** : la page de scan (remettre, annuler un bon) et la liste
   des remises de la journée, pour sa buvette seulement.
@@ -245,12 +269,11 @@ les seuils (§ 9.3).
 |---|---|
 | `suivis_commandes_flaix.total_ttc_centimes` | Le total TTC remonté par Flaix, gardé à la création du suivi (et mis à jour s'il change avant la remise) |
 | `LoyaltyAccount` : `venueId` au lieu d'`organizationId` (unicité `userId` + `venueId`) | Un portefeuille par lieu ; la table n'a jamais servi en production |
-| `LoyaltyTransaction` : `flaixJeton` (unicité `flaixJeton` + type), lien vers l'écriture annulée, motif, auteur d'une correction | Idempotence d'un gain Flaix ; annulation par écriture inverse ; corrections tracées |
+| `LoyaltyTransaction` : `flaixJeton` (unicité `flaixJeton` + type), lien vers l'écriture annulée, motif, auteur d'une correction | Idempotence d'un gain Flaix ; annulation si la remise est défaite ; corrections tracées |
 | `rewards_progress` (ou colonnes sur le compte) | Compteur de progression, **séparé du solde**, par saison |
 | `rewards_programs` | Le plan d'un lieu : nom, barème, 5 niveaux (noms, seuils), version publiée, date d'ouverture |
 | `rewards_catalog_items` + `rewards_availability` | Catalogue du lieu ; disponibilité, stock et coût de compensation **par buvette** (validés par la buvette) |
-| `rewards_vouchers` | Bon : produit, buvette, état (réservé, remis, expiré, annulé), date limite, opérateur qui a remis |
-| `rewards_cards` (ou colonne sur l'utilisateur) | Secret de la carte du client (QR renouvelé, code court) |
+| `rewards_vouchers` | Bon : produit, origine (palier ou catalogue), état (disponible, activé, remis, refusé), fin d'activation, buvette et opératrice qui ont remis |
 | `rewards_vendor_participation` | Adhésion horodatée d'une buvette (acceptation des conditions) |
 | `rewards_vendor_monthly` (plus tard) | Contribution due, compensations dues, par buvette et par mois — rapport, pas de transfert d'argent |
 
@@ -265,8 +288,8 @@ phase 20 (paiement BreakEat, en attente) suit le portefeuille par lieu.
 | Étape | Contenu |
 |---|---|
 | **0** | Ce rapport ; décisions de Rémi (§ 6, § 9) |
-| **1. Gain** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation à la remise annulée ou au remboursement ; solde, niveau et historique sur l'écran du lieu ; l'éclair à côté du profil |
-| **2. Récompenses** | Catalogue et disponibilité par buvette ; échange dans l'app (réservation) ; « Ma carte » ; page de scan « Remettre » dans `apps/operator` ; expiration et restitution |
+| **1. Gain** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde, niveau et historique sur l'écran du lieu ; l'éclair à côté du profil |
+| **2. Récompenses** | Paliers et/ou catalogue (§ 4.4) ; disponibilité par buvette ; « Utiliser » dans l'app (réservation, QR code actif 15 min) ; page de scan « Remettre » / « Refuser » dans `apps/operator` |
 | **3. Chiffres** | Tableaux du club et du back-office ; rapport mensuel par buvette (contribution, compensations), export |
 | **Plus tard** | Studio du club (noms, badges, couleurs), campagnes « double Éclairs » |
 | **V2** | Avec Flaix (§ 5) |
@@ -286,11 +309,11 @@ dessine en SVG, aucun module natif nouveau) → mise à jour à distance possibl
 | 4 | Période | Saison sportive (1er juillet → 30 juin), le niveau atteint gardé jusqu'à la fin de la saison suivante |
 | 5 | Arrondi | À l'Éclair inférieur, calculé en centimes |
 | 6 | Validité des Éclairs | 12 mois après le dernier gain (aucune expiration sans affichage préalable) |
-| 7 | Remboursement après dépense | Solde négatif autorisé, comblé par les gains suivants ; jamais de blocage du compte |
+| 7 | Remboursement | Aucun en V1 (Rémi) ; un cas isolé se corrige à la main par le super admin |
 | 8 | Retrait partiel | Pas de gain avant « remise » ; gain sur le total TTC entier (Flaix ne dit pas les lignes remises) |
-| 9 | Durée d'un bon | Jusqu'à la fin de l'événement choisi, sinon 7 jours |
+| 9 | Durée | Un cadeau débloqué ou un produit non activé reste disponible tant que les Éclairs sont valides ; une activation dure 15 minutes |
 | 10 | Buvette qui ne peut pas remettre | L'opératrice annule le bon depuis sa page → Éclairs rendus, motif journalisé |
-| 11-13 | Assiette du 1 %, règlement, compensation | Totaux TTC remis vus par BreakEat, moins les remboursements vus ; rapport mensuel ; facturation hors app (avis du comptable) |
+| 11-13 | Assiette du 1 %, règlement, compensation | Totaux TTC remis vus par BreakEat ; rapport mensuel ; facturation hors app (avis du comptable) |
 | 14 | Campagnes | Plus tard, toujours avec financeur et plafond |
 | 15 | Prix en Éclairs | Fixé par Break Eat à partir du coût de compensation ; le club choisit dans une fourchette |
 | 16 | Sortie d'une buvette | Préavis ; bons déjà émis honorés ou rendus |
@@ -306,13 +329,10 @@ activée (cahier § 26.2).
 - **Commandes non vues** : pas de crédit (Dôme tant que BUG-2026-085 n'est pas
   corrigé chez Flaix ; client non connecté ; autre e-mail). À dire dans l'app
   (« commande depuis BreakEat, connecté, pour gagner tes Éclairs »).
-- **Remboursement non vu** : un remboursement partiel, ou une commande qui ne
-  repasse jamais dans la liste, laisse les Éclairs crédités. Correction par le
-  super admin ; à suivre dans les chiffres.
 - **Lieu ambigu** : si une commande ne mène pas à un seul de nos lieux, pas de
   crédit — journalisé, rattrapable à la main.
 - **Fraude au retrait** : bon rejoué (verrou + usage unique), capture partagée
-  (QR renouvelé), mauvaise buvette (refus).
+  (QR renouvelé, actif 15 minutes), produit non proposé dans la buvette (refus).
 - **Réseau de stade** : pas de validation hors ligne.
 - **Charge** : le gain se calcule sur des lectures que la surveillance Flaix
   fait déjà — aucune nouvelle interrogation de Flaix.
