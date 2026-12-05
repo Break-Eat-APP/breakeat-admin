@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**05/12/2026 (après-midi)** : l'incident du Dôme est établi — l'API Flaix ne rend pas les commandes du Dôme ; rien à corriger dans BreakEat, réponse du développeur Flaix attendue ([compte rendu](brain/taches/2026-12-05-incident-commandes-flaix-dome.md)). Serveur en ligne : **1.7.139** (`2aa360a`, journaux de diagnostic). Dernière mise à jour à distance publiée : **1.7.141** (05/12, quatre canaux, avec 1.7.140 : « Récupérées » en un seul fil, affiche de la tuile). **1.7.142** (avatar aux initiales) : poussée, à publier avec l'accord de Rémi.
+**05/12/2026 (après-midi)** : l'incident du Dôme est établi — l'API Flaix ne rend pas les commandes du Dôme ; rien à corriger dans BreakEat, réponse du développeur Flaix attendue ([compte rendu](brain/taches/2026-12-05-incident-commandes-flaix-dome.md)). Serveur en ligne : **1.7.139** (`2aa360a`, journaux de diagnostic). Dernière mise à jour à distance publiée : **1.7.142** (05/12, quatre canaux : avatar aux initiales) ; avant elle **1.7.141** (avec 1.7.140 : « Récupérées » en un seul fil, affiche de la tuile).
 
 **Dernière mise à jour précédente : 04/12/2026 (fin de journée).** Serveur : **1.7.126** en ligne (`b1050fe` : grâce de 60 s du renouvellement ; 1.7.121 : correctif de l'incident du Dôme). Compte rendu de la journée : [`brain/taches/2026-12-04-notifications-session-reseau-stade.md`](brain/taches/2026-12-04-notifications-session-reseau-stade.md). App publiée à distance : **1.7.130** sur les trois canaux (« Commande envoyée » dans la Live Activity : 1.1.5 `bd45dcbb`, `1.1.4 · ios` `0cf69496`, `1.1.3 · android` `93c9f06c`) ; avant elle **1.7.129** (fil des étapes du ticket : 1.1.5 `d1d2877a`, `1.1.4 · ios` `2631d007`, `1.1.3 · android` `6fd71a56`) ; avant elle **1.7.128** (reçu Flaix et « Fermer » → « Mes commandes » : 1.1.5 `9d190562`, `1.1.4 · ios` `932df221`, `1.1.3 · android` `9d7c7c6e`) ; avant elle **1.7.127** ( 1.1.5 `67c19e41`, `1.1.4 · ios` `d2fe7349`, `1.1.3 · android` `e6c338bc`) ; avant elle **1.7.126** (réseau de stade : 1.1.5 `98450561`, `1.1.4 · ios` `3f99b27a`, `1.1.3 · android` `ad1f815b`) ; avant elle, **1.7.125** (04/12 : jeton push, numéro du talon, changement de compte, écran du lieu allégé, renouvellement de session plus compté comme connexion — 1.1.5 `d776c906`, `1.1.4 · ios` `a19cb429`, `1.1.3 · android` `a8e3d704`).
 
@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Avatar aux initiales — 1.7.142 (05/12)
 
-Un client connecté voit ses initiales (accueil, profil), plus une silhouette vide. La photo perso viendra avec la build 1.1.7 (choix de Rémi).
+Un client connecté voit ses initiales (accueil, profil), plus une silhouette vide. La photo perso viendra avec la build 1.1.7 (choix de Rémi). Publiée le 05/12 (1.1.6 `082792ca`, 1.1.5 `5a0618d6`, `1.1.4 · ios` `8ff0135f`, `1.1.3 · android` `c14f474c`).
 
 ## L'affiche reprend toute la tuile du calendrier — 1.7.141 (05/12)
 
