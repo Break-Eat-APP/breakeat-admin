@@ -76,6 +76,8 @@ import { signalerVisite } from '@lib/frequentation';
 import { useNotifStore } from '@store/notif.store';
 import { useSuiviStore } from '@store/suivi.store';
 import { NotificationsScreen } from '@screens/notifications.screen';
+import { RewardsLieuScreen } from '@screens/rewards-lieu.screen';
+import { MesRewardsScreen } from '@screens/mes-rewards.screen';
 import { AideScreen } from '@screens/aide.screen';
 import { MotDePasseOublieScreen } from '@screens/mot-de-passe-oublie.screen';
 import {
@@ -328,6 +330,8 @@ export default function AppPreview() {
               {/* Stubs (caméra / événement live) */}
               <Stack.Screen name="EventHome" component={EventHomeScreen} />
               <Stack.Screen name="Saison" component={SaisonScreen} />
+              <Stack.Screen name="RewardsLieu" component={RewardsLieuScreen} />
+              <Stack.Screen name="MesRewards" component={MesRewardsScreen} />
               <Stack.Screen name="OrderTracking" component={OrderTrackingScreen} />
               <Stack.Screen name="SuiviFlaix" component={SuiviFlaixScreen} />
               <Stack.Screen name="Notifications" component={NotificationsScreen} />

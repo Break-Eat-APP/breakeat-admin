@@ -39,6 +39,7 @@ import { FrequentationModule } from './modules/frequentation/frequentation.modul
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
 import { LoyaltyModule } from './modules/loyalty/loyalty.module';
+import { RewardsModule } from './modules/rewards/rewards.module';
 import { LiveActivityModule } from './modules/live-activity/live-activity.module';
 import { BootstrapModule } from './modules/bootstrap/bootstrap.module';
 import appConfig from './config/app.config';
@@ -111,6 +112,7 @@ import appConfig from './config/app.config';
     NotificationsModule,
     FavoritesModule,
     LoyaltyModule,
+    RewardsModule,
     LiveActivityModule,
     BootstrapModule,
   ],

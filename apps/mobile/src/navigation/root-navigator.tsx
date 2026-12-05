@@ -59,6 +59,9 @@ export type RootStackParamList = {
    * l'heure d'ouverture, le lien du jour) change avec l'horloge.
    */
   Saison: { venueId: string; venueName?: string };
+  /** Rewards (05/12/2026, ADR-0021) : les Éclairs du client dans un lieu, et la liste de ses lieux. */
+  RewardsLieu: { venueId: string; venueName?: string };
+  MesRewards: undefined;
   /**
    * Le relais Flaix. `url` est l'adresse RESOLUE par le serveur pour le match
    * en cours — l'app ne la fabrique jamais elle-meme.

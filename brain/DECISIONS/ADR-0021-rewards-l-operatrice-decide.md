@@ -80,6 +80,16 @@ Les messages de Rémi, le 05/12, fixent la V1 :
   bon (une par étape, par tour, par client) ; activée, elle dure 15 minutes ;
   sans scan ou refusée, elle redevient disponible.
 
+## Mise en œuvre — étape 1 (05/12/2026, 1.7.143)
+- Construite : total TTC sur le suivi, portefeuille par client × lieu × saison,
+  crédit par un balayage chaque minute (une fois par jeton, repris si la remise
+  est défaite), plan réglé dans la console du club, écran du lieu, éclair.
+- **Écart avec la conséquence ci-dessus** : le portefeuille de la phase 20
+  (`LoyaltyAccount`) n'est PAS passé « par lieu » ; les Rewards ont leurs propres
+  tables (`rewards_*`). Ce compte sert à la réservation de points avant le
+  paiement Stripe : le toucher engageait un chemin de paiement pour rien.
+  Compte rendu : `brain/taches/2026-12-05-rewards-etape-1-eclairs.md`.
+
 ## Écarté
 - **Le client glisse « récupérer » lui-même** : refusé par Rémi.
 - **L'opératrice tape le montant de chaque commande au comptoir** : proposé dans

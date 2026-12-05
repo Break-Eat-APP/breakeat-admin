@@ -2,7 +2,7 @@
 
 > Réponse au cahier des charges `brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md`
 > (v2 du 30/11/2026, déposé par Rémi le 05/12), § 19.1, § 24 « Phase 0 » et
-> § 28.7. **Aucune ligne de code Rewards n'est écrite.** Ce document dit ce qui
+> § 28.7. Écrit avant toute ligne de code ; **l'étape 1 est construite depuis le 05/12 (1.7.143, § 8)**. Ce document dit ce qui
 > existe, ce qui manque, et comment construire la V1.
 >
 > **Cadre fixé par Rémi le 05/12 :**
@@ -289,6 +289,13 @@ les seuils (§ 9.3).
 
 ## 7. Schéma cible (proposition, à valider avant toute migration)
 
+> **Étape 1 construite le 05/12 (1.7.143) avec un écart** : au lieu de modifier
+> `LoyaltyAccount` / `LoyaltyTransaction` (qui servent à la réservation de points
+> avant le paiement Stripe de la phase 20), quatre tables à part :
+> `rewards_programmes`, `rewards_portefeuilles` (client × lieu × saison),
+> `rewards_mouvements`, `rewards_credits_commandes` (clé = le jeton du suivi).
+> Le reste du tableau reste une proposition pour l'étape 2.
+
 | Table / colonne | Rôle |
 |---|---|
 | `suivis_commandes_flaix.total_ttc_centimes` | Le total TTC remonté par Flaix, gardé à la création du suivi (et mis à jour s'il change avant la remise) |
@@ -312,7 +319,7 @@ phase 20 (paiement BreakEat, en attente) suit le portefeuille par lieu.
 | Étape | Contenu |
 |---|---|
 | **0** | Ce rapport ; décisions de Rémi (§ 6, § 9) |
-| **1. Gain** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde, niveau et historique sur l'écran du lieu ; l'éclair à côté du profil |
+| **1. Gain** — **construite le 05/12 (1.7.143)** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde et historique sur l'écran du lieu (pas de niveau : le chemin de l'étape 2 les remplace) ; l'éclair à côté du profil |
 | **2. Le chemin** | Étapes (console du club) ; dessin du chemin dans l'app ; déblocage au franchissement ; « Mes récompenses » ; « Utiliser » (QR code actif 15 min) ; page de scan « Remettre » / « Refuser » dans `apps/operator` |
 | **3. Chiffres** | Tableaux du club et du back-office ; rapport mensuel par buvette (contribution, compensations), export |
 | **Plus tard** | Campagnes « double Éclairs », badges (la personnalisation du chemin, elle, est dans l'étape 2) |

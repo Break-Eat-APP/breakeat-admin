@@ -79,7 +79,7 @@ L'**entrée réelle** de l'app mobile est `apps/mobile/App.expo.tsx`
 | Flaix | `flaix` : **commandes du client** lues chez Flaix (`commandes-client-flaix.service.ts`) ; **suivi en base**, « prête », Live Activity et « Note ta commande » (`surveillance-commandes-flaix.service.ts`) ; **import du flux des matchs** (`import-matchs-flaix.service.ts`, `flux-matchs-flaix.ts`, réglage par lieu dans `flux-matchs-flaix.controller.ts`) ; rapports. Le « cœur décisionnel » (rush, décisions) reste un stub sans appelant, voir REPRISE |
 | Blasons | `blasons` : bibliothèque des blasons des clubs adverses (29/11), appliquée à l'import, à la création et aux matchs à venir |
 | Favoris | `favorites` : copie serveur des lieux suivis, pour le ciblage des campagnes ([ADR-0013](DECISIONS/ADR-0013-campagnes-vers-ceux-qui-suivent-le-lieu.md)) |
-| Club | `loyalty` (fidélité), `stats`, `frequentation` (visites de l'app), `clients`, `documents` (contenu en base), `courriel`, `app-settings`, `feature-flags` |
+| Club | `rewards` (Éclairs par lieu, sur les commandes Flaix remises — 05/12/2026, ADR-0021), `loyalty` (fidélité de la phase 20, paiement BreakEat), `stats`, `frequentation` (visites de l'app), `clients`, `documents` (contenu en base), `courriel`, `app-settings`, `feature-flags` |
 
 ---
 
@@ -264,6 +264,7 @@ Chacune est **rattrapable** (une minute ratée se refait à la suivante) et
 | **Paiements abandonnés** : paniers en attente de paiement depuis 30 min — Stripe vérifié puis annulé, points / place / stock rendus (17/11) | toutes les 5 min | `cart/paiements-abandonnes.service.ts` |
 | Fidélité : points réservés par un panier expiré, rendus | toutes les 5 min | `loyalty/loyalty.service.ts` |
 | **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement. Au plus 300 lectures par tour et par instance, en file de 10 (réglable : `FLAIX_SUIVI_PAR_TOUR`, `FLAIX_SUIVI_CONCURRENCE`) ; au-delà, « Suivi Flaix EN RETARD » au journal. Tous les appels vers Flaix d'une instance (listes, états, suivi — pas l'import des matchs) : 50 simultanés au plus, 500 en attente et 5 s d'attente au plus, refus au-delà (`flaix/limiteur.ts`). Une Live Activity en échec APNs est mise en pause (15 s → 5 min) | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
+| **Rewards** : crédite les Éclairs des suivis Flaix remis (14 jours), reprend ceux d'une remise défaite ; une fois par jeton (clé primaire), idempotent sous plusieurs instances | toutes les **minutes** (`@Interval`) | `rewards/rewards.service.ts` |
 | **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire, blason et compétition | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
 
 Le suivi Flaix fait trois étapes par tour — lecture, Live Activities,
@@ -293,7 +294,9 @@ comptoir de retrait) et `Slot` (le créneau) ; `Cart` → `Order` →
 `ScheduledPush`, `UserNotification` ; `RealtimeOutbox` ; `Frequentation` ;
 `LoyaltyAccount` ; depuis le 24-30/11, `SuiviCommandeFlaix`,
 `LiveActivityFlaix`, `NoteCommandeFlaix`, `BlasonClub` (bibliothèque des
-blasons, avec sa ligue), et `Event.competition`. Le modèle métier est détaillé
+blasons, avec sa ligue), et `Event.competition` ; depuis le 05/12, les Rewards
+(`RewardsProgramme`, `RewardsPortefeuille`, `RewardsMouvement`,
+`RewardsCreditCommande`, et `SuiviCommandeFlaix.totalTtcCentimes`). Le modèle métier est détaillé
 dans `brain/DOMAIN_MODEL.md`.
 
 Les documents des clubs (contrats…) sont **stockés en base**, pas dans un

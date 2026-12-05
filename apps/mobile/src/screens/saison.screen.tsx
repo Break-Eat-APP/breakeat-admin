@@ -20,6 +20,7 @@ import {
   apiDestinationDeCommande,
   apiGetPublicVenue,
   apiMonProfil,
+  apiRewardsDuLieu,
   type EvenementDeSaison,
   type MonProfil,
   type PublicVenue,
@@ -30,6 +31,7 @@ import { useAuthStore } from '@store/auth.store';
 import { useGardeCompte } from '@lib/garde-compte';
 import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-telephone';
 import { showAlert } from '@lib/alert';
+import { formaterEclairs } from '@lib/rewards';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
   aPartirDuMoisCourant,
@@ -120,6 +122,24 @@ export function SaisonScreen({ route, navigation }: Props) {
   /** Le temps d'aller demander la destination : le bouton ne doit pas partir deux fois. */
   const [envoiCommande, setEnvoiCommande] = useState(false);
   const [planOuvert, setPlanOuvert] = useState(false);
+  // REWARDS (05/12/2026, ADR-0021) : le plan appartient au LIEU (Rémi). Une
+  // pastille dans le bandeau, seulement si le lieu a ouvert son programme ;
+  // relue à chaque retour, une commande a pu être remise entre-temps.
+  const [rewards, setRewards] = useState<{ eclairs: number | null } | null>(null);
+  const connecteRewards = useAuthStore((s) => !!s.token);
+  useFocusEffect(
+    useCallback(() => {
+      let actif = true;
+      apiRewardsDuLieu(venueId)
+        .then((r) => {
+          if (actif) setRewards(r.programme.ouvert ? { eclairs: r.eclairs } : null);
+        })
+        .catch(() => undefined);
+      return () => {
+        actif = false;
+      };
+    }, [venueId, connecteRewards]),
+  );
 
   /** Une fiche est à l'écran (mémoire, téléphone ou serveur). */
   const ficheAffichee = useRef(lieu !== null);
@@ -575,7 +595,7 @@ export function SaisonScreen({ route, navigation }: Props) {
         {/* Calculé UNE fois : l'appeler deux fois refaisait le travail à
             chaque rendu, et laissait croire que les deux appels pouvaient
             répondre différemment. */}
-        {chargement || (!etat && !lieu?.buvettePlanUrl) ? null : (
+        {chargement || (!etat && !lieu?.buvettePlanUrl && !rewards) ? null : (
           <View style={styles.pastilles}>
             {etat ? (
               <View style={styles.pastille}>
@@ -599,6 +619,19 @@ export function SaisonScreen({ route, navigation }: Props) {
               >
                 <Ionicons name="map-outline" size={14} color={THEME.orange} />
                 <Text style={[styles.pastilleTexte, { color: THEME.orange }]}>Plan des buvettes</Text>
+              </Pressable>
+            ) : null}
+            {rewards ? (
+              <Pressable
+                style={[styles.pastille, styles.pastillePlan]}
+                onPress={() => navigation.navigate('RewardsLieu', { venueId, venueName: lieu?.name ?? venueName })}
+                accessibilityRole="button"
+                accessibilityLabel={rewards.eclairs !== null ? `${rewards.eclairs} Éclairs, voir mes Rewards` : 'Voir les Rewards du lieu'}
+              >
+                <Ionicons name="flash" size={14} color={THEME.orange} />
+                <Text style={[styles.pastilleTexte, { color: THEME.orange }]}>
+                  {rewards.eclairs !== null ? `${formaterEclairs(rewards.eclairs)} Éclairs` : 'Rewards'}
+                </Text>
               </Pressable>
             ) : null}
           </View>

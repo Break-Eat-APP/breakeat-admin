@@ -616,6 +616,7 @@ l'app.
 | 1.7.140 | 2026-12-05 | « Mes commandes » : l'onglet « Récupérées » devient un seul fil par date de commande, annulées comprises |
 | 1.7.141 | 2026-12-05 | Écran du lieu : l'affiche reprend toute la tuile du calendrier (120 pt) ; la carte « Commander » garde la petite (44 pt) |
 | 1.7.142 | 2026-12-05 | Avatar : un client connecté voit ses initiales (accueil, profil), plus une silhouette vide ; photo perso pour la build 1.1.7 |
+| 1.7.143 | 2026-12-05 | Rewards, étape 1 : Éclairs d'un lieu sur le total TTC Flaix, crédités à la remise ; plan réglé dans la console ; écran Rewards du lieu, éclair à côté du profil (ADR-0021) |
 | 1.7.138 | 2026-12-05 | Journal « Liste Flaix lue » : ce que Flaix rend pour « Mes commandes » (récentes, lieux) |
 | 1.7.137 | 2026-12-05 | Journal : lieux présents dans la liste Flaix du client, champs d'identité remplis dans le lien |
 | 1.7.136 | 2026-12-05 | Dôme, paiement réel : le suivi refusé dit les commandes récentes de la liste, la forme du jeton, le nombre rendu par Flaix |

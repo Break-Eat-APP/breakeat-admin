@@ -192,6 +192,15 @@ BreakEat and Flaix orders).
   band (38 pt), **orange with white letters** on the profile card (72 pt).
   The grey silhouette stays only when nothing is readable. A personal photo
   comes with build 1.1.7 (native photo picker).
+- **Rewards** (05/12/2026, 1.7.143, step 1 — Rémi is designing the final
+  screen): on the venue screen, a pill « ⚡ 1 660 Éclairs » (« Rewards » for a
+  visitor) in the band's pills; next to the home avatar, a **white round
+  button (38 pt) with an orange `flash` icon** → « Mes Éclairs », shown only
+  when at least one venue has opened its programme. The venue's Rewards
+  screen: an **orange hero card** (white round with the éclair, total in
+  44 pt extrabold white, « Éclairs », venue · season), then white cards
+  (« Comment gagner », history: gains in `orangeDark`, reversals in
+  `inkSoft`). Thousands with a narrow no-break space (« 1 660 »).
 - **Filter chips** (back-office, 1.7.114): rounded chips, orange when active, with the count (« Football · 34 »); a second, smaller row for the level. Crests in the consoles are shown whole, never cropped into a circle.
 - **No waiting on a venue** (1.7.113): touching a venue starts loading its
   sheet and crests; a venue seen in the last 10 min opens at once. Crests

@@ -432,6 +432,29 @@ Flaix order.
 All three tables use UUID foreign keys to `users` and cascade on account
 deletion.
 
+### Rewards — Éclairs per venue (05/12/2026, 1.7.143, ADR-0021)
+
+- `SuiviCommandeFlaix.totalTtcCentimes`: the order's TTC total as Flaix
+  returns it (`total.ttc`, euros → cents), kept when the tracking is created and
+  filled in later if it was missing.
+- `RewardsProgramme` (`rewards_programmes`): one per venue (`venueId` unique) —
+  `nom` (1-40 characters), `eclairsParEuro` (1-1000, default 10), `ouvertLe`
+  (null = closed). Re-opening keeps the opening date.
+- `RewardsPortefeuille` (`rewards_portefeuilles`): one per customer × venue ×
+  season (`saison` « 2026-2027 », July → June, Paris time); `eclairs` = balance.
+- `RewardsMouvement` (`rewards_mouvements`): immutable ledger — `GAIN`,
+  `ANNULATION`, `CORRECTION` (signed Éclairs, balance after, order number,
+  TTC amount, reason).
+- `RewardsCreditCommande` (`rewards_credits_commandes`): primary key = the
+  tracking's `jeton` (cascade with it), so an order credits **once**. `etat`:
+  `CREDITEE`, `ANNULEE` (remise undone; re-credited if it comes back),
+  `IGNOREE` with `raison` (`LIEU_INCONNU`, `PROGRAMME_FERME`, `AVANT_OUVERTURE`,
+  `TOTAL_INCONNU` — noted once, never credited later).
+- Rule: Éclairs = `floor(cents × eclairsParEuro / 100)`, credited when the Flaix
+  operator marks the order « remise », to the venue found by the imported
+  event (`Event.flaixEventId`), else by `Venue.flaixVenueId`; ambiguous → none.
+  The customer never credits anything. Separate from `LoyaltyAccount` (phase 20).
+
 ### RefreshToken — rotation with a 60 s grace (04/12/2026, ADR-0020)
 
 Table `refresh_tokens`: `tokenHash` (SHA-256 of the token, never the token

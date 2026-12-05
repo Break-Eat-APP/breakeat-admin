@@ -1301,3 +1301,50 @@ export function formatTime(iso: string): string {
     minute: '2-digit',
   });
 }
+
+// ─── Rewards (05/12/2026, ADR-0021) ──────────────────────────────────────────
+// Le client LIT seulement : ses Éclairs se gagnent sur le total TTC de ses
+// commandes Flaix, quand la buvette les marque « remises ».
+
+export interface ProgrammeRewardsLieu {
+  ouvert: boolean;
+  nom: string | null;
+  eclairsParEuro: number | null;
+}
+
+export interface MouvementRewards {
+  id: string;
+  type: 'GAIN' | 'ANNULATION' | 'CORRECTION';
+  eclairs: number;
+  numero: string | null;
+  montantTtcCentimes: number | null;
+  motif: string | null;
+  createdAt: string;
+}
+
+export interface RewardsDuLieu {
+  programme: ProgrammeRewardsLieu;
+  /** Null pour un visiteur non connecté. */
+  saison: string | null;
+  eclairs: number | null;
+  mouvements: MouvementRewards[];
+}
+
+export interface MesRewards {
+  saison: string;
+  /** Combien de lieux ont un programme ouvert : zéro, l'app ne montre rien. */
+  programmesOuverts: number;
+  lieux: {
+    venueId: string;
+    nom: string;
+    logoUrl: string | null;
+    photoUrl: string | null;
+    programme: string;
+    ouvert: boolean;
+    eclairs: number;
+  }[];
+}
+
+export const apiRewardsDuLieu = (venueId: string) => req<RewardsDuLieu>(`/rewards/venues/${venueId}`);
+
+export const apiMesRewards = () => req<MesRewards>('/rewards/me');

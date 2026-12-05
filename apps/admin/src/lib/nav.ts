@@ -16,6 +16,7 @@ import {
   ToggleLeft,
   Users,
   Wand2,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -152,6 +153,13 @@ export const NAV_GROUPS: GroupeNav[] = [
         icon: Palette,
         label: "Apparence de l'app",
         description: "Couleurs, logo et raccourcis de l'accueil — ce que le client voit de toi.",
+      },
+      {
+        // REWARDS (05/12/2026, ADR-0021) : le programme de fidélité DU LIEU.
+        href: '/rewards',
+        icon: Zap,
+        label: 'Rewards',
+        description: 'Ton programme de fidélité : les Éclairs que tes clients gagnent sur chaque commande récupérée.',
       },
       {
         // Le contrat signé avec Break Eat et les pièces du lieu : c'est une

@@ -117,7 +117,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/rewards/`](brain/rewards/) | Programme de fidélité « Éclairs » (05/12/2026) : le [cahier des charges de Rémi](brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md) (v2), [l'audit de phase 0](brain/rewards/AUDIT_PHASE_0.md) (ce qui existe, la V1 : Éclairs sur le total TTC remonté par Flaix, un chemin d'étapes par lieu, remise au scan ; l'économie, le découpage) et [les demandes à Flaix pour la V2](brain/rewards/MESSAGE_FLAIX.md) (à ne pas envoyer pour l'instant). Rien n'est construit |
+| [`brain/rewards/`](brain/rewards/) | Programme de fidélité « Éclairs » (05/12/2026) : le [cahier des charges de Rémi](brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md) (v2), [l'audit de phase 0](brain/rewards/AUDIT_PHASE_0.md) (ce qui existe, la V1 : Éclairs sur le total TTC remonté par Flaix, un chemin d'étapes par lieu, remise au scan ; l'économie, le découpage) et [les demandes à Flaix pour la V2](brain/rewards/MESSAGE_FLAIX.md) (à ne pas envoyer pour l'instant). **Étape 1 construite le 05/12 (1.7.143)** : [compte rendu](brain/taches/2026-12-05-rewards-etape-1-eclairs.md) |
 
 ## 10. Audits
 
@@ -144,7 +144,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 20 comptes rendus datés (dernier : [`2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 21 comptes rendus datés (dernier : [`2026-12-05-rewards-etape-1-eclairs.md`](brain/taches/2026-12-05-rewards-etape-1-eclairs.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

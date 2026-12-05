@@ -9639,4 +9639,40 @@ Compte rendu : `brain/taches/2026-12-05-incident-commandes-flaix-dome.md`.
     en mise à jour à distance. Il a choisi les initiales maintenant, la photo
     avec la build 1.1.7.
 
+
+### Rewards, étape 1 : les Éclairs d'un lieu (1.7.143, 05/12/2026)
+
+**Quoi** : un programme de fidélité par lieu. Le client gagne des Éclairs sur le
+total TTC de ses commandes Flaix, quand l'opérateur Flaix marque la commande
+« remise » ; il les voit sur l'écran du lieu et sous l'éclair de l'accueil.
+**Pourquoi** : ADR-0021 (Rémi, 05/12) — V1 sans rien demander à Flaix,
+l'opératrice décide, un plan par lieu. **Comment** : la surveillance Flaix garde
+le total (`SuiviCommandeFlaix.totalTtcCentimes`, `completerLesTotaux`) ; un
+balayage chaque minute (`rewards.service.ts` → `balayer`) crédite en une
+transaction (portefeuille, ligne de crédit dont la clé est le jeton, mouvement
+`GAIN`), reprend une remise défaite (`ANNULATION`), rend une remise refaite.
+**Références** : `backend/src/modules/rewards/` (`regles-rewards.ts`,
+`rewards.service.ts`, `rewards.controller.ts`), migration
+`20261205_rewards_eclairs`, `apps/admin/src/app/(admin)/rewards/page.tsx`,
+`apps/mobile/src/screens/rewards-lieu.screen.tsx`, `mes-rewards.screen.tsx`.
+**Données** : voir `brain/DOMAIN_MODEL.md` (Rewards). **Tests** :
+`regles-rewards.spec.ts`, `rewards-eclairs.int-spec.ts` (base réelle),
+`apps/mobile/src/lib/__tests__/rewards.test.ts`. **Risques** : le Dôme (BUG-2026-085) ;
+fenêtre de 14 jours. **Débogage** : Railway, « Rewards : commande n° … » (crédit,
+annulation) ; une ligne `rewards_credits_commandes` `IGNOREE§ dit pourquoi une
+commande n'a rien rapporté.
+
+60. **Un signal posé à plusieurs endroits se rattrape par un balayage
+    idempotent**, pas par un crochet à chacun : la remise est écrite à quatre
+    endroits de la surveillance Flaix ; une clé primaire sur le jeton et des
+    écritures conditionnelles suffisent à créditer une fois, même sous deux
+    balayages simultanés (testé en base).
+61. **Ne pas plier une table de paiement à un nouveau besoin** : l'audit
+    proposait de faire passer `LoyaltyAccount` « par lieu » ; il sert à la
+    réservation de points avant Stripe. Des tables à part coûtent moins qu'un
+    risque sur le paiement.
+62. **Livrer éteint** : rien n'apparaît dans l'app tant qu'un club n'a pas ouvert
+    son programme — on pousse sans changer ce que voient les clients, et le
+    club décide du jour.
+
 ---

@@ -1382,6 +1382,33 @@ export async function apiUpdateVenue(
   return req<Venue>('PATCH', `/organizations/${orgId}/venues/${venueId}`, data);
 }
 
+// ─── Rewards (05/12/2026, ADR-0021) ───────────────────────────────────────────
+
+/** Le plan Rewards d'un lieu, tel que la console le règle. */
+export interface ProgrammeRewards {
+  existe: boolean;
+  nom: string;
+  eclairsParEuro: number;
+  ouvert: boolean;
+  ouvertLe: string | null;
+  saison: string;
+  /** Clients qui ont des Éclairs cette saison, et le total distribué. */
+  clients: number;
+  eclairsDistribues: number;
+}
+
+export async function apiGetProgrammeRewards(orgId: string, venueId: string): Promise<ProgrammeRewards> {
+  return req<ProgrammeRewards>('GET', `/organizations/${orgId}/venues/${venueId}/rewards`);
+}
+
+export async function apiReglerProgrammeRewards(
+  orgId: string,
+  venueId: string,
+  data: { nom?: string; eclairsParEuro?: number; ouvert?: boolean },
+): Promise<ProgrammeRewards> {
+  return req<ProgrammeRewards>('PUT', `/organizations/${orgId}/venues/${venueId}/rewards`, data);
+}
+
 // ─── Categories ───────────────────────────────────────────────────────────────
 
 export interface Category {

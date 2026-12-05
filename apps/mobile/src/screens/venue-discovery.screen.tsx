@@ -23,6 +23,7 @@ import { useGardeCompte } from '@lib/garde-compte';
 import {
   apiEvenementsANePasManquer,
   apiGetPublicVenue,
+  apiMesRewards,
   apiSearchVenues,
   type EvenementANePasManquer,
   type PublicVenue,
@@ -36,6 +37,7 @@ import { dateEtHeure, titreEvenement } from '@lib/libelle-evenement';
 import { VignetteEvenement } from '@components/vignette-evenement';
 import { AvatarClient } from '@components/avatar-client';
 import { initialesClient } from '@lib/initiales-client';
+import { montrerEclairDuProfil } from '@lib/rewards';
 import { showAlert } from '@lib/alert';
 import { ouvertALaCommande, quandLaCommandeOuvre } from '@lib/ouverture-lieu';
 import { cadrageDeLaPhoto, visuelDeLieu } from '@lib/visuel-lieu';
@@ -113,6 +115,26 @@ export function VenueDiscoveryScreen() {
   // L'AVATAR DU BANDEAU (05/12/2026, Rémi) : un client connecté voit ses
   // initiales — la silhouette vide laissait croire qu'il ne l'était pas.
   const initiales = useAuthStore((s) => (s.token && s.user ? initialesClient(s.user) : null));
+  const connecte = useAuthStore((s) => !!s.token);
+  // L'ÉCLAIR À CÔTÉ DU PROFIL (Rewards, 05/12/2026, ADR-0021) : il ouvre les
+  // lieux où le client a des Éclairs. Montré seulement si un lieu a ouvert
+  // son programme — sinon ce serait un bouton vers une page vide.
+  const [programmesOuverts, setProgrammesOuverts] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!connecte) {
+        setProgrammesOuverts(null);
+        return;
+      }
+      let actif = true;
+      apiMesRewards()
+        .then((r) => actif && setProgrammesOuverts(r.programmesOuverts))
+        .catch(() => undefined);
+      return () => {
+        actif = false;
+      };
+    }, [connecte, compte]),
+  );
   const serveurAReponduRef = useRef(false);
   const prepareRef = useRef(false);
 
@@ -386,14 +408,27 @@ export function VenueDiscoveryScreen() {
       <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
         <View style={styles.headerRow}>
           <Image source={LOGO_FULL_WHITE} style={styles.lockup} resizeMode="contain" />
-          <Pressable
-            onPress={() => navigation.navigate('Profile')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Mon profil"
-          >
-            <AvatarClient initiales={initiales} taille={38} variante="blanc" />
-          </Pressable>
+          <View style={styles.headerActions}>
+            {montrerEclairDuProfil(connecte, programmesOuverts) ? (
+              <Pressable
+                onPress={() => navigation.navigate('MesRewards')}
+                hitSlop={8}
+                style={styles.eclair}
+                accessibilityRole="button"
+                accessibilityLabel="Mes Éclairs"
+              >
+                <Ionicons name="flash" size={20} color={THEME.orange} />
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => navigation.navigate('Profile')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Mon profil"
+            >
+              <AvatarClient initiales={initiales} taille={38} variante="blanc" />
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.searchBox}>
@@ -828,6 +863,16 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingBottom: 4,
+  },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // Même taille que l'avatar : deux ronds blancs côte à côte, l'éclair orange.
+  eclair: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   /*
     LE LOCKUP SE DIMENSIONNE PAR SA HAUTEUR, pas par sa largeur.

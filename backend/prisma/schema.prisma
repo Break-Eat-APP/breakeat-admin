@@ -260,22 +260,23 @@ model User {
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
 
-  memberships         OrganizationMember[]
-  invitations         OrganizationInvitation[] @relation("InvitationsRecues")
-  identities          UserIdentity[]
-  refreshTokens       RefreshToken[]
-  passwordResets      PasswordReset[]
-  carts               Cart[]
-  orders              Order[]
-  notifications       UserNotification[]
-  groupMemberships    GroupMember[]
-  pushTokens          PushToken[]
-  loyaltyAccounts     LoyaltyAccount[]
-  liveActivities      LiveActivity[]
-  favoriteVenues      VenueFavorite[]
-  suivisFlaix         SuiviCommandeFlaix[]
-  liveActivitiesFlaix LiveActivityFlaix[]
-  notesFlaix          NoteCommandeFlaix[]
+  memberships          OrganizationMember[]
+  invitations          OrganizationInvitation[] @relation("InvitationsRecues")
+  identities           UserIdentity[]
+  refreshTokens        RefreshToken[]
+  passwordResets       PasswordReset[]
+  carts                Cart[]
+  orders               Order[]
+  notifications        UserNotification[]
+  groupMemberships     GroupMember[]
+  pushTokens           PushToken[]
+  loyaltyAccounts      LoyaltyAccount[]
+  liveActivities       LiveActivity[]
+  favoriteVenues       VenueFavorite[]
+  suivisFlaix          SuiviCommandeFlaix[]
+  liveActivitiesFlaix  LiveActivityFlaix[]
+  notesFlaix           NoteCommandeFlaix[]
+  rewardsPortefeuilles RewardsPortefeuille[]
 
   @@map("users")
 }
@@ -564,11 +565,13 @@ model Venue {
   createdAt              DateTime           @default(now()) @map("created_at")
   updatedAt              DateTime           @updatedAt @map("updated_at")
 
-  organization  Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  events        Event[]
-  pickupPoints  PickupPoint[]
-  slotTemplates SlotTemplate[]
-  favorites     VenueFavorite[]
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  events               Event[]
+  pickupPoints         PickupPoint[]
+  slotTemplates        SlotTemplate[]
+  favorites            VenueFavorite[]
+  rewardsProgramme     RewardsProgramme?
+  rewardsPortefeuilles RewardsPortefeuille[]
 
   @@map("venues")
 }
@@ -2188,39 +2191,44 @@ model RealtimeOutbox {
 model SuiviCommandeFlaix {
   /// Le jeton Flaix : l'identifiant public de la commande (contrat Flaix, § 7).
   /// C'est un droit d'accès : jamais dans un journal, jamais renvoyé à un autre client.
-  jeton            String    @id
-  userId           String    @map("user_id")
+  jeton             String    @id
+  userId            String    @map("user_id")
   /// Le numéro dit au comptoir (`reference` Flaix, non unique : affichage seulement).
-  numero           String
-  pointDeRetrait   String?   @map("point_de_retrait")
-  passeeLe         DateTime  @map("passee_le")
+  numero            String
+  pointDeRetrait    String?   @map("point_de_retrait")
+  passeeLe          DateTime  @map("passee_le")
   /// L'état Flaix normalisé (`queued`, `preparing`, `ready`, `delivered`, `cancelled`…).
-  etat             String    @default("queued")
+  etat              String    @default("queued")
   /// « Prête » annoncée (ou abandonnée après 3 essais) : plus de notification.
-  preteAnnoncee    Boolean   @default(false) @map("prete_annoncee")
-  essaisAnnonce    Int       @default(0) @map("essais_annonce")
+  preteAnnoncee     Boolean   @default(false) @map("prete_annoncee")
+  essaisAnnonce     Int       @default(0) @map("essais_annonce")
   /// Quand BreakEat a vu la commande « remise » (pour « Note ta commande »).
-  remiseLe         DateTime? @map("remise_le")
+  remiseLe          DateTime? @map("remise_le")
   /// Remise, annulée ou expirée : plus rien à lire chez Flaix.
-  termine          Boolean   @default(false)
-  prochaineLecture DateTime  @default(now()) @map("prochaine_lecture")
+  termine           Boolean   @default(false)
+  prochaineLecture  DateTime  @default(now()) @map("prochaine_lecture")
   /// Le lieu et l'événement chez Flaix (nom court, `idInterne`), pour rattacher
   /// la note au bon club (26/11/2026).
-  lieuFlaix        String?   @map("lieu_flaix")
-  evenementFlaix   String?   @map("evenement_flaix")
+  lieuFlaix         String?   @map("lieu_flaix")
+  evenementFlaix    String?   @map("evenement_flaix")
   /// « Note ta commande » envoyée 10 min après la remise (une fois).
-  relanceNoteLe    DateTime? @map("relance_note_le")
+  relanceNoteLe     DateTime? @map("relance_note_le")
   /// Essais d'envoi de « Note ta commande » ratés (audit Codex du 30/11/2026) :
   /// 3 au plus, espacés, avant d'abandonner.
-  essaisRelanceNote Int      @default(0) @map("essais_relance_note")
+  essaisRelanceNote Int       @default(0) @map("essais_relance_note")
   /// Pas de nouvel essai avant cette heure (null : dès que dû).
-  relanceNoteApres DateTime? @map("relance_note_apres")
-  createdAt        DateTime  @default(now()) @map("created_at")
-  updatedAt        DateTime  @updatedAt @map("updated_at")
+  relanceNoteApres  DateTime? @map("relance_note_apres")
+  /// Le total TTC de la commande, tel que Flaix le rend (`total.ttc`, en euros),
+  /// gardé en centimes (05/12/2026) : la base des Éclairs Rewards (ADR-0021).
+  /// Null pour un suivi créé avant cette colonne.
+  totalTtcCentimes  Int?      @map("total_ttc_centimes")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activites LiveActivityFlaix[]
-  note      NoteCommandeFlaix?
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activites     LiveActivityFlaix[]
+  note          NoteCommandeFlaix?
+  creditRewards RewardsCreditCommande?
 
   @@index([termine, prochaineLecture])
   @@index([userId])
@@ -2299,4 +2307,89 @@ model BlasonClub {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("blasons_clubs")
+}
+
+/// ── REWARDS (05/12/2026, ADR-0021) ──────────────────────────────────────
+/// Le programme de fidélité « Éclairs » D'UN LIEU. Les Éclairs se gagnent sur
+/// le total TTC des commandes Flaix remises (geste de l'opérateur Flaix) ;
+/// aucun geste du client ne crédite rien. Tables à part de la fidélité de la
+/// phase 20 (`LoyaltyAccount`, remise en euros sur le paiement BreakEat) : le
+/// chemin ne se dépense pas, et le paiement BreakEat n'est pas touché.
+
+/// Le plan d'un lieu : son nom, son barème, et s'il est ouvert aux clients.
+model RewardsProgramme {
+  id             String    @id @default(uuid())
+  venueId        String    @unique @map("venue_id")
+  nom            String    @default("Rewards")
+  eclairsParEuro Int       @default(10) @map("eclairs_par_euro")
+  /// Ouvert aux clients depuis cette date. Null : fermé. Une commande remise
+  /// avant l'ouverture ne rapporte rien.
+  ouvertLe       DateTime? @map("ouvert_le")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@map("rewards_programmes")
+}
+
+/// Les Éclairs d'un client DANS UN LIEU, pour une saison (« 2026-2027 »).
+/// `eclairs` est un cache du journal, écrit dans la même transaction.
+model RewardsPortefeuille {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  venueId   String   @map("venue_id")
+  saison    String
+  eclairs   Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user       User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue      Venue                   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  mouvements RewardsMouvement[]
+  credits    RewardsCreditCommande[]
+
+  @@unique([userId, venueId, saison])
+  @@index([venueId])
+  @@map("rewards_portefeuilles")
+}
+
+/// Le journal, immuable : GAIN, ANNULATION (remise défaite dans Flaix),
+/// CORRECTION (super admin). `eclairs` est signé.
+model RewardsMouvement {
+  id                 String   @id @default(uuid())
+  portefeuilleId     String   @map("portefeuille_id")
+  type               String
+  eclairs            Int
+  soldeApres         Int      @map("solde_apres")
+  /// Le numéro dit au comptoir (affichage) ; jamais le jeton, qui est un droit d'accès.
+  numero             String?
+  montantTtcCentimes Int?     @map("montant_ttc_centimes")
+  motif              String?
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  portefeuille RewardsPortefeuille @relation(fields: [portefeuilleId], references: [id], onDelete: Cascade)
+
+  @@index([portefeuilleId, createdAt])
+  @@map("rewards_mouvements")
+}
+
+/// Ce que Rewards a fait d'UNE commande Flaix remise : CREDITEE, ANNULEE
+/// (remise défaite), IGNOREE (pas de plan ouvert, lieu inconnu, total
+/// inconnu). Le jeton en clé : une commande ne crédite qu'une fois.
+model RewardsCreditCommande {
+  jeton          String   @id
+  etat           String
+  raison         String?
+  portefeuilleId String?  @map("portefeuille_id")
+  eclairs        Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  suivi        SuiviCommandeFlaix   @relation(fields: [jeton], references: [jeton], onDelete: Cascade)
+  portefeuille RewardsPortefeuille? @relation(fields: [portefeuilleId], references: [id], onDelete: SetNull)
+
+  @@index([etat])
+  @@index([portefeuilleId])
+  @@map("rewards_credits_commandes")
 }
