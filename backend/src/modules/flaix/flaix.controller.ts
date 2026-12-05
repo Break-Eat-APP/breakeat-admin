@@ -120,6 +120,7 @@ export class FlaixController {
     return this.surveillance.suivreDepuisLApp(user.sub, jeton, reponse.commandes, {
       email: empreinteEmail(moi?.email),
       indisponible: reponse.indisponible === true,
+      brutes: reponse.brutes,
     });
   }
 

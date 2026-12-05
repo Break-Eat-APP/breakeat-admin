@@ -107,6 +107,8 @@ export interface ReponseCommandesFlaix {
    * commande » (audit Codex du 21/11, P2). L'app ne le lit pas encore.
    */
   indisponible?: boolean;
+  /** Pour le journal : combien Flaix en a rendu avant tri et plafond (absent si la liste vient du cache). */
+  brutes?: number;
   commandes: CommandeFlaix[];
 }
 
@@ -435,7 +437,7 @@ export class CommandesClientFlaixService {
     );
 
     this.mettreEnCache(cleCache, maintenant.getTime(), commandes);
-    return { active: true, commandes };
+    return { active: true, commandes, brutes: brutes.length };
   }
 
   /** Une commande brute → la forme de l'app. Null si elle est inutilisable. */

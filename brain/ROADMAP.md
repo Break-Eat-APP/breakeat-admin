@@ -612,6 +612,7 @@ l'app.
 | 1.7.66 | 2026-11-26 | Ticket Flaix : image du lieu, numéro en vert ; widget Live Activity revu (prochaine build) |
 | 1.7.67 | 2026-11-26 | Notifications : état affiché vrai, badge et cloche cohérents (audit Codex) |
 | 1.7.68 | 2026-11-26 | Build 1.1.5 iOS et Android (widget Live Activity, textes au tutoiement) |
+| 1.7.136 | 2026-12-05 | Dôme, paiement réel : le suivi refusé dit les commandes récentes de la liste, la forme du jeton, le nombre rendu par Flaix |
 | 1.7.135 | 2026-12-05 | Webhooks : joker nommé (`webhooks/*path`, Express 5) ; vieilles commandes Flaix écartées en `debug` |
 | 1.7.134 | 2026-12-05 | Les commandes Flaix écartées disent pourquoi (raison, longueur du jeton, date de la plus récente) |
 | 1.7.133 | 2026-12-04 | « 0 commande lue » chez Flaix : journaux du lien et du suivi (empreinte de l'e-mail) ; CI réparée (test du sac kraft) |

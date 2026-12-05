@@ -1,0 +1,38 @@
+import { diagnosticSuiviRefuse, formeDuJeton } from './diagnostic-suivi-flaix';
+
+describe('diagnosticSuiviRefuse', () => {
+  const maintenant = new Date('2026-12-05T11:35:00Z');
+
+  it('dit la forme du jeton sans l’écrire', () => {
+    expect(formeDuJeton('cs_live_a1B2c3D4e5F6g7H8')).toBe('24 car., « cs_… »');
+  });
+
+  it('liste les commandes récentes avec numéro, lieu et âge', () => {
+    const r = diagnosticSuiviRefuse(
+      'abcdef0123456789abcdef0123456789',
+      [
+        { numero: '1013', lieu: 'Le Dôme', passeeLe: '2026-12-05T11:33:00Z' },
+        { numero: '1012', lieu: 'Aréna', passeeLe: '2026-12-05T01:55:00Z' },
+      ],
+      maintenant,
+    );
+    expect(r).toBe(
+      'jeton demandé 32 car., « abc… » ; commandes de moins de 30 min dans la liste : n° 1013 (Le Dôme, il y a 2 min)',
+    );
+    expect(r).not.toContain('abcdef0123');
+  });
+
+  it('aucune récente → « aucune »', () => {
+    expect(diagnosticSuiviRefuse('abcdefgh', [], maintenant)).toContain('dans la liste : aucune');
+  });
+
+  it('compte les dates illisibles', () => {
+    expect(
+      diagnosticSuiviRefuse(
+        'abcdefgh',
+        [{ numero: '1', lieu: null, passeeLe: '5 déc. 12h34' }],
+        maintenant,
+      ),
+    ).toContain('1 à la date illisible');
+  });
+});

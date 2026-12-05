@@ -24,6 +24,7 @@ import {
 import { entierEnv, traiterEnParallele } from './limiteur';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
 import { nomsDesLieuxFlaix, texteRelanceNote } from './lieu-commande-flaix';
+import { diagnosticSuiviRefuse } from './diagnostic-suivi-flaix';
 
 /**
  * LE SUIVI DES COMMANDES FLAIX : « Ta commande est prête » ET LA LIVE ACTIVITY.
@@ -145,7 +146,11 @@ export class SurveillanceCommandesFlaixService {
    * déjà prête est suivie aussi (pour sa Live Activity et sa remise), mais sa
    * notification n'est pas renvoyée : le client la voit déjà à l'écran.
    */
-  async surveiller(userId: string, commandes: CommandeFlaix[], maintenant: Date = new Date()): Promise<void> {
+  async surveiller(
+    userId: string,
+    commandes: CommandeFlaix[],
+    maintenant: Date = new Date(),
+  ): Promise<void> {
     await this.reprendreLesRetoursEnArriere(userId, commandes);
     await this.retenirLesRemisesVuesDansLaListe(userId, commandes, maintenant);
     const enCours = commandes.filter((c) => c.enCours && c.id);
@@ -185,7 +190,10 @@ export class SurveillanceCommandesFlaixService {
    * liste, et la remise d'avant est oubliée (elle n'a pas eu lieu). Un suivi
    * clos pour une autre raison (plus de 12 h) n'est pas repris.
    */
-  private async reprendreLesRetoursEnArriere(userId: string, commandes: CommandeFlaix[]): Promise<void> {
+  private async reprendreLesRetoursEnArriere(
+    userId: string,
+    commandes: CommandeFlaix[],
+  ): Promise<void> {
     const enCours = commandes.filter((c) => c.enCours && c.id && !estTerminal(c.etat ?? ''));
     if (enCours.length === 0) return;
     const clos = await this.prisma.suiviCommandeFlaix.findMany({
@@ -209,7 +217,9 @@ export class SurveillanceCommandesFlaixService {
           prochaineLecture: new Date(),
         },
       });
-      this.logger.log(`Commande Flaix n° ${s.numero} : remise en arrière dans Flaix (${s.etat} → ${c.etat}), suivi repris`);
+      this.logger.log(
+        `Commande Flaix n° ${s.numero} : remise en arrière dans Flaix (${s.etat} → ${c.etat}), suivi repris`,
+      );
     }
   }
 
@@ -285,7 +295,7 @@ export class SurveillanceCommandesFlaixService {
     jeton: string,
     commandes: CommandeFlaix[],
     /** Pour le journal seulement : l'empreinte de l'adresse lue, et Flaix injoignable. */
-    contexte?: { email: string; indisponible: boolean },
+    contexte?: { email: string; indisponible: boolean; brutes?: number },
   ): Promise<EtatLiveActivityFlaix> {
     const commande = commandes.find((c) => c.id === jeton);
     if (commande) await this.surveiller(userId, [commande]);
@@ -295,8 +305,12 @@ export class SurveillanceCommandesFlaixService {
     if (!suivi) {
       this.logger.warn(
         `Suivi demandé par l’app : commande pas (encore) dans la liste Flaix du client (${commandes.length} commande(s) lue(s)${
-          contexte ? `, e-mail ${contexte.email}${contexte.indisponible ? ', Flaix INJOIGNABLE' : ''}` : ''
-        })`,
+          contexte
+            ? `, e-mail ${contexte.email}${contexte.brutes !== undefined ? `, ${contexte.brutes} rendue(s) par Flaix` : ''}${
+                contexte.indisponible ? ', Flaix INJOIGNABLE' : ''
+              }`
+            : ''
+        }) — ${diagnosticSuiviRefuse(jeton, commandes, new Date())}`,
       );
       throw new NotFoundException('Commande introuvable pour le moment.');
     }
@@ -321,7 +335,10 @@ export class SurveillanceCommandesFlaixService {
       where: {
         userId,
         // Terminées depuis moins de 48 h : le temps de les noter.
-        OR: [{ termine: false }, { updatedAt: { gt: new Date(maintenant.getTime() - NOTABLE_PENDANT_MS) } }],
+        OR: [
+          { termine: false },
+          { updatedAt: { gt: new Date(maintenant.getTime() - NOTABLE_PENDANT_MS) } },
+        ],
       },
       orderBy: { passeeLe: 'desc' },
       take: 20,
@@ -359,7 +376,9 @@ export class SurveillanceCommandesFlaixService {
     const suivi = await this.prisma.suiviCommandeFlaix.findFirst({ where: { jeton, userId } });
     if (!suivi) throw new NotFoundException('Commande introuvable.');
     if (!suivi.remiseLe) {
-      throw new BadRequestException('Tu pourras noter ta commande une fois que tu l’auras récupérée.');
+      throw new BadRequestException(
+        'Tu pourras noter ta commande une fois que tu l’auras récupérée.',
+      );
     }
     const commentaire = params.comment?.trim() || null;
     try {
@@ -459,14 +478,17 @@ export class SurveillanceCommandesFlaixService {
   }
 
   /** Un envoi de « Note ta commande ». `envoyee` si au moins un appareil l'a reçue. */
-  private async envoyerRelanceNote(s: {
-    jeton: string;
-    userId: string;
-    numero: string;
-    pointDeRetrait: string | null;
-    lieuFlaix: string | null;
-    evenementFlaix: string | null;
-  }, lieu: string | null): Promise<string> {
+  private async envoyerRelanceNote(
+    s: {
+      jeton: string;
+      userId: string;
+      numero: string;
+      pointDeRetrait: string | null;
+      lieuFlaix: string | null;
+      evenementFlaix: string | null;
+    },
+    lieu: string | null,
+  ): Promise<string> {
     const pushTokens = this.pushTokens as PushTokensService;
     const expoPush = this.expoPush as ExpoPushService;
     const jetons = await pushTokens.tokensForUsers([s.userId]);
@@ -492,7 +514,9 @@ export class SurveillanceCommandesFlaixService {
       });
     }
     if (r.sent === 0) return 'aucun appareil joint';
-    this.logger.log(`Commande Flaix n° ${s.numero} : « Note ta commande » envoyée (${r.sent} appareil(s))`);
+    this.logger.log(
+      `Commande Flaix n° ${s.numero} : « Note ta commande » envoyée (${r.sent} appareil(s))`,
+    );
     return 'envoyee';
   }
 
@@ -512,7 +536,10 @@ export class SurveillanceCommandesFlaixService {
       // Un même jeton push ne vise qu'une activité : une ancienne ligne qui le
       // porterait encore ferait échouer l'unicité.
       await tx.liveActivityFlaix.deleteMany({
-        where: { pushToken: params.pushToken, NOT: { jeton: params.jeton, activityId: params.activityId } },
+        where: {
+          pushToken: params.pushToken,
+          NOT: { jeton: params.jeton, activityId: params.activityId },
+        },
       });
       await tx.liveActivityFlaix.upsert({
         where: { jeton_activityId: { jeton: params.jeton, activityId: params.activityId } },
@@ -588,7 +615,10 @@ export class SurveillanceCommandesFlaixService {
    * commande pouvait être lue deux fois et la notification « prête » partir en
    * double. La mise à jour conditionnelle n'est gagnée que par une instance.
    */
-  private async reserverPuisVerifier(s: Suivi & { prochaineLecture: Date }, maintenant: Date): Promise<void> {
+  private async reserverPuisVerifier(
+    s: Suivi & { prochaineLecture: Date },
+    maintenant: Date,
+  ): Promise<void> {
     const pris = await this.prisma.suiviCommandeFlaix.updateMany({
       where: { jeton: s.jeton, prochaineLecture: s.prochaineLecture, termine: false },
       data: { prochaineLecture: new Date(maintenant.getTime() + RESERVATION_MS) },
@@ -600,7 +630,10 @@ export class SurveillanceCommandesFlaixService {
   private async verifier(s: Suivi, maintenant: Date): Promise<void> {
     try {
       if (maintenant.getTime() - s.passeeLe.getTime() > DUREE_MAX_MS) {
-        await this.prisma.suiviCommandeFlaix.update({ where: { jeton: s.jeton }, data: { termine: true } });
+        await this.prisma.suiviCommandeFlaix.update({
+          where: { jeton: s.jeton },
+          data: { termine: true },
+        });
         await this.fermerActivites(s.jeton);
         return;
       }
@@ -631,7 +664,9 @@ export class SurveillanceCommandesFlaixService {
       if (!prete && !fini && preteAnnoncee && (rangEtat(etat) === 0 || rangEtat(etat) === 1)) {
         preteAnnoncee = false;
         essaisAnnonce = 0;
-        this.logger.log(`Commande Flaix n° ${s.numero} : « prête » retirée dans Flaix (${s.etat} → ${etat}), annonce rouverte`);
+        this.logger.log(
+          `Commande Flaix n° ${s.numero} : « prête » retirée dans Flaix (${s.etat} → ${etat}), annonce rouverte`,
+        );
       }
       if (prete && !preteAnnoncee) {
         const issue = await this.annoncer(s);
@@ -690,7 +725,11 @@ export class SurveillanceCommandesFlaixService {
     // une heure après la fin de la commande et occupaient toujours les mêmes
     // places — la 201e n'était jamais examinée. Une activité à jour ne coûte
     // plus qu'une lecture ; seuls les ENVOIS sont bornés par tour.
-    const aPousser: { a: { id: string; pushToken: string }; s: Suivi; etat: EtatLiveActivityFlaix }[] = [];
+    const aPousser: {
+      a: { id: string; pushToken: string };
+      s: Suivi;
+      etat: EtatLiveActivityFlaix;
+    }[] = [];
     let apres: string | undefined;
     for (;;) {
       const page = await this.prisma.liveActivityFlaix.findMany({
@@ -788,7 +827,9 @@ export class SurveillanceCommandesFlaixService {
       if (jetons.length === 0) {
         // Dit, et plus en silence (25/11/2026) : notifications refusées, ou
         // téléphone jamais enregistré — c'est la première chose à vérifier.
-        this.logger.warn(`Commande Flaix ${s.numero} prête : aucun appareil enregistré pour ce client, notification impossible`);
+        this.logger.warn(
+          `Commande Flaix ${s.numero} prête : aucun appareil enregistré pour ce client, notification impossible`,
+        );
         return 'personne';
       }
       const titre = 'Ta commande est prête';
@@ -809,12 +850,15 @@ export class SurveillanceCommandesFlaixService {
           data: { type: 'order_ready', source: 'flaix' },
         })),
       );
-      if (resultat.invalidTokens.length > 0) await this.pushTokens.purgeInvalid(resultat.invalidTokens);
+      if (resultat.invalidTokens.length > 0)
+        await this.pushTokens.purgeInvalid(resultat.invalidTokens);
       this.logger.log(`Commande Flaix ${s.numero} prête : ${resultat.sent} appareil(s) prévenu(s)`);
       // `send` ne lève jamais : zéro appareil atteint, c'est un échec à retenter.
       return resultat.sent > 0 ? 'envoyee' : 'echec';
     } catch (e: unknown) {
-      this.logger.error(`Commande Flaix ${s.numero} prête, notification non envoyée (${String(e)})`);
+      this.logger.error(
+        `Commande Flaix ${s.numero} prête, notification non envoyée (${String(e)})`,
+      );
       return 'echec';
     }
   }

@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.136] — 2026-12-05 — Dôme, paiement réel : le suivi refusé dit ce que la liste contient
+
+- **Pourquoi** : commande RÉELLE de Rémi au Dôme (PLK), payée par Stripe, le 05/12 à 11:34 UTC. « Lien de commande Flaix (PLK) : client connecté, e-mail transmis » ; puis quatre fois « Suivi … pas (encore) dans la liste Flaix du client (50 commande(s) lue(s), e-mail `même empreinte`) ». L'adresse part et revient la même ; Flaix répond ; mais la commande payée n'est pas trouvée sous le jeton que l'app demande. À l'Aréna d'Aix (paiement au retrait), 1011 et 1012 sont suivies en 1 à 5 s.
+- **Serveur, journal seulement** (`flaix/diagnostic-suivi-flaix.ts`) : la ligne du suivi refusé ajoute combien de commandes Flaix a RENDUES (avant le plafond de 50), la FORME du jeton demandé (longueur, 3 premiers caractères — un identifiant Stripe commence par « cs_ » ou « pi_ »), les commandes de MOINS DE 30 MIN de la liste (numéro, lieu, âge) et les dates illisibles. Départage : une récente du Dôme présente → l'app a lu un autre jeton que celui de la liste (retour de Stripe) ; aucune → Flaix ne la liste pas.
+- **Tests** : `diagnostic-suivi-flaix.spec.ts` (nouveau, 4). Serveur 1388/1388 (106 suites), `pnpm run typecheck`, lint.
+
 ## [1.7.135] — 2026-12-05 — Webhooks : joker nommé pour Express 5 ; les vieilles commandes écartées ne crient plus
 
 - **Pourquoi** : Rémi relève au démarrage « Unsupported route path: "webhooks/(.*)" … Attempting to auto-convert ». Depuis Express 5 (`path-to-regexp` 8), un joker doit être nommé ; `/webhooks/stripe` et `/webhooks/flaix` ne restaient hors de `/api/v1` que grâce à la conversion automatique de NestJS.

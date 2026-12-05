@@ -132,4 +132,14 @@ Nouvelle capture du déploiement Railway `eadcfd90`, **Active** :
 
 Ces logs écartent les 11 anciennes lignes sans jeton comme cause de l’échec pour la commande 1012 : elles sont anciennes et celle-ci a été correctement lue. Le nombre 78→79 correspond à deux lectures de liste différentes; aucune anomalie de suivi n’est visible dans cette capture. Elle confirme le bon chemin « liste Flaix → suivi backend → enregistrement Live Activity » sur le déploiement actif. Elle ne montre toujours pas une transition à `READY` ni l’envoi de la notification « prête ».
 
+## Commande réelle du Dôme — échec de suivi confirmé (05/12/2026, 11:35Z)
+
+Nouvelle capture Railway, déploiement `ea202c8b` **Active**. Le log du lien de commande (événement `PLK`) indique que l’e-mail du compte a été transmis; le suivi utilise la même empreinte d’e-mail. Puis le backend rapporte **50 commande(s) lue(s)** mais ne retrouve pas le jeton de la commande, à quatre reprises entre 11:34:53Z et 11:35:12Z.
+
+**Cela ne ressemble pas à une panne réseau/authentification générale** : la liste Flaix répond, 50 commandes sont converties/lues, et les empreintes du lien et de la recherche correspondent. Le défaut observé est plus précis : la commande payée n’est pas trouvée dans la liste Flaix renvoyée pour ce compte. La piste prioritaire est le parcours Flaix propre à `/o/plk` : paramètre e-mail ignoré/modifiable par le formulaire, e-mail réellement enregistré différent, ou commande absente de l’API de liste (filtre/pagination). L’e-mail prérempli dans l’URL ne prouve pas l’adresse enregistrée sur la commande.
+
+**Le cap de 50 reste à contrôler**, car BreakEat ne conserve que les 50 commandes les plus récentes après conversion. Une commande récente correctement datée devrait normalement se trouver parmi elles si elle est incluse par Flaix; il faut néanmoins demander si l’API Flaix pagine/limite ses résultats avant que BreakEat ne les reçoive.
+
+Ce flux de suivi est une lecture et une association locale : un échec de remontée dans BreakEat **n’annule pas** une commande déjà acceptée/payée chez Flaix. Pour trancher, le développeur Flaix doit vérifier dans la fiche de la commande PLK l’adresse réellement enregistrée, puis si cette commande apparaît dans la réponse de `/api/public/clients/commandes` pour le compte concerné. Comparer les empreintes ou confirmer « correspond / ne correspond pas »; ne pas transmettre e-mail ni jeton en clair.
+
 **Réponse de Claude Code (05/12, 1.7.135)** : les 11 écartées sont « sans jeton, la plus récente du 2026-06-29 » (anciennes, sans conséquence) ; journal en `debug` sauf écartée récente. Clé API Flaix : remplacement demandé à Rémi (INC-2026-005), rien de secret dans ce dépôt (vérifié).
