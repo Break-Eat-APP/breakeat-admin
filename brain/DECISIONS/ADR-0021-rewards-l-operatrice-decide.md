@@ -1,4 +1,4 @@
-# ADR-0021 — Rewards V1 : Éclairs sur le total TTC remonté par Flaix, un chemin par lieu, l'opératrice remet au scan
+# ADR-0021 — Rewards V1 : Éclairs sur le total TTC remonté par Flaix, des paliers par lieu où l'on dépense ses Éclairs, l'opératrice remet au scan
 
 - **Date :** 05/12/2026
 - **Statut :** ACCEPTÉE — rien n'est encore construit
@@ -45,13 +45,30 @@ Les messages de Rémi, le 05/12, fixent la V1 :
    Le client a un portefeuille par lieu. Le plan s'affiche sur l'écran du lieu ;
    un éclair à côté de l'avatar du profil ouvre la liste des lieux où le client
    a des Éclairs.
-4. **Les récompenses : un chemin**, « un peu comme un jeu vidéo » (Rémi) :
+4. **REMPLACÉ le 06/12/2026 par le point 4 bis.** ~~Les récompenses : un chemin~~, « un peu comme un jeu vidéo » (Rémi) :
    chaque lieu dessine une suite d'étapes, chacune à un total d'Éclairs, chacune
    avec un produit offert. On avance, on ne dépense pas : le total ne fait que
    monter, franchir une étape débloque son produit. Pas de catalogue en V1.
    Au bout du chemin : un nouveau tour (Rémi) ; nouvelle saison : retour au
    début. Tout est personnalisable par le lieu (nom, étapes, seuils, produits,
    images, couleurs) : rien d'écrit en dur dans l'app (audit § 4.4).
+4 bis. **Les récompenses : des paliers, on dépense ses Éclairs quand on veut**
+   (Rémi, 06/12/2026, après l'étude du programme Kingdom de Burger King,
+   `brain/rewards/ETUDE_ECONOMIQUE_KINGDOM.md`) : « on part sur la dépense avec
+   la frise, quand il veut ». Chaque lieu fixe des **paliers** (un total
+   d'Éclairs, 2 ou 3 produits au choix chacun). Dès qu'il a assez d'Éclairs pour
+   un palier, le client peut prendre un de ses produits : **les Éclairs du palier
+   sont dépensés** (retirés du solde) ; ou il attend pour un palier plus haut.
+   À l'écran, la **frise** des paliers (éclairs franchis, cadenas pour les
+   suivants, « plus que 240 Éclairs ») garde le côté jeu. Les paliers du haut
+   rendent un peu plus que ceux du bas, pour récompenser l'attente. Plus de
+   « nouveau tour » : après une dépense, le solde redescend. Nouvelle saison :
+   les Éclairs repartent de zéro (c'est leur expiration). Tout reste
+   personnalisable par le lieu.
+   **Dépense et remise** : « Utiliser » MET DE CÔTÉ les Éclairs du palier pendant
+   15 minutes (le solde affiché les retire, rien n'est encore débité) ; ils ne
+   sont **débités que quand l'opératrice touche « Remettre »** ; refus ou
+   QR code expiré → ils reviennent au solde. Le client ne débite rien seul.
 5. **La remise d'une récompense** : à la buvette, le client touche « Utiliser » ;
    un QR code apparaît pour cette récompense seulement (actif 15 minutes,
    renouvelé à l'écran). L'opératrice le scanne avec l'appareil photo de son
@@ -91,6 +108,11 @@ Les messages de Rémi, le 05/12, fixent la V1 :
   Compte rendu : `brain/taches/2026-12-05-rewards-etape-1-eclairs.md`.
 
 ## Écarté
+- **Le chemin où l'on ne dépense jamais** (décidé le 05/12, remplacé le 06/12) :
+  le premier cadeau arrivait trop tard (4ᵉ match), le bout du chemin dépassait
+  une saison, et son coût dépendait des étapes dessinées par chaque club. Avec
+  la dépense, chaque Éclair vaut toujours la même quantité de produit : le
+  coût est prévisible (≈ 10 % au prix public, ≈ 3 % au prix coûtant).
 - **Le client glisse « récupérer » lui-même** : refusé par Rémi.
 - **L'opératrice tape le montant de chaque commande au comptoir** : proposé dans
   une version intermédiaire de l'audit, écarté — le total TTC vient de Flaix.

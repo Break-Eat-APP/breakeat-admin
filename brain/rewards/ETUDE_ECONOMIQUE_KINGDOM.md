@@ -5,6 +5,12 @@
 > et en tirer le pourcentage que Burger King rend à ses clients et sa méthode ;
 > puis comparer avec notre barème (Éclairs). Étude à lire avec
 > `AUDIT_PHASE_0.md` § 6 (économie) et § 4.4 (le chemin).
+>
+> **Décision de Rémi après cette étude (06/12)** : « on part sur la dépense avec
+> la frise, quand il veut » — les Éclairs se dépensent, comme les couronnes
+> (ADR-0021, point 4 bis). Les seuils du § 5 (chemin) sont remplacés par des
+> paliers : 200 café ou eau, 300 soda, 400 frites ou gaufre, 500 hot-dog ou
+> bière, 1 000 menu (≈ 10–12 % rendu, le haut un peu plus généreux).
 
 ## 1. Les règles de Kingdom (sources officielles)
 

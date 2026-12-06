@@ -177,7 +177,18 @@ choisit ; aucun de ses gestes ne crédite des Éclairs ni ne consomme un bon.
 - Visiteur non connecté : le plan se lit, mais pas de portefeuille (« Connecte-toi
   pour gagner des Éclairs »).
 
-### 4.4 Les récompenses : le chemin (décision de Rémi, 05/12)
+### 4.4 Les récompenses : le chemin (décision de Rémi, 05/12) — REMPLACÉ le 06/12
+
+> **06/12/2026 — Rémi : « on part sur la dépense avec la frise, quand il veut ».**
+> Après l'étude du programme Kingdom de Burger King (`ETUDE_ECONOMIQUE_KINGDOM.md`), les Éclairs **se
+> dépensent** : des paliers (2 ou 3 produits au choix chacun) ; le client prend
+> un produit dès qu'il a assez d'Éclairs, ou attend un palier plus haut. La
+> frise des paliers garde le côté jeu. « Utiliser » met les Éclairs de côté
+> 15 minutes ; ils ne sont débités qu'à « Remettre » par l'opératrice ; refus ou
+> expiration → ils reviennent. Plus de nouveau tour ; remise à zéro chaque
+> saison. Paliers proposés (10 Éclairs par euro, ≈ 10–12 % rendu) : 200 café
+> ou eau, 300 soda, 400 frites ou gaufre, 500 hot-dog ou bière, 1 000 menu.
+> Voir ADR-0021 (point 4 bis). Le texte ci-dessous reste pour l'historique.
 
 Rémi : « un chemin qui débloque à chaque total d'Éclairs […] un peu comme un
 jeu vidéo avec un chemin qui te fait arriver à un produit ».
@@ -320,7 +331,7 @@ phase 20 (paiement BreakEat, en attente) suit le portefeuille par lieu.
 |---|---|
 | **0** | Ce rapport ; décisions de Rémi (§ 6, § 9) |
 | **1. Gain** — **construite le 05/12 (1.7.143)** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde et historique sur l'écran du lieu (pas de niveau : le chemin de l'étape 2 les remplace) ; l'éclair à côté du profil |
-| **2. Le chemin** | Étapes (console du club) ; dessin du chemin dans l'app ; déblocage au franchissement ; « Mes récompenses » ; « Utiliser » (QR code actif 15 min) ; page de scan « Remettre » / « Refuser » dans `apps/operator` |
+| **2. Les paliers** (révisé le 06/12) | Paliers et produits au choix (console du club) ; frise et paliers dans l'app (design inspiré de Kingdom, icônes sans fond rond) ; « Utiliser » : Éclairs mis de côté, QR code actif 15 min ; page de scan « Remettre » (débit) / « Refuser » (rendus) dans `apps/operator` ; mouvement `DEPENSE` au registre |
 | **3. Chiffres** | Tableaux du club et du back-office ; rapport mensuel par buvette (contribution, compensations), export |
 | **Plus tard** | Campagnes « double Éclairs », badges (la personnalisation du chemin, elle, est dans l'étape 2) |
 | **V2** | Avec Flaix (§ 5) |

@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [docs] — 2026-12-06 — Rewards : les Éclairs se dépensent (paliers et frise), étude du programme Kingdom
+
+- **Pourquoi** : Rémi veut s'inspirer du programme Kingdom de Burger King et a demandé ce qu'il rend. Étude (`+ brain/rewards/ETUDE_ECONOMIQUE_KINGDOM.md`) : 1 € = 2 couronnes, 7 paliers, couronnes dépensées et valables 6 mois ; au prix public, Burger King rend ≈ 10–12 % (15 % au premier palier), ≈ 3–4 % au prix coûtant ; notre chemin d'exemple rendait 6 %, premier cadeau au 4ᵉ match, bout du chemin après plus d'une saison. À la question « dépenser ou attendre ? », recommandation de dépenser ; Rémi : « on part sur la dépense avec la frise, quand il veut ».
+- **Décision** (ADR-0021, point 4 bis ; audit ` 4.4 et ` 8) : des paliers par lieu, 2 ou 3 produits au choix chacun ; le client dépense les Éclairs d'un palier quand il veut, ou attend un palier plus haut ; « Utiliser » les met de côté 15 minutes, « Remettre » (l'opératrice) les débite, un refus ou un QR code expiré les rend. Plus de nouveau tour ; remise à zéro chaque saison. Le chemin sans dépense est écarté.
+- **Aucun code changé** : l'étape 1 (gain, solde, historique) reste valable ; l'étape 2 ajoutera le mouvement `DEPENSE` et la mise de côté.
+
 ## [1.7.144] — 2026-12-06 — Console : Rewards en tête de Configuration ; « Mon lieu » perd l'ancienne fidélité et la carte Branding
 
 - **Pourquoi** : Rémi, le 06/12, après avoir ouvert « le programme de fidélité » : « rien ne s'affiche ». En production, aucun lieu n'avait de programme Rewards ouvert : il avait coché la case « Activer le programme de fidélité » de « Mon lieu », l'ANCIENNE fidélité de la phase 20 (points sur les commandes payées par Stripe dans BreakEat, qui ne servent plus). Deux réglages du même nom, un seul qui marche. Rémi : « supprime-la si elle ne sert à rien. Mets le programme Rewards plus en avant dans Configuration. » Et la carte « Branding » (logo, couleur, sport, ligue, description) : « les paramètres de configuration, je les fais ailleurs déjà ».
