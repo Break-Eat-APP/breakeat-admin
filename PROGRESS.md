@@ -104,11 +104,11 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## VOLT — 1.7.152 (06/12)
 
-Le programme de fidélité s'appelle VOLT : carte membre (QR + code « JCW DZU T4N ») en tête de « Mon VOLT », lue en lecture seule au comptoir (`/c` de l'app opérateur) ; un blason par palier, déposé par le club, gagné pour toujours (ADR-0023) ; l'éclair 3D partout ; page « VOLT, comment ça marche » ; icônes du profil. Serveur et consoles par `main`. **Une mise à jour à distance (1.7.151 + 1.7.152) à publier avec l'accord de Rémi.** Ensuite : le modèle de carte de Rémi, les animations quand on gagne des Éclairs, puis Apple et Google Wallet.
+Le programme de fidélité s'appelle VOLT : carte membre (QR + code « JCW DZU T4N ») en tête de « Mon VOLT », lue en lecture seule au comptoir (`/c` de l'app opérateur) ; un blason par palier, déposé par le club, gagné pour toujours (ADR-0023) ; l'éclair 3D partout ; page « VOLT, comment ça marche » ; icônes du profil. Serveur et consoles par `main`. Mise à jour à distance 1.7.151 + 1.7.152 publiée le 07/12 (1.1.6 `1917f578`, 1.1.5 `990b6bf2`, `1.1.4 · ios` `5b2a6bc5`, `1.1.3 · android` `01123f52`) ; build Android 1.1.6 code 11 FINIE le 07/12, à la demande de Rémi (EAS `512ec006`, profil `beta` ; `.aab` sur la page de la build dans expo.dev, à déposer à la main dans la Play Console). Ensuite : le modèle de carte de Rémi, les animations quand on gagne des Éclairs, puis Apple et Google Wallet.
 
 ## Avatars par exploits, audit Codex Rewards — 1.7.150 et 1.7.151 (06/12)
 
-1.7.150 : l'avatar se change aussi dans « Mes informations » (publiée le 06/12 : 1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`). 1.7.151 : les 6 avatars à cadenas se gagnent par exploits (ADR-0022) ; un total Flaix arrivé après la remise crédite encore (BUG-2026-089, audit Codex). Mise à jour à distance de la 1.7.151 à publier. Ensuite : carte membre Rewards (QR et numéro), puis Apple et Google Wallet.
+1.7.150 : l'avatar se change aussi dans « Mes informations » (publiée le 06/12 : 1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`). 1.7.151 : les 6 avatars à cadenas se gagnent par exploits (ADR-0022) ; un total Flaix arrivé après la remise crédite encore (BUG-2026-089, audit Codex). Publiée le 07/12 avec la 1.7.152. Ensuite : carte membre Rewards (QR et numéro), puis Apple et Google Wallet.
 
 ## Avatars, genre et âge — 1.7.148 (06/12)
 
