@@ -165,10 +165,17 @@ export function DeposerImage({
   orgId,
   usage,
   onDepose,
+  enregistrer,
 }: {
   orgId: string;
   usage: UsageImage;
   onDepose: (url: string) => void;
+  /**
+   * (06/12/2026) Enregistre l'image tout de suite, sans attendre le bouton du
+   * formulaire. Les Tigres de Miami : photo déposée, « Enregistrer le lieu »
+   * jamais touché — l'app n'a rien reçu. Donné seulement quand la fiche existe.
+   */
+  enregistrer?: (url: string) => Promise<void>;
 }) {
   const [disponible, setDisponible] = useState(false);
   const [image, setImage] = useState<ImagePreparee | null>(null);
@@ -212,7 +219,20 @@ export function DeposerImage({
                 onDepose(r.url);
                 setImage(null);
                 setCle((k) => k + 1);
-                setMessage('Image déposée : enregistre pour la garder.');
+                if (enregistrer) {
+                  try {
+                    await enregistrer(r.url);
+                    setMessage('Photo enregistrée : elle s’affiche dans l’app.');
+                  } catch (e: unknown) {
+                    setMessage(
+                      'Image déposée, mais pas enregistrée' +
+                        (e instanceof Error ? ` (${e.message})` : '') +
+                        ' : clique « Enregistrer le lieu ».',
+                    );
+                  }
+                } else {
+                  setMessage('Image déposée : enregistre pour la garder.');
+                }
               } catch (e: unknown) {
                 setMessage(e instanceof Error ? e.message : 'Dépôt impossible.');
               } finally {

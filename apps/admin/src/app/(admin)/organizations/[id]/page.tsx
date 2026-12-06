@@ -389,7 +389,21 @@ export default function OrganizationDetailPage() {
                 placeholder="https://…/mon-stade.jpg"
                 style={venueFieldInput}
               />
-              <DeposerImage orgId={orgId} usage="photo-lieu" onDepose={setVenuePhotoUrl} />
+              <DeposerImage
+                orgId={orgId}
+                usage="photo-lieu"
+                onDepose={setVenuePhotoUrl}
+                // Lieu existant : la photo s'enregistre au dépôt, seule (les
+                // autres champs du formulaire, peut-être en cours, ne partent pas).
+                enregistrer={
+                  venue
+                    ? async (url) => {
+                        await apiUpdateVenue(orgId, venue.id, { photoUrl: url });
+                        setVenue((v) => (v ? { ...v, photoUrl: url } : v));
+                      }
+                    : undefined
+                }
+              />
               <span style={{ color: BRAND.grey, fontSize: 12 }}>
                 Photo du stade ou de la salle, telle que les clients la verront en haut de ta carte dans l’app. C’est elle qui fait reconnaître le lieu d’un coup d’œil. Sans photo, l’app affiche le logo du club.
               </span>

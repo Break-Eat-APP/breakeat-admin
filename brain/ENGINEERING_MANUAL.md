@@ -9746,5 +9746,8 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
 69. **Un cadenas dans l'app se vérifie au serveur** : un avatar « à
     débloquer » grisé ne protège rien si l'API l'accepte ; le serveur le
     refuse aussi (règle n° 5 de CLAUDE.md).
+70. **Un dépôt qui « réussit » doit avoir fini le travail** (1.7.149) : « Image
+    déposée » laissait croire la photo en place, alors qu'il fallait encore un
+    second bouton loin plus bas. Quand la fiche existe, le geste enregistre.
 
 ---

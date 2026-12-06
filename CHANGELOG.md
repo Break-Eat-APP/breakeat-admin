@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.149] — 2026-12-06 — Console : la photo d'un lieu s'enregistre dès son dépôt
+
+- **Pourquoi** : Rémi, le 06/12 : la photo déposée pour le nouveau lieu « Les Tigres de Miami » ne s'affichait pas dans l'app. Constat : le serveur n'avait **aucune** image pour ce lieu (`photoUrl` et logo vides, fiche publique lue le 06/12). Sur la fiche du club, « Utiliser cette image » déposait l'image et remplissait le champ, mais rien ne partait avant « Enregistrer le lieu », tout en bas de la carte (BUG-2026-088). Journal Railway non lu : la cause la plus probable, pas une certitude.
+- **Console** (`components/depot-image.tsx` : nouvelle option `enregistrer` ; `(admin)/organizations/[id]/page.tsx`) : pour un lieu qui existe, « Utiliser cette image » enregistre la photo aussitôt (`PATCH` du lieu avec la seule `photoUrl` : les autres champs en cours de saisie ne partent pas) et dit « Photo enregistrée : elle s'affiche dans l'app. » ; si l'enregistrement échoue, l'image reste dans le champ et le message renvoie à « Enregistrer le lieu ». Lieu pas encore créé et images des paliers Rewards : inchangés.
+- **Vérifié** : console tsc, lint, 50/50. Serveur et app inchangés.
+
 ## [1.7.148] — 2026-12-06 — Avatars au choix, et à la première connexion : genre et année de naissance (facultatifs)
 
 - **Pourquoi** : Rémi, le 06/12, a déposé un dossier d'avatars et demandé qu'ils se choisissent dans « Mes informations » ; et qu'à sa première connexion le client puisse dire son genre et son âge.
