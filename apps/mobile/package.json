@@ -25,6 +25,7 @@
     "clean": "react-native clean"
   },
   "dependencies": {
+    "@expo-google-fonts/anton": "^0.4.2",
     "@expo-google-fonts/bebas-neue": "^0.4.1",
     "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",

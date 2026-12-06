@@ -71,7 +71,7 @@ export function MesRewardsScreen({ navigation }: Props) {
           }
           ListEmptyComponent={
             <View style={styles.videBloc}>
-              <Eclair taille={44} flotte />
+              <Eclair taille={44} teinte="jaune" flotte />
               <Text style={styles.vide}>
                 Tu n’as pas encore d’Éclairs. Commande depuis BreakEat dans un lieu qui a un programme VOLT :
                 tes Éclairs arrivent dès que ta commande est récupérée.
@@ -96,7 +96,7 @@ export function MesRewardsScreen({ navigation }: Props) {
                 </Text>
               </View>
               <View style={styles.total}>
-                <Eclair taille={20} />
+                <Eclair taille={22} teinte="jaune" />
                 <Text style={styles.totalTexte}>{formaterEclairs(item.eclairs)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={THEME.grey} />

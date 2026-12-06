@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { THEME } from '@lib/theme';
@@ -33,14 +33,17 @@ const PISTE = '#EFE9E4';
 /** Encombrement total : l'anneau entoure le disque de 8 px de chaque cote. */
 export const TAILLE_PASTILLE = 80;
 const DISQUE = 64;
-/** Hauteur de l'éclair dans le disque ; sa largeur suit ses proportions. */
-const HAUTEUR_ECLAIR = 40;
-const LARGEUR_ECLAIR = Math.round((HAUTEUR_ECLAIR * ECLAIR.largeur) / ECLAIR.hauteur);
 /**
- * Épaisseur du contour, en unités du dessin : ~1,2 px à l'écran. Avec des
- * jointures ARRONDIES, elle adoucit aussi les angles du tracé.
+ * Le sac, au centre du disque (07/12/2026, il remplace l'éclair seul).
+ * Dessiné dans une boîte de 40 × 44 ; l'éclair posé dessus fait 17 unités de
+ * haut, avec un contour d'environ 1 px à l'écran.
  */
-const CONTOUR_ECLAIR = (1.2 * ECLAIR.hauteur) / HAUTEUR_ECLAIR;
+const HAUTEUR_SAC = 40;
+const LARGEUR_SAC = Math.round((HAUTEUR_SAC * 40) / 44);
+const ECHELLE_ECLAIR_SAC = 17 / ECLAIR.hauteur;
+const X_ECLAIR_SAC = 20 - (ECLAIR.largeur * ECHELLE_ECLAIR_SAC) / 2;
+const Y_ECLAIR_SAC = 19.5;
+const CONTOUR_ECLAIR_SAC = 1.1 / ECHELLE_ECLAIR_SAC;
 const RAYON = 36;
 const EPAISSEUR = 4;
 const CIRCONFERENCE = 2 * Math.PI * RAYON;
@@ -240,18 +243,27 @@ export function PastilleSuivi({ etat, actif }: { etat: EtatPastille; actif: bool
               ],
             }}
           >
-            <Svg
-              width={LARGEUR_ECLAIR}
-              height={HAUTEUR_ECLAIR}
-              viewBox={`0 0 ${ECLAIR.largeur} ${ECLAIR.hauteur}`}
-            >
+            {/* LE SAC BREAKEAT (07/12/2026, choix de Rémi) : il prend la couleur
+                de l'étape ; l'éclair jaune de la marque est posé dessus (blanc
+                quand le sac est jaune, pour rester visible). */}
+            <Svg width={LARGEUR_SAC} height={HAUTEUR_SAC} viewBox="0 0 40 44">
+              <Path d="M13.5 14 C13.5 4.5 26.5 4.5 26.5 14" fill="none" stroke={contour} strokeWidth={3.2} strokeLinecap="round" />
               <Path
-                d={ECLAIR.trace}
+                d="M5 13 L35 13 L32.6 40.6 Q32.4 43 30 43 L10 43 Q7.6 43 7.4 40.6 Z"
                 fill={remplissage}
                 stroke={contour}
-                strokeWidth={CONTOUR_ECLAIR}
+                strokeWidth={1.8}
                 strokeLinejoin="round"
               />
+              <G transform={`translate(${X_ECLAIR_SAC} ${Y_ECLAIR_SAC}) scale(${ECHELLE_ECLAIR_SAC})`}>
+                <Path
+                  d={ECLAIR.trace}
+                  fill={etat === 'recue' ? '#fff' : '#FFE45C'}
+                  stroke={etat === 'recue' ? '#A16207' : '#7C4A03'}
+                  strokeWidth={CONTOUR_ECLAIR_SAC}
+                  strokeLinejoin="round"
+                />
+              </G>
             </Svg>
           </Animated.View>
         </View>

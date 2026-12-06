@@ -56,6 +56,9 @@ export const HEAD = {
 } as const;
 
 /** Oswald — condensé, gras, sport, avec minuscules. Titres de section (style "Bloc" Canva). */
+/** Anton — le mot « VOLT » (07/12/2026, police du modèle de Rémi). */
+export const POLICE_VOLT = 'Anton_400Regular';
+
 export const BLOC = {
   medium: 'Oswald_400Regular',
   semibold: 'Oswald_500Medium',

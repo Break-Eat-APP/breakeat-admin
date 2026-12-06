@@ -226,6 +226,19 @@ BreakEat and Flaix orders).
   the code in 26 pt with letter spacing (« K7M Q2P »), countdown, « Annuler » as
   an underlined link. Operator page `/r`: one white card, big orange
   « Remettre » and an outlined « Refuser ».
+- **Éclairs celebration** (07/12/2026, 1.7.153, `fete-eclairs.tsx`): full
+  screen over a dark veil (`rgba(14,10,24,0.92)`); the yellow 3D éclair
+  (170 pt) springs in, a yellow flash and 16 rays burst (yellow and orange,
+  alternating lengths), a purple ring (`#A855F7` + `#D8B4FE`) orbits (a
+  flattened circle rotating), sparks fly out (yellow, orange, lilac); then
+  « +32 » in 68 pt extrabold `#FFE45C` with a hard orange shadow, « Éclairs
+  gagnés », « chez … », a white « Super ! » pill. Closes by itself after 6.5 s.
+  **The word VOLT** (`mot-volt.tsx`, Rémi's drawing): Anton, white, a yellow
+  `#FFC400` extrusion made of offset copies (down-left), under the floating
+  éclair on the card. **« Mes commandes » button**: a bag in the step colour
+  (yellow / orange / green / blue) with the yellow éclair on it (white on the
+  yellow bag). Venue band: the VOLT pill is a yellow éclair + the number only;
+  the event state (« Prochain événement… ») is plain white text, no pill.
 - **VOLT** (06/12/2026, 1.7.152): the programme's name in the app (« Mon
   VOLT »). **The 3D éclair** (`components/eclair.tsx`) replaces every `flash`
   icon: the « Mes commandes » vector path with a gradient, a dark contour and

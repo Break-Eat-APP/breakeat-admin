@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.153] — 2026-12-07 — La fête des Éclairs, le mot VOLT de Rémi, le sac « Mes commandes »
+
+- **Pourquoi** : Rémi, le 07/12 : une animation « à chaque fois que le client gagne des Éclairs » (vidéo d'exemple déposée, Kling, 5 s), son propre dessin du mot VOLT (lettres blanches étroites, relief jaune), un sac à la place de l'éclair dans « Mes commandes » (choix 3 parmi quatre maquettes), et trois retouches d'écran.
+- **Choix technique** (à dire) : la vidéo n'est **pas lue** telle quelle — elle porte un faux écran de téléphone, le filigrane Kling, un « +8 » figé, un fond noir, et une vidéo demanderait un module natif (`expo-video`, donc une build 1.1.7). L'animation est **redessinée dans l'app** d'après elle : vrai nombre, fond transparent, mise à jour à distance suffisante. Choix de Rémi (« Recrée-la dans l'app »).
+- **Règle ajoutée** (`+ lib/gains-eclairs.ts`, testé) : la fête se joue quand le solde d'un lieu a **monté** depuis la dernière fois que l'app l'a vu (mémoire par compte sur le téléphone) ; une fois par gain ; rien à la toute première lecture (pas de fête de l'historique) ; une baisse est notée sans fête. L'app relit `GET /rewards/me` au lancement, au retour au premier plan et **chaque minute tant qu'elle est ouverte** ; jamais pendant une commande, un paiement ou une récompense. Sans réseau, la fête attend la lecture suivante.
+- **App** : `+ components/fete-eclairs.tsx` (l'éclair 3D jaillit, flash et rayons, anneau violet en orbite, étincelles ; « +32 » défile de 0 au gain, « chez Arena », « Super ! » ; se ferme seule après 6,5 s ; « réduire les animations » : tout d'un coup, sans mouvement ; annoncée au lecteur d'écran), montée dans `App.expo.tsx` (`FeteDesEclairsAuDemarrage`) ; `+ components/mot-volt.tsx` (VOLT en Anton, blanc, relief jaune en couches décalées) sur la carte VOLT, sous l'éclair ; police `@expo-google-fonts/anton` (licence OFL, JavaScript seul : pas de build) ; bouton central « Mes commandes » : **un sac** à la couleur de l'étape, éclair jaune posé dessus (blanc sur le sac jaune) (`pastille-suivi.tsx`) ; écran du lieu : pastille VOLT = éclair jaune + le nombre seul, « Prochain événement… » en blanc sans fond ; « Mes Éclairs » : éclairs jaunes.
+- **Tests** : app 357/357 (dont `gains-eclairs.test.ts`, 8 cas), tsc, lint. Fête (gain simulé de 32 Éclairs), carte et sac vus à l'aperçu web. Serveur inchangé. **Pas encore vu sur téléphone.**
+- **En ligne** : rien côté serveur ; l'app attend une mise à jour à distance (accord de Rémi).
+
 ## [1.7.152] — 2026-12-06 — VOLT : le programme a un nom, une carte membre, des blasons ; l'éclair 3D partout
 
 - **Pourquoi** : Rémi, le 06/12 (captures Kingdom à l'appui) : une carte avec QR code et code « comme Burger King » en tête de l'écran du programme, l'éclair 3D de « Mes commandes » à la place des icônes, des blasons déposés par le club à chaque palier, un nom (« Programme VOLT ») et une page qui explique comment ça marche ; des icônes à « Aide & contact » et « Inviter un ami ».

@@ -10,7 +10,7 @@
  * ne change rien (CLAUDE.md § 7). Ce commentaire disait l'inverse jusqu'au
  * 29/11/2026 (relevé par l'audit Codex).
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -37,6 +37,7 @@ import { Raleway_800ExtraBold } from '@expo-google-fonts/raleway/800ExtraBold';
 import { Oswald_400Regular } from '@expo-google-fonts/oswald/400Regular';
 import { Oswald_500Medium } from '@expo-google-fonts/oswald/500Medium';
 import { Oswald_600SemiBold } from '@expo-google-fonts/oswald/600SemiBold';
+import { Anton_400Regular } from '@expo-google-fonts/anton/400Regular';
 
 import { queryClient } from '@lib/query/query-client';
 import { useAppStore } from '@store/app.store';
@@ -88,7 +89,9 @@ import {
 } from '@screens/informations-legales.screen';
 
 import { BienvenueProfil } from '@components/bienvenue-profil';
-import { apiMonProfil, type MonProfil } from '@lib/api/mobile-api';
+import { apiMesRewards, apiMonProfil, type MonProfil } from '@lib/api/mobile-api';
+import { FeteEclairs } from '@components/fete-eclairs';
+import { ecrireSoldesVus, gainsAFeter, lireSoldesVus, resumeDesGains } from '@lib/gains-eclairs';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -101,6 +104,74 @@ const SANS_BIENVENUE = new Set(['Login', 'MotDePasseOublie', 'FlaixOrder', 'Chec
  * il recopie aussi le nom affiché et l'avatar dans la copie du téléphone, que
  * l'accueil lit.
  */
+/** Toutes les minutes tant que l'app est ouverte : le crédit arrive la minute qui suit la remise. */
+const RELECTURE_GAINS_MS = 60_000;
+
+/**
+ * LA FÊTE DES ÉCLAIRS (07/12/2026) : quand le solde d'un lieu a monté depuis
+ * la dernière fois, l'animation se joue — une fois (`lib/gains-eclairs.ts`).
+ * Relu au lancement, au retour au premier plan et chaque minute ; jamais
+ * pendant une commande, un paiement ou une récompense (`SANS_BIENVENUE`).
+ */
+function FeteDesEclairsAuDemarrage({ session, routeName }: { session: string | null; routeName: string | undefined }) {
+  const compte = useAuthStore((s) => s.user?.id ?? null);
+  const [fete, setFete] = useState<{ eclairs: number; lieu: string | null } | null>(null);
+  const enCours = useRef(false);
+
+  const verifier = useCallback(async () => {
+    if (!session || !compte || enCours.current) return;
+    enCours.current = true;
+    try {
+      const r = await apiMesRewards();
+      const vus = await lireSoldesVus(compte);
+      const { gains, memo } = gainsAFeter(
+        vus,
+        r.lieux.map((l) => ({ venueId: l.venueId, nom: l.nom, eclairs: l.eclairs })),
+      );
+      await ecrireSoldesVus(compte, memo);
+      const resume = resumeDesGains(gains);
+      if (resume) {
+        setFete((f) => (f ? { eclairs: f.eclairs + resume.eclairs, lieu: f.lieu === resume.lieu ? f.lieu : null } : resume));
+      }
+    } catch {
+      // Sans réseau : la fête attendra la prochaine lecture.
+    } finally {
+      enCours.current = false;
+    }
+  }, [session, compte]);
+
+  useEffect(() => {
+    setFete(null);
+    if (!session || !compte) return;
+    void verifier();
+    let minuteur: ReturnType<typeof setInterval> | null = setInterval(() => void verifier(), RELECTURE_GAINS_MS);
+    const abonnement = AppState.addEventListener('change', (etat) => {
+      if (etat === 'active') {
+        void verifier();
+        if (!minuteur) minuteur = setInterval(() => void verifier(), RELECTURE_GAINS_MS);
+      } else if (minuteur) {
+        clearInterval(minuteur);
+        minuteur = null;
+      }
+    });
+    return () => {
+      if (minuteur) clearInterval(minuteur);
+      abonnement.remove();
+    };
+  }, [session, compte, verifier]);
+
+  const fermer = useCallback(() => setFete(null), []);
+
+  return (
+    <FeteEclairs
+      visible={!!fete && !!routeName && !SANS_BIENVENUE.has(routeName)}
+      eclairs={fete?.eclairs ?? 0}
+      lieu={fete?.lieu ?? null}
+      onFermer={fermer}
+    />
+  );
+}
+
 function BienvenueAuDemarrage({ session, routeName }: { session: string | null; routeName: string | undefined }) {
   const majCompte = useAuthStore((s) => s.majCompte);
   const [profil, setProfil] = useState<MonProfil | null>(null);
@@ -223,6 +294,8 @@ export default function AppPreview() {
     Oswald_400Regular,
     Oswald_500Medium,
     Oswald_600SemiBold,
+    // Le mot VOLT, dessiné par Rémi (07/12/2026) : une linéale étroite, en relief.
+    Anton_400Regular,
   });
 
   useEffect(() => {
@@ -396,6 +469,7 @@ export default function AppPreview() {
             {/* Barre du bas persistante — au-dessus de tous les écrans */}
             <AppBottomBar currentRoute={routeName} />
             <BienvenueAuDemarrage session={session} routeName={routeName} />
+            <FeteDesEclairsAuDemarrage session={session} routeName={routeName} />
           </View>
         </NavigationContainer>
       </QueryClientProvider>

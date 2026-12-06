@@ -599,8 +599,9 @@ export function SaisonScreen({ route, navigation }: Props) {
         {chargement || (!etat && !lieu?.buvettePlanUrl && !rewards) ? null : (
           <View style={styles.pastilles}>
             {etat ? (
-              <View style={styles.pastille}>
-                <Ionicons name={etat.icone} size={14} color="rgba(255,255,255,0.9)" />
+              // Sans fond, en blanc : plus léger sur le bandeau (Rémi, 07/12/2026).
+              <View style={[styles.pastille, styles.pastilleLegere]}>
+                <Ionicons name={etat.icone} size={15} color="#fff" />
                 <Text style={styles.pastilleTexte} numberOfLines={1}>
                   {etat.texte}
                 </Text>
@@ -629,9 +630,10 @@ export function SaisonScreen({ route, navigation }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={rewards.eclairs !== null ? `${rewards.eclairs} Éclairs, voir mon VOLT` : 'Voir le programme VOLT du lieu'}
               >
-                <Eclair taille={16} />
-                <Text style={[styles.pastilleTexte, { color: THEME.orange }]}>
-                  {rewards.eclairs !== null ? `${formaterEclairs(rewards.eclairs)} Éclairs` : 'VOLT'}
+                {/* L'éclair jaune et le nombre seul (Rémi, 07/12/2026). */}
+                <Eclair taille={18} teinte="jaune" />
+                <Text style={[styles.pastilleTexte, styles.pastilleNombre]}>
+                  {rewards.eclairs !== null ? formaterEclairs(rewards.eclairs) : 'VOLT'}
                 </Text>
               </Pressable>
             ) : null}
@@ -957,6 +959,8 @@ const styles = StyleSheet.create({
   // le respecte toujours.
   pastilles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 20, gap: 8 },
   pastillePlan: { backgroundColor: '#fff' },
+  pastilleLegere: { backgroundColor: 'transparent', paddingHorizontal: 2 },
+  pastilleNombre: { color: THEME.orange, fontFamily: HEAD.extrabold, fontSize: 14 },
 
   mois: { marginBottom: 18 },
   suite: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginBottom: 12 },

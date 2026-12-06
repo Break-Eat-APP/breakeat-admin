@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## La fête des Éclairs — 1.7.153 (07/12)
+
+Une animation à chaque gain d'Éclairs (redessinée d'après la vidéo de Rémi, le vrai nombre qui défile), le mot VOLT de Rémi sur la carte, un sac orange dans « Mes commandes », retouches de l'écran du lieu. App seule ; **mise à jour à distance à publier avec l'accord de Rémi**.
+
 ## VOLT — 1.7.152 (06/12)
 
 Le programme de fidélité s'appelle VOLT : carte membre (QR + code « JCW DZU T4N ») en tête de « Mon VOLT », lue en lecture seule au comptoir (`/c` de l'app opérateur) ; un blason par palier, déposé par le club, gagné pour toujours (ADR-0023) ; l'éclair 3D partout ; page « VOLT, comment ça marche » ; icônes du profil. Serveur et consoles par `main`. Mise à jour à distance 1.7.151 + 1.7.152 publiée le 07/12 (1.1.6 `1917f578`, 1.1.5 `990b6bf2`, `1.1.4 · ios` `5b2a6bc5`, `1.1.3 · android` `01123f52`) ; build Android 1.1.6 code 11 FINIE le 07/12, à la demande de Rémi (EAS `512ec006`, profil `beta` ; `.aab` sur la page de la build dans expo.dev, à déposer à la main dans la Play Console). Ensuite : le modèle de carte de Rémi, les animations quand on gagne des Éclairs, puis Apple et Google Wallet.
