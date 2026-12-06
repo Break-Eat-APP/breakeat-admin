@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## Flaix — calendrier importé (06/12, 1.7.146)
+
+Un événement terminé dans Flaix sort de son flux : BreakEat le ferme désormais (fin ramenée à maintenant) s'il a déjà commencé. À vérifier avant le 18/12 : que Flaix garde un événement en cours dans son flux (BUG-2026-087, ADR-0018).
+
 ## Rewards (fidélité en Éclairs) — étapes 1 et 2 construites (05/12 et 06/12, 1.7.143 et 1.7.145)
 
 06/12 (1.7.145) : **étape 2** — les Éclairs se dépensent aux paliers (décision du 06/12) : paliers et produits réglés dans la console, frise et « Utiliser » dans l'app, QR code tournant scanné par l'opératrice qui touche « Remettre » (débit) ou « Refuser » (rendu) dans l'app opérateur. Serveur en ligne (`a11abf6`) ; mise à jour à distance publiée le 06/12 (1.1.6 `a4e112f9`, 1.1.5 `038b5ec4`, `1.1.4 · ios` `69160f2c`, `1.1.3 · android` `2e352ded`).

@@ -26,7 +26,11 @@ import { extraireCompetition } from '../events/competition';
  *    est le seul du lieu à avoir le même lien de commande, ou à défaut à
  *    commencer à 3 h près.
  *  · Annulé chez Flaix → annulé chez nous. Un événement qui DISPARAÎT du flux
- *    n'est pas touché : on ne sait pas distinguer « annulé » d'« oublié ».
+ *    AVANT son début n'est pas touché : on ne sait pas distinguer « annulé »
+ *    d'« oublié ».
+ *  · Un événement importé qui disparaît du flux APRÈS son début a été TERMINÉ
+ *    dans Flaix (06/12/2026) : sa fin est ramenée à maintenant
+ *    (`deciderDisparus`). S'il revient dans le flux, la fin de Flaix reprend.
  *  · Un événement terminé ou annulé chez nous n'est plus modifié.
  *  · Flaix ne donne pas d'adversaire, d'affiche ? On garde ce que le club a mis.
  *  · Le lien de commande garde les ÉTIQUETTES d'identité (`[#mail]`…) : sans
@@ -372,6 +376,52 @@ export function deciderImport(
     }
   }
   return decisions;
+}
+
+/**
+ * LES ÉVÉNEMENTS QUE FLAIX A TERMINÉS (06/12/2026).
+ *
+ * Le flux réel ne liste que ce qui n'est pas fini (`statut: "a_venir"`) : un
+ * événement que l'opérateur termine dans Flaix SORT de la liste, sans statut
+ * « terminé ». BreakEat, qui ne touchait jamais un absent, le laissait ouvert
+ * jusqu'à sa fin prévue — le 06/12, « PLK » au Dôme restait ouvert dans l'app,
+ * et sa fiche, importée, ne se modifiait que « dans Flaix ».
+ *
+ * Un événement IMPORTÉ (`flaixEventId`), déjà COMMENCÉ, pas encore fini chez
+ * nous, ni terminé ni annulé, et ABSENT du flux : sa fin est ramenée à
+ * maintenant. L'app le montre alors passé, la commande fermée.
+ *
+ * Avant son début, un absent n'est toujours pas touché (annulé ou oublié ?).
+ * Le statut ne change pas, exprès : si Flaix le remet dans la liste,
+ * `deciderImport` remet sa fin, et la commande rouvre.
+ *
+ * `cles` : les identifiants Flaix du flux lu (`EvenementFlux.cle`). À n'appeler
+ * qu'avec un flux LU EN ENTIER : une liste vide dit « tout est terminé ».
+ */
+export function deciderDisparus(
+  cles: Iterable<string>,
+  existants: EvenementExistant[],
+  maintenant: Date,
+): Decision[] {
+  const presents = new Set(cles);
+  const t = maintenant.getTime();
+  return existants
+    .filter(
+      (e) =>
+        e.flaixEventId !== null &&
+        !presents.has(e.flaixEventId) &&
+        !e.isPermanentContainer &&
+        !FIGES.includes(e.status) &&
+        e.startAt.getTime() < t &&
+        e.endAt.getTime() > t,
+    )
+    .map((e) => ({
+      type: 'modifier' as const,
+      cle: e.flaixEventId as string,
+      eventId: e.id,
+      data: { endAt: maintenant },
+      adopte: false,
+    }));
 }
 
 /** Le nom court d'un lieu dans le flux Flaix : jamais de « / » ni d'espace. */

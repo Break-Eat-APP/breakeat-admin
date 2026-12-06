@@ -144,7 +144,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 22 comptes rendus datés (dernier : [`2026-12-06-rewards-etape-2-paliers.md`](brain/taches/2026-12-06-rewards-etape-2-paliers.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 23 comptes rendus datés (dernier : [`2026-12-06-flaix-evenement-termine.md`](brain/taches/2026-12-06-flaix-evenement-termine.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

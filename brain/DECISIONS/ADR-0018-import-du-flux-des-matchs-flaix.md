@@ -23,7 +23,7 @@ public, sans donnée client, avec ETag.
    seul candidat), jamais doublé.
 3. **Flaix fait foi** sur le nom, les heures, le lien de commande et l'annulation.
    L'adversaire et l'affiche ne remplacent ce que le club a mis que si Flaix
-   en donne. Un événement absent du flux n'est pas touché ; un événement
+   en donne. Un événement absent du flux n'est pas touché *(complété le 06/12/2026 : sauf s'il a déjà commencé, voir plus bas)* ; un événement
    terminé ou annulé chez BreakEat n'est plus modifié.
 4. **Le lien de commande garde les étiquettes d'identité** (`[#mail]`…) : un
    lien neuf reçoit le modèle `firstname/lastname/mail/phone` ; un lien en
@@ -83,3 +83,24 @@ quand l'affluence ne justifie pas le service. C'est un choix du club, pas de
 Flaix : la coche reste modifiable sur un match importé.
 
 Dans les deux cas, l'app le dit à la place de l'heure d'ouverture.
+
+## Complément du 06/12/2026 — un événement terminé dans Flaix sort du flux
+
+Constat (Rémi, 06/12) : « PLK » au Dôme, terminé dans Flaix, restait ouvert
+dans l'app. Le flux réel ne liste que ce qui n'est pas fini
+(`statut: "a_venir"`) : un événement terminé en **sort**, sans statut
+« terminé ». La règle « un absent n'est pas touché » le laissait ouvert
+jusqu'à sa fin prévue, et sa fiche importée ne se modifie que dans Flaix.
+
+- Un événement **importé**, **déjà commencé**, pas encore fini chez BreakEat,
+  ni terminé ni annulé, et **absent du flux** : sa fin est ramenée à
+  maintenant (`deciderDisparus`, à chaque passage, y compris sur un 304).
+- **Avant son début**, un absent n'est toujours pas touché.
+- Le statut ne change pas : remis dans le flux par Flaix, l'événement
+  retrouve sa fin et sa commande rouvre.
+- **Hypothèse** : Flaix garde un événement en cours dans son flux jusqu'à ce
+  qu'on le termine. Si ce n'était pas le cas, la commande se fermerait au
+  coup d'envoi : ce complément serait alors à revoir (lire plutôt un statut
+  « terminé », si Flaix en ajoute un).
+- La fiche d'un événement importé garde ses horaires verrouillés ; pour
+  fermer tout de suite, le club choisit le statut « Terminer ».

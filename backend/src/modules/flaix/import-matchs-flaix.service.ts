@@ -7,6 +7,7 @@ import { rattacherLesPointsDeRetrait } from '../../common/helpers/rattachement-b
 import { requireOrgAccess, MANAGE_ROLES } from '../../common/helpers/require-org-access';
 import {
   actionApercu,
+  deciderDisparus,
   deciderImport,
   lireFluxMatchs,
   nomCourtDuLieu,
@@ -78,6 +79,12 @@ export class ImportMatchsFlaixService {
   private enCours = false;
   /** L'ETag de la dernière réponse lue, par lieu : rien à refaire si rien n'a changé. */
   private readonly etags = new Map<string, string>();
+  /**
+   * Les identifiants Flaix du dernier flux lu, par lieu (06/12/2026) : quand
+   * Flaix répond « inchangé » (304), un événement sorti du flux AVANT son début
+   * peut avoir commencé depuis — `deciderDisparus` le repasse avec cette liste.
+   */
+  private readonly clesLues = new Map<string, string[]>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -130,7 +137,7 @@ export class ImportMatchsFlaixService {
       try {
         const json = await this.lire(lieu, true);
         if (json === null) {
-          bilans.push({ venueId: v.id, lieu, crees: 0, modifies: 0 });
+          bilans.push(await this.terminerLesDisparus(v.id, v.organizationId, lieu, maintenant));
           continue;
         }
         bilans.push(await this.importerLieu(v.id, v.organizationId, lieu, json, maintenant));
@@ -222,12 +229,41 @@ export class ImportMatchsFlaixService {
     if (!flux) throw new Error('réponse illisible (pas de liste « evenements »)');
     for (const raison of flux.ecartes) this.logger.warn(`Flux Flaix « ${lieu} », écarté — ${raison}`);
 
-    const decisions = deciderImport(
-      flux.evenements,
-      await this.evenementsDuLieu(venueId),
-      maintenant,
-      await this.optionsBlasons(venueId),
-    );
+    const existants = await this.evenementsDuLieu(venueId);
+    const cles = flux.evenements.map((f) => f.cle);
+    this.clesLues.set(lieu, cles);
+    const decisions = [
+      ...deciderImport(flux.evenements, existants, maintenant, await this.optionsBlasons(venueId)),
+      // Ceux que Flaix a terminés : sortis du flux après leur début (06/12/2026).
+      ...deciderDisparus(cles, existants, maintenant),
+    ];
+    return this.appliquer(venueId, organizationId, lieu, decisions);
+  }
+
+  /**
+   * Flaix répond « inchangé » (304) : seuls les événements déjà sortis du flux
+   * peuvent avoir commencé depuis le dernier passage. Sans liste connue (le
+   * serveur vient de démarrer), rien : il n'y a pas d'ETag non plus.
+   */
+  private async terminerLesDisparus(
+    venueId: string,
+    organizationId: string,
+    lieu: string,
+    maintenant: Date,
+  ): Promise<BilanLieu> {
+    const cles = this.clesLues.get(lieu);
+    if (!cles) return { venueId, lieu, crees: 0, modifies: 0 };
+    const decisions = deciderDisparus(cles, await this.evenementsDuLieu(venueId), maintenant);
+    return this.appliquer(venueId, organizationId, lieu, decisions);
+  }
+
+  /** Écrit (ou journalise) les décisions d'un lieu, une par une. */
+  private async appliquer(
+    venueId: string,
+    organizationId: string,
+    lieu: string,
+    decisions: Decision[],
+  ): Promise<BilanLieu> {
     const ecrire = this.mode === 'actif';
     const bilan: BilanLieu = { venueId, lieu, crees: 0, modifies: 0 };
 

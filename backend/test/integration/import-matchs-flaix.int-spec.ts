@@ -177,6 +177,37 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     });
   });
 
+  it('ferme un événement commencé que Flaix a terminé (sorti du flux), même sur un 304 (06/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);
+    const vide = { lieu: { id: 'stade-test' }, evenements: [] };
+
+    // Sorti du flux AVANT son début : on n'y touche pas (annulé ou oublié ?).
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', vide, MAINTENANT);
+    let [ev] = await importes(o.venue.id);
+    expect(ev.endAt.toISOString()).toBe('2026-11-25T22:00:00.000Z');
+
+    // Puis il commence, et Flaix répond « inchangé » (304) : fermé quand même.
+    const pendant = new Date('2026-11-25T21:30:00+01:00');
+    const lecture = jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(null, { status: 304 }));
+    try {
+      const bilans = await imp.importerTout(pendant);
+      expect(bilans.find((b) => b.venueId === o.venue.id)).toMatchObject({ modifies: 1 });
+    } finally {
+      lecture.mockRestore();
+    }
+    [ev] = await importes(o.venue.id);
+    expect(ev.endAt.getTime()).toBe(pendant.getTime());
+    expect(ev.status).toBe(EventStatus.DRAFT);
+
+    // Remis dans le flux par Flaix : la fin de Flaix reprend.
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), pendant);
+    [ev] = await importes(o.venue.id);
+    expect(ev.endAt.toISOString()).toBe('2026-11-25T22:00:00.000Z');
+  });
+
   it('en mode journal, lit sans rien écrire', async () => {
     const o = await lieuFlaix();
     const b = await service('journal').importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);

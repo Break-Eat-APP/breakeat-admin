@@ -189,7 +189,10 @@ Required for:
   - the preview writes nothing;
   - activation is venue by venue;
   - one club cannot touch another club's venue;
-  - imported fields are locked.
+  - imported fields are locked;
+  - an imported event that has started and left the feed (ended in Flaix)
+    gets its end brought to now, also on a 304, and gets it back if it
+    returns to the feed (06/12, 1.7.146).
 
 ## Rules learnt in November 2026
 
@@ -275,7 +278,9 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 06/12/2026 (1.7.145): app **345 / 42 suites**; server **1409 / 108
+Counts on 06/12/2026 (1.7.146): server **1414 / 108 suites**, integration
+**260 / 32 suites** (`deciderDisparus`: an event ended in Flaix leaves the
+feed). Counts on 06/12/2026 (1.7.145): app **345 / 42 suites**; server **1409 / 108
 suites**; integration **259 / 32 suites** (`rewards-paliers.int-spec.ts`: set
 aside without debit, double « Remettre » debits once, one active reward under
 two simultaneous taps, refusal / cancellation / expiry give back, balance fallen

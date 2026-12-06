@@ -3,6 +3,7 @@ import {
   actionApercu,
   nomCourtDuLieu,
   cheminDuLien,
+  deciderDisparus,
   deciderImport,
   ETIQUETTES_IDENTITE,
   lienAvecEtiquettes,
@@ -229,6 +230,53 @@ describe('flux des matchs Flaix — décisions', () => {
     const ev = existant({ flaixEventId: '108', opponentName: 'Lens', posterUrl: flux[0].affiche, flaixOrderUrl: flux[0].lien });
     expect(deciderImport(flux, [ev], MAINTENANT)[0].type).toBe('ignorer');
   });
+});
+
+describe('flux des matchs Flaix — terminés dans Flaix (06/12/2026)', () => {
+  // « PLK » au Dôme : commencé la veille, terminé dans Flaix, sorti du flux.
+  const PENDANT = new Date('2026-11-25T21:30:00+01:00');
+  const importe = (p: Partial<EvenementExistant> = {}) => existant({ flaixEventId: '108', ...p });
+
+  it('ramène la fin à maintenant quand un événement commencé sort du flux', () => {
+    expect(deciderDisparus([], [importe()], PENDANT)).toEqual([
+      { type: 'modifier', cle: '108', eventId: 'ev-1', data: { endAt: PENDANT }, adopte: false },
+    ]);
+  });
+
+  it('ne touche pas un événement toujours dans le flux', () => {
+    expect(deciderDisparus(['108'], [importe()], PENDANT)).toEqual([]);
+  });
+
+  it('ne touche pas un absent qui n’a pas commencé : annulé ou oublié, on ne sait pas', () => {
+    expect(deciderDisparus([], [importe()], MAINTENANT)).toEqual([]);
+  });
+
+  it('ne touche ni un événement déjà fini, ni un terminé, un annulé, un saisi à la main ou un contenant', () => {
+    const apres = new Date('2026-11-26T00:00:00+01:00');
+    expect(deciderDisparus([], [importe()], apres)).toEqual([]);
+    expect(
+      deciderDisparus(
+        [],
+        [
+          importe({ id: 'a', status: EventStatus.ENDED }),
+          importe({ id: 'b', status: EventStatus.CANCELLED }),
+          existant({ id: 'c', flaixEventId: null }),
+          importe({ id: 'd', isPermanentContainer: true }),
+        ],
+        PENDANT,
+      ),
+    ).toEqual([]);
+  });
+
+  it('s’il revient dans le flux, la fin donnée par Flaix reprend', () => {
+    const ferme = importe({ endAt: PENDANT, name: 'U2', posterUrl: flux0().affiche, flaixOrderUrl: flux0().lien });
+    const [d] = deciderImport(lu(REPONSE).evenements, [ferme], PENDANT);
+    expect(d).toMatchObject({ type: 'modifier', data: { endAt: new Date('2026-11-25T23:00:00+01:00') } });
+  });
+
+  function flux0() {
+    return lu(REPONSE).evenements[0];
+  }
 });
 
 describe('flux des matchs Flaix — le lien que le club colle (25/11/2026)', () => {

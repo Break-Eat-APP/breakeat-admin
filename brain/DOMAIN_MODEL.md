@@ -135,6 +135,9 @@ fills it when empty and never overwrites it.
 
 - `flaixEventId` (TEXT, the external Flaix id; unique per venue): set when
   the event came from the Flaix match feed.
+  - Since 06/12/2026 (1.7.146): once such an event has started, leaving the
+    feed means it was ended in Flaix; its `endAt` is brought to now (status
+    unchanged; back in the feed, it gets Flaix's end again).
 - `ordersOpenAt` (nullable timestamp): the opening time Flaix gives for this
   match (`commande.ouvreLe`).
   - When set, it overrides `Venue.ordersOpenAt` everywhere ordering opens

@@ -688,7 +688,11 @@ export default function EventDetailPage() {
             et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit dans les 5 minutes.
             {event.ordersOpenAt
               ? ` La commande ouvre le ${new Date(event.ordersOpenAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
-              : ''}
+              : ''}{' '}
+            {/* 06/12/2026 : terminé dans Flaix, l'événement sort de son calendrier ;
+                BreakEat le ferme seul dans les 5 minutes. « Terminer » reste à la main. */}
+            Terminé dans Flaix, il se ferme ici dans les 5 minutes. Pour le fermer tout de suite :
+            statut <strong>« Terminer »</strong>, plus bas.
           </p>
         ) : event.status === 'ENDED' || event.status === 'CANCELLED' ? (
           <p style={{ margin: 0, fontSize: 13.5, color: BRAND.grey }}>

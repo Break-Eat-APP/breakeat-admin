@@ -9711,4 +9711,26 @@ QR code porte `/r?u=&t=&s=` (HMAC du secret de la récompense sur la fenêtre de
     était déjà dans les builds ; avec un encodeur QR sans module natif, la
     fonction part par mise à jour à distance.
 
+### Un événement terminé dans Flaix sort du flux (1.7.146, 06/12/2026)
+
+**Quoi** : « PLK » au Dôme, terminé dans Flaix, restait ouvert dans l'app
+(BUG-2026-087). **Comment** : le flux ne liste que ce qui n'est pas fini ;
+`deciderDisparus` (`flaix/flux-matchs-flaix.ts`, pure) ramène à maintenant la
+fin d'un événement importé, commencé, absent du flux ; le service
+l'applique à chaque passage et, sur un 304, avec la liste du dernier flux lu
+(`clesLues`). Le statut ne change pas : remis dans le flux, l'événement
+retrouve sa fin. **Tests** : `flux-matchs-flaix.spec.ts` (5 cas),
+`import-matchs-flaix.int-spec.ts` (304 compris). **Débogage** : Railway,
+« Flux Flaix « <lieu> » : mise à jour de <événement> (<clé>) — endAt » ; et le
+flux lui-même, public : `https://flaix.bo.synertic.net/api/public/lieux/<lieu>/evenements`.
+
+67. **Lire la source avant de supposer son vocabulaire** : la règle « un
+    absent n'est pas touché » partait du cahier des charges (`actif` /
+    `annule`) ; le flux réel dit `a_venir` et retire ce qui est fini. Une
+    lecture du flux public a donné la cause en une minute.
+68. **Un verrou « se modifie ailleurs » suppose que l'ailleurs parle encore** :
+    les horaires d'un événement importé sont verrouillés parce que Flaix les
+    réécrit ; une fois l'événement sorti du flux, plus personne ne pouvait le
+    fermer, sauf par le statut. Chaque verrou dit maintenant la sortie.
+
 ---

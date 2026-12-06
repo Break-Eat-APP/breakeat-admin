@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.146] — 2026-12-06 — Un événement terminé dans Flaix se ferme dans BreakEat
+
+- **Pourquoi** : Rémi, le 06/12 : « Sur Flaix, j'ai mis que l'événement s'est terminé et sur l'application, il reste ouvert », et la date ne se modifie plus dans la console. Constat (flux public lu le 06/12 à 18:04) : « PLK » au Dôme de Marseille (05/12 20:00 → 06/12 20:00) n'était plus dans le flux du Dôme, vide. **Le flux Flaix ne liste que ce qui n'est pas fini** (`statut: "a_venir"`) : terminé, un événement en sort, sans statut « terminé ». BreakEat ne touchait jamais un absent (ADR-0018, point 3) : PLK restait ouvert jusqu'à sa fin prévue. Et sa fiche, importée de Flaix, verrouille les horaires depuis le 25/11 (« se modifient dans Flaix ») : le verrou est voulu, mais Flaix ne pouvait plus rien envoyer (BUG-2026-087).
+- **Règle métier ajoutée** (ADR-0018, complément du 06/12) : un événement **importé**, **déjà commencé**, pas encore fini chez nous, ni terminé ni annulé, et **absent du flux** a été terminé dans Flaix : sa fin est ramenée à maintenant ; l'app le montre passé, la commande fermée. Avant son début, un absent n'est toujours pas touché (annulé ou oublié ?). Le statut ne change pas, exprès : si Flaix le remet dans la liste, sa fin revient et la commande rouvre.
+- **Serveur** (`flaix/flux-matchs-flaix.ts` : `deciderDisparus` ; `import-matchs-flaix.service.ts`) : appliqué à chaque passage (5 min), y compris quand Flaix répond « inchangé » (304), avec la liste du dernier flux lu ; l'aperçu de la console ne change pas.
+- **Console** (`(admin)/events/[id]/page.tsx`) : la carte « Date et horaires » d'un événement importé dit « Terminé dans Flaix, il se ferme ici dans les 5 minutes. Pour le fermer tout de suite : statut « Terminer », plus bas ». Le verrou des horaires reste (décision du 25/11).
+- **Hypothèse à vérifier** : Flaix garde un événement EN COURS dans son flux jusqu'à ce qu'on le termine (le champ `statut` et `commande.ouverte` le laissent penser ; aucun événement en cours n'a pu être lu le 06/12). Si Flaix le retirait dès son début, la commande se fermerait au coup d'envoi. Prochain match Flaix : Spartiates, le 18/12 ; un essai sur le lieu de test avant (événement qui commence dans quelques minutes) le tranche.
+- **Tests** : serveur 1 414/1 414 (dont 5 nouveaux dans `flux-matchs-flaix.spec.ts`), intégration 260/260 (dont « ferme un événement commencé que Flaix a terminé, même sur un 304 », sur PostgreSQL 18), typage et lint ; console tsc et lint. Aucune mise à jour de l'app : le serveur suffit.
+
 ## [1.7.145] — 2026-12-06 — Rewards étape 2 : dépenser ses Éclairs aux paliers (frise, QR code tournant, « Remettre »)
 
 - **Pourquoi** : décision de Rémi du 06/12 (« on part sur la dépense avec la frise, quand il veut », ADR-0021 point 4 bis) et demande de design (s'inspirer de Kingdom, icônes sans fond rond qui flottent). L'étape 1 faisait gagner des Éclairs sans rien à prendre.
