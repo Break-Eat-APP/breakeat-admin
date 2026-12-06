@@ -684,6 +684,18 @@ export default function EventDetailPage() {
           // IMPORTÉ DU CALENDRIER FLAIX (25/11/2026) : le serveur refuserait
           // de toute façon, et l'import réécrirait dans les 5 minutes.
           <p style={{ margin: 0, fontSize: 13.5, color: BRAND.inkSoft, lineHeight: 1.5 }}>
+            {/* Ce que Flaix dit, lu ici (Rémi, 06/12/2026 : « Flaix est propriétaire de
+                cette configuration ; le super admin et l'app font remonter ce qu'ils lisent »). */}
+            <strong style={{ display: 'block', color: BRAND.ink, fontSize: 15, marginBottom: 6 }}>
+              {new Date(event.startAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+              {' → '}
+              {new Date(event.endAt).toLocaleString(
+                'fr-FR',
+                new Date(event.endAt).toDateString() === new Date(event.startAt).toDateString()
+                  ? { hour: '2-digit', minute: '2-digit' }
+                  : { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' },
+              )}
+            </strong>
             Cet événement vient du <strong>calendrier Flaix</strong> : son nom, ses horaires, son lien de commande
             et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit dans les 5 minutes.
             {event.ordersOpenAt

@@ -104,3 +104,13 @@ jusqu'à sa fin prévue, et sa fiche importée ne se modifie que dans Flaix.
   « terminé », si Flaix en ajoute un).
 - La fiche d'un événement importé garde ses horaires verrouillés ; pour
   fermer tout de suite, le club choisit le statut « Terminer ».
+
+## Confirmation du 06/12/2026 — Flaix est propriétaire de la date, de l'heure et de l'ouverture
+
+Rémi : « l'heure d'ouverture et la date sont gérées seulement par Flaix. Flaix
+est propriétaire de cette configuration ; le super admin et l'application font
+remonter les informations qu'ils lisent dans Flaix. » Le point 6 (horaires
+verrouillés pour un événement importé) vaut aussi pour le super admin. Une
+modification d'horaire dans la console, envisagée le même jour, est écartée.
+L'heure d'ouverture du lieu (`Venue.ordersOpenAt`) ne sert que si Flaix n'en
+donne pas. Seuls gestes côté BreakEat : suspendre, annuler, terminer.

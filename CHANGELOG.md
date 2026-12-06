@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.147] — 2026-12-06 — Flaix seul maître de la date, de l'heure et de l'ouverture (décision de Rémi)
+
+- **Pourquoi** : Rémi, le 06/12, a d'abord demandé de pouvoir changer la date et l'heure d'un événement Flaix dans la console super admin, puis a tranché : « l'heure d'ouverture et la date sont gérées seulement par Flaix. Flaix est propriétaire de cette configuration ; le super admin et l'application font remonter les informations qu'ils lisent dans Flaix. » Le verrou du 25/11 est donc **confirmé** : pas d'horaire modifiable dans la console pour un événement importé (une version « le plus récent gagne » avait été commencée, puis abandonnée avant tout commit).
+- **Console** (`(admin)/events/[id]/page.tsx`) : la carte « Date et horaires » d'un événement importé affiche en tête la date et l'heure lues chez Flaix (la fin avec sa date si elle tombe un autre jour), puis l'heure d'ouverture, et rappelle « Terminer » pour fermer tout de suite.
+- **Vérifié** : console tsc et lint. Serveur inchangé.
+
 ## [1.7.146] — 2026-12-06 — Un événement terminé dans Flaix se ferme dans BreakEat
 
 - **Pourquoi** : Rémi, le 06/12 : « Sur Flaix, j'ai mis que l'événement s'est terminé et sur l'application, il reste ouvert », et la date ne se modifie plus dans la console. Constat (flux public lu le 06/12 à 18:04) : « PLK » au Dôme de Marseille (05/12 20:00 → 06/12 20:00) n'était plus dans le flux du Dôme, vide. **Le flux Flaix ne liste que ce qui n'est pas fini** (`statut: "a_venir"`) : terminé, un événement en sort, sans statut « terminé ». BreakEat ne touchait jamais un absent (ADR-0018, point 3) : PLK restait ouvert jusqu'à sa fin prévue. Et sa fiche, importée de Flaix, verrouille les horaires depuis le 25/11 (« se modifient dans Flaix ») : le verrou est voulu, mais Flaix ne pouvait plus rien envoyer (BUG-2026-087).

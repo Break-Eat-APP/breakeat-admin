@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.147 | 2026-12-06 | Flaix seul maître de la date, de l'heure et de l'ouverture (décision de Rémi) ; la fiche d'un événement importé affiche ce que Flaix dit |
 | 1.7.143 | 2026-12-05 | Rewards, étape 1 : Éclairs d'un lieu sur le total TTC Flaix, crédités à la remise ; plan réglé dans la console ; écran Rewards du lieu, éclair à côté du profil (ADR-0021) |
 | 1.7.138 | 2026-12-05 | Journal « Liste Flaix lue » : ce que Flaix rend pour « Mes commandes » (récentes, lieux) |
 | 1.7.137 | 2026-12-05 | Journal : lieux présents dans la liste Flaix du client, champs d'identité remplis dans le lien |
