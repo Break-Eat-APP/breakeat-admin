@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Avatars, genre et âge — 1.7.148 (06/12)
 
-12 avatars au choix et 6 à débloquer (règle à décider) ; genre et année de naissance facultatifs, demandés une fois à la première connexion (feuille « Bienvenue »), modifiables dans « Mes informations ». Serveur par `main` ; mise à jour à distance à publier (accord de Rémi). Texte de confidentialité à valider.
+12 avatars au choix et 6 à débloquer (règle à décider) ; genre et année de naissance facultatifs, demandés une fois à la première connexion (feuille « Bienvenue »), modifiables dans « Mes informations ». Serveur en ligne (`cba4b82`) ; mise à jour à distance publiée le 06/12 (1.1.6 `1ab59348`, 1.1.5 `0cbcd545`, `1.1.4 · ios` `8cc5212e`, `1.1.3 · android` `64c92e0f`). Texte de confidentialité à valider.
 
 ## Flaix — calendrier importé (06/12, 1.7.146)
 
