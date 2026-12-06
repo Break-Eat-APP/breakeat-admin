@@ -13,6 +13,8 @@ export interface AuthUser {
   id: string;
   email: string;
   displayName: string;
+  /** L'avatar choisi (06/12/2026) : l'accueil le montre sans relire le profil. */
+  avatarId?: string | null;
 }
 
 interface AuthState {
@@ -33,6 +35,12 @@ interface AuthState {
   setAuth: (token: string, user: AuthUser, refreshToken?: string | null) => Promise<void>;
   /** Remplace le seul jeton d'accès, après un renouvellement réussi. */
   setToken: (token: string, refreshToken?: string | null) => Promise<void>;
+
+  /**
+   * Recopie ce que le serveur dit du compte (nom affiché, avatar) dans la copie
+   * gardée sur le téléphone (06/12/2026) — même compte seulement.
+   */
+  majCompte: (maj: { id: string; displayName?: string; avatarId?: string | null }) => Promise<void>;
 
   /** Called on logout */
   clearAuth: () => Promise<void>;
@@ -104,6 +112,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       refreshToken ? AsyncStorage.setItem(REFRESH_KEY, refreshToken) : Promise.resolve(),
     ]);
     set((etat) => ({ token, refreshToken: refreshToken ?? etat.refreshToken }));
+  },
+
+  majCompte: async (maj) => {
+    const actuel = get().user;
+    if (!actuel || actuel.id !== maj.id) return;
+    const suivant: AuthUser = {
+      ...actuel,
+      ...(maj.displayName !== undefined ? { displayName: maj.displayName } : {}),
+      ...(maj.avatarId !== undefined ? { avatarId: maj.avatarId } : {}),
+    };
+    if (suivant.displayName === actuel.displayName && suivant.avatarId === actuel.avatarId) return;
+    set({ user: suivant });
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(suivant));
   },
 
   clearAuth: async () => {

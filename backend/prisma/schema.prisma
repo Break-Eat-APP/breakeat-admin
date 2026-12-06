@@ -26,6 +26,17 @@ enum GlobalRole {
   @@map("global_role")
 }
 
+/// Le genre que le client choisit de donner (06/12/2026). Facultatif ;
+/// « NON_DIT » = il a préféré ne pas répondre.
+enum GenreClient {
+  FEMME
+  HOMME
+  AUTRE
+  NON_DIT
+
+  @@map("genre_client")
+}
+
 /// Role of a user within a specific organisation.
 enum OrgRole {
   ORG_ADMIN
@@ -255,6 +266,18 @@ model User {
   /// qu'une preuve absente.
   cguVersion    String?    @map("cgu_version")
   cguAcceptedAt DateTime?  @map("cgu_accepted_at")
+  /// L'AVATAR CHOISI PAR LE CLIENT (06/12/2026) : l'identifiant stable d'une
+  /// image livrée avec l'app (`supporter`, `frites`…, `auth/avatars.ts`). Nul :
+  /// ses initiales s'affichent.
+  avatarId         String?      @map("avatar_id")
+  /// LE PROFIL DU CLIENT, FACULTATIF (06/12/2026, demande de Rémi) : demandé à
+  /// la première connexion, modifiable dans « Mes informations », effacé à la
+  /// suppression du compte. L'année seulement, pas la date : l'âge suffit.
+  genre            GenreClient? @map("genre")
+  anneeNaissance   Int?         @map("annee_naissance")
+  /// Posée quand le client a répondu à la feuille de bienvenue, ou l'a passée
+  /// (« Plus tard ») : elle ne revient pas. Nulle : à demander.
+  profilCompleteLe DateTime?    @map("profil_complete_le")
   globalRole    GlobalRole @default(CUSTOMER) @map("global_role")
   isActive      Boolean    @default(true) @map("is_active")
   createdAt     DateTime   @default(now()) @map("created_at")

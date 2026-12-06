@@ -9733,4 +9733,18 @@ flux lui-même, public : `https://flaix.bo.synertic.net/api/public/lieux/<lieu>/
     réécrit ; une fois l'événement sorti du flux, plus personne ne pouvait le
     fermer, sauf par le statut. Chaque verrou dit maintenant la sortie.
 
+### Avatars et profil facultatif (1.7.148, 06/12/2026)
+
+**Quoi** : avatars au choix, genre et année de naissance demandés une fois.
+**Comment** : un identifiant stable (`avatarId`) en base, l'image dans l'app
+(une mise à jour à distance suffit) ; la liste existe deux fois, `apps/mobile/src/lib/avatars.ts`
+et `backend/src/modules/auth/avatars.ts` — un avatar ajouté va dans les
+deux. `profilCompleteLe` dit que la feuille de bienvenue a été vue (réponse
+ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
+`lib/__tests__/avatars.test.ts`.
+
+69. **Un cadenas dans l'app se vérifie au serveur** : un avatar « à
+    débloquer » grisé ne protège rien si l'API l'accepte ; le serveur le
+    refuse aussi (règle n° 5 de CLAUDE.md).
+
 ---

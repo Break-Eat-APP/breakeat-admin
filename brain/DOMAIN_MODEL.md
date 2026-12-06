@@ -20,6 +20,12 @@ Required fields:
 - createdAt
 - updatedAt
 
+Optional profile (06/12/2026, 1.7.148): `avatarId` (a stable id of an avatar
+bundled in the app; the locked ones are refused by the server), `genre`
+(`GenreClient`: FEMME, HOMME, AUTRE, NON_DIT), `anneeNaissance` (the year
+only), `profilCompleteLe` (the welcome sheet was answered or put off: it is
+not shown again). All erased when the account is deleted.
+
 ### Organization
 
 Represents a company, venue operator or event owner.

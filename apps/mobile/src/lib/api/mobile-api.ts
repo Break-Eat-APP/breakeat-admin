@@ -9,6 +9,7 @@ import { ENV } from '@lib/config/env';
 import { useAuthStore } from '@store/auth.store';
 import { Platform } from 'react-native';
 import { fetchAvecReprises } from './reprise-lecture';
+import type { Genre } from '@lib/avatars';
 
 const BASE = ENV.API_URL;
 
@@ -589,6 +590,12 @@ export interface MonProfil {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  /** L'avatar choisi (06/12/2026) ; nul : les initiales. */
+  avatarId?: string | null;
+  genre?: Genre | null;
+  anneeNaissance?: number | null;
+  /** Nul : la feuille de bienvenue est à montrer. */
+  profilCompleteLe?: string | null;
 }
 
 export const apiMonProfil = () => req<MonProfil>('/auth/me');
@@ -607,6 +614,12 @@ export const apiMettreAJourProfil = (profil: {
   phone?: string;
   /** Le nom affiché en tête de « Mes commandes ». Jamais vidé par le serveur. */
   displayName?: string;
+  /** Vide : retour aux initiales. */
+  avatarId?: string;
+  genre?: Genre | null;
+  anneeNaissance?: number | null;
+  /** La feuille de bienvenue est remplie ou passée : elle ne revient pas. */
+  profilComplete?: boolean;
 }) =>
   req<MonProfil>('/auth/me', { method: 'PATCH', body: JSON.stringify(profil) });
 

@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   Logger,
 } from '@nestjs/common';
-import { GlobalRole, OrgRole } from '@prisma/client';
+import { GenreClient, GlobalRole, OrgRole } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
@@ -13,6 +13,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { UsersService } from '../users/users.service';
 import { GroupsService } from '../groups/groups.service';
 import { normaliserTelephone } from '../../common/helpers/telephone';
+import { anneeNaissancePlausible, avatarADebloquer, avatarChoisissable } from './avatars';
 import type { SafeUser } from '../users/users.service';
 import { SocialIdentityService, type Fournisseur } from './social-identity.service';
 import {
@@ -403,7 +404,16 @@ export class AuthService {
    */
   async mettreAJourProfil(
     userId: string,
-    dto: { firstName?: string; lastName?: string; phone?: string; displayName?: string },
+    dto: {
+      firstName?: string;
+      lastName?: string;
+      phone?: string;
+      displayName?: string;
+      avatarId?: string;
+      genre?: GenreClient | null;
+      anneeNaissance?: number | null;
+      profilComplete?: boolean;
+    },
   ): Promise<SafeUser> {
     const net = (v?: string) => {
       if (v === undefined) return undefined;
@@ -419,7 +429,31 @@ export class AuthService {
       lastName?: string | null;
       phone?: string | null;
       displayName?: string;
+      avatarId?: string | null;
+      genre?: GenreClient | null;
+      anneeNaissance?: number | null;
+      profilCompleteLe?: Date;
     } = {};
+
+    // L'AVATAR, LE GENRE ET L'ÂGE (06/12/2026) : facultatifs. Absent : rien ne
+    // change ; vide ou `null` : effacé.
+    if (dto.avatarId !== undefined) {
+      const id = dto.avatarId.trim();
+      if (id !== '' && !avatarChoisissable(id)) {
+        throw new BadRequestException(
+          avatarADebloquer(id) ? 'Cet avatar se débloque plus tard.' : 'Avatar inconnu.',
+        );
+      }
+      data.avatarId = id === '' ? null : id;
+    }
+    if (dto.genre !== undefined) data.genre = dto.genre;
+    if (dto.anneeNaissance !== undefined) {
+      if (dto.anneeNaissance !== null && !anneeNaissancePlausible(dto.anneeNaissance)) {
+        throw new BadRequestException('Année de naissance à vérifier.');
+      }
+      data.anneeNaissance = dto.anneeNaissance;
+    }
+    if (dto.profilComplete === true) data.profilCompleteLe = new Date();
 
     const prenom = net(dto.firstName);
     const nom = net(dto.lastName);
@@ -607,6 +641,10 @@ export class AuthService {
           firstName: null,
           lastName: null,
           phone: null,
+          // Le profil facultatif (06/12/2026) part avec le reste.
+          avatarId: null,
+          genre: null,
+          anneeNaissance: null,
           passwordHash: null,
           isActive: false,
         },

@@ -192,6 +192,14 @@ BreakEat and Flaix orders).
   band (38 pt), **orange with white letters** on the profile card (72 pt).
   The grey silhouette stays only when nothing is readable. A personal photo
   comes with build 1.1.7 (native photo picker).
+- **Chosen avatars** (06/12/2026, 1.7.148): `lib/avatars.ts`, images in
+  `assets/avatars/`. A chosen avatar replaces the initials on the same round
+  (the picture is cropped at 116 % so the drawing fills the round). The grid
+  (`components/choix-profil.tsx`): 4 per row, the chosen one ringed in orange
+  with a check; the locked ones faded with a dark lock badge. Genre as pills
+  (orange when chosen; touching it again removes it). The welcome sheet
+  (`bienvenue-profil.tsx`) is a bottom sheet: avatar, genre, year, a privacy
+  note, « C'est parti » and « Plus tard ».
 - **Rewards** (05/12/2026, 1.7.143, step 1 — Rémi is designing the final
   screen): on the venue screen, a pill « ⚡ 1 660 Éclairs » (« Rewards » for a
   visitor) in the band's pills; next to the home avatar, a **white round

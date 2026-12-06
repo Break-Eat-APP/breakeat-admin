@@ -1,4 +1,5 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { GenreClient } from '@prisma/client';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { EstUnTelephone } from '../../../common/decorators/est-un-telephone.decorator';
 
 /**
@@ -41,4 +42,33 @@ export class MettreAJourProfilDto {
   @IsOptional()
   @MaxLength(120)
   displayName?: string;
+
+  /**
+   * L'AVATAR (06/12/2026) : l'identifiant d'une image de l'app. Vide : on
+   * revient aux initiales. Le service refuse ce qui n'est pas au choix.
+   */
+  @IsString()
+  @IsOptional()
+  @MaxLength(40)
+  avatarId?: string;
+
+  /** Le genre, facultatif. `null` efface la réponse (`@IsOptional` laisse passer `null`). */
+  @IsOptional()
+  @IsIn(Object.values(GenreClient))
+  genre?: GenreClient | null;
+
+  /** L'année de naissance, facultative. `null` efface la réponse. */
+  @IsOptional()
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  anneeNaissance?: number | null;
+
+  /**
+   * La feuille de bienvenue a été remplie ou passée (« Plus tard ») : elle ne
+   * revient pas. Seul `true` a un sens.
+   */
+  @IsOptional()
+  @IsBoolean()
+  profilComplete?: boolean;
 }

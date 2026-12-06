@@ -115,6 +115,8 @@ export function VenueDiscoveryScreen() {
   // L'AVATAR DU BANDEAU (05/12/2026, Rémi) : un client connecté voit ses
   // initiales — la silhouette vide laissait croire qu'il ne l'était pas.
   const initiales = useAuthStore((s) => (s.token && s.user ? initialesClient(s.user) : null));
+  // L'avatar choisi (06/12/2026) passe avant les initiales.
+  const avatarId = useAuthStore((s) => (s.token ? (s.user?.avatarId ?? null) : null));
   const connecte = useAuthStore((s) => !!s.token);
   // L'ÉCLAIR À CÔTÉ DU PROFIL (Rewards, 05/12/2026, ADR-0021) : il ouvre les
   // lieux où le client a des Éclairs. Montré seulement si un lieu a ouvert
@@ -426,7 +428,7 @@ export function VenueDiscoveryScreen() {
               accessibilityRole="button"
               accessibilityLabel="Mon profil"
             >
-              <AvatarClient initiales={initiales} taille={38} variante="blanc" />
+              <AvatarClient initiales={initiales} avatarId={avatarId} taille={38} variante="blanc" />
             </Pressable>
           </View>
         </View>

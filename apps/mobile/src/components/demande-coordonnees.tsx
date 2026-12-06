@@ -16,6 +16,8 @@ import { apiMettreAJourProfil, type MonProfil } from '@lib/api/mobile-api';
 import { afficherTelephone, normaliserTelephone } from '@lib/telephone';
 import { messageServeur } from '@lib/message-serveur';
 import { BARRE_CLAVIER, FeuilleClavier } from '@components/feuille-clavier';
+import { ChoixGenre } from '@components/choix-profil';
+import { lireAnneeNaissance, type Genre } from '@lib/avatars';
 
 const NO_OUTLINE = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
 
@@ -57,6 +59,9 @@ export function DemandeCoordonnees({
   // et l'invitait à le réécrire — donc à créer une écriture de plus.
   const [tel, setTel] = useState(afficherTelephone(profil?.phone));
   const [affiche, setAffiche] = useState(profil?.displayName ?? '');
+  // Facultatifs, dans « Mes informations » seulement (06/12/2026).
+  const [genre, setGenre] = useState<Genre | null>(profil?.genre ?? null);
+  const [annee, setAnnee] = useState(profil?.anneeNaissance ? String(profil.anneeNaissance) : '');
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
 
@@ -75,6 +80,8 @@ export function DemandeCoordonnees({
     setNom(profil?.lastName ?? '');
     setTel(afficherTelephone(profil?.phone));
     setAffiche(profil?.displayName ?? '');
+    setGenre(profil?.genre ?? null);
+    setAnnee(profil?.anneeNaissance ? String(profil.anneeNaissance) : '');
     setErreur('');
   }, [visible, profil]);
 
@@ -94,6 +101,12 @@ export function DemandeCoordonnees({
       return;
     }
 
+    const anneeLue = lireAnneeNaissance(annee);
+    if (edition && anneeLue === undefined) {
+      setErreur('Année de naissance à vérifier — par exemple 1994.');
+      return;
+    }
+
     setEnvoi(true);
     setErreur('');
     try {
@@ -107,6 +120,8 @@ export function DemandeCoordonnees({
         // commande, il n'a rien à voir avec ce que Flaix demande, et une
         // question de plus à cet instant fait reculer.
         ...(edition ? { displayName: affiche.trim() } : {}),
+        // Vide : effacé (`null`), comme le téléphone.
+        ...(edition ? { genre, anneeNaissance: anneeLue ?? null } : {}),
       });
       onTermine(true);
     } catch (e) {
@@ -184,6 +199,19 @@ export function DemandeCoordonnees({
                 placeholder="Comment t'appeler dans l'app"
                 placeholderTextColor={THEME.grey}
                 returnKeyType="done"
+                inputAccessoryViewID={BARRE_CLAVIER}
+                style={[styles.champ, NO_OUTLINE]}
+              />
+              <Text style={styles.label}>Genre (facultatif)</Text>
+              <ChoixGenre valeur={genre} onChange={setGenre} />
+              <Text style={styles.label}>Année de naissance (facultatif)</Text>
+              <TextInput
+                value={annee}
+                onChangeText={(t) => setAnnee(t.replace(/\D/g, '').slice(0, 4))}
+                placeholder="1994"
+                placeholderTextColor={THEME.grey}
+                keyboardType="number-pad"
+                maxLength={4}
                 inputAccessoryViewID={BARRE_CLAVIER}
                 style={[styles.champ, NO_OUTLINE]}
               />

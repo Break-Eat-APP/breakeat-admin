@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## Avatars, genre et âge — 1.7.148 (06/12)
+
+12 avatars au choix et 6 à débloquer (règle à décider) ; genre et année de naissance facultatifs, demandés une fois à la première connexion (feuille « Bienvenue »), modifiables dans « Mes informations ». Serveur par `main` ; mise à jour à distance à publier (accord de Rémi). Texte de confidentialité à valider.
+
 ## Flaix — calendrier importé (06/12, 1.7.146)
 
 Un événement terminé dans Flaix sort de son flux : BreakEat le ferme désormais (fin ramenée à maintenant) s'il a déjà commencé. À vérifier avant le 18/12 : que Flaix garde un événement en cours dans son flux (BUG-2026-087, ADR-0018).

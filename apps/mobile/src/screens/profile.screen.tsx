@@ -16,6 +16,8 @@ import { initialesClient } from '@lib/initiales-client';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { showAlert, confirmAction } from '@lib/alert';
 import { DemandeCoordonnees } from '@components/demande-coordonnees';
+import { FeuilleAvatar } from '@components/feuille-avatar';
+import { GENRES } from '@lib/avatars';
 import { apiMonProfil, type MonProfil } from '@lib/api/mobile-api';
 import { estSuperAdmin } from '@lib/role-jeton';
 import { arreterApercuLiveActivity, lancerApercuLiveActivity } from '@lib/apercu-live-activity';
@@ -34,7 +36,7 @@ export function ProfileScreen() {
   // Calcule a l'execution car il depend de la zone sure de l'appareil.
   const espaceBas = useBottomBarSpace();
   const navigation = useNavigation<Nav>();
-  const { user, token, clearAuth } = useAuthStore();
+  const { user, token, clearAuth, majCompte } = useAuthStore();
   const { status: locStatus, optedOut, request: requestLocation, disable: disableLocation } = useUserLocation();
 
   /**
@@ -46,17 +48,21 @@ export function ProfileScreen() {
    */
   const [profil, setProfil] = useState<MonProfil | null>(null);
   const [editionOuverte, setEditionOuverte] = useState(false);
+  const [avatarOuvert, setAvatarOuvert] = useState(false);
 
   const chargerProfil = useCallback(async () => {
     if (!token) return;
     try {
-      setProfil(await apiMonProfil());
+      const p = await apiMonProfil();
+      setProfil(p);
+      // L'accueil lit la copie du téléphone : elle suit l'avatar et le nom.
+      void majCompte({ id: p.id, displayName: p.displayName, avatarId: p.avatarId ?? null });
     } catch (e: unknown) {
       // Information secondaire : son absence ne doit pas vider l'écran. On
       // ouvrira simplement la feuille sur des champs vides.
       console.warn('apiMonProfil a échoué:', e);
     }
-  }, [token]);
+  }, [token, majCompte]);
 
   useEffect(() => {
     void chargerProfil();
@@ -106,7 +112,15 @@ export function ProfileScreen() {
       {token && user ? (
         <View style={[styles.card, shadowCard]}>
           {/* Prénom et nom lus au serveur : « RN » plutôt que « R » (05/12/2026). */}
+          {/* Toucher l'avatar le change (06/12/2026). */}
+          <Pressable
+            onPress={() => setAvatarOuvert(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Changer d'avatar"
+            style={styles.avatar}
+          >
           <AvatarClient
+            avatarId={profil?.avatarId ?? user.avatarId}
             initiales={initialesClient({
               firstName: profil?.firstName,
               lastName: profil?.lastName,
@@ -115,8 +129,11 @@ export function ProfileScreen() {
             })}
             taille={72}
             variante="orange"
-            style={styles.avatar}
           />
+            <View style={styles.crayon}>
+              <Ionicons name="pencil" size={12} color="#fff" />
+            </View>
+          </Pressable>
           <Text style={styles.name}>{profil?.displayName ?? user.displayName}</Text>
           <Text style={styles.email}>{user.email}</Text>
 
@@ -134,11 +151,18 @@ export function ProfileScreen() {
             {/* AFFICHÉ EN NATIONAL : on stocke « +33612345678 », et un
                 client ne reconnaît pas son numéro sous cette forme. */}
             <Ligne libelle="Téléphone" valeur={afficherTelephone(profil?.phone) || null} />
+            {/* Facultatifs (06/12/2026) : genre et année de naissance. */}
+            <Ligne libelle="Genre" valeur={GENRES.find((g) => g.valeur === profil?.genre)?.libelle ?? null} />
+            <Ligne libelle="Année de naissance" valeur={profil?.anneeNaissance ? String(profil.anneeNaissance) : null} />
           </View>
 
           <Pressable style={styles.modifier} onPress={() => setEditionOuverte(true)}>
             <Ionicons name="create-outline" size={16} color={THEME.orange} />
             <Text style={styles.modifierTexte}>Modifier mes informations</Text>
+          </Pressable>
+          <Pressable style={styles.modifier} onPress={() => setAvatarOuvert(true)}>
+            <Ionicons name="happy-outline" size={16} color={THEME.orange} />
+            <Text style={styles.modifierTexte}>Changer d’avatar</Text>
           </Pressable>
         </View>
       ) : (
@@ -247,6 +271,17 @@ export function ProfileScreen() {
           // On relit plutôt que de recopier la saisie : le serveur normalise
           // (espaces, casse) et c'est SA version qui fait foi.
           if (enregistre) void chargerProfil();
+        }}
+      />
+      <FeuilleAvatar
+        visible={avatarOuvert}
+        profil={profil}
+        onTermine={(p) => {
+          setAvatarOuvert(false);
+          if (p) {
+            setProfil(p);
+            void majCompte({ id: p.id, displayName: p.displayName, avatarId: p.avatarId ?? null });
+          }
         }}
       />
     </View>
@@ -464,6 +499,19 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   avatar: { marginBottom: 12 },
+  crayon: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: THEME.ink,
+    borderWidth: 2,
+    borderColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   name: { color: THEME.ink, fontSize: 18, fontFamily: FONT.bold },
   email: { color: THEME.inkSoft, fontSize: 14, marginTop: 2 },
 

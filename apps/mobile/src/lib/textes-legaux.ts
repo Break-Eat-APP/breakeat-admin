@@ -168,6 +168,7 @@ const CONFIDENTIALITE: DocumentLegal = {
       titre: '2. Données concernées',
       paragraphes: [
         'Les données traitées comprennent : nom et prénom, adresse e-mail, numéro de téléphone, informations de compte, commandes et historique de commandes, informations nécessaires au suivi d’un paiement ou d’une réclamation, préférences de communication, choix de consentement, et données techniques de connexion.',
+        'Facultativement, l’utilisateur peut indiquer un avatar choisi parmi ceux de l’application, son genre et son année de naissance (l’année seulement, pas la date).',
         'Lorsque l’utilisateur autorise la géolocalisation, sa position est utilisée pour afficher les lieux proches. Elle n’est ni enregistrée ni conservée : elle sert au calcul de la distance, le temps de la recherche.',
         'Les données de carte bancaire sont traitées exclusivement par le prestataire de paiement. Break Eat App ne les reçoit pas et ne les conserve pas.',
         'La preuve d’acceptation des conditions générales d’utilisation est conservée : la version du texte affichée au moment de l’inscription, et la date, posée par nos serveurs et non par l’appareil.',
@@ -182,6 +183,7 @@ const CONFIDENTIALITE: DocumentLegal = {
         'Comptabilité et conservation des pièces justificatives : respect des obligations légales.',
         'Géolocalisation facultative : consentement, retirable à tout moment dans les réglages de l’appareil.',
         'Notifications commerciales : consentement, retirable à tout moment.',
+        'Avatar, genre et année de naissance, facultatifs : consentement. Ils servent à personnaliser l’application et à établir des statistiques d’ensemble sur le public de BreakEat ; ils ne sont pas communiqués aux clubs ni aux buvettes de manière à identifier l’utilisateur. Ils se modifient ou s’effacent à tout moment dans « Mes informations ».',
         'Mesure d’audience : intérêt légitime. Elle est réalisée par nos propres serveurs, sans outil publicitaire ni prestataire d’analyse tiers.',
         'Récupération d’un mot de passe oublié : exécution du contrat et intérêt légitime à sécuriser l’accès au compte.',
       ],
@@ -191,6 +193,7 @@ const CONFIDENTIALITE: DocumentLegal = {
       paragraphes: [
         'Les informations indispensables à la création du compte ou à l’exécution d’une commande sont indiquées au moment de leur collecte. Sans elles, certaines fonctions — création du compte, commande, suivi d’une réclamation — ne sont pas disponibles.',
         'La géolocalisation est facultative : la recherche d’un lieu par son nom fonctionne sans elle.',
+        'L’avatar, le genre et l’année de naissance sont facultatifs : ne pas les donner ne change rien au service.',
         'Le refus des notifications commerciales n’empêche pas d’utiliser le service. Les messages nécessaires au suivi d’une commande peuvent toutefois être envoyés.',
       ],
     },
@@ -269,7 +272,7 @@ const CONFIDENTIALITE: DocumentLegal = {
       titre: '14. Suppression du compte',
       paragraphes: [
         'Tu peux supprimer ton compte directement depuis l’application, dans le menu Profil, ou en écrivant à contact@breakeatapp.com.',
-        'La suppression efface ton nom, ton prénom, ton téléphone, ton adresse e-mail, ton mot de passe, tes connexions Apple ou Google, tes sessions et tes notifications.',
+        'La suppression efface ton nom, ton prénom, ton téléphone, ton adresse e-mail, ton avatar, ton genre, ton année de naissance, ton mot de passe, tes connexions Apple ou Google, tes sessions et tes notifications.',
         'Tes commandes passées sont conservées sans ton nom : la loi impose de garder les pièces comptables, et les comptes du club en dépendent. Elles ne permettent plus de t’identifier.',
       ],
     },

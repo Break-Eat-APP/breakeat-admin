@@ -278,7 +278,10 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 06/12/2026 (1.7.146): server **1414 / 108 suites**, integration
+Counts on 06/12/2026 (1.7.148): server **1416 / 109 suites**, integration
+**263 / 33 suites** (`profil-avatar.int-spec.ts`: save and clear, locked
+avatar refused, welcome sheet marked done), app **348 / 43 suites**
+(`lib/__tests__/avatars.test.ts`). Counts on 06/12/2026 (1.7.146): server **1414 / 108 suites**, integration
 **260 / 32 suites** (`deciderDisparus`: an event ended in Flaix leaves the
 feed). Counts on 06/12/2026 (1.7.145): app **345 / 42 suites**; server **1409 / 108
 suites**; integration **259 / 32 suites** (`rewards-paliers.int-spec.ts`: set

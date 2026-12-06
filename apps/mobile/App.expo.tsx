@@ -86,7 +86,58 @@ import {
   InformationsLegalesScreen,
 } from '@screens/informations-legales.screen';
 
+import { BienvenueProfil } from '@components/bienvenue-profil';
+import { apiMonProfil, type MonProfil } from '@lib/api/mobile-api';
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+/** Les écrans où la feuille de bienvenue attend : on n'interrompt ni une connexion, ni une commande. */
+const SANS_BIENVENUE = new Set(['Login', 'MotDePasseOublie', 'FlaixOrder', 'Checkout', 'Recompense']);
+
+/**
+ * LA FEUILLE DE BIENVENUE, une fois par compte (06/12/2026) : avatar, genre,
+ * année de naissance. Le profil est lu à chaque connexion (et au lancement) ;
+ * il recopie aussi le nom affiché et l'avatar dans la copie du téléphone, que
+ * l'accueil lit.
+ */
+function BienvenueAuDemarrage({ session, routeName }: { session: string | null; routeName: string | undefined }) {
+  const majCompte = useAuthStore((s) => s.majCompte);
+  const [profil, setProfil] = useState<MonProfil | null>(null);
+  const [aDemander, setADemander] = useState(false);
+
+  useEffect(() => {
+    setProfil(null);
+    setADemander(false);
+    if (!session) return;
+    let annule = false;
+    apiMonProfil()
+      .then((p) => {
+        if (annule) return;
+        setProfil(p);
+        void majCompte({ id: p.id, displayName: p.displayName, avatarId: p.avatarId ?? null });
+        if (!p.profilCompleteLe) setADemander(true);
+      })
+      // Information secondaire : sans réseau, la feuille attendra le prochain lancement.
+      .catch(() => undefined);
+    return () => {
+      annule = true;
+    };
+  }, [session, majCompte]);
+
+  return (
+    <BienvenueProfil
+      visible={aDemander && !!routeName && !SANS_BIENVENUE.has(routeName)}
+      profil={profil}
+      onTermine={(p) => {
+        setADemander(false);
+        if (p) {
+          setProfil(p);
+          void majCompte({ id: p.id, displayName: p.displayName, avatarId: p.avatarId ?? null });
+        }
+      }}
+    />
+  );
+}
 
 // Police d'interface (Inter) par défaut sur tout le texte non stylé.
 const RNTextWithDefaults = Text as unknown as { defaultProps?: { style?: unknown } };
@@ -342,6 +393,7 @@ export default function AppPreview() {
 
             {/* Barre du bas persistante — au-dessus de tous les écrans */}
             <AppBottomBar currentRoute={routeName} />
+            <BienvenueAuDemarrage session={session} routeName={routeName} />
           </View>
         </NavigationContainer>
       </QueryClientProvider>
