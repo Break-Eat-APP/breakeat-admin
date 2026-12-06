@@ -9675,4 +9675,14 @@ commande n'a rien rapporté.
     son programme — on pousse sans changer ce que voient les clients, et le
     club décide du jour.
 
+
+### Deux réglages du même nom (1.7.144, 06/12/2026)
+
+63. **Un nouveau réglage remplace l'ancien à l'écran, le même jour** : la
+    case « Activer le programme de fidélité » (phase 20) est restée dans
+    « Mon lieu » à côté de la nouvelle page Rewards ; Rémi a coché la mauvaise
+    et rien ne s'est ouvert. Avant de dire « ça ne marche pas », lire la
+    production (ici : `GET /rewards/venues/:id` de chaque lieu, tous fermés)
+    tranchait en une minute.
+
 ---

@@ -345,6 +345,10 @@ Required fields:
 - organizationId
 - balance
 
+Since 06/12/2026 (1.7.144) the club console no longer shows these Venue
+settings (they misled: the per-venue Rewards programme is `RewardsProgramme`);
+the columns stay and only the BreakEat Stripe checkout reads them.
+
 Scope is deliberately split from configuration: the programme is **configured on
 the Venue** (`loyaltyEnabled`, `loyaltyPointsPerEuro`, `loyaltyPointValueCents`)
 because the club decides its own rates, but the **balance lives on the

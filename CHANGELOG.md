@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.144] — 2026-12-06 — Console : Rewards en tête de Configuration ; « Mon lieu » perd l'ancienne fidélité et la carte Branding
+
+- **Pourquoi** : Rémi, le 06/12, après avoir ouvert « le programme de fidélité » : « rien ne s'affiche ». En production, aucun lieu n'avait de programme Rewards ouvert : il avait coché la case « Activer le programme de fidélité » de « Mon lieu », l'ANCIENNE fidélité de la phase 20 (points sur les commandes payées par Stripe dans BreakEat, qui ne servent plus). Deux réglages du même nom, un seul qui marche. Rémi : « supprime-la si elle ne sert à rien. Mets le programme Rewards plus en avant dans Configuration. » Et la carte « Branding » (logo, couleur, sport, ligue, description) : « les paramètres de configuration, je les fais ailleurs déjà ».
+- **Console du club** (`(admin)/organizations/[id]/page.tsx`) : la case « Activer le programme de fidélité » et ses deux taux disparaissent de « Mon lieu » ; le formulaire n'envoie plus ces champs (le serveur garde ce qui est en base ; seul le paiement BreakEat les lisait). La carte « Branding » disparaît entière, avec la phrase de la photo qui y renvoyait (« Un logo ? Mets-le plutôt dans URL du logo »). **Conséquence, choix de Rémi** : le logo, la couleur, le sport, la ligue et la description d'un club ne se changent plus depuis la console du club ; ce qui est en base reste et sert toujours (logo à défaut de photo, sport et ligue pour les blasons) ; le sport et la ligue se donnent à la création du club (back-office). Le serveur ne change pas (la route `PATCH …/branding` reste, le back-office s'en sert).
+- **Menu** (`lib/nav.ts`, `(admin)/section/[slug]/page.tsx`) : « Rewards » passe en TÊTE de Configuration, sa phrase dit qu'on l'ouvre ici ; nouvelle option `enAvant` d'une entrée : sur la page de section, carte pleine largeur, teintée orange, bordure orange, pastille « Nouveau ».
+- **Vérifié** : console `tsc` et lint ; page Configuration vue à l'aperçu local (Rewards en tête, pleine largeur). « Mon lieu » n'a pas pu être vue en local (elle lit le serveur) : à regarder sur la console en ligne.
+- **À faire par Rémi** : ouvrir le programme sur la page **Rewards** (bouton « Ouvrir le programme »).
+
 ## [1.7.143] — 2026-12-05 — Rewards, étape 1 : les Éclairs d'un lieu, crédités à la remise Flaix
 
 - **Pourquoi** : Rémi, le 05/12 : « Lance l'étape 1 des rewards ». L'ADR-0021 fixe la V1 : Éclairs sur le total TTC que Flaix remonte déjà, crédités quand l'opérateur Flaix marque la commande « remise », un plan par lieu, un éclair à côté du profil ; rien à demander à Flaix. L'étape 1 (audit § 8) pose le gain ; le chemin des récompenses, « Utiliser » et « Remettre » sont l'étape 2, après le design de Rémi.

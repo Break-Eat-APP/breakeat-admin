@@ -201,6 +201,10 @@ BreakEat and Flaix orders).
   44 pt extrabold white, « Éclairs », venue · season), then white cards
   (« Comment gagner », history: gains in `orangeDark`, reversals in
   `inkSoft`). Thousands with a narrow no-break space (« 1 660 »).
+- **Highlighted section entry** (club console, 06/12/2026, 1.7.144): an entry
+  marked `enAvant` in `lib/nav.ts` (Rewards) is the first card of its section
+  page, full width, `orangeTint` background, orange border, « Nouveau » chip.
+  One per section at most, or nothing stands out.
 - **Filter chips** (back-office, 1.7.114): rounded chips, orange when active, with the count (« Football · 34 »); a second, smaller row for the level. Crests in the consoles are shown whole, never cropped into a circle.
 - **No waiting on a venue** (1.7.113): touching a venue starts loading its
   sheet and crests; a venue seen in the last 10 min opens at once. Crests

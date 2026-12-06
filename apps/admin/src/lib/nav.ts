@@ -40,6 +40,8 @@ export type EntreeNav = {
   /** Ce qu'on y fait, en une phrase. Affichée sur la page de section. */
   description: string;
   external?: boolean;
+  /** Mise en avant sur la page de section : carte pleine largeur, teintée (06/12/2026). */
+  enAvant?: boolean;
 };
 
 export type GroupeNav = {
@@ -119,6 +121,17 @@ export const NAV_GROUPS: GroupeNav[] = [
     sous: 'Tous les réglages du lieu, au même endroit.',
     items: [
       {
+        // REWARDS (05/12/2026, ADR-0021) : le programme de fidélité DU LIEU.
+        // En tête de Configuration et mis en avant (Rémi, 06/12) : c'est là
+        // qu'on l'ouvre, et l'ancienne case « fidélité » de Mon lieu a disparu.
+        href: '/rewards',
+        icon: Zap,
+        label: 'Rewards',
+        description:
+          'Ton programme de fidélité : tes clients gagnent des Éclairs sur chaque commande récupérée. Règle le barème et ouvre-le ici.',
+        enAvant: true,
+      },
+      {
         // UNE entrée pour le lieu, et une seule.
         //
         // « Configurer mon lieu » pointait vers le wizard, « Fiche du lieu »
@@ -153,13 +166,6 @@ export const NAV_GROUPS: GroupeNav[] = [
         icon: Palette,
         label: "Apparence de l'app",
         description: "Couleurs, logo et raccourcis de l'accueil — ce que le client voit de toi.",
-      },
-      {
-        // REWARDS (05/12/2026, ADR-0021) : le programme de fidélité DU LIEU.
-        href: '/rewards',
-        icon: Zap,
-        label: 'Rewards',
-        description: 'Ton programme de fidélité : les Éclairs que tes clients gagnent sur chaque commande récupérée.',
       },
       {
         // Le contrat signé avec Break Eat et les pièces du lieu : c'est une

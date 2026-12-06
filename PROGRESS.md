@@ -104,6 +104,8 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Rewards (fidélité en Éclairs) — étape 1 construite (05/12, 1.7.143)
 
+06/12 (1.7.144) : « Rewards » en tête de Configuration ; l'ancienne case « fidélité » de « Mon lieu » (phase 20, qui trompait) et la carte Branding sont retirées de la console du club.
+
 Cahier de Rémi, audit de phase 0 et demandes à Flaix (V2) dans [`brain/rewards/`](brain/rewards/) ; décision [ADR-0021](brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md) : **V1 : Éclairs sur le total TTC que Flaix remonte déjà** (à la « remise »), **un plan par lieu** (écran du lieu, éclair à côté du profil), récompenses en **chemin** (étapes à totaux d'Éclairs, chacune débloque un produit), QR code activé par le client à la buvette et scanné par l'opératrice qui remet ; rien à demander à Flaix (V2, demandes prêtes, pas envoyées). Au bout du chemin, un nouveau tour ; tout personnalisable par le lieu. **Étape 1 construite (1.7.143)** : Éclairs crédités à la remise Flaix, plan réglé dans la console du club (« Rewards »), écran Rewards du lieu et éclair à côté du profil ; rien de visible tant qu'aucun club n'a ouvert son programme ; serveur en ligne, mise à jour à distance publiée le 05/12 (1.1.6 `82bbdad0`, 1.1.5 `cee5dfef`, `1.1.4 · ios` `ae655536`, `1.1.3 · android` `7e067275`). Étape 2 (le chemin, le QR code, « Remettre ») après le design de Rémi.
 
 ## Avatar aux initiales — 1.7.142 (05/12)

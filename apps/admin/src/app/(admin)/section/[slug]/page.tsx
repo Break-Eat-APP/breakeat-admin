@@ -4,7 +4,7 @@ import { use } from 'react';
 import { notFound } from 'next/navigation';
 import { BRAND } from '@/lib/brand';
 import { groupeParSlug } from '@/lib/nav';
-import { CarreIcone, Grille, Page, PageHeader } from '@/components/ui';
+import { CarreIcone, Chip, Grille, Page, PageHeader } from '@/components/ui';
 
 /**
  * LA PAGE D'ATTERRISSAGE D'UNE SECTION.
@@ -39,12 +39,14 @@ export default function SectionPage({ params }: { params: Promise<{ slug: string
             href={item.href}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
-            style={{ textDecoration: 'none' }}
+            // Une entrée « mise en avant » (Rewards, 06/12/2026) prend toute la
+            // largeur, en tête, teintée de la couleur de la marque.
+            style={{ textDecoration: 'none', ...(item.enAvant && { gridColumn: '1 / -1' }) }}
           >
             <div
               style={{
-                background: BRAND.surface,
-                border: `1px solid ${BRAND.border}`,
+                background: item.enAvant ? BRAND.orangeTint : BRAND.surface,
+                border: `1px solid ${item.enAvant ? BRAND.orange : BRAND.border}`,
                 borderRadius: BRAND.radius.card,
                 boxShadow: BRAND.shadowCard,
                 padding: 20,
@@ -60,7 +62,7 @@ export default function SectionPage({ params }: { params: Promise<{ slug: string
                 e.currentTarget.style.transform = 'translateY(-2px)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = BRAND.border;
+                e.currentTarget.style.borderColor = item.enAvant ? BRAND.orange : BRAND.border;
                 e.currentTarget.style.boxShadow = BRAND.shadowCard;
                 e.currentTarget.style.transform = 'none';
               }}
@@ -77,6 +79,11 @@ export default function SectionPage({ params }: { params: Promise<{ slug: string
                   }}
                 >
                   {item.label}
+                  {item.enAvant ? (
+                    <span style={{ marginLeft: 10, verticalAlign: 'middle' }}>
+                      <Chip ton="marque">Nouveau</Chip>
+                    </span>
+                  ) : null}
                 </div>
                 <p
                   style={{
