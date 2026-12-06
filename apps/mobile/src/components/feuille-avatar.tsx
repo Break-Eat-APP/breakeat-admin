@@ -50,8 +50,13 @@ export function FeuilleAvatar({
               <Text style={styles.titre}>Choisis ton avatar</Text>
               {envoi ? <ActivityIndicator color={THEME.orange} /> : null}
             </View>
-            <Text style={styles.sous}>Les avatars avec un cadenas se débloqueront bientôt.</Text>
-            <GrilleAvatars valeur={profil?.avatarId ?? null} onChange={(id) => void choisir(id)} />
+            <Text style={styles.sous}>Touche un cadenas pour savoir comment le gagner.</Text>
+            <GrilleAvatars
+              valeur={profil?.avatarId ?? null}
+              onChange={(id) => void choisir(id)}
+              debloques={profil?.avatarsDebloques}
+              exploits={profil?.exploits}
+            />
             {erreur ? <Text style={styles.erreur}>{erreur}</Text> : null}
             {profil?.avatarId ? (
               <Pressable onPress={() => void choisir('')} disabled={!!envoi} hitSlop={8}>

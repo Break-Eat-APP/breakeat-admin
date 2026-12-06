@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.151 | 2026-12-06 | Avatars gagnés par exploits (ADR-0022) ; audit Codex Rewards : un total arrivé tard crédite encore (BUG-2026-089), le QR cesse de relire après la remise |
 | 1.7.150 | 2026-12-06 | « Mes informations » : toucher son avatar pour le changer |
 | 1.7.149 | 2026-12-06 | Console : la photo d'un lieu s'enregistre dès son dépôt (BUG-2026-088) |
 | 1.7.148 | 2026-12-06 | Avatars au choix (12, et 6 à débloquer) ; à la première connexion, genre et année de naissance facultatifs |

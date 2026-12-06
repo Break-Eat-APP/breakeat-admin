@@ -278,6 +278,8 @@ model User {
   /// Posée quand le client a répondu à la feuille de bienvenue, ou l'a passée
   /// (« Plus tard ») : elle ne revient pas. Nulle : à demander.
   profilCompleteLe DateTime?    @map("profil_complete_le")
+  /// Avatars gagnés par exploits (06/12/2026) : écrits une fois, gardés.
+  avatarsDebloques String[]     @default([]) @map("avatars_debloques")
   globalRole    GlobalRole @default(CUSTOMER) @map("global_role")
   isActive      Boolean    @default(true) @map("is_active")
   createdAt     DateTime   @default(now()) @map("created_at")

@@ -6,8 +6,8 @@
  * doivent rester les mêmes que `apps/mobile/src/lib/avatars.ts`.
  *
  *  · De base : au choix dès l'inscription.
- *  · À débloquer : montrés avec un cadenas, refusés ici tant qu'aucune règle
- *    ne dit comment on les gagne (à décider, par exemple avec les Rewards).
+ *  · À débloquer : montrés avec un cadenas, refusés ici tant que le client ne
+ *    les a pas gagnés par un exploit (`exploits-avatars.ts`, 06/12/2026).
  */
 export const AVATARS_DE_BASE = [
   'supporter',
@@ -33,9 +33,9 @@ export const AVATARS_A_DEBLOQUER = [
   'collector',
 ] as const;
 
-/** Ce qu'un client peut choisir aujourd'hui. */
-export function avatarChoisissable(id: string): boolean {
-  return (AVATARS_DE_BASE as readonly string[]).includes(id);
+/** Ce qu'un client peut choisir : la base, plus ce qu'il a gagné (`exploits-avatars.ts`). */
+export function avatarChoisissable(id: string, debloques: readonly string[] = []): boolean {
+  return (AVATARS_DE_BASE as readonly string[]).includes(id) || (avatarADebloquer(id) && debloques.includes(id));
 }
 
 export function avatarADebloquer(id: string): boolean {

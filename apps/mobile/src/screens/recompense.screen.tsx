@@ -33,6 +33,7 @@ export function RecompenseScreen({ route, navigation }: Props) {
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [annulation, setAnnulation] = useState(false);
   const actif = useRef(true);
+  const termine = useRef(false);
 
   const lire = useCallback(async () => {
     try {
@@ -41,6 +42,9 @@ export function RecompenseScreen({ route, navigation }: Props) {
         setR(lu);
         setErreur(false);
       }
+      // Remise, refusée, annulée ou expirée : plus rien ne changera (audit
+      // Codex du 06/12/2026, P2) — la minuterie cesse de relire.
+      termine.current = lu.etat !== 'ACTIVE' || new Date(lu.expireLe).getTime() <= Date.now();
     } catch (e: unknown) {
       console.warn('Récompense illisible:', e);
       if (actif.current) setErreur(true);
@@ -52,7 +56,9 @@ export function RecompenseScreen({ route, navigation }: Props) {
     useCallback(() => {
       actif.current = true;
       void lire();
-      const minuterie = setInterval(() => void lire(), RELECTURE_MS);
+      const minuterie = setInterval(() => {
+        if (!termine.current) void lire();
+      }, RELECTURE_MS);
       return () => {
         actif.current = false;
         clearInterval(minuterie);

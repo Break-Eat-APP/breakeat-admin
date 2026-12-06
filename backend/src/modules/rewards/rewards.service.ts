@@ -51,8 +51,10 @@ export class RewardsService {
     }
   }
 
-  async balayer(maintenant: Date = new Date()): Promise<{ creditees: number; ignorees: number; annulees: number; recreditees: number }> {
-    const bilan = { creditees: 0, ignorees: 0, annulees: 0, recreditees: 0 };
+  async balayer(
+    maintenant: Date = new Date(),
+  ): Promise<{ creditees: number; ignorees: number; annulees: number; recreditees: number; rattrapees: number }> {
+    const bilan = { creditees: 0, ignorees: 0, annulees: 0, recreditees: 0, rattrapees: 0 };
 
     // 1. Les remises pas encore regardées.
     const nouvelles = await this.prisma.suiviCommandeFlaix.findMany({
@@ -94,26 +96,7 @@ export class RewardsService {
         }
         const ok = await this.creerLigne(() =>
           this.prisma.$transaction(async (tx) => {
-            const portefeuille = await tx.rewardsPortefeuille.upsert({
-              where: { userId_venueId_saison: { userId: s.userId, venueId: decision.venueId, saison: decision.saison } },
-              create: { userId: s.userId, venueId: decision.venueId, saison: decision.saison, eclairs: decision.eclairs },
-              update: { eclairs: { increment: decision.eclairs } },
-            });
-            // La ligne de la commande d'abord : si une autre instance l'a déjà
-            // écrite, la clé primaire refuse et toute la transaction tombe.
-            await tx.rewardsCreditCommande.create({
-              data: { jeton: s.jeton, etat: 'CREDITEE', portefeuilleId: portefeuille.id, eclairs: decision.eclairs },
-            });
-            await tx.rewardsMouvement.create({
-              data: {
-                portefeuilleId: portefeuille.id,
-                type: 'GAIN',
-                eclairs: decision.eclairs,
-                soldeApres: portefeuille.eclairs,
-                numero: s.numero,
-                montantTtcCentimes: s.totalTtcCentimes,
-              },
-            });
+            await this.crediter(tx, s, decision);
           }),
         );
         if (ok) {
@@ -148,7 +131,103 @@ export class RewardsService {
       if (await this.basculer(c, 'ANNULEE', 'CREDITEE', c.eclairs, 'GAIN', null)) bilan.recreditees++;
     }
 
+    // 4. AUDIT CODEX DU 06/12/2026 (P1) : une commande remise AVANT que Flaix
+    //    ne donne son total était ignorée POUR TOUJOURS. Le total arrive plus
+    //    tard (lecture de la liste du client) : la ligne « total inconnu » est
+    //    alors réexaminée, dans la même fenêtre de 14 jours.
+    const rattrapables = await this.prisma.rewardsCreditCommande.findMany({
+      where: {
+        etat: 'IGNOREE',
+        raison: 'TOTAL_INCONNU',
+        suivi: {
+          totalTtcCentimes: { gt: 0 },
+          remiseLe: { not: null, gt: new Date(maintenant.getTime() - FENETRE_REMISE_MS) },
+        },
+      },
+      select: {
+        suivi: {
+          select: {
+            jeton: true,
+            userId: true,
+            numero: true,
+            remiseLe: true,
+            totalTtcCentimes: true,
+            lieuFlaix: true,
+            evenementFlaix: true,
+          },
+        },
+      },
+      take: LOT,
+    });
+    if (rattrapables.length > 0) {
+      const suivis = rattrapables.map((r) => r.suivi);
+      const resoudre = await this.resolveurPour(suivis);
+      const programmes = await this.programmesPour(suivis.map((s) => resoudre(s)));
+      for (const s of suivis) {
+        const venueId = resoudre(s);
+        const decision = deciderCredit({
+          venueId,
+          programme: venueId ? (programmes.get(venueId) ?? null) : null,
+          totalTtcCentimes: s.totalTtcCentimes,
+          remiseLe: s.remiseLe as Date,
+        });
+        const ok = await this.prisma.$transaction(async (tx) => {
+          if (decision.action === 'IGNORER') {
+            // Le total est là, la raison change (plan fermé, montant trop
+            // faible…) : définitive cette fois, la ligne n'est plus relue.
+            await tx.rewardsCreditCommande.updateMany({
+              where: { jeton: s.jeton, etat: 'IGNOREE', raison: 'TOTAL_INCONNU' },
+              data: { raison: decision.raison },
+            });
+            return false;
+          }
+          // Prise conditionnelle : deux tours (ou deux instances) ne
+          // rattrapent qu'une fois — le second ne trouve plus la ligne.
+          const prise = await tx.rewardsCreditCommande.deleteMany({
+            where: { jeton: s.jeton, etat: 'IGNOREE', raison: 'TOTAL_INCONNU' },
+          });
+          if (prise.count !== 1) return false;
+          await this.crediter(tx, s, decision);
+          return true;
+        });
+        if (ok) {
+          bilan.rattrapees++;
+          this.logger.log(`Rewards : +${decision.action === 'CREDITER' ? decision.eclairs : 0} Éclairs rattrapés (total arrivé après la remise), commande Flaix n° ${s.numero}`);
+        }
+      }
+    }
+
     return bilan;
+  }
+
+  /**
+   * Le crédit d'une commande, DANS une transaction : portefeuille, ligne de la
+   * commande, mouvement. La ligne de la commande porte la clé primaire : si une
+   * autre instance l'a déjà écrite, toute la transaction tombe.
+   */
+  private async crediter(
+    tx: Prisma.TransactionClient,
+    s: { jeton: string; userId: string; numero: string; totalTtcCentimes: number | null },
+    decision: { venueId: string; eclairs: number; saison: string },
+  ): Promise<void> {
+    const portefeuille = await tx.rewardsPortefeuille.upsert({
+      where: { userId_venueId_saison: { userId: s.userId, venueId: decision.venueId, saison: decision.saison } },
+      create: { userId: s.userId, venueId: decision.venueId, saison: decision.saison, eclairs: decision.eclairs },
+      update: { eclairs: { increment: decision.eclairs } },
+    });
+    await tx.rewardsCreditCommande.create({
+      data: { jeton: s.jeton, etat: 'CREDITEE', portefeuilleId: portefeuille.id, eclairs: decision.eclairs },
+    });
+    await tx.rewardsMouvement.create({
+      data: {
+        portefeuilleId: portefeuille.id,
+        type: 'GAIN',
+        eclairs: decision.eclairs,
+        soldeApres: portefeuille.eclairs,
+        numero: s.numero,
+        montantTtcCentimes: s.totalTtcCentimes,
+      },
+    });
   }
 
   /** Passe une ligne d'un état à l'autre et bouge le portefeuille, une seule fois. */

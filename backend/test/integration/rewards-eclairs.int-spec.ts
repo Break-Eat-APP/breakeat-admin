@@ -86,6 +86,41 @@ decrire('Rewards : les Éclairs (base réelle)', () => {
     expect(mes.lieux.find((l) => l.venueId === venue.id)?.eclairs).toBe(148);
   });
 
+  it('rattrape une commande remise avant que Flaix ne donne son total, une seule fois (audit Codex)', async () => {
+    const lieuFlaix = unique('lf');
+    const { org, venue } = await nouveauLieu(lieuFlaix);
+    await rewards.reglerProgramme(org.id, venue.id, adminId, { ouvert: true, eclairsParEuro: 10 }, new Date(Date.now() - 60_000));
+    const jeton = await remise(lieuFlaix, null);
+    await rewards.balayer();
+    expect(await s.prisma.rewardsCreditCommande.findUnique({ where: { jeton } })).toMatchObject({
+      etat: 'IGNOREE',
+      raison: 'TOTAL_INCONNU',
+    });
+    expect(await portefeuille(venue.id)).toBeNull();
+
+    // La liste du client, lue plus tard, complète le total.
+    await s.prisma.suiviCommandeFlaix.update({ where: { jeton }, data: { totalTtcCentimes: 1487 } });
+    await Promise.all([rewards.balayer(), rewards.balayer()]);
+    await rewards.balayer();
+    const p = await portefeuille(venue.id);
+    expect(p?.eclairs).toBe(148);
+    expect(p?.mouvements.map((m) => [m.type, m.eclairs])).toEqual([['GAIN', 148]]);
+    expect(await s.prisma.rewardsCreditCommande.findUnique({ where: { jeton } })).toMatchObject({
+      etat: 'CREDITEE',
+      eclairs: 148,
+    });
+
+    // Un total arrivé mais trop petit : la raison devient définitive, plus relue.
+    const petit = await remise(lieuFlaix, null);
+    await rewards.balayer();
+    await s.prisma.suiviCommandeFlaix.update({ where: { jeton: petit }, data: { totalTtcCentimes: 5 } });
+    await rewards.balayer();
+    expect(await s.prisma.rewardsCreditCommande.findUnique({ where: { jeton: petit } })).toMatchObject({
+      etat: 'IGNOREE',
+      raison: 'MONTANT_TROP_FAIBLE',
+    });
+  });
+
   it('reprend les Éclairs d’une remise défaite dans Flaix, et les rend quand elle est refaite', async () => {
     const lieuFlaix = unique('lf');
     const { org, venue } = await nouveauLieu(lieuFlaix);

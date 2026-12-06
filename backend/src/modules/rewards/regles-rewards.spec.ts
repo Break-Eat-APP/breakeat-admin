@@ -75,6 +75,10 @@ describe('Rewards — les règles', () => {
         action: 'IGNORER',
         raison: 'TOTAL_INCONNU',
       });
+      // Total connu, moins d'un Éclair : définitif, pas « inconnu » (audit Codex).
+      expect(
+        deciderCredit({ venueId: 'v1', programme: { ...ouvert, eclairsParEuro: 1 }, totalTtcCentimes: 50, remiseLe }),
+      ).toEqual({ action: 'IGNORER', raison: 'MONTANT_TROP_FAIBLE' });
     });
   });
 

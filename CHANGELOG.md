@@ -5,11 +5,23 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.151] — 2026-12-06 — Avatars gagnés par exploits ; audit Codex Rewards : plus d'Éclairs perdus quand le total arrive tard
+
+- **Pourquoi** : Rémi, le 06/12, a choisi « par exploits » pour les 6 avatars à cadenas, et « oui, corrige » pour l'audit Codex Rewards du jour (`brain/audits/AUDIT_REWARDS_ECLAIRS_PALIERS_QR_2026-12-06.md`, réponse `REPONSE_…`).
+- **Règle métier ajoutée** (ADR-0022) : Collector = première récompense utilisée ; Événement = 5 matchs ; Chef = 10 commandes récupérées ; All-Star = 1 000 Éclairs gagnés ; Légende = 2 500 ; VIP BreakEat = 5 000 — tous lieux et saisons confondus, Éclairs **gagnés** (dépenser ne retire rien). Un avatar gagné est **écrit et gardé**, même si une remise est défaite ensuite.
+- **Base** (`+ backend/prisma/migrations/20261206c_avatars_debloques`) : `users.avatars_debloques` (TEXT[], vide par défaut). `pnpm db:verifier` vert.
+- **Serveur** (`+ auth/exploits-avatars.ts`, `auth.service.ts`, `avatars.ts`) : `GET /auth/me` et `PATCH /auth/me` rendent `avatarsDebloques` et `exploits` (condition, valeur, objectif) ; les chiffres sont relus en base à chaque lecture, un nouvel avatar est écrit et journalisé ; un avatar à cadenas n'est accepté qu'une fois gagné. La suppression du compte efface la liste.
+- **App** (`components/choix-profil.tsx`, `lib/avatars.ts` : `avatarVerrouille`) : un avatar gagné perd son cadenas ; toucher un cadenas affiche l'exploit et l'avancement (« Chef : Récupère 10 commandes (3 / 10) »), dans la feuille « Changer d'avatar », « Mes informations » et la bienvenue.
+- **Audit Codex, P1** (BUG-2026-089) : une commande remise avant que Flaix ne donne son total était ignorée pour toujours (`IGNOREE:TOTAL_INCONNU`). Le balayage Rewards réexamine désormais ces lignes quand le total est arrivé (14 jours) et crédite une seule fois ; un total connu mais inférieur à un Éclair devient `MONTANT_TROP_FAIBLE` (définitif). `rewards.service.ts` : crédit factorisé (`crediter`), étape 4 du balayage.
+- **Audit Codex, P2** : l'écran « Ta récompense » cesse de relire le serveur une fois la récompense remise, refusée, annulée ou expirée (`recompense.screen.tsx`).
+- **Tests** : serveur 1 419/1 419 (dont `exploits-avatars.spec.ts`, `regles-rewards.spec.ts`), intégration 265/265 sur PostgreSQL 18 (dont « rattrape une commande remise avant que Flaix ne donne son total, une seule fois » et « dix commandes remises gagnent Chef, gardé même si les remises sont défaites »), typage et lint ; app 349/349, tsc, lint. Grille vue à l'aperçu web (cadenas, avatar gagné, texte de l'exploit).
+
 ## [1.7.150] — 2026-12-06 — « Mes informations » : toucher son avatar pour le changer
 
 - **Pourquoi** : Rémi, le 06/12 : « je ne vois pas où sont les avatars ; dans Mes informations, je touche ma photo de profil et je change d'avatar ». En 1.7.148, l'avatar se changeait depuis la carte du profil seulement ; la feuille « Mes informations » ne le montrait pas.
 - **App** (`components/demande-coordonnees.tsx`, mode profil) : l'avatar en tête de la feuille, avec un crayon ; le toucher (ou « Changer d'avatar ») ouvre la grille sous lui, « Revenir à mes initiales » ; le choix part avec « Enregistrer ». Le profil et l'accueil le reprennent au rechargement.
 - **Tests** : app 348/348, tsc, lint. Vu à l'aperçu web sur une fausse API locale (grille, choix, enregistrement, profil mis à jour). Serveur inchangé.
+- **En ligne** : mise à jour à distance publiée le 06/12 avec l'accord de Rémi (1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`).
 
 ## [1.7.149] — 2026-12-06 — Console : la photo d'un lieu s'enregistre dès son dépôt
 

@@ -80,7 +80,12 @@ export function BienvenueProfil({
           <Text style={styles.sous}>Choisis ton avatar et dis-nous-en un peu plus sur toi. Tout est facultatif.</Text>
 
           <Text style={styles.label}>Ton avatar</Text>
-          <GrilleAvatars valeur={avatar} onChange={setAvatar} />
+          <GrilleAvatars
+            valeur={avatar}
+            onChange={setAvatar}
+            debloques={profil?.avatarsDebloques}
+            exploits={profil?.exploits}
+          />
 
           <Text style={styles.label}>Tu es</Text>
           <ChoixGenre valeur={genre} onChange={setGenre} />

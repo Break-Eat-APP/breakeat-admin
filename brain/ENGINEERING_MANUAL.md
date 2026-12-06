@@ -9749,5 +9749,9 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
 70. **Un dépôt qui « réussit » doit avoir fini le travail** (1.7.149) : « Image
     déposée » laissait croire la photo en place, alors qu'il fallait encore un
     second bouton loin plus bas. Quand la fiche existe, le geste enregistre.
+71. **Une raison « ignorée » doit dire si elle est provisoire** (1.7.151,
+    audit Codex) : `TOTAL_INCONNU` et « montant trop faible » partageaient
+    la même étiquette, et la ligne écrite fermait la porte pour toujours. Une
+    attente se réexamine ; seule une raison définitive s'écrit comme telle.
 
 ---

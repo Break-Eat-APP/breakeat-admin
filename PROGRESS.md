@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## Avatars par exploits, audit Codex Rewards — 1.7.150 et 1.7.151 (06/12)
+
+1.7.150 : l'avatar se change aussi dans « Mes informations » (publiée le 06/12 : 1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`). 1.7.151 : les 6 avatars à cadenas se gagnent par exploits (ADR-0022) ; un total Flaix arrivé après la remise crédite encore (BUG-2026-089, audit Codex). Mise à jour à distance de la 1.7.151 à publier. Ensuite : carte membre Rewards (QR et numéro), puis Apple et Google Wallet.
+
 ## Avatars, genre et âge — 1.7.148 (06/12)
 
 12 avatars au choix et 6 à débloquer (règle à décider) ; genre et année de naissance facultatifs, demandés une fois à la première connexion (feuille « Bienvenue »), modifiables dans « Mes informations ». Serveur en ligne (`cba4b82`) ; mise à jour à distance publiée le 06/12 (1.1.6 `1ab59348`, 1.1.5 `0cbcd545`, `1.1.4 · ios` `8cc5212e`, `1.1.3 · android` `64c92e0f`). Texte de confidentialité à valider.

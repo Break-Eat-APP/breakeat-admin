@@ -15,6 +15,10 @@ import { GroupsService } from '../groups/groups.service';
 import { normaliserTelephone } from '../../common/helpers/telephone';
 import { anneeNaissancePlausible, avatarADebloquer, avatarChoisissable } from './avatars';
 import type { SafeUser } from '../users/users.service';
+import { avancementExploits, avatarsGagnes, type AvancementExploit, type StatsExploits } from './exploits-avatars';
+
+/** Le profil du client, avec ses avatars gagnés et ses exploits (06/12/2026). */
+export type ProfilClient = SafeUser & { exploits: AvancementExploit[] };
 import { SocialIdentityService, type Fournisseur } from './social-identity.service';
 import {
   adresseSupprimee,
@@ -385,8 +389,43 @@ export class AuthService {
   /**
    * Returns the current user from their JWT payload.
    */
-  async me(userId: string): Promise<SafeUser> {
-    return this.usersService.findById(userId);
+  async me(userId: string): Promise<ProfilClient> {
+    return this.avecExploits(await this.usersService.findById(userId));
+  }
+
+  /**
+   * LES EXPLOITS DU CLIENT (06/12/2026) : ses chiffres, tous lieux confondus,
+   * et les avatars qu'ils lui font gagner. Un avatar nouvellement gagné est
+   * ÉCRIT : il reste acquis (une remise défaite ne le reprend pas).
+   */
+  private async statsExploits(userId: string): Promise<StatsExploits> {
+    const [recompensesRemises, commandes, matchs, gains] = await Promise.all([
+      this.prisma.rewardsUtilisation.count({ where: { etat: 'REMISE', portefeuille: { userId } } }),
+      this.prisma.suiviCommandeFlaix.count({ where: { userId, remiseLe: { not: null } } }),
+      this.prisma.suiviCommandeFlaix.findMany({
+        where: { userId, remiseLe: { not: null }, evenementFlaix: { not: null } },
+        distinct: ['evenementFlaix'],
+        select: { evenementFlaix: true },
+      }),
+      this.prisma.rewardsCreditCommande.aggregate({
+        _sum: { eclairs: true },
+        where: { etat: 'CREDITEE', portefeuille: { userId } },
+      }),
+    ]);
+    return { recompensesRemises, commandes, matchs: matchs.length, eclairsGagnes: gains._sum.eclairs ?? 0 };
+  }
+
+  private async avecExploits(user: SafeUser): Promise<ProfilClient> {
+    const stats = await this.statsExploits(user.id);
+    const deja = user.avatarsDebloques ?? [];
+    const nouveaux = avatarsGagnes(stats).filter((id) => !deja.includes(id));
+    let avatarsDebloques = deja;
+    if (nouveaux.length > 0) {
+      avatarsDebloques = [...deja, ...nouveaux];
+      await this.prisma.user.update({ where: { id: user.id }, data: { avatarsDebloques } });
+      this.logger.log(`Avatar(s) gagné(s) : ${nouveaux.join(', ')} sur le compte ${user.id}`);
+    }
+    return { ...user, avatarsDebloques, exploits: avancementExploits(stats, avatarsDebloques) };
   }
 
   /**
@@ -414,7 +453,7 @@ export class AuthService {
       anneeNaissance?: number | null;
       profilComplete?: boolean;
     },
-  ): Promise<SafeUser> {
+  ): Promise<ProfilClient> {
     const net = (v?: string) => {
       if (v === undefined) return undefined;
       const t = v.trim();
@@ -439,7 +478,10 @@ export class AuthService {
     // change ; vide ou `null` : effacé.
     if (dto.avatarId !== undefined) {
       const id = dto.avatarId.trim();
-      if (id !== '' && !avatarChoisissable(id)) {
+      // Un avatar à cadenas se choisit une fois GAGNÉ : les exploits sont
+      // recalculés ici, pas lus dans ce que l'app affiche.
+      const debloques = avatarADebloquer(id) ? (await this.me(userId)).avatarsDebloques : [];
+      if (id !== '' && !avatarChoisissable(id, debloques)) {
         throw new BadRequestException(
           avatarADebloquer(id) ? 'Cet avatar se débloque plus tard.' : 'Avatar inconnu.',
         );
@@ -487,13 +529,13 @@ export class AuthService {
     // et un vide y laisserait un trou sans explication.
     if (affiche) data.displayName = affiche;
 
-    if (Object.keys(data).length === 0) return this.usersService.findById(userId);
+    if (Object.keys(data).length === 0) return this.me(userId);
 
     const maj = await this.prisma.user.update({ where: { id: userId }, data });
     this.logger.log(
       `Profil mis a jour (${Object.keys(data).join(', ')}) sur le compte ${userId}`,
     );
-    return sansMotDePasse(maj);
+    return this.avecExploits(sansMotDePasse(maj));
   }
 
   /**
@@ -645,6 +687,7 @@ export class AuthService {
           avatarId: null,
           genre: null,
           anneeNaissance: null,
+          avatarsDebloques: [],
           passwordHash: null,
           isActive: false,
         },

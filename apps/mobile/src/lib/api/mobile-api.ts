@@ -596,6 +596,18 @@ export interface MonProfil {
   anneeNaissance?: number | null;
   /** Nul : la feuille de bienvenue est à montrer. */
   profilCompleteLe?: string | null;
+  /** Avatars à cadenas gagnés par exploits (06/12/2026) : gardés pour toujours. */
+  avatarsDebloques?: string[];
+  /** Où en est le client, exploit par exploit (ce qu'on lit sous un cadenas). */
+  exploits?: AvancementExploit[];
+}
+
+export interface AvancementExploit {
+  avatarId: string;
+  condition: string;
+  valeur: number;
+  objectif: number;
+  debloque: boolean;
 }
 
 export const apiMonProfil = () => req<MonProfil>('/auth/me');

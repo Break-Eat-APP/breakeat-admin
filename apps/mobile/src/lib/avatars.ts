@@ -37,6 +37,11 @@ export const AVATARS: Avatar[] = [
   { id: 'collector', libelle: 'Collector', image: require('../../assets/avatars/collector.png'), aDebloquer: true },
 ];
 
+/** Montré avec un cadenas : à débloquer, et pas encore gagné (06/12/2026, exploits). */
+export function avatarVerrouille(avatar: Avatar, debloques: readonly string[] | null | undefined): boolean {
+  return avatar.aDebloquer && !(debloques ?? []).includes(avatar.id);
+}
+
 /** L'avatar d'un identifiant, ou `null` (vide, inconnu : les initiales s'affichent). */
 export function avatarParId(id: string | null | undefined): Avatar | null {
   if (!id) return null;

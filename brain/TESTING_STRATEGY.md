@@ -278,7 +278,11 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
-Counts on 06/12/2026 (1.7.148): server **1416 / 109 suites**, integration
+Counts on 06/12/2026 (1.7.151): server **1419 / 110 suites**, integration
+**265 / 33 suites** (`rewards-eclairs.int-spec.ts`: a total that arrives after
+the delivery still credits, once; `profil-avatar.int-spec.ts`: ten delivered
+orders win « Chef », kept after the deliveries are undone), app **349 / 43
+suites**. Counts on 06/12/2026 (1.7.148): server **1416 / 109 suites**, integration
 **263 / 33 suites** (`profil-avatar.int-spec.ts`: save and clear, locked
 avatar refused, welcome sheet marked done), app **348 / 43 suites**
 (`lib/__tests__/avatars.test.ts`). Counts on 06/12/2026 (1.7.146): server **1414 / 108 suites**, integration

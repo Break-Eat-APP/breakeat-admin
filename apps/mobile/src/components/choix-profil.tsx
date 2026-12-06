@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { THEME, FONT } from '@lib/theme';
-import { AVATARS, GENRES, type Genre } from '@lib/avatars';
+import { AVATARS, GENRES, avatarVerrouille, type Genre } from '@lib/avatars';
+import type { AvancementExploit } from '@lib/api/mobile-api';
 import { AvatarImage } from '@components/avatar-client';
 
 /**
@@ -14,37 +15,50 @@ import { AvatarImage } from '@components/avatar-client';
 const TAILLE = 58;
 
 /**
- * La grille des avatars. Les avatars à débloquer se montrent avec un cadenas,
- * sans être choisissables (le serveur les refuse aussi).
+ * La grille des avatars. Un avatar à débloquer pas encore gagné se montre avec
+ * un cadenas (le serveur le refuse aussi) ; le toucher dit l'exploit qui le
+ * gagne et où en est le client (06/12/2026).
  */
 export function GrilleAvatars({
   valeur,
   onChange,
+  debloques,
+  exploits,
 }: {
   valeur: string | null;
   onChange: (id: string) => void;
+  debloques?: readonly string[] | null;
+  exploits?: readonly AvancementExploit[] | null;
 }) {
+  const [indice, setIndice] = React.useState<string | null>(null);
+  const avatarIndice = indice ? AVATARS.find((a) => a.id === indice) : undefined;
+  const exploitIndice = indice ? exploits?.find((e) => e.avatarId === indice) : undefined;
   return (
+    <View style={styles.bloc}>
     <View style={styles.grille}>
       {AVATARS.map((a) => {
         const choisi = valeur === a.id;
+        const verrou = avatarVerrouille(a, debloques);
         return (
           <Pressable
             key={a.id}
             onPress={() => {
-              if (!a.aDebloquer) onChange(a.id);
+              if (verrou) setIndice((i) => (i === a.id ? null : a.id));
+              else {
+                setIndice(null);
+                onChange(a.id);
+              }
             }}
-            disabled={a.aDebloquer}
             accessibilityRole="button"
-            accessibilityState={{ selected: choisi, disabled: a.aDebloquer }}
-            accessibilityLabel={a.aDebloquer ? `${a.libelle}, à débloquer` : a.libelle}
+            accessibilityState={{ selected: choisi, disabled: verrou }}
+            accessibilityLabel={verrou ? `${a.libelle}, à débloquer` : a.libelle}
             style={styles.case}
           >
             <View style={[styles.rond, choisi && styles.rondChoisi]}>
-              <View style={[styles.medaillon, a.aDebloquer && styles.verrouille]}>
+              <View style={[styles.medaillon, verrou && styles.verrouille]}>
                 <AvatarImage avatar={a.image} taille={TAILLE} />
               </View>
-              {a.aDebloquer ? (
+              {verrou ? (
                 <View style={styles.cadenas}>
                   <Ionicons name="lock-closed" size={12} color="#fff" />
                 </View>
@@ -55,12 +69,24 @@ export function GrilleAvatars({
                 </View>
               ) : null}
             </View>
-            <Text style={[styles.nom, a.aDebloquer && styles.nomVerrouille]} numberOfLines={1}>
+            <Text style={[styles.nom, verrou && styles.nomVerrouille]} numberOfLines={1}>
               {a.libelle}
             </Text>
           </Pressable>
         );
       })}
+    </View>
+      {avatarIndice ? (
+        <View style={styles.indice} accessibilityLiveRegion="polite">
+          <Ionicons name="lock-closed" size={14} color={THEME.orange} />
+          <Text style={styles.indiceTexte}>
+            <Text style={styles.indiceNom}>{avatarIndice.libelle} : </Text>
+            {exploitIndice
+              ? `${exploitIndice.condition} (${exploitIndice.valeur.toLocaleString('fr-FR')} / ${exploitIndice.objectif.toLocaleString('fr-FR')})`
+              : 'se gagne par un exploit.'}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -88,7 +114,18 @@ export function ChoixGenre({ valeur, onChange }: { valeur: Genre | null; onChang
 }
 
 const styles = StyleSheet.create({
+  bloc: { gap: 12 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  indice: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'flex-start',
+    backgroundColor: '#FFF4EC',
+    borderRadius: 12,
+    padding: 12,
+  },
+  indiceTexte: { flex: 1, color: THEME.ink, fontSize: 13.5, lineHeight: 19, fontFamily: FONT.regular },
+  indiceNom: { fontFamily: FONT.bold },
   case: { width: '25%', alignItems: 'center', gap: 4 },
   rond: { width: TAILLE + 8, height: TAILLE + 8, borderRadius: (TAILLE + 8) / 2, padding: 2, borderWidth: 2, borderColor: 'transparent' },
   rondChoisi: { borderColor: THEME.orange },

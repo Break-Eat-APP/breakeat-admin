@@ -184,6 +184,8 @@ export function DemandeCoordonnees({
               {grilleOuverte ? (
                 <View style={styles.grille}>
                   <GrilleAvatars
+                    debloques={profil?.avatarsDebloques}
+                    exploits={profil?.exploits}
                     valeur={avatarId}
                     onChange={(id) => {
                       setAvatarId(id);

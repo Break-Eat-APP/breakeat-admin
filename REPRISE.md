@@ -22,11 +22,15 @@
 > Les documents vivants sont ce fichier, `CHANGELOG.md`, `brain/BUGS_ET_INCIDENTS.md`,
 > `brain/DECISIONS/` et `brain/taches/` (gouvernance du 11/11, `CLAUDE.md`). Le git complète.
 
-_Dernière mise à jour : 2026-12-06 (soir : avatar dans « Mes informations », 1.7.150 ; photo d'un lieu enregistrée au dépôt, 1.7.149 ; avatars, genre et année de naissance, 1.7.148 ; un événement terminé dans Flaix se ferme, 1.7.146 ; Rewards étape 2, 1.7.145) — 2026-12-05 (soir : Rewards étape 1 construite, 1.7.143 ; après-midi : incident du Dôme établi chez Flaix, 1.7.140 → 1.7.142) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par le bloc « INCIDENT DU DÔME », puis la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
+_Dernière mise à jour : 2026-12-06 (soir : avatars par exploits et audit Codex Rewards, 1.7.151 ; avatar dans « Mes informations », 1.7.150 ; photo d'un lieu enregistrée au dépôt, 1.7.149 ; avatars, genre et année de naissance, 1.7.148 ; un événement terminé dans Flaix se ferme, 1.7.146 ; Rewards étape 2, 1.7.145) — 2026-12-05 (soir : Rewards étape 1 construite, 1.7.143 ; après-midi : incident du Dôme établi chez Flaix, 1.7.140 → 1.7.142) — lire d'abord « ÉTAT AU 04/12/2026 » ci-dessous, à commencer par le bloc « INCIDENT DU DÔME », puis la note du 04/12, puis celle du 01/12, puis celle du 21/11. Les notes de mise à jour précédentes sont gardées en fin de fichier (« Historique des mises à jour »)._
 
 ## 🟢 ÉTAT AU 04/12/2026 — LIRE D'ABORD
 
-> **🟡 AVATAR DANS « MES INFORMATIONS » (1.7.150, 06/12)** : la feuille montre l'avatar en tête ; le toucher ouvre la grille. Mise à jour à distance à publier (accord de Rémi).
+> **🟡 AVATARS PAR EXPLOITS + AUDIT CODEX REWARDS (1.7.151, 06/12)** : les 6 avatars à cadenas se gagnent par exploits (ADR-0022 : 1re récompense, 5 matchs, 10 commandes, 1 000 / 2 500 / 5 000 Éclairs gagnés), écrits et gardés ; toucher un cadenas dit l'exploit et l'avancement. Audit Codex du 06/12 : un total Flaix arrivé après la remise crédite encore (BUG-2026-089) ; le QR ne relit plus après la remise ; réponse `brain/audits/REPONSE_AUDIT_REWARDS_ECLAIRS_PALIERS_QR_2026-12-06.md`. Migration `20261206c_avatars_debloques`. **Mise à jour à distance à publier (accord de Rémi).** Restent ouverts de l'audit : réconciliation manuelle au-delà de 14 jours, essai de scan réel au comptoir, échéance de saison à montrer dans l'écran Rewards.
+>
+> **🟡 PROCHAIN SUJET (demande de Rémi du 06/12)** : la **carte membre** des Rewards — QR code permanent et numéro, « comme Burger King » (Rémi doit envoyer sa capture) — puis la carte dans **Apple Wallet et Google Wallet** (après la carte membre, décision du 06/12 ; demandera un Pass Type ID Apple et un compte émetteur Google Wallet).
+>
+> **🟢 AVATAR DANS « MES INFORMATIONS » (1.7.150, 06/12)** : la feuille montre l'avatar en tête ; le toucher ouvre la grille. Mise à jour à distance publiée le 06/12 (1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`).
 >
 > **🟢 PHOTO D'UN LIEU (1.7.149, 06/12, BUG-2026-088)** : sur la fiche du club, « Utiliser cette image » enregistre maintenant la photo d'un lieu existant aussitôt (avant : il fallait encore « Enregistrer le lieu »). Les Tigres de Miami n'avaient aucune image au serveur : **Rémi doit redéposer la photo**.
 >

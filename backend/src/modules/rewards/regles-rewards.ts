@@ -34,7 +34,18 @@ export function saisonDe(date: Date): string {
   return `${debut}-${debut + 1}`;
 }
 
-export type RaisonIgnoree = 'LIEU_INCONNU' | 'PROGRAMME_FERME' | 'TOTAL_INCONNU' | 'AVANT_OUVERTURE';
+/**
+ * `TOTAL_INCONNU` est la seule raison PROVISOIRE : Flaix peut donner le total
+ * plus tard (lecture de la liste du client), et la ligne est alors réexaminée
+ * (audit Codex du 06/12/2026, P1). `MONTANT_TROP_FAIBLE` (total connu, moins
+ * d'un Éclair) est définitive.
+ */
+export type RaisonIgnoree =
+  | 'LIEU_INCONNU'
+  | 'PROGRAMME_FERME'
+  | 'TOTAL_INCONNU'
+  | 'MONTANT_TROP_FAIBLE'
+  | 'AVANT_OUVERTURE';
 
 export type Decision =
   | { action: 'CREDITER'; venueId: string; eclairs: number; saison: string }
@@ -52,7 +63,8 @@ export interface ProgrammeLu {
  * - lieu introuvable (ou ambigu) → rien, on ne devine pas le portefeuille ;
  * - pas de plan, ou plan fermé → rien ;
  * - remise AVANT l'ouverture du plan → rien (cadre de l'audit, § 4.2) ;
- * - total inconnu → rien (suivi créé avant la colonne) ;
+ * - total inconnu → rien POUR L'INSTANT (réexaminé quand Flaix le donne) ;
+ * - total connu mais moins d'un Éclair → rien ;
  * - sinon : total × barème, dans la saison de la remise.
  */
 export function deciderCredit(params: {
@@ -69,7 +81,7 @@ export function deciderCredit(params: {
   }
   if (!totalTtcCentimes || totalTtcCentimes <= 0) return { action: 'IGNORER', raison: 'TOTAL_INCONNU' };
   const eclairs = eclairsPour(totalTtcCentimes, programme.eclairsParEuro);
-  if (eclairs <= 0) return { action: 'IGNORER', raison: 'TOTAL_INCONNU' };
+  if (eclairs <= 0) return { action: 'IGNORER', raison: 'MONTANT_TROP_FAIBLE' };
   return { action: 'CREDITER', venueId, eclairs, saison: saisonDe(remiseLe) };
 }
 
