@@ -16,7 +16,10 @@ import { apiMettreAJourProfil, type MonProfil } from '@lib/api/mobile-api';
 import { afficherTelephone, normaliserTelephone } from '@lib/telephone';
 import { messageServeur } from '@lib/message-serveur';
 import { BARRE_CLAVIER, FeuilleClavier } from '@components/feuille-clavier';
-import { ChoixGenre } from '@components/choix-profil';
+import { ChoixGenre, GrilleAvatars } from '@components/choix-profil';
+import { AvatarClient } from '@components/avatar-client';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { initialesClient } from '@lib/initiales-client';
 import { lireAnneeNaissance, type Genre } from '@lib/avatars';
 
 const NO_OUTLINE = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as TextStyle | null;
@@ -62,6 +65,10 @@ export function DemandeCoordonnees({
   // Facultatifs, dans « Mes informations » seulement (06/12/2026).
   const [genre, setGenre] = useState<Genre | null>(profil?.genre ?? null);
   const [annee, setAnnee] = useState(profil?.anneeNaissance ? String(profil.anneeNaissance) : '');
+  // L'avatar se change ici aussi (Rémi, 06/12/2026 : « je touche ma photo de
+  // profil et je change d'avatar ») : la grille s'ouvre sous le rond.
+  const [avatarId, setAvatarId] = useState<string | null>(profil?.avatarId ?? null);
+  const [grilleOuverte, setGrilleOuverte] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
 
@@ -82,6 +89,8 @@ export function DemandeCoordonnees({
     setAffiche(profil?.displayName ?? '');
     setGenre(profil?.genre ?? null);
     setAnnee(profil?.anneeNaissance ? String(profil.anneeNaissance) : '');
+    setAvatarId(profil?.avatarId ?? null);
+    setGrilleOuverte(false);
     setErreur('');
   }, [visible, profil]);
 
@@ -122,6 +131,8 @@ export function DemandeCoordonnees({
         ...(edition ? { displayName: affiche.trim() } : {}),
         // Vide : effacé (`null`), comme le téléphone.
         ...(edition ? { genre, anneeNaissance: anneeLue ?? null } : {}),
+        // Vide : retour aux initiales.
+        ...(edition ? { avatarId: avatarId ?? '' } : {}),
       });
       onTermine(true);
     } catch (e) {
@@ -148,6 +159,52 @@ export function DemandeCoordonnees({
               ? 'Ces informations pré-remplissent tes commandes. Ton adresse e-mail, elle, identifie ton compte et ne se change pas ici.'
               : 'Ces informations sont demandées au moment de payer. Saisies ici une fois, elles seront déjà remplies à chaque commande.'}
           </Text>
+
+          {edition ? (
+            <View style={styles.blocAvatar}>
+              <Pressable
+                onPress={() => setGrilleOuverte((o) => !o)}
+                accessibilityRole="button"
+                accessibilityLabel="Changer d'avatar"
+                style={styles.avatarTouche}
+              >
+                <AvatarClient
+                  avatarId={avatarId}
+                  initiales={initialesClient({ firstName: prenom, lastName: nom, displayName: affiche })}
+                  taille={72}
+                  variante="orange"
+                />
+                <View style={styles.crayon}>
+                  <Ionicons name="pencil" size={12} color="#fff" />
+                </View>
+              </Pressable>
+              <Pressable onPress={() => setGrilleOuverte((o) => !o)} hitSlop={8}>
+                <Text style={styles.lienAvatar}>{grilleOuverte ? 'Fermer les avatars' : 'Changer d’avatar'}</Text>
+              </Pressable>
+              {grilleOuverte ? (
+                <View style={styles.grille}>
+                  <GrilleAvatars
+                    valeur={avatarId}
+                    onChange={(id) => {
+                      setAvatarId(id);
+                      setGrilleOuverte(false);
+                    }}
+                  />
+                  {avatarId ? (
+                    <Pressable
+                      onPress={() => {
+                        setAvatarId(null);
+                        setGrilleOuverte(false);
+                      }}
+                      hitSlop={8}
+                    >
+                      <Text style={styles.lienAvatar}>Revenir à mes initiales</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
+          ) : null}
 
           <Text style={styles.label}>Prénom</Text>
           <TextInput
@@ -267,6 +324,23 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   label: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: FONT.bold, marginTop: 8 },
+  blocAvatar: { alignItems: 'center', gap: 8, marginBottom: 4 },
+  avatarTouche: { width: 72, height: 72 },
+  crayon: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: THEME.orange,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  lienAvatar: { color: THEME.orange, fontSize: 14, fontFamily: FONT.bold, textAlign: 'center' },
+  grille: { alignSelf: 'stretch', gap: 12, marginTop: 6 },
   champ: {
     borderWidth: 1,
     borderColor: THEME.border,

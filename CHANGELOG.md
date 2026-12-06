@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.150] — 2026-12-06 — « Mes informations » : toucher son avatar pour le changer
+
+- **Pourquoi** : Rémi, le 06/12 : « je ne vois pas où sont les avatars ; dans Mes informations, je touche ma photo de profil et je change d'avatar ». En 1.7.148, l'avatar se changeait depuis la carte du profil seulement ; la feuille « Mes informations » ne le montrait pas.
+- **App** (`components/demande-coordonnees.tsx`, mode profil) : l'avatar en tête de la feuille, avec un crayon ; le toucher (ou « Changer d'avatar ») ouvre la grille sous lui, « Revenir à mes initiales » ; le choix part avec « Enregistrer ». Le profil et l'accueil le reprennent au rechargement.
+- **Tests** : app 348/348, tsc, lint. Vu à l'aperçu web sur une fausse API locale (grille, choix, enregistrement, profil mis à jour). Serveur inchangé.
+
 ## [1.7.149] — 2026-12-06 — Console : la photo d'un lieu s'enregistre dès son dépôt
 
 - **Pourquoi** : Rémi, le 06/12 : la photo déposée pour le nouveau lieu « Les Tigres de Miami » ne s'affichait pas dans l'app. Constat : le serveur n'avait **aucune** image pour ce lieu (`photoUrl` et logo vides, fiche publique lue le 06/12). Sur la fiche du club, « Utiliser cette image » déposait l'image et remplissait le champ, mais rien ne partait avant « Enregistrer le lieu », tout en bas de la carte (BUG-2026-088). Journal Railway non lu : la cause la plus probable, pas une certitude.
