@@ -2,9 +2,9 @@
 
 - **Date :** 06/12/2026
 - **Agent / développeur :** Claude (Claude Code), à la demande de Rémi (« Oui, lance l'étape 2 »)
-- **Commit(s) :** `feat(rewards): etape 2, depenser ses Eclairs aux paliers (1.7.145)` (voir `git log`)
+- **Commit(s) :** `a11abf6` (code), puis les documents de la mise à jour à distance
 - **Bug / décision liés :** ADR-0021 (point 4 bis, 06/12) ; `brain/rewards/ETUDE_ECONOMIQUE_KINGDOM.md`
-- **Statut :** TERMINÉ côté code ; mise à jour à distance de l'app à publier avec l'accord de Rémi
+- **Statut :** TERMINÉ — en ligne, mise à jour à distance publiée le 06/12
 
 ## Objectif
 
@@ -85,8 +85,7 @@ Word des phases. AGENTS.md vérifié : rien à ajouter.
 
 ## Déploiement
 
-Serveur (Railway), console et app opérateur (Vercel) par `main`. App : mise à
-jour à distance sur les quatre canaux, **après l'accord de Rémi**.
+Serveur (Railway) par `main` : CI verte, `/health` → `a11abf6`. Console et app opérateur (Vercel) : la page `/r` et l'éditeur des paliers sont dans les fichiers servis. App : mise à jour à distance publiée le 06/12 avec l'accord de Rémi, quatre canaux (1.1.6 `a4e112f9`, 1.1.5 `038b5ec4`, `1.1.4 · ios` `69160f2c`, `1.1.3 · android` `2e352ded`).
 
 ## Retour arrière
 

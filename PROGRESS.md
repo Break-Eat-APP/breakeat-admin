@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## Rewards (fidélité en Éclairs) — étapes 1 et 2 construites (05/12 et 06/12, 1.7.143 et 1.7.145)
 
-06/12 (1.7.145) : **étape 2** — les Éclairs se dépensent aux paliers (décision du 06/12) : paliers et produits réglés dans la console, frise et « Utiliser » dans l'app, QR code tournant scanné par l'opératrice qui touche « Remettre » (débit) ou « Refuser » (rendu) dans l'app opérateur. Mise à jour à distance à publier avec l'accord de Rémi.
+06/12 (1.7.145) : **étape 2** — les Éclairs se dépensent aux paliers (décision du 06/12) : paliers et produits réglés dans la console, frise et « Utiliser » dans l'app, QR code tournant scanné par l'opératrice qui touche « Remettre » (débit) ou « Refuser » (rendu) dans l'app opérateur. Serveur en ligne (`a11abf6`) ; mise à jour à distance publiée le 06/12 (1.1.6 `a4e112f9`, 1.1.5 `038b5ec4`, `1.1.4 · ios` `69160f2c`, `1.1.3 · android` `2e352ded`).
 
 06/12 (1.7.144) : « Rewards » en tête de Configuration ; l'ancienne case « fidélité » de « Mon lieu » (phase 20, qui trompait) et la carte Branding sont retirées de la console du club.
 
