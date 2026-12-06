@@ -61,6 +61,8 @@ export type RootStackParamList = {
   Saison: { venueId: string; venueName?: string };
   /** Rewards (05/12/2026, ADR-0021) : les Éclairs du client dans un lieu, et la liste de ses lieux. */
   RewardsLieu: { venueId: string; venueName?: string };
+  /** Une récompense demandée : son QR code tournant, à montrer à la buvette. */
+  Recompense: { recompenseId: string; venueName?: string };
   MesRewards: undefined;
   /**
    * Le relais Flaix. `url` est l'adresse RESOLUE par le serveur pour le match

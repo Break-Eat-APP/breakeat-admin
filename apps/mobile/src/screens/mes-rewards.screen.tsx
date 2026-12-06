@@ -95,7 +95,7 @@ export function MesRewardsScreen({ navigation }: Props) {
                 </Text>
               </View>
               <View style={styles.total}>
-                <Ionicons name="flash" size={15} color={THEME.orange} />
+                <Ionicons name="flash" size={18} color={THEME.orange} />
                 <Text style={styles.totalTexte}>{formaterEclairs(item.eclairs)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={THEME.grey} />
@@ -133,15 +133,7 @@ const styles = StyleSheet.create({
   },
   nom: { color: THEME.ink, fontSize: 15.5, fontFamily: HEAD.bold },
   programme: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium, marginTop: 2 },
-  total: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: THEME.orangeTint,
-    borderRadius: 999,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-  },
+  total: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   totalTexte: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
   bouton: { backgroundColor: THEME.orange, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 22 },
   boutonTexte: { color: '#fff', fontFamily: HEAD.bold, fontSize: 14.5 },

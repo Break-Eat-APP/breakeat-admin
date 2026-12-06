@@ -1409,6 +1409,38 @@ export async function apiReglerProgrammeRewards(
   return req<ProgrammeRewards>('PUT', `/organizations/${orgId}/venues/${venueId}/rewards`, data);
 }
 
+/** Un palier Rewards (06/12/2026, ADR-0021 point 4 bis) : le client y dépense ses Éclairs. */
+export interface PalierRewards {
+  id?: string;
+  eclairs: number;
+  nom: string;
+  couleur?: string | null;
+  produits: { id?: string; nom: string; imageUrl?: string | null }[];
+}
+
+export async function apiGetPaliersRewards(
+  orgId: string,
+  venueId: string,
+): Promise<{ paliers: PalierRewards[]; proposes: PalierRewards[] }> {
+  return req('GET', `/organizations/${orgId}/venues/${venueId}/rewards/paliers`);
+}
+
+/** Tous les paliers d'un coup : ceux d'avant sont remplacés. */
+export async function apiReglerPaliersRewards(
+  orgId: string,
+  venueId: string,
+  paliers: PalierRewards[],
+): Promise<{ paliers: PalierRewards[]; proposes: PalierRewards[] }> {
+  return req('PUT', `/organizations/${orgId}/venues/${venueId}/rewards/paliers`, {
+    paliers: paliers.map((p) => ({
+      eclairs: p.eclairs,
+      nom: p.nom,
+      ...(p.couleur ? { couleur: p.couleur } : {}),
+      produits: p.produits.map((pr) => ({ nom: pr.nom, ...(pr.imageUrl ? { imageUrl: pr.imageUrl } : {}) })),
+    })),
+  });
+}
+
 // ─── Categories ───────────────────────────────────────────────────────────────
 
 export interface Category {
@@ -2096,7 +2128,7 @@ export async function apiSupprimerDocument(orgId: string, documentId: string): P
 
 // ─── Dépôt d'images (30/11/2026) ──────────────────────────────────────────────
 
-export type UsageImage = 'photo-lieu' | 'logo-club';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
 
 /** Le dépôt est-il branché côté serveur (compartiment configuré) ? */
 export async function apiDepotImagesDisponible(orgId?: string): Promise<boolean> {

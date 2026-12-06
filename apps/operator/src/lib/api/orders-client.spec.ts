@@ -115,6 +115,38 @@ describe('le client du poste opérateur', () => {
     });
   });
 
+  // ─── Rewards : remettre une récompense ───────────────────────
+
+  describe('les récompenses Rewards', () => {
+    it('lire, remettre et refuser partent sur leurs routes, en POST', async () => {
+      const client = chargerClient();
+      fetchMock.mockResolvedValue(reponse(200, { id: 'u-1', etat: 'ACTIVE' }));
+
+      await client.lireRecompense('jeton-1', { u: 'u-1', t: 42, s: 'sig' });
+      await client.lireRecompense('jeton-1', { code: 'K7MQ2P' });
+      await client.remettreRecompense('u-1', 'jeton-1');
+      await client.refuserRecompense('u-1', 'jeton-1', '  Plus de bière ');
+
+      const appels = fetchMock.mock.calls as [string, RequestInit][];
+      expect(appels.map(([u, i]) => [u.replace(/^.*\/api\/v1/, ''), i.method])).toEqual([
+        ['/rewards/operateur/lire', 'POST'],
+        ['/rewards/operateur/lire', 'POST'],
+        ['/rewards/operateur/u-1/remettre', 'POST'],
+        ['/rewards/operateur/u-1/refuser', 'POST'],
+      ]);
+      expect(JSON.parse(String(appels[0][1].body))).toEqual({ u: 'u-1', t: 42, s: 'sig' });
+      expect(JSON.parse(String(appels[3][1].body))).toEqual({ motif: 'Plus de bière' });
+    });
+
+    it('le refus du serveur se lit en français au comptoir', async () => {
+      const client = chargerClient();
+      fetchMock.mockResolvedValue(reponse(409, { message: 'Cette récompense a déjà été remise.' }));
+      const erreur = await client.remettreRecompense('u-1', 'jeton-1').catch((e: unknown) => e);
+      expect(client.messageDErreur(erreur)).toBe('Cette récompense a déjà été remise.');
+      expect(client.messageDErreur(new Error('réseau coupé'))).toBe('réseau coupé');
+    });
+  });
+
   // ─── La session, en plein service ────────────────────────────
 
   describe('la session', () => {

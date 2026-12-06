@@ -1,4 +1,13 @@
-import { eclairsSignes, formaterEclairs, libelleMouvement, montrerEclairDuProfil } from '../rewards';
+import {
+  avancementFrise,
+  codeLisible,
+  eclairsSignes,
+  formaterEclairs,
+  iconeProduit,
+  libelleMouvement,
+  montrerEclairDuProfil,
+  tempsRestant,
+} from '../rewards';
 
 describe('rewards (affichage)', () => {
   it('sépare les milliers', () => {
@@ -19,6 +28,7 @@ describe('rewards (affichage)', () => {
     expect(libelleMouvement({ type: 'ANNULATION', numero: '1004', motif: 'x' })).toBe(
       'Repris : remise annulée (commande n° 1004)',
     );
+    expect(libelleMouvement({ type: 'DEPENSE', numero: null, motif: 'Soda' })).toBe('Récompense : Soda');
     expect(libelleMouvement({ type: 'CORRECTION', numero: null, motif: 'geste commercial' })).toBe(
       'Correction : geste commercial',
     );
@@ -29,5 +39,32 @@ describe('rewards (affichage)', () => {
     expect(montrerEclairDuProfil(true, 0)).toBe(false);
     expect(montrerEclairDuProfil(false, 3)).toBe(false);
     expect(montrerEclairDuProfil(true, null)).toBe(false);
+  });
+
+  it('avance la frise palier par palier, à égale distance', () => {
+    const seuils = [200, 300, 400, 500, 1000];
+    expect(avancementFrise(seuils, 0)).toBe(0);
+    expect(avancementFrise(seuils, 100)).toBeCloseTo(0.1);
+    expect(avancementFrise(seuils, 200)).toBeCloseTo(0.2);
+    expect(avancementFrise(seuils, 750)).toBeCloseTo(0.9);
+    expect(avancementFrise(seuils, 5000)).toBe(1);
+    expect(avancementFrise([], 300)).toBe(0);
+  });
+
+  it('dit le temps qu’il reste et coupe le code de secours en deux', () => {
+    const t0 = Date.parse('2026-12-06T12:00:00Z');
+    expect(tempsRestant('2026-12-06T12:14:05Z', t0)).toBe('14:05');
+    expect(tempsRestant('2026-12-06T11:00:00Z', t0)).toBe('0:00');
+    expect(codeLisible('K7MQ2P')).toBe('K7M Q2P');
+  });
+
+  it('choisit une icône d’après le nom du produit', () => {
+    expect(iconeProduit('Café')).toBe('cafe');
+    expect(iconeProduit('Bière pression')).toBe('beer');
+    expect(iconeProduit('Coca 33 cl')).toBe('water');
+    expect(iconeProduit('Hot-dog')).toBe('fast-food');
+    expect(iconeProduit('Gaufre')).toBe('ice-cream');
+    expect(iconeProduit('Menu')).toBe('restaurant');
+    expect(iconeProduit('Écharpe du club')).toBe('gift');
   });
 });

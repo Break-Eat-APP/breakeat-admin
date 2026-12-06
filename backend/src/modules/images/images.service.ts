@@ -28,7 +28,7 @@ import { diagnostiquerStockage } from './etat-stockage';
  * (les téléphones peuvent la garder en cache pour toujours).
  */
 
-export type UsageImage = 'photo-lieu' | 'logo-club';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
 
 /** Ce que chaque usage accepte. */
 export const REGLES_IMAGES: Record<
@@ -44,6 +44,9 @@ export const REGLES_IMAGES: Record<
   // Un logo rogné au plus près peut être un mot (« JOKERS ») : jusqu'à 4 fois
   // plus large que haut, ou l'inverse (30/11/2026).
   'logo-club': { ratioMin: 0.25, ratioMax: 4, coteMin: 32, coteMax: 1024, forme: 'ni une bande, ni une colonne' },
+  // Un produit offert d'un palier Rewards (06/12/2026) : une vignette presque
+  // carrée, détourée de préférence (la carte du palier est en couleur).
+  'produit-rewards': { ratioMin: 0.5, ratioMax: 2, coteMin: 64, coteMax: 1024, forme: 'presque carrée' },
 };
 
 /** Où l'on range les fichiers — un compartiment S3 en production, un double en test. */
@@ -122,8 +125,8 @@ export class ImagesService implements OnApplicationBootstrap {
         'Le dépôt d’images n’est pas encore branché : colle l’adresse de l’image à la place.',
       );
     }
-    if (usage !== 'photo-lieu' && usage !== 'logo-club') {
-      throw new BadRequestException('Usage inconnu : « photo-lieu » ou « logo-club ».');
+    if (usage !== 'photo-lieu' && usage !== 'logo-club' && usage !== 'produit-rewards') {
+      throw new BadRequestException('Usage inconnu : « photo-lieu », « logo-club » ou « produit-rewards ».');
     }
     if (!fichier?.buffer?.length) throw new BadRequestException('Aucune image reçue.');
     if (fichier.size > ImagesService.TAILLE_MAX) {

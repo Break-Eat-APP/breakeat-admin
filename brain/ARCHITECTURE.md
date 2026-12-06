@@ -265,6 +265,7 @@ Chacune est **rattrapable** (une minute ratée se refait à la suivante) et
 | Fidélité : points réservés par un panier expiré, rendus | toutes les 5 min | `loyalty/loyalty.service.ts` |
 | **Suivi des commandes Flaix** : état, Live Activity (avec rattrapage), « prête », « Note ta commande ». Chaque suivi est réservé avant traitement. Au plus 300 lectures par tour et par instance, en file de 10 (réglable : `FLAIX_SUIVI_PAR_TOUR`, `FLAIX_SUIVI_CONCURRENCE`) ; au-delà, « Suivi Flaix EN RETARD » au journal. Tous les appels vers Flaix d'une instance (listes, états, suivi — pas l'import des matchs) : 50 simultanés au plus, 500 en attente et 5 s d'attente au plus, refus au-delà (`flaix/limiteur.ts`). Une Live Activity en échec APNs est mise en pause (15 s → 5 min) | toutes les 15 s (`@Interval`) | `flaix/surveillance-commandes-flaix.service.ts` |
 | **Rewards** : crédite les Éclairs des suivis Flaix remis (14 jours), reprend ceux d'une remise défaite ; une fois par jeton (clé primaire), idempotent sous plusieurs instances | toutes les **minutes** (`@Interval`) | `rewards/rewards.service.ts` |
+| **Rewards, récompenses** (06/12, 1.7.145) : une récompense demandée et non remise en 15 minutes passe `EXPIREE` (ses Éclairs reviennent) ; écriture conditionnelle, sans risque à plusieurs instances | toutes les **minutes** (`@Interval`) | `rewards/recompenses.service.ts` |
 | **Import du flux des matchs Flaix** (lieux activés, ETag) : horaires, liens complétés, commande fermée par Flaix, adversaire, blason et compétition | toutes les **5 min** (`@Interval`, depuis le 29/11) | `flaix/import-matchs-flaix.service.ts` |
 
 Le suivi Flaix fait trois étapes par tour — lecture, Live Activities,
@@ -296,7 +297,7 @@ comptoir de retrait) et `Slot` (le créneau) ; `Cart` → `Order` →
 `LiveActivityFlaix`, `NoteCommandeFlaix`, `BlasonClub` (bibliothèque des
 blasons, avec sa ligue), et `Event.competition` ; depuis le 05/12, les Rewards
 (`RewardsProgramme`, `RewardsPortefeuille`, `RewardsMouvement`,
-`RewardsCreditCommande`, et `SuiviCommandeFlaix.totalTtcCentimes`). Le modèle métier est détaillé
+`RewardsCreditCommande`, et `SuiviCommandeFlaix.totalTtcCentimes` ; depuis le 06/12, `RewardsPalier`, `RewardsProduit`, `RewardsUtilisation`). Le modèle métier est détaillé
 dans `brain/DOMAIN_MODEL.md`.
 
 Les documents des clubs (contrats…) sont **stockés en base**, pas dans un

@@ -1,29 +1,61 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { RewardsService } from './rewards.service';
 import { ReglerProgrammeDto } from './dto/regler-programme.dto';
+import { RecompensesService } from './recompenses.service';
+import { LireRecompenseDto, RefuserRecompenseDto, ReglerPaliersDto, UtiliserDto } from './dto/recompenses.dto';
 
 /**
  * REWARDS, CÔTÉ CLIENT (05/12/2026, ADR-0021).
  *
- * Le client ne fait que LIRE : aucune route ne lui permet de créditer ou de
- * consommer quoi que ce soit. Son identité vient du jeton, jamais de l'URL.
+ * Le client ne crédite rien et ne débite rien seul : « Utiliser » met des
+ * Éclairs de côté, seule l'opératrice les débite (« Remettre », plus bas).
+ * Son identité vient du jeton, jamais de l'URL.
  *
- *   GET /rewards/venues/:venueId  — le plan du lieu (+ ses Éclairs s'il est connecté)
- *   GET /rewards/me               — les lieux où il a des Éclairs cette saison
+ *   GET  /rewards/venues/:venueId            — le plan, les paliers (+ ses Éclairs s'il est connecté)
+ *   POST /rewards/venues/:venueId/utiliser   — met de côté les Éclairs d'un palier (15 min)
+ *   GET  /rewards/utilisations/:id           — sa récompense, QR code frais
+ *   POST /rewards/utilisations/:id/annuler   — il renonce, les Éclairs reviennent
+ *   GET  /rewards/me                         — les lieux où il a des Éclairs cette saison
  */
 @Controller('rewards')
 export class RewardsController {
-  constructor(private readonly rewards: RewardsService) {}
+  constructor(
+    private readonly rewards: RewardsService,
+    private readonly recompenses: RecompensesService,
+  ) {}
 
   @UseGuards(OptionalJwtAuthGuard)
   @Get('venues/:venueId')
-  async lieu(@Param('venueId', ParseUUIDPipe) venueId: string, @CurrentUser() user?: JwtPayload) {
-    if (user?.sub) return this.rewards.monLieu(user.sub, venueId);
-    return { programme: await this.rewards.programmePublic(venueId), saison: null, eclairs: null, mouvements: [] };
+  lieu(@Param('venueId', ParseUUIDPipe) venueId: string, @CurrentUser() user?: JwtPayload) {
+    return this.recompenses.vueLieu(user?.sub ?? null, venueId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('venues/:venueId/utiliser')
+  @HttpCode(201)
+  utiliser(
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UtiliserDto,
+  ) {
+    return this.recompenses.utiliser(user.sub, venueId, dto.produitId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('utilisations/:id')
+  utilisation(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.recompenses.utilisationDuClient(user.sub, id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('utilisations/:id/annuler')
+  @HttpCode(200)
+  annuler(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.recompenses.annuler(user.sub, id);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -34,16 +66,73 @@ export class RewardsController {
 }
 
 /**
+ * REWARDS, AU COMPTOIR (06/12/2026) : l'opératrice (ORG_ADMIN, MANAGER,
+ * OPERATOR du club du lieu ; super admin relu en base) lit la récompense
+ * scannée ou tapée, puis la remet ou la refuse. Droits vérifiés dans le service.
+ *
+ *   POST /rewards/operateur/lire           — { u, t, s } (QR code) ou { code }
+ *   POST /rewards/operateur/:id/remettre   — débite les Éclairs, une seule fois
+ *   POST /rewards/operateur/:id/refuser    — les Éclairs reviennent au client
+ */
+@UseGuards(JwtAuthGuard)
+@Controller('rewards/operateur')
+export class RewardsOperateurController {
+  constructor(private readonly recompenses: RecompensesService) {}
+
+  @Post('lire')
+  @HttpCode(200)
+  lire(@CurrentUser() user: JwtPayload, @Body() dto: LireRecompenseDto) {
+    return this.recompenses.lire(user.sub, dto);
+  }
+
+  @Post(':id/remettre')
+  @HttpCode(200)
+  remettre(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.recompenses.remettre(user.sub, id);
+  }
+
+  @Post(':id/refuser')
+  @HttpCode(200)
+  refuser(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload, @Body() dto: RefuserRecompenseDto) {
+    return this.recompenses.refuser(user.sub, id, dto.motif);
+  }
+}
+
+/**
  * REWARDS, CÔTÉ CONSOLE DU CLUB : le plan d'un lieu. Droits vérifiés dans le
  * service (ORG_ADMIN, MANAGER du club ; super admin relu en base).
  *
  *   GET /organizations/:orgId/venues/:venueId/rewards
  *   PUT /organizations/:orgId/venues/:venueId/rewards
+ *   GET /organizations/:orgId/venues/:venueId/rewards/paliers
+ *   PUT /organizations/:orgId/venues/:venueId/rewards/paliers   — la liste entière
  */
 @UseGuards(JwtAuthGuard)
 @Controller('organizations/:orgId/venues/:venueId/rewards')
 export class RewardsAdminController {
-  constructor(private readonly rewards: RewardsService) {}
+  constructor(
+    private readonly rewards: RewardsService,
+    private readonly recompenses: RecompensesService,
+  ) {}
+
+  @Get('paliers')
+  paliers(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.recompenses.paliersAdmin(orgId, venueId, user.sub);
+  }
+
+  @Put('paliers')
+  reglerPaliers(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ReglerPaliersDto,
+  ) {
+    return this.recompenses.reglerPaliers(orgId, venueId, user.sub, dto.paliers);
+  }
 
   @Get()
   lire(

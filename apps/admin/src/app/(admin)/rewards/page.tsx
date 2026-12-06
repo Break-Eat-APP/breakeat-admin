@@ -9,7 +9,8 @@ import {
   type ProgrammeRewards,
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
-import { Bouton, Carte, Chip, Grille, Kpi, Page, PageHeader, TitreCarte } from '@/components/ui';
+import { Bouton, Carte, Grille, Kpi, Page, PageHeader, TitreCarte } from '@/components/ui';
+import { EditeurPaliers } from '@/components/editeur-paliers';
 
 /**
  * REWARDS — LE PLAN DU LIEU (05/12/2026, ADR-0021).
@@ -19,8 +20,10 @@ import { Bouton, Carte, Chip, Grille, Kpi, Page, PageHeader, TitreCarte } from '
  * depuis BreakEat, quand la buvette marque la commande « remise » dans Flaix :
  * ni le client ni cet écran ne créditent quoi que ce soit à la main.
  *
- * Un club = un lieu : on règle le premier, comme « Mon lieu ». Le chemin des
- * récompenses (les étapes et leurs produits) viendra ici aussi, à l'étape 2.
+ * Un club = un lieu : on règle le premier, comme « Mon lieu ». Depuis le
+ * 06/12 (étape 2, ADR-0021 point 4 bis), les PALIERS aussi : un total
+ * d'Éclairs et des produits au choix, où le client dépense ses Éclairs ;
+ * l'opératrice les remet au scan du QR code (app opérateur).
  */
 export default function RewardsPage() {
   const orgId = getOrgId();
@@ -171,8 +174,10 @@ export default function RewardsPage() {
             </div>
           </Carte>
 
+          {orgId && venueId ? <EditeurPaliers orgId={orgId} venueId={venueId} bareme={programme?.eclairsParEuro ?? 10} /> : null}
+
           <Carte plat>
-            <TitreCarte titre="Comment tes clients gagnent des Éclairs" />
+            <TitreCarte titre="Comment ça marche" />
             <ul style={{ margin: 0, paddingLeft: 18, color: BRAND.inkSoft, fontSize: 13.5, lineHeight: 1.7 }}>
               <li>Ils commandent depuis l’app BreakEat, connectés, et paient chez Flaix comme d’habitude.</li>
               <li>
@@ -180,9 +185,12 @@ export default function RewardsPage() {
                 barème. Une commande ne rapporte qu’une fois ; une remise annulée dans Flaix reprend ses Éclairs.
               </li>
               <li>Les commandes récupérées avant l’ouverture du programme, ou pendant qu’il est fermé, ne rapportent rien.</li>
+              <li>Les Éclairs se comptent par saison (1<sup>er</sup> juillet → 30 juin) : ils repartent de zéro chaque saison.</li>
               <li>
-                Les Éclairs se comptent par saison (1<sup>er</sup> juillet → 30 juin). <Chip ton="marque">Bientôt</Chip> le
-                chemin des récompenses : des étapes, chacune débloque un produit offert.
+                Pour prendre un produit, le client touche <b>Utiliser</b> : les Éclairs du palier sont mis de côté
+                15 minutes et un QR code s’affiche. Ton opératrice le scanne avec l’app opérateur (ou tape le code à
+                6 caractères) puis touche <b>Remettre</b> : c’est seulement là que les Éclairs sont dépensés. Si elle
+                refuse, ou si le QR code expire, ils reviennent au client.
               </li>
             </ul>
           </Carte>

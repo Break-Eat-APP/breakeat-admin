@@ -5,18 +5,20 @@
  *  - la PHOTO DU LIEU est recadrée en largeur, au format de la carte de l'app
  *    (16:10), réduite à 1600 px et compressée en JPEG ;
  *  - le LOGO DU CLUB n'est pas recadré (un écusson se montre entier), réduit
- *    à 512 px et gardé en PNG (sa transparence reste).
+ *    à 512 px et gardé en PNG (sa transparence reste) ;
+ *  - le PRODUIT d'un palier Rewards (06/12/2026) se traite comme un logo :
+ *    entier, fond uni retiré, 512 px, PNG.
  * Redessiner l'image ôte aussi ses métadonnées (appareil, position GPS).
  *
  * Les calculs sont PURS et testés (`preparer-image.spec.ts`) ; le dessin
  * (`preparerImage`) a besoin d'un vrai navigateur.
  */
 
-export type UsageImage = 'photo-lieu' | 'logo-club';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
 
 /** Le format de la photo du lieu : la carte de l'app est en 256 × 168, soit ~16:10. */
 export const RATIO_PHOTO = 16 / 10;
-const COTE_MAX = { 'photo-lieu': 1600, 'logo-club': 512 } as const;
+const COTE_MAX = { 'photo-lieu': 1600, 'logo-club': 512, 'produit-rewards': 512 } as const;
 
 export interface Rectangle {
   x: number;
@@ -175,7 +177,7 @@ export async function preparerImage(
     let zone = zoneGardee(usage, source.width, source.height, position);
     let fondRetire = false;
 
-    if (usage === 'logo-club' && options.sansFond) {
+    if (usage !== 'photo-lieu' && options.sansFond) {
       // Travail à 1 024 px au plus : assez pour un bord net, sans geler l'onglet.
       const travail = tailleDeSortie(source.width, source.height, 1024);
       const t = document.createElement('canvas');
@@ -207,7 +209,8 @@ export async function preparerImage(
     const type = usage === 'photo-lieu' ? 'image/jpeg' : 'image/png';
     const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, type, 0.85));
     if (!blob) throw new Error('L’image n’a pas pu être préparée.');
-    return { blob, nom: usage === 'photo-lieu' ? 'photo.jpg' : 'logo.png', ...sortie, fondRetire };
+    const nom = usage === 'photo-lieu' ? 'photo.jpg' : usage === 'produit-rewards' ? 'produit.png' : 'logo.png';
+    return { blob, nom, ...sortie, fondRetire };
   } finally {
     source.close();
   }

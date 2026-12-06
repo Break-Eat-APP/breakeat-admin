@@ -1303,8 +1303,10 @@ export function formatTime(iso: string): string {
 }
 
 // ─── Rewards (05/12/2026, ADR-0021) ──────────────────────────────────────────
-// Le client LIT seulement : ses Éclairs se gagnent sur le total TTC de ses
-// commandes Flaix, quand la buvette les marque « remises ».
+// Ses Éclairs se gagnent sur le total TTC de ses commandes Flaix, quand la
+// buvette les marque « remises ». Depuis le 06/12 (étape 2, ADR-0021 point
+// 4 bis), il les DÉPENSE aux paliers : « Utiliser » les met de côté, seule
+// l'opératrice les débite (« Remettre »).
 
 export interface ProgrammeRewardsLieu {
   ouvert: boolean;
@@ -1314,12 +1316,37 @@ export interface ProgrammeRewardsLieu {
 
 export interface MouvementRewards {
   id: string;
-  type: 'GAIN' | 'ANNULATION' | 'CORRECTION';
+  type: 'GAIN' | 'ANNULATION' | 'CORRECTION' | 'DEPENSE';
   eclairs: number;
   numero: string | null;
   montantTtcCentimes: number | null;
   motif: string | null;
   createdAt: string;
+}
+
+/** Un palier du lieu : un total d'Éclairs, des produits au choix. */
+export interface PalierRewardsLieu {
+  id: string;
+  eclairs: number;
+  nom: string;
+  /** #RRGGBB, ou null : la couleur de l'app. */
+  couleur: string | null;
+  produits: { id: string; nom: string; imageUrl: string | null }[];
+}
+
+/** Une récompense demandée : le QR code n'existe que tant qu'elle est en cours. */
+export interface RecompenseClient {
+  id: string;
+  venueId: string;
+  etat: 'ACTIVE' | 'REMISE' | 'REFUSEE' | 'EXPIREE' | 'ANNULEE';
+  produitNom: string;
+  palierNom: string;
+  eclairs: number;
+  codeCourt: string | null;
+  qr: string | null;
+  qrChangeLe: string | null;
+  expireLe: string;
+  remiseLe: string | null;
 }
 
 export interface RewardsDuLieu {
@@ -1328,6 +1355,13 @@ export interface RewardsDuLieu {
   saison: string | null;
   eclairs: number | null;
   mouvements: MouvementRewards[];
+  /** Étape 2 (06/12) — absents d'un serveur plus ancien : lire avec `?? `. */
+  paliers?: PalierRewardsLieu[];
+  /** Le solde moins ce qui est mis de côté par une récompense en cours. */
+  disponible?: number | null;
+  misDeCote?: number;
+  enCours?: RecompenseClient | null;
+  prochain?: { palierId: string; nom: string; eclairs: number; manque: number } | null;
 }
 
 export interface MesRewards {
@@ -1348,3 +1382,17 @@ export interface MesRewards {
 export const apiRewardsDuLieu = (venueId: string) => req<RewardsDuLieu>(`/rewards/venues/${venueId}`);
 
 export const apiMesRewards = () => req<MesRewards>('/rewards/me');
+
+/** « Utiliser » : met de côté les Éclairs du palier de ce produit (15 minutes). */
+export const apiUtiliserRecompense = (venueId: string, produitId: string) =>
+  req<RecompenseClient>(`/rewards/venues/${venueId}/utiliser`, {
+    method: 'POST',
+    body: JSON.stringify({ produitId }),
+  });
+
+/** La récompense, avec un QR code frais (il change toutes les 30 secondes). */
+export const apiRecompense = (id: string) => req<RecompenseClient>(`/rewards/utilisations/${id}`);
+
+/** Le client renonce : ses Éclairs reviennent tout de suite. */
+export const apiAnnulerRecompense = (id: string) =>
+  req<RecompenseClient>(`/rewards/utilisations/${id}/annuler`, { method: 'POST', body: '{}' });

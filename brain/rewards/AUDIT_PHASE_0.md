@@ -331,7 +331,7 @@ phase 20 (paiement BreakEat, en attente) suit le portefeuille par lieu.
 |---|---|
 | **0** | Ce rapport ; décisions de Rémi (§ 6, § 9) |
 | **1. Gain** — **construite le 05/12 (1.7.143)** | Total TTC sur le suivi ; portefeuille par lieu ; plan du lieu (console du club) ; crédit à la remise, annulation si la remise est défaite ; solde et historique sur l'écran du lieu (pas de niveau : le chemin de l'étape 2 les remplace) ; l'éclair à côté du profil |
-| **2. Les paliers** (révisé le 06/12) | Paliers et produits au choix (console du club) ; frise et paliers dans l'app (design inspiré de Kingdom, icônes sans fond rond) ; « Utiliser » : Éclairs mis de côté, QR code actif 15 min ; page de scan « Remettre » (débit) / « Refuser » (rendus) dans `apps/operator` ; mouvement `DEPENSE` au registre |
+| **2. Les paliers** (révisé le 06/12 ; **construit le 06/12, 1.7.145**) | Paliers et produits au choix (console du club) ; frise et paliers dans l'app (design inspiré de Kingdom, icônes sans fond rond) ; « Utiliser » : Éclairs mis de côté, QR code actif 15 min ; page de scan « Remettre » (débit) / « Refuser » (rendus) dans `apps/operator` ; mouvement `DEPENSE` au registre |
 | **3. Chiffres** | Tableaux du club et du back-office ; rapport mensuel par buvette (contribution, compensations), export |
 | **Plus tard** | Campagnes « double Éclairs », badges (la personnalisation du chemin, elle, est dans l'étape 2) |
 | **V2** | Avec Flaix (§ 5) |

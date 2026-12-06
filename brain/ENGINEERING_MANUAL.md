@@ -9659,7 +9659,7 @@ transaction (portefeuille, ligne de crédit dont la clé est le jeton, mouvement
 `regles-rewards.spec.ts`, `rewards-eclairs.int-spec.ts` (base réelle),
 `apps/mobile/src/lib/__tests__/rewards.test.ts`. **Risques** : le Dôme (BUG-2026-085) ;
 fenêtre de 14 jours. **Débogage** : Railway, « Rewards : commande n° … » (crédit,
-annulation) ; une ligne `rewards_credits_commandes` `IGNOREE§ dit pourquoi une
+annulation) ; une ligne `rewards_credits_commandes` `IGNOREE` dit pourquoi une
 commande n'a rien rapporté.
 
 60. **Un signal posé à plusieurs endroits se rattrape par un balayage
@@ -9684,5 +9684,31 @@ commande n'a rien rapporté.
     et rien ne s'est ouvert. Avant de dire « ça ne marche pas », lire la
     production (ici : `GET /rewards/venues/:id` de chaque lieu, tous fermés)
     tranchait en une minute.
+
+### Rewards, étape 2 : dépenser ses Éclairs (1.7.145, 06/12/2026)
+
+**Quoi** : paliers et produits par lieu (console), frise et « Utiliser » (app),
+QR code tournant, « Remettre » / « Refuser » (app opérateur). **Comment** :
+`rewards_utilisations` porte l'état ; « Utiliser » prend un verrou
+`FOR UPDATE` sur le portefeuille et crée une récompense ACTIVE (index unique
+partiel : une seule en cours) ; « Remettre » fait, dans une transaction, un
+`updateMany` conditionnel ACTIVE → REMISE, un débit conditionnel
+(`eclairs >= coût`) et le mouvement `DEPENSE` (`utilisation_id` unique). Le
+QR code porte `/r?u=&t=&s=` (HMAC du secret de la récompense sur la fenêtre de
+30 s). **Tests** : `regles-recompenses.spec.ts`, `rewards-paliers.int-spec.ts`,
+`apps/mobile/src/lib/__tests__/qr.test.ts`, `rewards.test.ts`,
+`apps/operator/src/lib/api/orders-client.spec.ts`. **Débogage** : Railway,
+« Rewards : récompense demandée / remise / refusée (produit), lieu … ».
+
+64. **Mettre de côté, puis débiter à la remise** : le client ne débite jamais
+    rien seul ; le débit n'arrive qu'à l'action de l'opératrice, sous
+    condition. Un écran fermé, un réseau coupé ou une capture d'écran ne
+    coûtent rien au client.
+65. **Un QR code qui tourne vaut mieux qu'un QR code secret** : signer
+    l'identifiant par fenêtres de 30 s rend une capture inutile au bout de
+    2 minutes, sans rien stocker de plus que le secret.
+66. **Une bibliothèque en JavaScript pur évite une build** : `react-native-svg`
+    était déjà dans les builds ; avec un encodeur QR sans module natif, la
+    fonction part par mise à jour à distance.
 
 ---

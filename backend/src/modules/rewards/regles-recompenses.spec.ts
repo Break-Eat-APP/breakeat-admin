@@ -1,0 +1,81 @@
+import {
+  FENETRE_QR_MS,
+  PALIERS_PROPOSES,
+  adresseQr,
+  eclairsDisponibles,
+  erreurPaliers,
+  fenetreDe,
+  normaliserCode,
+  nouveauCodeCourt,
+  nouveauSecret,
+  preuveQr,
+  prenomPourComptoir,
+  prochainPalier,
+  verifierPreuve,
+} from './regles-recompenses';
+
+describe('Rewards étape 2 — les règles des récompenses', () => {
+  const ID = '11111111-2222-4333-8444-555555555555';
+  const T0 = 1_800_000_000_000;
+
+  it('le QR code change toutes les 30 secondes et se vérifie', () => {
+    const secret = nouveauSecret();
+    const p = preuveQr(secret, ID, T0);
+    expect(p.fenetre).toBe(fenetreDe(T0));
+    expect(verifierPreuve(secret, ID, p.fenetre, p.signature, T0)).toBe(true);
+    const suivante = preuveQr(secret, ID, T0 + FENETRE_QR_MS);
+    expect(suivante.signature).not.toBe(p.signature);
+  });
+
+  it('accepte une capture récente (2 minutes), refuse plus vieux, futur, autre secret ou autre récompense', () => {
+    const secret = nouveauSecret();
+    const p = preuveQr(secret, ID, T0);
+    expect(verifierPreuve(secret, ID, p.fenetre, p.signature, T0 + 4 * FENETRE_QR_MS)).toBe(true);
+    expect(verifierPreuve(secret, ID, p.fenetre, p.signature, T0 + 5 * FENETRE_QR_MS + 1)).toBe(false);
+    expect(verifierPreuve(secret, ID, p.fenetre + 1, preuveQr(secret, ID, T0 + FENETRE_QR_MS).signature, T0)).toBe(false);
+    expect(verifierPreuve(nouveauSecret(), ID, p.fenetre, p.signature, T0)).toBe(false);
+    expect(verifierPreuve(secret, ID.replace('1', '9'), p.fenetre, p.signature, T0)).toBe(false);
+    expect(verifierPreuve(secret, ID, p.fenetre, 'court', T0)).toBe(false);
+    expect(verifierPreuve(secret, ID, 1.5, p.signature, T0)).toBe(false);
+  });
+
+  it('l’adresse du QR code ouvre la page de l’app opérateur', () => {
+    const p = { fenetre: 42, signature: 'abc_-' };
+    expect(adresseQr('https://op.exemple.test/', ID, p)).toBe(`https://op.exemple.test/r?u=${ID}&t=42&s=abc_-`);
+  });
+
+  it('le code de secours : 6 caractères sans confusion possible, saisi librement', () => {
+    for (let i = 0; i < 50; i++) expect(nouveauCodeCourt()).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/);
+    expect(normaliserCode(' k7m-q2 p ')).toBe('K7MQ2P');
+  });
+
+  it('disponible = solde moins ce qui est mis de côté, jamais négatif', () => {
+    expect(eclairsDisponibles(560, 300)).toBe(260);
+    expect(eclairsDisponibles(100, 300)).toBe(0);
+  });
+
+  it('le prochain palier et ce qu’il manque', () => {
+    const paliers = [{ eclairs: 500 }, { eclairs: 200 }, { eclairs: 1000 }];
+    expect(prochainPalier(paliers, 260)).toEqual({ palier: { eclairs: 500 }, manque: 240 });
+    expect(prochainPalier(paliers, 1000)).toBeNull();
+  });
+
+  it('vérifie les paliers envoyés par la console', () => {
+    expect(erreurPaliers(PALIERS_PROPOSES)).toBeNull();
+    expect(erreurPaliers([])).toBeNull();
+    const un = (e: number, nom = 'Soif') => ({ eclairs: e, nom, produits: [{ nom: 'Café' }] });
+    expect(erreurPaliers([un(200), un(200)])).toMatch(/Deux paliers à 200/);
+    expect(erreurPaliers([un(0)])).toMatch(/de 1 à 1 000 000/);
+    expect(erreurPaliers([un(200, '  ')])).toMatch(/nom d’un palier/);
+    expect(erreurPaliers([{ eclairs: 200, nom: 'Soif', produits: [] }])).toMatch(/aucun produit/);
+    expect(erreurPaliers([{ ...un(200), couleur: 'orange' }])).toMatch(/#RRGGBB/);
+    expect(erreurPaliers([{ eclairs: 200, nom: 'Soif', produits: [{ nom: 'Café', imageUrl: 'http://x' }] }])).toMatch(/https/);
+    expect(erreurPaliers(Array.from({ length: 13 }, (_, i) => un(i + 1)))).toMatch(/Au plus 12/);
+  });
+
+  it('au comptoir, le prénom seul', () => {
+    expect(prenomPourComptoir('Jean Dupont', 'Jean')).toBe('Jean');
+    expect(prenomPourComptoir('Jean Dupont')).toBe('Jean');
+    expect(prenomPourComptoir(null)).toBe('Client');
+  });
+});

@@ -102,7 +102,9 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
-## Rewards (fidélité en Éclairs) — étape 1 construite (05/12, 1.7.143)
+## Rewards (fidélité en Éclairs) — étapes 1 et 2 construites (05/12 et 06/12, 1.7.143 et 1.7.145)
+
+06/12 (1.7.145) : **étape 2** — les Éclairs se dépensent aux paliers (décision du 06/12) : paliers et produits réglés dans la console, frise et « Utiliser » dans l'app, QR code tournant scanné par l'opératrice qui touche « Remettre » (débit) ou « Refuser » (rendu) dans l'app opérateur. Mise à jour à distance à publier avec l'accord de Rémi.
 
 06/12 (1.7.144) : « Rewards » en tête de Configuration ; l'ancienne case « fidélité » de « Mon lieu » (phase 20, qui trompait) et la carte Branding sont retirées de la console du club.
 

@@ -529,3 +529,62 @@ export async function changerDisponibiliteProduit(
     { method: 'PATCH', body: JSON.stringify({ enVente }) },
   );
 }
+
+// ─── Rewards : remettre une récompense (06/12/2026, ADR-0021 point 4 bis) ─────
+
+/** Une récompense telle que le comptoir la voit : le prénom seul du client. */
+export interface RecompenseComptoir {
+  id: string;
+  etat: 'ACTIVE' | 'REMISE' | 'REFUSEE' | 'EXPIREE' | 'ANNULEE';
+  produitNom: string;
+  palierNom: string;
+  eclairs: number;
+  client: string;
+  lieu: string;
+  expireLe: string;
+  remiseLe: string | null;
+  motif: string | null;
+}
+
+/** Ce que porte le QR code (u, t, s) ou le code de secours tapé. */
+export async function lireRecompense(
+  token: string,
+  saisie: { u: string; t: number; s: string } | { code: string },
+): Promise<RecompenseComptoir> {
+  return apiFetch<RecompenseComptoir>('/rewards/operateur/lire', token, {
+    method: 'POST',
+    body: JSON.stringify(saisie),
+  });
+}
+
+/** Le produit est donné : les Éclairs sont débités (une seule fois, même appuyé deux fois). */
+export async function remettreRecompense(id: string, token: string): Promise<RecompenseComptoir> {
+  return apiFetch<RecompenseComptoir>(`/rewards/operateur/${id}/remettre`, token, { method: 'POST', body: '{}' });
+}
+
+/** Rien n'est donné : les Éclairs reviennent au client. */
+export async function refuserRecompense(id: string, token: string, motif?: string): Promise<RecompenseComptoir> {
+  return apiFetch<RecompenseComptoir>(`/rewards/operateur/${id}/refuser`, token, {
+    method: 'POST',
+    body: JSON.stringify(motif?.trim() ? { motif: motif.trim() } : {}),
+  });
+}
+
+/**
+ * Le message lisible d'une erreur d'API (« API … → 409: {"message":"…"} ») :
+ * le serveur écrit ses refus en français pour le comptoir.
+ */
+export function messageDErreur(e: unknown): string {
+  const brut = e instanceof Error ? e.message : String(e);
+  const json = brut.indexOf('{');
+  if (json >= 0) {
+    try {
+      const corps = JSON.parse(brut.slice(json)) as { message?: string | string[] };
+      const m = Array.isArray(corps.message) ? corps.message[0] : corps.message;
+      if (m) return m;
+    } catch {
+      /* pas du JSON : on rend le texte tel quel */
+    }
+  }
+  return brut;
+}

@@ -277,6 +277,7 @@ model User {
   liveActivitiesFlaix  LiveActivityFlaix[]
   notesFlaix           NoteCommandeFlaix[]
   rewardsPortefeuilles RewardsPortefeuille[]
+  rewardsRemisesFaites RewardsUtilisation[]     @relation("RewardsRemisesFaites")
 
   @@map("users")
 }
@@ -572,6 +573,7 @@ model Venue {
   favorites            VenueFavorite[]
   rewardsProgramme     RewardsProgramme?
   rewardsPortefeuilles RewardsPortefeuille[]
+  rewardsUtilisations  RewardsUtilisation[]
 
   @@map("venues")
 }
@@ -2328,7 +2330,8 @@ model RewardsProgramme {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  venue   Venue           @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  paliers RewardsPalier[]
 
   @@map("rewards_programmes")
 }
@@ -2344,10 +2347,11 @@ model RewardsPortefeuille {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user       User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  venue      Venue                   @relation(fields: [venueId], references: [id], onDelete: Cascade)
-  mouvements RewardsMouvement[]
-  credits    RewardsCreditCommande[]
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue        Venue                   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  mouvements   RewardsMouvement[]
+  credits      RewardsCreditCommande[]
+  utilisations RewardsUtilisation[]
 
   @@unique([userId, venueId, saison])
   @@index([venueId])
@@ -2366,9 +2370,12 @@ model RewardsMouvement {
   numero             String?
   montantTtcCentimes Int?     @map("montant_ttc_centimes")
   motif              String?
+  /// Une DEPENSE vient d'une récompense remise : une seule par récompense.
+  utilisationId      String?  @unique @map("utilisation_id")
   createdAt          DateTime @default(now()) @map("created_at")
 
   portefeuille RewardsPortefeuille @relation(fields: [portefeuilleId], references: [id], onDelete: Cascade)
+  utilisation  RewardsUtilisation? @relation(fields: [utilisationId], references: [id], onDelete: SetNull)
 
   @@index([portefeuilleId, createdAt])
   @@map("rewards_mouvements")
@@ -2392,4 +2399,78 @@ model RewardsCreditCommande {
   @@index([etat])
   @@index([portefeuilleId])
   @@map("rewards_credits_commandes")
+}
+
+/// Un palier du programme d'un lieu (06/12/2026, ADR-0021 point 4 bis) : un
+/// total d'Éclairs, et 2 ou 3 produits au choix. Le client DÉPENSE les Éclairs
+/// du palier quand il prend un de ses produits.
+model RewardsPalier {
+  id          String   @id @default(uuid())
+  programmeId String   @map("programme_id")
+  eclairs     Int
+  nom         String
+  /// Couleur des cartes du palier (#RRGGBB) ; null : la couleur de l'app.
+  couleur     String?
+  ordre       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  programme    RewardsProgramme     @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  produits     RewardsProduit[]
+  utilisations RewardsUtilisation[]
+
+  @@unique([programmeId, eclairs])
+  @@map("rewards_paliers")
+}
+
+model RewardsProduit {
+  id        String   @id @default(uuid())
+  palierId  String   @map("palier_id")
+  nom       String
+  imageUrl  String?  @map("image_url")
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  palier       RewardsPalier        @relation(fields: [palierId], references: [id], onDelete: Cascade)
+  utilisations RewardsUtilisation[]
+
+  @@index([palierId])
+  @@map("rewards_produits")
+}
+
+/// Une récompense qu'un client a demandée à la buvette. ACTIVE : ses Éclairs
+/// sont mis de côté, le QR code vit 15 minutes. REMISE : l'opératrice l'a
+/// donnée, les Éclairs sont débités (mouvement DEPENSE). REFUSEE, EXPIREE,
+/// ANNULEE (par le client) : les Éclairs reviennent. Le produit et le palier
+/// sont recopiés : le club peut changer ses paliers ensuite.
+model RewardsUtilisation {
+  id             String    @id @default(uuid())
+  portefeuilleId String    @map("portefeuille_id")
+  venueId        String    @map("venue_id")
+  palierId       String?   @map("palier_id")
+  produitId      String?   @map("produit_id")
+  produitNom     String    @map("produit_nom")
+  palierNom      String    @map("palier_nom")
+  eclairs        Int
+  etat           String    @default("ACTIVE")
+  /// La clé du QR code tournant (HMAC) : ne quitte jamais le serveur.
+  secret         String
+  /// Le code de secours que l'opératrice peut taper.
+  codeCourt      String    @map("code_court")
+  expireLe       DateTime  @map("expire_le")
+  remiseLe       DateTime? @map("remise_le")
+  remiseParId    String?   @map("remise_par_id")
+  motif          String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  portefeuille RewardsPortefeuille @relation(fields: [portefeuilleId], references: [id], onDelete: Cascade)
+  venue        Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  palier       RewardsPalier?      @relation(fields: [palierId], references: [id], onDelete: SetNull)
+  produit      RewardsProduit?     @relation(fields: [produitId], references: [id], onDelete: SetNull)
+  remisePar    User?               @relation("RewardsRemisesFaites", fields: [remiseParId], references: [id], onDelete: SetNull)
+  mouvement    RewardsMouvement?
+
+  @@index([portefeuilleId, etat])
+  @@index([venueId, codeCourt])
+  @@map("rewards_utilisations")
 }

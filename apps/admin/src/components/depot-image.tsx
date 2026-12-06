@@ -144,7 +144,7 @@ export function ChoisirImage({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <label style={{ fontSize: 12, color: BRAND.inkSoft, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input type="checkbox" checked={sansFond} onChange={(e) => setSansFond(e.target.checked)} />
-                Retirer le fond autour du logo
+                {usage === 'produit-rewards' ? 'Retirer le fond autour du produit' : 'Retirer le fond autour du logo'}
               </label>
               {sansFond && !fondRetire ? (
                 <span style={{ fontSize: 11.5, color: BRAND.grey, maxWidth: 260 }}>
@@ -192,7 +192,7 @@ export function DeposerImage({
       <ChoisirImage
         key={cle}
         usage={usage}
-        libelle={usage === 'photo-lieu' ? 'Déposer une photo…' : 'Déposer un logo…'}
+        libelle={usage === 'photo-lieu' ? 'Déposer une photo…' : usage === 'produit-rewards' ? 'Déposer une image…' : 'Déposer un logo…'}
         onPret={(p) => {
           setImage(p);
           setMessage('');

@@ -417,7 +417,7 @@ export function VenueDiscoveryScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Mes Éclairs"
               >
-                <Ionicons name="flash" size={20} color={THEME.orange} />
+                <Ionicons name="flash" size={26} color="#fff" style={styles.eclairIcone} />
               </Pressable>
             ) : null}
             <Pressable
@@ -866,13 +866,17 @@ const styles = StyleSheet.create({
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // Même taille que l'avatar : deux ronds blancs côte à côte, l'éclair orange.
+  // L'éclair flotte sur le bandeau, sans fond rond (Rémi, 06/12/2026) ; l'avatar garde le sien.
   eclair: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  eclairIcone: {
+    textShadowColor: 'rgba(0,0,0,0.2)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
   /*
     LE LOCKUP SE DIMENSIONNE PAR SA HAUTEUR, pas par sa largeur.

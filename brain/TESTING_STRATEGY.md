@@ -275,6 +275,13 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
+Counts on 06/12/2026 (1.7.145): app **345 / 42 suites**; server **1409 / 108
+suites**; integration **259 / 32 suites** (`rewards-paliers.int-spec.ts`: set
+aside without debit, double « Remettre » debits once, one active reward under
+two simultaneous taps, refusal / cancellation / expiry give back, balance fallen
+since, operator of another club refused); club console 50, operator 36
+(Rewards routes and the server's French refusal); console and operator builds.
+
 Counts on 05/12/2026 (1.7.143): app **339 tests / 41 suites**; server
 **1401 / 107 suites**; integration **253 / 31 suites** (fresh database, run for 1.7.143 —
 `rewards-eclairs.int-spec.ts`: one credit under two simultaneous sweeps, undo/redo, ignored cases, rights);

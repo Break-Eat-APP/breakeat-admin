@@ -294,7 +294,8 @@ export class RewardsService {
 
   // ── La console du club ───────────────────────────────────────────────
 
-  private async lieuDuClub(organizationId: string, venueId: string, userId: string) {
+  /** Le lieu appartient au club, et l’utilisateur le gère (ORG_ADMIN, MANAGER ; super admin relu en base). */
+  async lieuDuClub(organizationId: string, venueId: string, userId: string) {
     await requireOrgAccess(this.prisma, userId, organizationId, MANAGE_ROLES);
     const lieu = await this.prisma.venue.findFirst({ where: { id: venueId, organizationId }, select: { id: true } });
     if (!lieu) throw new NotFoundException('Lieu introuvable');

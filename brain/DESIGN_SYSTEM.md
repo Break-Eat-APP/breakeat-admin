@@ -201,6 +201,23 @@ BreakEat and Flaix orders).
   44 pt extrabold white, « Éclairs », venue · season), then white cards
   (« Comment gagner », history: gains in `orangeDark`, reversals in
   `inkSoft`). Thousands with a narrow no-break space (« 1 660 »).
+- **Rewards, step 2** (06/12/2026, 1.7.145 — inspired by Kingdom's structure,
+  Rémi: « l'icône flotte dans le vide »): **icons have no round background**;
+  they float with a soft drop shadow (`textShadow` on the Ionicons glyph). The
+  home éclair is now a white floating `flash` (26 pt) on the orange band (the
+  avatar keeps its round). Venue Rewards screen: orange hero (golden `#FFD84D`
+  floating éclair + available total 48 pt extrabold, « + 300 mis de côté »),
+  the **frise** (white rail, white progress, tiers evenly spaced: golden éclair
+  when reached, small white padlock otherwise, threshold under each), « Plus que
+  40 Éclairs pour « … » ». A white card with an orange border for the reward in
+  progress. Tiers: header (éclair in the tier colour or grey padlock, threshold
+  extrabold, name, « encore 140 »), then horizontal **product cards** (148 pt,
+  radius 20, tier colour, product image or white floating icon, white pill
+  button « Utiliser » in the tier colour; locked = 50 % opacity). « Ta
+  récompense »: product name 28 pt extrabold, QR code on a white shadowed card,
+  the code in 26 pt with letter spacing (« K7M Q2P »), countdown, « Annuler » as
+  an underlined link. Operator page `/r`: one white card, big orange
+  « Remettre » and an outlined « Refuser ».
 - **Highlighted section entry** (club console, 06/12/2026, 1.7.144): an entry
   marked `enAvant` in `lib/nav.ts` (Rewards) is the first card of its section
   page, full width, `orangeTint` background, orange border, « Nouveau » chip.

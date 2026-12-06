@@ -458,6 +458,22 @@ deletion.
   operator marks the order « remise », to the venue found by the imported
   event (`Event.flaixEventId`), else by `Venue.flaixVenueId`; ambiguous → none.
   The customer never credits anything. Separate from `LoyaltyAccount` (phase 20).
+- **Step 2 (06/12/2026, 1.7.145, ADR-0021 point 4 bis) — Éclairs are SPENT.**
+  `RewardsPalier` (`rewards_paliers`): a total of Éclairs (unique per
+  programme, 1-1 000 000), `nom` (1-40), `couleur` (#RRGGBB or null), up to
+  12 per venue. `RewardsProduit` (`rewards_produits`): 1-6 products to choose
+  per tier (`nom` 1-60, optional https `imageUrl`). The console replaces all
+  tiers at once.
+- `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
+  for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
+  balance − set aside; nothing debited); `REMISE` = the operator handed it
+  over → the balance is debited and a `DEPENSE` movement written
+  (`utilisationId` unique: one per reward); `REFUSEE`, `EXPIREE`, `ANNULEE`
+  (by the customer) → nothing debited. Product and tier names and cost are
+  copied (the club may change its tiers). One `ACTIVE` per wallet (partial
+  unique index). Holds the QR `secret` (never leaves the server) and a 6-char
+  `codeCourt`. A `DEPENSE` can be blocked if the balance fell since (an
+  `ANNULATION`): the operator then refuses.
 
 ### RefreshToken — rotation with a 60 s grace (04/12/2026, ADR-0020)
 
