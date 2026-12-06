@@ -34,6 +34,13 @@ export class RewardsController {
     return this.recompenses.vueLieu(user?.sub ?? null, venueId);
   }
 
+  /** La carte membre VOLT du client : son code et l'adresse de son QR code. */
+  @UseGuards(JwtAuthGuard)
+  @Get('ma-carte')
+  maCarte(@CurrentUser() user: JwtPayload) {
+    return this.recompenses.maCarte(user.sub);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Post('venues/:venueId/utiliser')
   @HttpCode(201)
@@ -78,6 +85,12 @@ export class RewardsController {
 @Controller('rewards/operateur')
 export class RewardsOperateurController {
   constructor(private readonly recompenses: RecompensesService) {}
+
+  /** La carte VOLT scannée : qui est le client, ce qu'il peut prendre. Lecture seule. */
+  @Get('carte/:code')
+  lireCarte(@CurrentUser() user: JwtPayload, @Param('code') code: string) {
+    return this.recompenses.lireCarte(user.sub, code);
+  }
 
   @Post('lire')
   @HttpCode(200)

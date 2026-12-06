@@ -588,3 +588,26 @@ export function messageDErreur(e: unknown): string {
   }
   return brut;
 }
+
+// ── VOLT : la carte membre scannée (06/12/2026) ──────────────────────────
+
+/** Ce que l'opératrice lit sur la carte VOLT d'un client. Lecture seule. */
+export interface CarteVolt {
+  client: string;
+  avatarId: string | null;
+  code: string;
+  lieux: {
+    venueId: string;
+    lieu: string;
+    eclairs: number;
+    disponible: number;
+    accessibles: { eclairs: number; nom: string; produits: string[] }[];
+    prochain: { nom: string; manque: number } | null;
+    enCours: { id: string; produitNom: string } | null;
+  }[];
+}
+
+/** La carte scannée (`/c?code=…`) ou tapée (9 caractères). */
+export async function lireCarteVolt(token: string, code: string): Promise<CarteVolt> {
+  return apiFetch<CarteVolt>(`/rewards/operateur/carte/${encodeURIComponent(code.replace(/[\s-]/g, ''))}`, token);
+}

@@ -16,6 +16,7 @@ interface PalierSaisi {
   eclairs: string;
   nom: string;
   couleur: string;
+  blasonUrl: string;
   produits: { cle: number; nom: string; imageUrl: string }[];
 }
 
@@ -28,6 +29,7 @@ function versSaisie(p: PalierRewards): PalierSaisi {
     eclairs: String(p.eclairs),
     nom: p.nom,
     couleur: p.couleur || COULEUR_PAR_DEFAUT,
+    blasonUrl: p.blasonUrl ?? '',
     produits: p.produits.map((pr) => ({ cle: cle(), nom: pr.nom, imageUrl: pr.imageUrl ?? '' })),
   };
 }
@@ -43,6 +45,7 @@ export function erreurSaisie(paliers: PalierSaisi[]): string | null {
     if (!p.nom.trim()) return 'Chaque palier a un nom.';
     const produits = p.produits.filter((pr) => pr.nom.trim());
     if (produits.length === 0) return `Le palier « ${p.nom.trim()} » n’a aucun produit.`;
+    if (p.blasonUrl && !/^https:\/\/\S+$/.test(p.blasonUrl)) return 'L’image d’un blason doit être une adresse https.';
     if (p.produits.some((pr) => pr.imageUrl && !/^https:\/\/\S+$/.test(pr.imageUrl))) {
       return 'L’image d’un produit doit être une adresse https.';
     }
@@ -107,6 +110,7 @@ export function EditeurPaliers({ orgId, venueId, bareme }: { orgId: string; venu
           eclairs: Number(p.eclairs),
           nom: p.nom.trim(),
           couleur: p.couleur,
+          blasonUrl: p.blasonUrl.trim() || null,
           produits: p.produits
             .filter((pr) => pr.nom.trim())
             .map((pr) => ({ nom: pr.nom.trim(), imageUrl: pr.imageUrl.trim() || null })),
@@ -201,6 +205,33 @@ export function EditeurPaliers({ orgId, venueId, bareme }: { orgId: string; venu
                     Atteint après environ {depense.toLocaleString('fr-FR')} € de commandes.
                   </span>
                 ) : null}
+                {/* LE BLASON DU PALIER (06/12/2026, Rémi) : le client le gagne en
+                    atteignant le palier, et le garde. Sans image, l'app montre un
+                    blason aux couleurs du palier. */}
+                <div style={{ display: 'grid', gap: 6, padding: 10, background: '#f8f5f2', borderRadius: 10 }}>
+                  <span style={libelle}>Blason gagné à ce palier (facultatif)</span>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {p.blasonUrl ? (
+                      <img src={p.blasonUrl} alt="" style={{ width: 56, height: 56, objectFit: 'contain' }} />
+                    ) : null}
+                    <input
+                      value={p.blasonUrl}
+                      placeholder="https://…/blason.png"
+                      onChange={(ev) => changerPalier(p.cle, (x) => ({ ...x, blasonUrl: ev.target.value }))}
+                      style={{ ...champ, flex: 1, minWidth: 200 }}
+                    />
+                    {p.blasonUrl ? (
+                      <Bouton variante="discret" onClick={() => changerPalier(p.cle, (x) => ({ ...x, blasonUrl: '' }))}>
+                        Retirer le blason
+                      </Bouton>
+                    ) : null}
+                  </div>
+                  <DeposerImage
+                    orgId={orgId}
+                    usage="produit-rewards"
+                    onDepose={(url) => changerPalier(p.cle, (x) => ({ ...x, blasonUrl: url }))}
+                  />
+                </div>
                 <div style={{ display: 'grid', gap: 10 }}>
                   {p.produits.map((pr) => (
                     <div key={pr.cle} style={{ display: 'grid', gap: 6, paddingLeft: 10, borderLeft: `2px solid ${BRAND.border}` }}>
@@ -279,7 +310,7 @@ export function EditeurPaliers({ orgId, venueId, bareme }: { orgId: string; venu
                   const haut = Math.max(0, ...paliers.map((p) => Number(p.eclairs) || 0));
                   changer((avant) => [
                     ...avant,
-                    { cle: cle(), eclairs: String(haut + 100), nom: '', couleur: COULEUR_PAR_DEFAUT, produits: [{ cle: cle(), nom: '', imageUrl: '' }] },
+                    { cle: cle(), eclairs: String(haut + 100), nom: '', couleur: COULEUR_PAR_DEFAUT, blasonUrl: '', produits: [{ cle: cle(), nom: '', imageUrl: '' }] },
                   ]);
                 }}
               >

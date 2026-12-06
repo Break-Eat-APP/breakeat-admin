@@ -187,6 +187,7 @@ Au 26/11/2026 :
   **1.1.5 (build 49)** a été envoyée par Rémi le 27/11.
 - **Android** : la 1.1.3 (code 7) est sur Play. La **1.1.5 (code 9)** a été
   envoyée par Rémi le 27/11.
+- VOLT (1.7.152, 06/12/2026) : serveur par `main` (migration `20261206d_volt_blasons_carte` : colonnes facultatives et une table, aucune donnée réécrite) ; `OPERATOR_WEB_URL` (déjà documentée) sert d'adresse au QR de la carte. Console et opérateur (`/c`) par Vercel. L'app attend la mise à jour à distance groupée 1.7.151 + 1.7.152 (accord de Rémi) ; le serveur part d'abord (une app ancienne ignore les champs nouveaux).
 - Avatars par exploits et audit Rewards (1.7.151, 06/12/2026) : serveur par `main` (migration `20261206c_avatars_debloques`, colonne avec valeur par défaut) ; aucune variable. L'app attend une mise à jour à distance (accord de Rémi) ; le serveur part d'abord (une app à jour sur un serveur ancien ne verrait simplement aucun avatar gagné).
 - Avatar dans « Mes informations » (1.7.150, 06/12/2026) : app seule, mise à jour à distance publiée le 06/12.
 - Avatars, genre et année (1.7.148, 06/12/2026) : serveur par `main` (migration `20261206b_profil_avatar_genre_age`, colonnes facultatives, appliquée par Railway) ; aucune variable. Mise à jour à distance publiée le 06/12 ; aucune build : les avatars sont des images de l'app. Le serveur part d'abord : une app à jour sur un serveur ancien verrait ses champs refusés (`forbidNonWhitelisted`).

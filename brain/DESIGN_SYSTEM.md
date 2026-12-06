@@ -226,6 +226,19 @@ BreakEat and Flaix orders).
   the code in 26 pt with letter spacing (« K7M Q2P »), countdown, « Annuler » as
   an underlined link. Operator page `/r`: one white card, big orange
   « Remettre » and an outlined « Refuser ».
+- **VOLT** (06/12/2026, 1.7.152): the programme's name in the app (« Mon
+  VOLT »). **The 3D éclair** (`components/eclair.tsx`) replaces every `flash`
+  icon: the « Mes commandes » vector path with a gradient, a dark contour and
+  an offset dark « tranche » for depth; `orange` on white, `jaune` on orange,
+  `gris` for a closed programme; optional slow float (off with reduce
+  motion). **VOLT card** (`carte-volt.tsx`): orange, radius 20, floating
+  yellow éclair + « VOLT » + « BreakEat » on the left, white QR tile and the
+  code (« JCW DZU T4N ») on the right; « Plus d'infos › » in `orangeDark`
+  above it. **Badges** (`blason.tsx`): the club's image, else a pennant in
+  the tier colour with a yellow éclair; to earn: dashed grey pennant with a
+  padlock; shown in a horizontal row « Mes blasons ». Info page: orange hero,
+  then white shadowed sections with an orange outline icon. Profile menu
+  entries all carry an outline icon.
 - **Highlighted section entry** (club console, 06/12/2026, 1.7.144): an entry
   marked `enAvant` in `lib/nav.ts` (Rewards) is the first card of its section
   page, full width, `orangeTint` background, orange border, « Nouveau » chip.

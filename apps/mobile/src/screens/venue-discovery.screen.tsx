@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Eclair } from '@components/eclair';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
@@ -419,7 +420,7 @@ export function VenueDiscoveryScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Mes Éclairs"
               >
-                <Ionicons name="flash" size={26} color="#fff" style={styles.eclairIcone} />
+                <Eclair taille={30} teinte="jaune" />
               </Pressable>
             ) : null}
             <Pressable
@@ -874,11 +875,6 @@ const styles = StyleSheet.create({
     height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  eclairIcone: {
-    textShadowColor: 'rgba(0,0,0,0.2)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
   },
   /*
     LE LOCKUP SE DIMENSIONNE PAR SA HAUTEUR, pas par sa largeur.

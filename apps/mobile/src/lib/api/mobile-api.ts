@@ -1356,7 +1356,20 @@ export interface PalierRewardsLieu {
   nom: string;
   /** #RRGGBB, ou null : la couleur de l'app. */
   couleur: string | null;
+  /** Le blason que le club a déposé pour ce palier (06/12/2026), ou null. */
+  blasonUrl?: string | null;
   produits: { id: string; nom: string; imageUrl: string | null }[];
+}
+
+/** Un blason VOLT gagné en atteignant un palier (06/12/2026) : gardé pour toujours. */
+export interface BlasonVolt {
+  eclairs: number;
+  nom: string;
+  couleur: string | null;
+  blasonUrl: string | null;
+  gagneLe: string;
+  /** Gagné à cette lecture : l'app peut le fêter. */
+  nouveau: boolean;
 }
 
 /** Une récompense demandée : le QR code n'existe que tant qu'elle est en cours. */
@@ -1387,6 +1400,9 @@ export interface RewardsDuLieu {
   misDeCote?: number;
   enCours?: RecompenseClient | null;
   prochain?: { palierId: string; nom: string; eclairs: number; manque: number } | null;
+  /** VOLT (06/12) : les Éclairs GAGNÉS cette saison (ce qui débloque les blasons), et les blasons. */
+  gagnesSaison?: number | null;
+  blasons?: BlasonVolt[];
 }
 
 export interface MesRewards {
@@ -1403,6 +1419,9 @@ export interface MesRewards {
     eclairs: number;
   }[];
 }
+
+/** La carte VOLT du client (06/12/2026) : son code et l'adresse de son QR code. */
+export const apiMaCarteVolt = () => req<{ code: string; codeAffiche: string; qr: string }>('/rewards/ma-carte');
 
 export const apiRewardsDuLieu = (venueId: string) => req<RewardsDuLieu>(`/rewards/venues/${venueId}`);
 

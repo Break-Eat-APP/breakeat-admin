@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Eclair } from '@components/eclair';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
@@ -626,11 +627,11 @@ export function SaisonScreen({ route, navigation }: Props) {
                 style={[styles.pastille, styles.pastillePlan]}
                 onPress={() => navigation.navigate('RewardsLieu', { venueId, venueName: lieu?.name ?? venueName })}
                 accessibilityRole="button"
-                accessibilityLabel={rewards.eclairs !== null ? `${rewards.eclairs} Éclairs, voir mes Rewards` : 'Voir les Rewards du lieu'}
+                accessibilityLabel={rewards.eclairs !== null ? `${rewards.eclairs} Éclairs, voir mon VOLT` : 'Voir le programme VOLT du lieu'}
               >
-                <Ionicons name="flash" size={14} color={THEME.orange} />
+                <Eclair taille={16} />
                 <Text style={[styles.pastilleTexte, { color: THEME.orange }]}>
-                  {rewards.eclairs !== null ? `${formaterEclairs(rewards.eclairs)} Éclairs` : 'Rewards'}
+                  {rewards.eclairs !== null ? `${formaterEclairs(rewards.eclairs)} Éclairs` : 'VOLT'}
                 </Text>
               </Pressable>
             ) : null}

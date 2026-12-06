@@ -102,6 +102,10 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 
+## VOLT — 1.7.152 (06/12)
+
+Le programme de fidélité s'appelle VOLT : carte membre (QR + code « JCW DZU T4N ») en tête de « Mon VOLT », lue en lecture seule au comptoir (`/c` de l'app opérateur) ; un blason par palier, déposé par le club, gagné pour toujours (ADR-0023) ; l'éclair 3D partout ; page « VOLT, comment ça marche » ; icônes du profil. Serveur et consoles par `main`. **Une mise à jour à distance (1.7.151 + 1.7.152) à publier avec l'accord de Rémi.** Ensuite : le modèle de carte de Rémi, les animations quand on gagne des Éclairs, puis Apple et Google Wallet.
+
 ## Avatars par exploits, audit Codex Rewards — 1.7.150 et 1.7.151 (06/12)
 
 1.7.150 : l'avatar se change aussi dans « Mes informations » (publiée le 06/12 : 1.1.6 `edde4912`, 1.1.5 `67b3fe1b`, `1.1.4 · ios` `ef99ffe6`, `1.1.3 · android` `12e86b0d`). 1.7.151 : les 6 avatars à cadenas se gagnent par exploits (ADR-0022) ; un total Flaix arrivé après la remise crédite encore (BUG-2026-089, audit Codex). Mise à jour à distance de la 1.7.151 à publier. Ensuite : carte membre Rewards (QR et numéro), puis Apple et Google Wallet.

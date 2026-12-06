@@ -64,6 +64,8 @@ export type RootStackParamList = {
   /** Une récompense demandée : son QR code tournant, à montrer à la buvette. */
   Recompense: { recompenseId: string; venueName?: string };
   MesRewards: undefined;
+  /** VOLT (06/12/2026) : comment marche le programme de fidélité. */
+  InfosVolt: undefined;
   /**
    * Le relais Flaix. `url` est l'adresse RESOLUE par le serveur pour le match
    * en cours — l'app ne la fabrique jamais elle-meme.

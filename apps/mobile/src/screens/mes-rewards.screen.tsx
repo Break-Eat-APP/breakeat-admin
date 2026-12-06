@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Eclair } from '@components/eclair';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
@@ -70,9 +71,9 @@ export function MesRewardsScreen({ navigation }: Props) {
           }
           ListEmptyComponent={
             <View style={styles.videBloc}>
-              <Ionicons name="flash-outline" size={34} color={THEME.orange} />
+              <Eclair taille={44} flotte />
               <Text style={styles.vide}>
-                Tu n’as pas encore d’Éclairs. Commande depuis BreakEat dans un lieu qui a un programme Rewards :
+                Tu n’as pas encore d’Éclairs. Commande depuis BreakEat dans un lieu qui a un programme VOLT :
                 tes Éclairs arrivent dès que ta commande est récupérée.
               </Text>
             </View>
@@ -95,7 +96,7 @@ export function MesRewardsScreen({ navigation }: Props) {
                 </Text>
               </View>
               <View style={styles.total}>
-                <Ionicons name="flash" size={18} color={THEME.orange} />
+                <Eclair taille={20} />
                 <Text style={styles.totalTexte}>{formaterEclairs(item.eclairs)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={THEME.grey} />

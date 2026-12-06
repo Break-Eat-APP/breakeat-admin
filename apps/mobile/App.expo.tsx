@@ -78,6 +78,7 @@ import { useSuiviStore } from '@store/suivi.store';
 import { NotificationsScreen } from '@screens/notifications.screen';
 import { RewardsLieuScreen } from '@screens/rewards-lieu.screen';
 import { MesRewardsScreen } from '@screens/mes-rewards.screen';
+import { InfosVoltScreen } from '@screens/infos-volt.screen';
 import { RecompenseScreen } from '@screens/recompense.screen';
 import { AideScreen } from '@screens/aide.screen';
 import { MotDePasseOublieScreen } from '@screens/mot-de-passe-oublie.screen';
@@ -384,6 +385,7 @@ export default function AppPreview() {
               <Stack.Screen name="Saison" component={SaisonScreen} />
               <Stack.Screen name="RewardsLieu" component={RewardsLieuScreen} />
               <Stack.Screen name="MesRewards" component={MesRewardsScreen} />
+              <Stack.Screen name="InfosVolt" component={InfosVoltScreen} />
               <Stack.Screen name="Recompense" component={RecompenseScreen} />
               <Stack.Screen name="OrderTracking" component={OrderTrackingScreen} />
               <Stack.Screen name="SuiviFlaix" component={SuiviFlaixScreen} />

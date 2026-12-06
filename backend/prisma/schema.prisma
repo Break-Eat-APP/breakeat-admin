@@ -280,6 +280,8 @@ model User {
   profilCompleteLe DateTime?    @map("profil_complete_le")
   /// Avatars gagnés par exploits (06/12/2026) : écrits une fois, gardés.
   avatarsDebloques String[]     @default([]) @map("avatars_debloques")
+  /// La carte membre VOLT (06/12/2026) : 9 caractères, posé à la première lecture.
+  codeMembre       String?      @unique @map("code_membre")
   globalRole    GlobalRole @default(CUSTOMER) @map("global_role")
   isActive      Boolean    @default(true) @map("is_active")
   createdAt     DateTime   @default(now()) @map("created_at")
@@ -303,6 +305,7 @@ model User {
   notesFlaix           NoteCommandeFlaix[]
   rewardsPortefeuilles RewardsPortefeuille[]
   rewardsRemisesFaites RewardsUtilisation[]     @relation("RewardsRemisesFaites")
+  rewardsBlasons       RewardsBlason[]
 
   @@map("users")
 }
@@ -599,6 +602,7 @@ model Venue {
   rewardsProgramme     RewardsProgramme?
   rewardsPortefeuilles RewardsPortefeuille[]
   rewardsUtilisations  RewardsUtilisation[]
+  rewardsBlasons       RewardsBlason[]
 
   @@map("venues")
 }
@@ -2436,6 +2440,8 @@ model RewardsPalier {
   nom         String
   /// Couleur des cartes du palier (#RRGGBB) ; null : la couleur de l'app.
   couleur     String?
+  /// Le blason que le club dépose pour ce palier (06/12/2026) ; null : blason par défaut.
+  blasonUrl   String?  @map("blason_url")
   ordre       Int      @default(0)
   createdAt   DateTime @default(now()) @map("created_at")
 
@@ -2445,6 +2451,29 @@ model RewardsPalier {
 
   @@unique([programmeId, eclairs])
   @@map("rewards_paliers")
+}
+
+/// Un blason gagné (06/12/2026) : le client a atteint un palier (Éclairs GAGNÉS
+/// dans la saison). Repéré par le seuil, pas par l'identifiant du palier (la
+/// console remplace les paliers à chaque enregistrement) ; nom, couleur et
+/// image recopiés : gardé pour toujours, même si le club change ses paliers.
+model RewardsBlason {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  venueId   String   @map("venue_id")
+  eclairs   Int
+  nom       String
+  couleur   String?
+  blasonUrl String?  @map("blason_url")
+  saison    String
+  gagneLe   DateTime @default(now()) @map("gagne_le")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, venueId, eclairs])
+  @@index([venueId])
+  @@map("rewards_blasons")
 }
 
 model RewardsProduit {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Eclair } from '@components/eclair';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
@@ -106,7 +107,7 @@ export function RecompenseScreen({ route, navigation }: Props) {
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.produit}>{r.produitNom}</Text>
           <View style={styles.ligneCout}>
-            <Ionicons name="flash" size={16} color={THEME.orange} />
+            <Eclair taille={18} />
             <Text style={styles.cout}>
               {formaterEclairs(r.eclairs)} Éclairs · {r.palierNom}
               {venueName ? ` · ${venueName}` : ''}

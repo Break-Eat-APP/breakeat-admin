@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -16,11 +17,16 @@ import {
   DUREE_ACTIVATION_MS,
   FENETRE_QR_MS,
   PALIERS_PROPOSES,
+  adresseCarte,
   adresseQr,
+  blasonsAAttribuer,
+  codeMembreAffiche,
+  codeMembreValide,
   erreurPaliers,
   fenetreDe,
   normaliserCode,
   nouveauCodeCourt,
+  nouveauCodeMembre,
   nouveauSecret,
   preuveQr,
   prenomPourComptoir,
@@ -108,6 +114,7 @@ export class RecompensesService {
             eclairs: true,
             nom: true,
             couleur: true,
+            blasonUrl: true,
             produits: { orderBy: { ordre: 'asc' }, select: { id: true, nom: true, imageUrl: true } },
           },
         },
@@ -128,6 +135,8 @@ export class RecompensesService {
         programme: await this.rewards.programmePublic(venueId),
         saison: null,
         eclairs: null,
+        gagnesSaison: null,
+        blasons: [] as { eclairs: number; nom: string; couleur: string | null; blasonUrl: string | null; gagneLe: string; nouveau: boolean }[],
         disponible: null,
         misDeCote: 0,
         enCours: null,
@@ -147,13 +156,166 @@ export class RecompensesService {
     const misDeCote = enCours?.eclairs ?? 0;
     const disponible = Math.max(0, base.eclairs - misDeCote);
     const suivant = prochainPalier(paliers, disponible);
+    const { gagnesSaison, blasons } = await this.blasonsDuLieu(userId, venueId, base.saison, paliers);
     return {
       ...base,
+      gagnesSaison,
+      blasons,
       disponible,
       misDeCote,
       enCours: enCours ? this.vueClient(enCours, maintenant) : null,
       prochain: suivant ? { palierId: suivant.palier.id, nom: suivant.palier.nom, eclairs: suivant.palier.eclairs, manque: suivant.manque } : null,
       paliers,
+    };
+  }
+
+  /**
+   * LES BLASONS D'UN LIEU (06/12/2026, décision de Rémi : « en atteignant le
+   * palier »). Les Éclairs GAGNÉS dans la saison (crédits, moins les remises
+   * défaites) atteignent un palier : son blason est écrit, une fois, et gardé.
+   * L'image montrée est celle du palier de même seuil s'il existe encore (le
+   * club a pu la changer), sinon la copie.
+   */
+  private async blasonsDuLieu(
+    userId: string,
+    venueId: string,
+    saison: string,
+    paliers: { eclairs: number; nom: string; couleur: string | null; blasonUrl: string | null }[],
+  ) {
+    const credits = await this.prisma.rewardsCreditCommande.aggregate({
+      _sum: { eclairs: true },
+      where: { etat: 'CREDITEE', portefeuille: { userId, venueId, saison } },
+    });
+    const gagnesSaison = credits._sum.eclairs ?? 0;
+    const deja = await this.prisma.rewardsBlason.findMany({ where: { userId, venueId }, select: { eclairs: true } });
+    const nouveaux = blasonsAAttribuer(paliers, gagnesSaison, deja.map((b) => b.eclairs));
+    if (nouveaux.length > 0) {
+      await this.prisma.rewardsBlason.createMany({
+        data: nouveaux.map((p) => ({
+          userId,
+          venueId,
+          eclairs: p.eclairs,
+          nom: p.nom,
+          couleur: p.couleur,
+          blasonUrl: p.blasonUrl,
+          saison,
+        })),
+        skipDuplicates: true,
+      });
+      this.logger.log(`VOLT : ${nouveaux.length} blason(s) gagné(s) au lieu ${venueId}`);
+    }
+    const lus = await this.prisma.rewardsBlason.findMany({ where: { userId, venueId }, orderBy: { eclairs: 'asc' } });
+    return {
+      gagnesSaison,
+      blasons: lus.map((b) => {
+        const actuel = paliers.find((p) => p.eclairs === b.eclairs);
+        return {
+          eclairs: b.eclairs,
+          nom: actuel?.nom ?? b.nom,
+          couleur: actuel?.couleur ?? b.couleur,
+          blasonUrl: actuel?.blasonUrl ?? b.blasonUrl,
+          gagneLe: b.gagneLe.toISOString(),
+          nouveau: nouveaux.some((n) => n.eclairs === b.eclairs),
+        };
+      }),
+    };
+  }
+
+  // ── La carte membre VOLT ─────────────────────────────────────────────
+
+  /**
+   * La carte du client : un code de 9 caractères, posé à la première lecture,
+   * et l'adresse que l'appareil photo de l'opératrice ouvre. Le code identifie
+   * le client ; il ne permet PAS de dépenser (décision de Rémi du 06/12 : la
+   * dépense reste « Utiliser » et son QR code tournant).
+   */
+  async maCarte(userId: string) {
+    for (let essai = 0; essai < 5; essai++) {
+      const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { codeMembre: true } });
+      if (!u) throw new NotFoundException('Compte introuvable');
+      if (u.codeMembre) {
+        return { code: u.codeMembre, codeAffiche: codeMembreAffiche(u.codeMembre), qr: adresseCarte(baseOperateur(), u.codeMembre) };
+      }
+      try {
+        await this.prisma.user.updateMany({ where: { id: userId, codeMembre: null }, data: { codeMembre: nouveauCodeMembre() } });
+      } catch (e) {
+        // Un code déjà pris (très rare) : on en tire un autre.
+        if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;
+      }
+    }
+    throw new ConflictException('Carte indisponible, réessaie.');
+  }
+
+  /**
+   * L'opératrice scanne la carte d'un client : son prénom et, pour chaque lieu
+   * de ses clubs où le programme est ouvert, son solde, ce qu'il peut prendre
+   * et sa récompense en cours. Lecture seule : rien ne se dépense d'ici.
+   */
+  async lireCarte(operateurId: string, saisie: string, maintenant: Date = new Date()) {
+    const code = codeMembreValide(saisie);
+    if (!code) throw new BadRequestException('Carte VOLT illisible : scanne le QR code ou tape les 9 caractères.');
+    const client = await this.prisma.user.findUnique({
+      where: { codeMembre: code },
+      select: { id: true, displayName: true, firstName: true, avatarId: true, isActive: true },
+    });
+    if (!client || !client.isActive) throw new NotFoundException('Aucune carte VOLT avec ce code.');
+    const moi = await this.prisma.user.findUnique({ where: { id: operateurId }, select: { globalRole: true } });
+    const superAdmin = moi?.globalRole === GlobalRole.SUPER_ADMIN;
+    const organisations = superAdmin
+      ? null
+      : (
+          await this.prisma.organizationMember.findMany({
+            where: { userId: operateurId, orgRole: { in: COMPTOIR_ROLES } },
+            select: { organizationId: true },
+          })
+        ).map((m) => m.organizationId);
+    if (organisations && organisations.length === 0) throw new ForbiddenException('Réservé aux équipes des buvettes.');
+    const saison = saisonDe(maintenant);
+    const programmes = await this.prisma.rewardsProgramme.findMany({
+      where: {
+        ouvertLe: { not: null },
+        ...(organisations && { venue: { organizationId: { in: organisations } } }),
+      },
+      select: {
+        venueId: true,
+        venue: { select: { name: true } },
+        paliers: {
+          orderBy: { eclairs: 'asc' },
+          select: { eclairs: true, nom: true, produits: { orderBy: { ordre: 'asc' }, select: { nom: true } } },
+        },
+      },
+      take: 20,
+    });
+    const lieux = [];
+    for (const p of programmes) {
+      const portefeuille = await this.prisma.rewardsPortefeuille.findUnique({
+        where: { userId_venueId_saison: { userId: client.id, venueId: p.venueId, saison } },
+        select: { eclairs: true },
+      });
+      const enCours = await this.prisma.rewardsUtilisation.findFirst({
+        where: { etat: 'ACTIVE', expireLe: { gt: maintenant }, portefeuille: { userId: client.id, venueId: p.venueId, saison } },
+        select: { id: true, produitNom: true, eclairs: true },
+      });
+      const solde = portefeuille?.eclairs ?? 0;
+      const disponible = Math.max(0, solde - (enCours?.eclairs ?? 0));
+      const suivant = prochainPalier(p.paliers, disponible);
+      lieux.push({
+        venueId: p.venueId,
+        lieu: p.venue.name,
+        eclairs: solde,
+        disponible,
+        accessibles: p.paliers
+          .filter((pa) => pa.eclairs <= disponible)
+          .map((pa) => ({ eclairs: pa.eclairs, nom: pa.nom, produits: pa.produits.map((pr) => pr.nom) })),
+        prochain: suivant ? { nom: suivant.palier.nom, manque: suivant.manque } : null,
+        enCours: enCours ? { id: enCours.id, produitNom: enCours.produitNom } : null,
+      });
+    }
+    return {
+      client: prenomPourComptoir(client.displayName, client.firstName),
+      avatarId: client.avatarId,
+      code: codeMembreAffiche(code),
+      lieux,
     };
   }
 
@@ -437,6 +599,7 @@ export class RecompensesService {
             eclairs: true,
             nom: true,
             couleur: true,
+            blasonUrl: true,
             produits: { orderBy: { ordre: 'asc' }, select: { id: true, nom: true, imageUrl: true } },
           },
         },
@@ -469,6 +632,7 @@ export class RecompensesService {
             eclairs: p.eclairs,
             nom: p.nom.trim(),
             couleur: p.couleur || null,
+            blasonUrl: p.blasonUrl || null,
             ordre: i,
             produits: {
               create: p.produits.map((pr, j) => ({ nom: pr.nom.trim(), imageUrl: pr.imageUrl || null, ordre: j })),

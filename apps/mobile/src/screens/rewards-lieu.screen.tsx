@@ -6,7 +6,11 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@navigation/root-navigator';
 import { PageHeader } from '@components/page-header';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
+import { Eclair } from '@components/eclair';
+import { Blason } from '@components/blason';
+import { CarteVolt } from '@components/carte-volt';
 import {
+  apiMaCarteVolt,
   apiRewardsDuLieu,
   apiUtiliserRecompense,
   type PalierRewardsLieu,
@@ -44,6 +48,11 @@ const FLOTTE = {
  *
  * « Utiliser » met de côté les Éclairs du palier 15 minutes et ouvre le QR
  * code ; seule l'opératrice les débite, en touchant « Remettre ».
+ *
+ * VOLT (06/12/2026, Rémi) : le programme s'appelle VOLT ; la CARTE VOLT (QR +
+ * code à 9 caractères) est en tête, elle identifie le client au comptoir et
+ * ne dépense rien ; l'éclair 3D de « Mes commandes » remplace les icônes ;
+ * « Mes blasons » montre le blason de chaque palier, gagné pour toujours.
  */
 export function RewardsLieuScreen({ route, navigation }: Props) {
   const { venueId, venueName } = route.params;
@@ -54,11 +63,18 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   const [erreur, setErreur] = useState(false);
   const [envoi, setEnvoi] = useState<string | null>(null);
   const [maintenant, setMaintenant] = useState(() => Date.now());
+  const [carte, setCarte] = useState<{ qr: string; codeAffiche: string } | null>(null);
 
   const charger = useCallback(async () => {
     try {
       setDonnees(await apiRewardsDuLieu(venueId));
       setErreur(false);
+      // La carte VOLT : son absence ne bloque pas l'écran (lue à part, sans alerte).
+      if (useAuthStore.getState().token) {
+        apiMaCarteVolt()
+          .then((c) => setCarte({ qr: c.qr, codeAffiche: c.codeAffiche }))
+          .catch((e: unknown) => console.warn('Carte VOLT illisible:', e));
+      } else setCarte(null);
     } catch (e: unknown) {
       console.warn('Rewards du lieu illisibles:', e);
       setErreur(true);
@@ -80,7 +96,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   }, []);
 
   const programme = donnees?.programme;
-  const titre = programme?.ouvert && programme.nom ? programme.nom : 'Rewards';
+  const titre = 'Mon VOLT';
   const paliers = donnees?.paliers ?? [];
   const solde = donnees?.eclairs ?? null;
   const disponible = donnees?.disponible ?? solde ?? 0;
@@ -89,6 +105,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
       ? donnees.enCours
       : null;
   const prochain = donnees?.prochain ?? null;
+  const blasons = donnees?.blasons ?? [];
 
   const ouvrirRecompense = (id: string) => navigation.navigate('Recompense', { recompenseId: id, venueName });
 
@@ -138,9 +155,9 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
         </View>
       ) : !programme.ouvert ? (
         <View style={styles.centre}>
-          <Ionicons name="flash-outline" size={38} color={THEME.grey} />
+          <Eclair taille={44} teinte="gris" />
           <Text style={styles.vide}>
-            {venueName ? `${venueName} n’a pas encore ouvert son programme Rewards.` : 'Ce lieu n’a pas encore ouvert son programme Rewards.'}
+            {venueName ? `${venueName} n’a pas encore ouvert son programme VOLT.` : 'Ce lieu n’a pas encore ouvert son programme VOLT.'}
           </Text>
         </View>
       ) : (
@@ -148,12 +165,26 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
           contentContainerStyle={[styles.scroll, { paddingBottom: espaceBas + 16 }]}
           refreshControl={<RefreshControl refreshing={false} onRefresh={() => void charger()} tintColor={THEME.orange} />}
         >
+          {/* La carte VOLT, en tête (Rémi, 06/12/2026) */}
+          {connecte && carte ? (
+            <View style={styles.section}>
+              <View style={styles.sectionLigne}>
+                <Text style={styles.sectionTitre}>Ma carte</Text>
+                <Pressable onPress={() => navigation.navigate('InfosVolt')} accessibilityRole="link" hitSlop={8}>
+                  <Text style={styles.lien}>Plus d’infos ›</Text>
+                </Pressable>
+              </View>
+              <CarteVolt qr={carte.qr} codeAffiche={carte.codeAffiche} />
+              <Text style={styles.carteAide}>Montre ta carte au comptoir : l’équipe voit tes Éclairs et ce que tu peux prendre.</Text>
+            </View>
+          ) : null}
+
           {/* Le solde et la frise */}
           <View style={[styles.hero, shadowCard]}>
             {connecte && solde !== null ? (
               <>
                 <View style={styles.heroLigne}>
-                  <Ionicons name="flash" size={40} color="#FFD84D" style={FLOTTE} />
+                  <Eclair taille={42} teinte="jaune" flotte />
                   <Text style={styles.heroTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
                     {formaterEclairs(disponible)}
                   </Text>
@@ -177,7 +208,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
               </>
             ) : (
               <>
-                <Ionicons name="flash" size={44} color="#FFD84D" style={FLOTTE} />
+                <Eclair taille={46} teinte="jaune" flotte />
                 <Text style={styles.heroInvite}>Connecte-toi pour gagner des Éclairs et les dépenser ici</Text>
                 <Pressable style={styles.boutonBlanc} onPress={() => navigation.navigate('Login', undefined)} accessibilityRole="button">
                   <Text style={styles.boutonBlancTexte}>Me connecter</Text>
@@ -208,7 +239,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                 return (
                   <View key={p.id} style={styles.palier}>
                     <View style={styles.palierTete}>
-                      <Ionicons name={atteint ? 'flash' : 'lock-closed'} size={18} color={atteint ? couleur : THEME.grey} />
+                      {atteint ? <Eclair taille={20} /> : <Ionicons name="lock-closed" size={18} color={THEME.grey} />}
                       <Text style={styles.palierSeuil}>{formaterEclairs(p.eclairs)}</Text>
                       <Text style={styles.palierNom} numberOfLines={1}>
                         {p.nom}
@@ -254,6 +285,32 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             </View>
           ) : null}
 
+          {/* Les blasons : un par palier, gagné pour toujours dès le palier atteint dans la saison */}
+          {paliers.length > 0 ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitre}>Mes blasons</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.blasons}>
+                {paliers.map((p) => {
+                  const gagne = blasons.find((b) => b.eclairs === p.eclairs);
+                  return (
+                    <View key={p.id} style={styles.blasonCase} accessibilityLabel={`Blason ${p.nom}, ${gagne ? 'gagné' : 'à gagner'}`}>
+                      <Blason taille={64} couleur={p.couleur ?? null} imageUrl={gagne?.blasonUrl ?? p.blasonUrl ?? null} gagne={!!gagne} />
+                      <Text style={[styles.blasonNom, !gagne && styles.blasonNomVerrouille]} numberOfLines={1}>
+                        {p.nom}
+                      </Text>
+                      <Text style={styles.blasonSeuil}>{formaterEclairs(p.eclairs)}</Text>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+              <Text style={styles.carteAide}>
+                {connecte
+                  ? `Atteins un palier avec les Éclairs gagnés cette saison${donnees?.gagnesSaison != null ? ` (${formaterEclairs(donnees.gagnesSaison)} pour l’instant)` : ''} : son blason est à toi pour toujours.`
+                  : 'Atteins un palier pour gagner son blason, pour toujours.'}
+              </Text>
+            </View>
+          ) : null}
+
           <View style={styles.carte}>
             <Text style={styles.carteTitre}>Comment ça marche</Text>
             <Ligne icone="phone-portrait-outline" texte="Commande depuis BreakEat, en étant connecté." />
@@ -263,6 +320,9 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             />
             <Ligne icone="gift-outline" texte="Dépense-les quand tu veux sur un palier, ou garde-les pour un palier plus haut." />
             <Ligne icone="calendar-outline" texte="Tes Éclairs repartent de zéro à chaque nouvelle saison." />
+            <Pressable onPress={() => navigation.navigate('InfosVolt')} accessibilityRole="link">
+              <Text style={styles.lien}>Tout savoir sur VOLT ›</Text>
+            </Pressable>
           </View>
 
           {connecte && donnees && donnees.mouvements.length > 0 ? (
@@ -303,12 +363,11 @@ function Frise({ paliers, disponible }: { paliers: PalierRewardsLieu[]; disponib
         const atteint = disponible >= p.eclairs;
         return (
           <View key={p.id} style={[styles.friseCran, { left: `${((i + 1) / n) * 100}%` }]}>
-            <Ionicons
-              name={atteint ? 'flash' : 'lock-closed'}
-              size={atteint ? 22 : 16}
-              color={atteint ? '#FFD84D' : 'rgba(255,255,255,0.75)'}
-              style={atteint ? FLOTTE : undefined}
-            />
+            {atteint ? (
+              <Eclair taille={24} teinte="jaune" />
+            ) : (
+              <Ionicons name="lock-closed" size={16} color="rgba(255,255,255,0.75)" />
+            )}
             <Text style={[styles.friseSeuil, !atteint && styles.friseSeuilVerrouille]}>{formaterEclairs(p.eclairs)}</Text>
           </View>
         );
@@ -366,6 +425,14 @@ const styles = StyleSheet.create({
 
   section: { gap: 14 },
   sectionTitre: { color: THEME.ink, fontSize: 19, fontFamily: HEAD.extrabold, letterSpacing: -0.3 },
+  sectionLigne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lien: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
+  carteAide: { color: THEME.inkSoft, fontSize: 13, lineHeight: 19, fontFamily: HEAD.medium },
+  blasons: { gap: 14, paddingRight: 4 },
+  blasonCase: { width: 84, alignItems: 'center', gap: 4 },
+  blasonNom: { color: THEME.ink, fontSize: 12.5, fontFamily: HEAD.bold },
+  blasonNomVerrouille: { color: THEME.grey },
+  blasonSeuil: { color: THEME.grey, fontSize: 11.5, fontFamily: HEAD.semibold },
   palier: { gap: 10 },
   palierTete: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   palierSeuil: { color: THEME.ink, fontSize: 16, fontFamily: HEAD.extrabold },

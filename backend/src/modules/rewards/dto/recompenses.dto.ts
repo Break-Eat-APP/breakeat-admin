@@ -46,6 +46,13 @@ export class PalierSaisiDto {
   @Matches(/^#[0-9A-Fa-f]{6}$/, { message: 'Une couleur s’écrit #RRGGBB.' })
   couleur?: string | null;
 
+  /** Le blason du palier, déposé par le club (06/12/2026). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^https:\/\/\S+$/, { message: 'L’image d’un blason doit être une adresse https.' })
+  blasonUrl?: string | null;
+
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(6)

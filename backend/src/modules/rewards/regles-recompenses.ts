@@ -87,6 +87,7 @@ export interface PalierSaisi {
   eclairs: number;
   nom: string;
   couleur?: string | null;
+  blasonUrl?: string | null;
   produits: { nom: string; imageUrl?: string | null }[];
 }
 
@@ -105,6 +106,7 @@ export function erreurPaliers(paliers: PalierSaisi[]): string | null {
     const nom = p.nom.trim();
     if (nom.length < 1 || nom.length > 40) return 'Le nom d’un palier fait de 1 à 40 caractères.';
     if (p.couleur && !/^#[0-9A-Fa-f]{6}$/.test(p.couleur)) return 'Une couleur s’écrit #RRGGBB.';
+    if (p.blasonUrl && !/^https:\/\/[^\s]+$/.test(p.blasonUrl)) return 'L’image d’un blason doit être une adresse https.';
     if (p.produits.length < 1) return `Le palier « ${nom} » n’a aucun produit.`;
     if (p.produits.length > PRODUITS_PAR_PALIER_MAX) return `Au plus ${PRODUITS_PAR_PALIER_MAX} produits par palier.`;
     for (const pr of p.produits) {
@@ -135,3 +137,42 @@ export const PALIERS_PROPOSES: PalierSaisi[] = [
   { eclairs: 500, nom: 'Mi-temps', couleur: '#EF4444', produits: [{ nom: 'Hot-dog' }, { nom: 'Bière' }] },
   { eclairs: 1000, nom: 'Festin', couleur: '#8B5CF6', produits: [{ nom: 'Menu' }] },
 ];
+
+// ── VOLT : blasons et carte membre (06/12/2026) ──────────────────────────
+
+/**
+ * Les paliers dont le blason est gagné et pas encore écrit : ceux que les
+ * Éclairs GAGNÉS dans la saison atteignent (dépenser ne retire rien).
+ */
+export function blasonsAAttribuer<T extends { eclairs: number }>(
+  paliers: readonly T[],
+  gagnesSaison: number,
+  seuilsDejaGagnes: readonly number[],
+): T[] {
+  return paliers.filter((p) => p.eclairs <= gagnesSaison && !seuilsDejaGagnes.includes(p.eclairs));
+}
+
+/** La carte membre : 9 caractères sans 0, O, 1, I ni L. */
+export const LONGUEUR_CODE_MEMBRE = 9;
+
+export function nouveauCodeMembre(): string {
+  let code = '';
+  for (let i = 0; i < LONGUEUR_CODE_MEMBRE; i++) code += ALPHABET_CODE[randomInt(ALPHABET_CODE.length)];
+  return code;
+}
+
+/** « JCWDZUT4N » → « JCW DZU T4N », comme on le lit au comptoir. */
+export function codeMembreAffiche(code: string): string {
+  return (code.match(/.{1,3}/g) ?? []).join(' ');
+}
+
+/** Un code membre tapé ou lu : 9 caractères de l'alphabet, sinon null. */
+export function codeMembreValide(saisie: string): string | null {
+  const code = normaliserCode(saisie);
+  return code.length === LONGUEUR_CODE_MEMBRE && [...code].every((c) => ALPHABET_CODE.includes(c)) ? code : null;
+}
+
+/** L'adresse que l'appareil photo de l'opératrice ouvre en scannant la carte. */
+export function adresseCarte(baseOperateur: string, code: string): string {
+  return `${baseOperateur.replace(/\/+$/, '')}/c?code=${encodeURIComponent(code)}`;
+}

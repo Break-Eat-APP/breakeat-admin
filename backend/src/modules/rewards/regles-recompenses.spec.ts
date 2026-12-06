@@ -79,3 +79,30 @@ describe('Rewards étape 2 — les règles des récompenses', () => {
     expect(prenomPourComptoir(null)).toBe('Client');
   });
 });
+
+import {
+  adresseCarte,
+  blasonsAAttribuer,
+  codeMembreAffiche,
+  codeMembreValide,
+  nouveauCodeMembre,
+} from './regles-recompenses';
+
+describe('VOLT : blasons et carte membre (06/12/2026)', () => {
+  it('un blason par palier atteint avec les Éclairs gagnés, jamais deux fois', () => {
+    const paliers = [{ eclairs: 200 }, { eclairs: 300 }, { eclairs: 500 }];
+    expect(blasonsAAttribuer(paliers, 199, [])).toEqual([]);
+    expect(blasonsAAttribuer(paliers, 300, []).map((p) => p.eclairs)).toEqual([200, 300]);
+    expect(blasonsAAttribuer(paliers, 900, [200, 300]).map((p) => p.eclairs)).toEqual([500]);
+  });
+
+  it('le code membre : 9 caractères lisibles, affiché par trois, relu tapé ou scanné', () => {
+    for (let i = 0; i < 50; i++) expect(nouveauCodeMembre()).toMatch(/^[A-HJKMNP-Z2-9]{9}$/);
+    expect(codeMembreAffiche('JCWDZUT4N')).toBe('JCW DZU T4N');
+    expect(codeMembreValide('jcw dzu t4n')).toBe('JCWDZUT4N');
+    expect(codeMembreValide('JCW-DZU-T4N')).toBe('JCWDZUT4N');
+    expect(codeMembreValide('JCWDZUT4')).toBeNull();
+    expect(codeMembreValide('JCWDZUT4O')).toBeNull(); // le O n'existe pas dans l'alphabet
+    expect(adresseCarte('https://op.test/', 'JCWDZUT4N')).toBe('https://op.test/c?code=JCWDZUT4N');
+  });
+});

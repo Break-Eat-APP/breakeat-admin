@@ -475,6 +475,15 @@ deletion.
   12 per venue. `RewardsProduit` (`rewards_produits`): 1-6 products to choose
   per tier (`nom` 1-60, optional https `imageUrl`). The console replaces all
   tiers at once.
+- **VOLT (06/12/2026, 1.7.152, ADR-0023).** `RewardsPalier.blasonUrl` (https,
+  optional): the badge the club uploads for the tier. `RewardsBlason`
+  (`rewards_blasons`): a badge EARNED by a customer at a venue, unique per
+  (user, venue, threshold `eclairs`), with copies of `nom`, `couleur`,
+  `blasonUrl` and the `saison` it was earned in; written when the venue
+  screen is read and the season's EARNED Éclairs (credits `CREDITEE`) reach
+  the threshold; never removed (spending, tier changes). `User.codeMembre`
+  (`users.code_membre`, unique, 9 chars): the VOLT card code, created on
+  first read, cleared on account deletion. The card only identifies.
 - `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
   for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
   balance − set aside; nothing debited); `REMISE` = the operator handed it

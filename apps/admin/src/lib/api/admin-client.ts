@@ -1415,6 +1415,8 @@ export interface PalierRewards {
   eclairs: number;
   nom: string;
   couleur?: string | null;
+  /** Le blason du palier, que le client gagne en l'atteignant (06/12/2026). */
+  blasonUrl?: string | null;
   produits: { id?: string; nom: string; imageUrl?: string | null }[];
 }
 

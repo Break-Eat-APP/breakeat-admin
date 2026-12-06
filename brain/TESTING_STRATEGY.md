@@ -278,6 +278,11 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
+Counts on 06/12/2026 (1.7.152): server **1421 / 110 suites**, integration
+**268 / 34 suites** (`rewards-volt.int-spec.ts`: badges earned once and kept
+after spending and after the tiers are replaced; card code stable, read by an
+operator of the club, not by another club, invalid codes refused; deleted
+account frees the code), app **349 / 43 suites**, club console 50, operator 36.
 Counts on 06/12/2026 (1.7.151): server **1419 / 110 suites**, integration
 **265 / 33 suites** (`rewards-eclairs.int-spec.ts`: a total that arrives after
 the delivery still credits, once; `profil-avatar.int-spec.ts`: ten delivered

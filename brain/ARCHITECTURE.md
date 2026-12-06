@@ -297,7 +297,7 @@ comptoir de retrait) et `Slot` (le créneau) ; `Cart` → `Order` →
 `LiveActivityFlaix`, `NoteCommandeFlaix`, `BlasonClub` (bibliothèque des
 blasons, avec sa ligue), et `Event.competition` ; depuis le 05/12, les Rewards
 (`RewardsProgramme`, `RewardsPortefeuille`, `RewardsMouvement`,
-`RewardsCreditCommande`, et `SuiviCommandeFlaix.totalTtcCentimes` ; depuis le 06/12, `RewardsPalier`, `RewardsProduit`, `RewardsUtilisation`). Le modèle métier est détaillé
+`RewardsCreditCommande`, et `SuiviCommandeFlaix.totalTtcCentimes` ; depuis le 06/12, `RewardsPalier`, `RewardsProduit`, `RewardsUtilisation`, puis `RewardsBlason` et `User.codeMembre` pour VOLT, ADR-0023). Le modèle métier est détaillé
 dans `brain/DOMAIN_MODEL.md`.
 
 Les documents des clubs (contrats…) sont **stockés en base**, pas dans un

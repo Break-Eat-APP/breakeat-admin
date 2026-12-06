@@ -688,6 +688,8 @@ export class AuthService {
           genre: null,
           anneeNaissance: null,
           avatarsDebloques: [],
+          // La carte VOLT ne désigne plus personne (06/12/2026).
+          codeMembre: null,
           passwordHash: null,
           isActive: false,
         },

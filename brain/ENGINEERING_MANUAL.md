@@ -9753,5 +9753,12 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     audit Codex) : `TOTAL_INCONNU` et « montant trop faible » partageaient
     la même étiquette, et la ligne écrite fermait la porte pour toujours. Une
     attente se réexamine ; seule une raison définitive s'écrit comme telle.
+72. **Ce qui se photographie n'ouvre pas le portefeuille** (1.7.152, ADR-0023) :
+    la carte VOLT est permanente, donc copiable ; elle identifie et ne débite
+    rien. Tout ce qui dépense passe par un jeton court (QR tournant, 2 min).
+73. **Une récompense gagnée se copie** (1.7.152) : les paliers sont remplacés
+    en bloc à chaque enregistrement de la console ; un blason qui ne
+    pointerait que vers l'identifiant du palier disparaîtrait au premier
+    réglage. On l'attache au seuil, avec une copie du nom et de l'image.
 
 ---

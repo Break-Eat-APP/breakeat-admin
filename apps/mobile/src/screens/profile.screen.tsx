@@ -198,12 +198,12 @@ export function ProfileScreen() {
             <View style={styles.divider} />
           </>
         ) : null}
-        <MenuItem label="Aide & contact" onPress={() => navigation.navigate('Aide')} />
+        <MenuItem label="Aide & contact" icon="help-circle-outline" onPress={() => navigation.navigate('Aide')} />
         <View style={styles.divider} />
         {/* Le partage : la feuille du système porte déjà WhatsApp, iMessage et
             le reste. Rien à intégrer, et le client retrouve l'application qu'il
             utilise tous les jours. */}
-        <MenuItem label="Inviter un ami" onPress={() => void partagerLApplication()} />
+        <MenuItem label="Inviter un ami" icon="person-add-outline" onPress={() => void partagerLApplication()} />
         <View style={styles.divider} />
         {/* NOTER BREAKEAT (27/11/2026) : la fiche du store, directement sur
             « écrire un avis ». La fenêtre système, elle, ne s'affiche que quand
