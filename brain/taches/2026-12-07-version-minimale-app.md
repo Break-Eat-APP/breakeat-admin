@@ -2,9 +2,9 @@
 
 - **Date :** 07/12/2026
 - **Agent / développeur :** Claude Code (Opus 5.5), à la demande de Rémi
-- **Commit(s) :** 1.7.155 (ce compte rendu est livré avec lui)
+- **Commit(s) :** `1796d1f` (1.7.155)
 - **Bug / décision liés :** ADR-0025 ; ADR-0005 (`runtimeVersion` = version de l'app)
-- **Statut :** TERMINÉ côté code ; **rien de réglé** ; partie app **pas publiée** (accord de Rémi)
+- **Statut :** TERMINÉ — en ligne (`1796d1f`) et mise à jour à distance publiée le 07/12 ; **rien de réglé**
 
 ## Objectif
 Rémi, le 07/12 : « je pousse les mises à jour mais les clients ont toujours
@@ -90,9 +90,9 @@ SOMMAIRE, Word des phases.
 - La relance au retour ramène sur l'accueil.
 
 ## Déploiement
-Serveur et back-office par `main` (Railway, Vercel) ; vérifier `/health` →
-`commit` = `origin/main`. La partie app attend l'accord de Rémi pour la mise à
-jour à distance (quatre publications, dépôt propre).
+Serveur et back-office par `main` : `/health` → `commit` = `1796d1f`, CI verte,
+Vercel vert ; `GET /app/version?plateforme=ios&version=1.1.4` → `a_jour` (rien
+de réglé). Mise à jour à distance publiée le 07/12 avec l'accord de Rémi (1.1.6 `7c8a68d9`, 1.1.5 `66da01b4`, `1.1.4 · ios` `7dd836e0`, `1.1.3 · android` `49b40cfa`), dépôt propre pendant la publication.
 
 ## Retour arrière
 Rien n'est réglé par défaut. Pour annuler un blocage : vider les versions dans
@@ -100,7 +100,7 @@ le back-office (effet en moins d'une minute, cache 30 s). Pour retirer le code :
 `git revert` du commit ; la ligne `app_settings` peut rester (ignorée).
 
 ## Suite
-1. Publier la mise à jour à distance 1.7.155 (accord de Rémi).
+1. Voir sur téléphone : la garde arrive avec la 1.7.155 ; la relance au retour après 10 min.
 2. Quand Android 1.1.6 et iOS 1.1.6 sont **en ligne** : régler la version
    conseillée à 1.1.6, puis la minimale quand Rémi le décide.
 3. Une fois les anciennes builds arrêtées, ne plus publier pour leurs runtimes.

@@ -1,7 +1,7 @@
 # ADR-0025 — La version de l'app : une version minimale pilotée par le serveur, et des mises à jour à distance appliquées sans attendre
 
 - **Date :** 07/12/2026
-- **Statut :** ACCEPTÉE — serveur, back-office et app 1.7.155
+- **Statut :** ACCEPTÉE — serveur, back-office et app 1.7.155 (en ligne et publiée le 07/12)
 - **Décidée par :** Rémi (« un système de Force Update / Minimum Supported Version, piloté depuis le backend », 07/12/2026)
 - **Liée à :** règle de version de `CLAUDE.md` § 6 (`runtimeVersion` = version de l'app)
 
