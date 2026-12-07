@@ -25,6 +25,12 @@ s'il pense qu'elle est fausse, il le **dit** à Rémi au lieu de la changer.
 
 ## Coordination
 
+- **Un modèle fourni par Rémi (capture, image, vidéo générée par IA) se
+  regarde image par image avant d'être intégré** (07/12/2026) : la vidéo de
+  la fête des Éclairs portait un faux écran de téléphone, un filigrane et un
+  chiffre figé ; elle a servi de modèle, l'animation a été redessinée dans
+  l'app (ADR-0024). Les choix de design se proposent en maquettes (plusieurs
+  options, une recommandée), Rémi tranche.
 - **Un seul agent par tâche et par fichier.** Un autre peut relire et
   commenter, pas écraser.
 - Un audit reçu est **vérifié dans le code** avant d'être corrigé : un

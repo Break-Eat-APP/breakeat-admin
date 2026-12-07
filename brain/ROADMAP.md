@@ -619,7 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
-| 1.7.153 | 2026-12-07 | La fête des Éclairs (animation à chaque gain, redessinée d'après la vidéo de Rémi), le mot VOLT de Rémi sur la carte, un sac dans « Mes commandes », retouches de l'écran du lieu |
+| 1.7.153 | 2026-12-07 | La fête des Éclairs (ADR-0024 : animation à chaque gain, redessinée d'après la vidéo de Rémi), le mot VOLT de Rémi sur la carte, un sac dans « Mes commandes », retouches de l'écran du lieu |
 | 1.7.152 | 2026-12-06 | VOLT : nom du programme, carte membre (QR + code, lecture seule au comptoir), blasons par palier gardés pour toujours (ADR-0023), éclair 3D, page « comment ça marche », icônes du profil |
 | 1.7.151 | 2026-12-06 | Avatars gagnés par exploits (ADR-0022) ; audit Codex Rewards : un total arrivé tard crédite encore (BUG-2026-089), le QR cesse de relire après la remise |
 | 1.7.150 | 2026-12-06 | « Mes informations » : toucher son avatar pour le changer |

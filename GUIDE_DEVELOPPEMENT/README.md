@@ -23,7 +23,7 @@ pnpm workspaces. Cinq applications + un package partagé :
 
 ## 3. Par où lire (ordre conseillé)
 
-1. **Ce fichier** — la vue d'ensemble.
+1. **Ce fichier** — la vue d'ensemble ; puis `../PROJECT.md` et `../PROGRESS.md` (le projet et l'avancement, une page chacun) et `../CLAUDE.md` (les règles qui ne se discutent pas).
 2. [`CARTE_DU_CODE.md`](CARTE_DU_CODE.md) — où se trouve quoi, fichier par fichier.
 3. **`../REPRISE.md`** (racine) — l'état courant : ce qui est fait, ce qui bloque, ce qui reste. **Toujours à jour, lu en premier à chaque session.**
 4. `../brain/ARCHITECTURE.md` + `../brain/DOMAIN_MODEL.md` — les règles d'archi et le modèle métier.
@@ -63,11 +63,12 @@ Ce sont des choses non évidentes qui ont coûté du temps. Détail complet dans
 - **Par phases** (Phase 1 → 18). Chaque phase = une spec (`phases de DEV/*.docx`), une implémentation, une entrée `CHANGELOG.md` + `brain/TASK_SUMMARY.md`, puis un **audit Codex** (prompt dans `brain/CODEX_AUDIT_PROMPT.md`, rapports archivés dans `brain/audits/`).
 - **Phases 1→15** : construction du back-office et du back-end (auth, événements, buvettes, commandes temps réel, dashboards, notifications push).
 - **Phases 16→18** (pivot mobile) : l'app devient la priorité — découverte géolocalisée des lieux, hébergement Vercel, build iOS interne, plan des buvettes.
-- **Phases 19→20** (actuel) : état live des commandes (couleurs + créneau), bouton « Je suis arrivé » (la carte pulse côté buvette), et **programme de fidélité** (points gagnés/utilisés, activable par club). Voir l'entrée du 2026-08-11 dans `brain/TASK_SUMMARY.md`.
+- **Phases 19→20** : état live des commandes (couleurs + créneau), bouton « Je suis arrivé » (la carte pulse côté buvette).
+- **Depuis l'automne 2026** : on ne numérote plus les phases, on livre par **versions** (`1.7.x`), une entrée `CHANGELOG.md` + une ligne `brain/ROADMAP.md` chacune, un compte rendu daté dans `brain/taches/` pour les tâches importantes. Grands chantiers : intégration **Flaix** (Flaix décide des créneaux et encaisse), app native iOS/Android sur les stores, et le programme de fidélité **VOLT** (des « Éclairs » gagnés sur le total TTC, par lieu, qui se dépensent par paliers ; carte membre à QR code, blasons, « fête des Éclairs » — ADR-0021 à ADR-0024). Le Word `PHASES_DE_DEVELOPPEMENT.docx` reprend tout, régénéré à chaque livraison.
 
 ## 7. État actuel en une phrase
 
-App mobile iOS fonctionnelle en test interne ; **le backend hébergé est en pause** (essai Railway expiré) → tout se développe et se teste **en local** via `demarrer-local.bat`. Détail et prochaines étapes : `../REPRISE.md`.
+Au 07/12/2026 : backend en production sur Railway, tableaux de bord sur Vercel, app native **BreakEat 1.1.6** envoyée sur iOS et déposée sur Android (Play Console, 07/12), revues à suivre, JavaScript à jour par mise à jour à distance (**1.7.153**). L'état exact, ce qui reste et les pièges : `../REPRISE.md` (« ÉTAT AU … — LIRE D'ABORD »), en résumé `../PROGRESS.md`.
 
 ## 8. Lancer le projet en local — le raccourci
 

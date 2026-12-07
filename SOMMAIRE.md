@@ -111,13 +111,13 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0023 (VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0024 (fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
 
 ## 9 bis. Projets à l'étude
 
 | Document | Rôle |
 |---|---|
-| [`brain/rewards/`](brain/rewards/) | Programme de fidélité « Éclairs » (05/12/2026) : le [cahier des charges de Rémi](brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md) (v2), [l'audit de phase 0](brain/rewards/AUDIT_PHASE_0.md) (ce qui existe, la V1 : Éclairs sur le total TTC remonté par Flaix, un chemin d'étapes par lieu, remise au scan ; l'économie, le découpage) et [les demandes à Flaix pour la V2](brain/rewards/MESSAGE_FLAIX.md) (à ne pas envoyer pour l'instant). **Étape 1 construite le 05/12 (1.7.143)** : [compte rendu](brain/taches/2026-12-05-rewards-etape-1-eclairs.md). [Étude économique](brain/rewards/ETUDE_ECONOMIQUE_KINGDOM.md) (06/12) : ce que rend le programme Kingdom de Burger King (≈ 10–12 % au prix public), notre chemin à la même aune (6 %) ; décision du 06/12 : les Éclairs se dépensent (paliers, frise) |
+| [`brain/rewards/`](brain/rewards/) | Programme de fidélité « Éclairs » (05/12/2026) : le [cahier des charges de Rémi](brain/rewards/CAHIER_DES_CHARGES_REWARDS_v2.md) (v2), [l'audit de phase 0](brain/rewards/AUDIT_PHASE_0.md) (ce qui existe, la V1 : Éclairs sur le total TTC remonté par Flaix, un chemin d'étapes par lieu, remise au scan ; l'économie, le découpage) et [les demandes à Flaix pour la V2](brain/rewards/MESSAGE_FLAIX.md) (à ne pas envoyer pour l'instant). **Étape 1 construite le 05/12 (1.7.143)** : [compte rendu](brain/taches/2026-12-05-rewards-etape-1-eclairs.md). [Étude économique](brain/rewards/ETUDE_ECONOMIQUE_KINGDOM.md) (06/12) : ce que rend le programme Kingdom de Burger King (≈ 10–12 % au prix public), notre chemin à la même aune (6 %) ; décision du 06/12 : les Éclairs se dépensent (paliers, frise). **Depuis le 06/12, le programme s'appelle VOLT** (carte membre, blasons, ADR-0023 ; fête des Éclairs, ADR-0024) : [compte rendu](brain/taches/2026-12-07-volt-carte-blasons-fete.md) |
 
 ## 10. Audits
 
@@ -144,7 +144,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 23 comptes rendus datés (dernier : [`2026-12-06-flaix-evenement-termine.md`](brain/taches/2026-12-06-flaix-evenement-termine.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 24 comptes rendus datés (dernier : [`2026-12-07-volt-carte-blasons-fete.md`](brain/taches/2026-12-07-volt-carte-blasons-fete.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

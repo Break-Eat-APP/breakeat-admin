@@ -9756,14 +9756,14 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
 72. **Ce qui se photographie n'ouvre pas le portefeuille** (1.7.152, ADR-0023) :
     la carte VOLT est permanente, donc copiable ; elle identifie et ne débite
     rien. Tout ce qui dépense passe par un jeton court (QR tournant, 2 min).
+73. **Une récompense gagnée se copie** (1.7.152) : les paliers sont remplacés
+    en bloc à chaque enregistrement de la console ; un blason qui ne
+    pointerait que vers l'identifiant du palier disparaîtrait au premier
+    réglage. On l'attache au seuil, avec une copie du nom et de l'image.
 74. **Une vidéo générée est un modèle, pas un fichier à livrer** (1.7.153) :
     celle de la fête des Éclairs portait un faux écran de téléphone, un
     filigrane et un chiffre figé, et l'afficher demandait un module natif.
     Redessinée dans l'app, elle montre le vrai chiffre et part par mise à
     jour à distance. Regarder chaque image d'un média avant de l'intégrer.
-73. **Une récompense gagnée se copie** (1.7.152) : les paliers sont remplacés
-    en bloc à chaque enregistrement de la console ; un blason qui ne
-    pointerait que vers l'identifiant du palier disparaîtrait au premier
-    réglage. On l'attache au seuil, avec une copie du nom et de l'image.
 
 ---

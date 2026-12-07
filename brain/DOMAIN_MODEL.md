@@ -484,6 +484,9 @@ deletion.
   the threshold; never removed (spending, tier changes). `User.codeMembre`
   (`users.code_membre`, unique, 9 chars): the VOLT card code, created on
   first read, cleared on account deletion. The card only identifies.
+  The « fête des Éclairs » (07/12, 1.7.153, ADR-0024) adds nothing to the
+  model: the app compares the balances of `GET /rewards/me` with the last
+  ones it showed (kept on the phone) and celebrates a rise.
 - `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
   for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
   balance − set aside; nothing debited); `REMISE` = the operator handed it

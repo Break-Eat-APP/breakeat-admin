@@ -155,7 +155,7 @@ flux — décision de Rémi du 25/11/2026 ; à défaut, l'heure du lieu
 | **backend** | Railway, automatique sur `main` (`watchPatterns: /backend/**`) | `curl -s https://breakeat-admin-production.up.railway.app/health` → le champ `commit` doit égaler `origin/main` |
 | admin, back-office, operator, mobile web | Intégration Git de Vercel, automatique | Panneau Deployments de Vercel |
 | **app iOS / Android** (natif) | EAS : `npx eas-cli build --platform ios --profile beta`, puis `npx eas-cli submit --platform ios --profile beta --id <build>` | TestFlight |
-| **mise à jour à distance** (JavaScript de l'app) | Workflow GitHub « Mise a jour a distance » (lancé à la main) : **la voie normale**, même si le nouveau poste (16 Go, 21/11/2026) peut lancer `eas update` | Run vert sur GitHub |
+| **mise à jour à distance** (JavaScript de l'app) | Workflow GitHub « Mise a jour a distance » (lancé à la main), ou `eas update` depuis le poste (16 Go, 21/11/2026 ; voie suivie depuis décembre). **Quatre publications** depuis la 1.1.6 : 1.1.6, 1.1.5, `1.1.4 · ios`, `1.1.3 · android` (`REPRISE.md`) | Run vert sur GitHub, ou « Published! » ×4 |
 
 **Règle de version (`runtimeVersion` = version de l'app) :** tout changement
 **natif** (icône, permission, module natif, Live Activity, config Expo) →

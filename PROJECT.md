@@ -18,6 +18,12 @@ BreakEat montre le calendrier, ouvre la commande chez Flaix avec l'identité
 du client, puis suit la commande (étapes, notifications, Live Activity).
 **Flaix décide** des créneaux et dit « prête » à la main (CLAUDE.md § 2).
 
+Le programme de fidélité s'appelle **VOLT** (depuis le 06/12/2026) : des
+**Éclairs** gagnés sur chaque commande Flaix remise, par lieu et par saison,
+dépensés aux paliers du club (« Utiliser » + QR tournant, l'opératrice
+remet), une carte membre à montrer au comptoir, des blasons, des avatars à
+débloquer, et une animation à chaque gain (ADR-0021 à ADR-0024).
+
 ## Les morceaux
 
 | Partie | Techno | Où | Déploiement |
@@ -37,7 +43,7 @@ Architecture : [`brain/ARCHITECTURE.md`](brain/ARCHITECTURE.md).
 - **Lire avant d'agir** : `CLAUDE.md`, puis `REPRISE.md` (« ÉTAT AU … »), puis `PROGRESS.md`.
 - **Diagnostiquer par les journaux** (Railway Deploy, Stripe, Vercel), jamais par hypothèse.
 - **Pousser sur `main` est autorisé** après tests, typage et lint réellement lancés ; puis CI verte et `/health` = `origin/main`.
-- **Une mise à jour à distance de l'app, une build, Stripe live : toujours l'accord de Rémi.** Trois publications par mise à jour (1.1.5, `1.1.4 · ios`, `1.1.3 · android`).
+- **Une mise à jour à distance de l'app, une build, Stripe live : toujours l'accord de Rémi.** **Quatre** publications par mise à jour depuis la 1.1.6 (1.1.6, 1.1.5, `1.1.4 · ios`, `1.1.3 · android` ; `REPRISE.md`).
 - **Pas de push pendant un match** (vérifier `currentEventId` sur `/public/venues`).
 - **Aucun secret** dans le dépôt (il est public) ni dans une conversation.
 - **Mettre les documents à jour = TOUS** (CLAUDE.md § 3), y compris ce fichier si le projet change de forme.
