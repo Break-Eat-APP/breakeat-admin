@@ -9765,5 +9765,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     filigrane et un chiffre figé, et l'afficher demandait un module natif.
     Redessinée dans l'app, elle montre le vrai chiffre et part par mise à
     jour à distance. Regarder chaque image d'un média avant de l'intégrer.
+75. **Un QR code « inversé » garde une sortie noir sur blanc** (1.7.154) :
+    Rémi voulait le QR de la carte VOLT en blanc, sans fond. Tous les
+    appareils photo ne lisent pas un QR clair sur fond sombre ; on le pose sur
+    un voile plus sombre (contraste) et le toucher l'ouvre en grand, noir sur
+    blanc. Le style ne doit jamais coûter le scan au comptoir.
 
 ---

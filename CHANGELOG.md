@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.154] — 2026-12-07 — Carte VOLT plus stylée (QR blanc), relief du mot VOLT raccourci, burger-soda-hot-dog dans « Mes commandes »
+
+- **Pourquoi** : Rémi, le 07/12, sur son téléphone : la carte « beaucoup plus intéressante, avec beaucoup plus de style, pas de fond blanc, le QR code passe en blanc » ; le relief jaune du mot VOLT « trop profond, raccourcis-le » ; dans « Mes commandes », le sac kraft de l'écran vide faisait **doublon** avec le sac de la barre du bas — à la place, « un hot-dog, un soda, un burger… pas trop émoticône 3D, pas enfantin, plutôt classique ».
+- **Carte VOLT** (`~ components/carte-volt.tsx`) : dégradé orange en diagonale, lueur jaune derrière l'éclair, reflet en haut, grand éclair en filigrane ; le QR code **blanc, sans fond**, posé sur un voile plus sombre (contraste pour l'appareil photo) et tenu par quatre coins de visée. **Toucher le QR l'ouvre en grand, noir sur blanc** (« mode scan ») : un QR « inversé » n'est pas lu par tous les appareils photo — la carte reste lisible partout. Le code reste lisible et sélectionnable.
+- **QR code** (`~ components/qr-code.tsx`) : `couleur`, `fond` (ou `null`) et `libelle` en option ; noir sur blanc par défaut (la récompense ne change pas).
+- **Mot VOLT** (`~ components/mot-volt.tsx`) : relief ramené de 0,22 à **0,09** de la taille (`PROFONDEUR_RELIEF`), en marches d'un point au plus (un bloc continu).
+- **Écran vide de « Mes commandes »** (`+ components/trio-snack.tsx`, `- components/sac-kraft.tsx`) : un burger, un soda (l'éclair de la marque sur le gobelet) et un hot-dog **au trait anthracite** avec des touches orange (cheddar, couvercle et paille, moutarde), qui flottent chacun à leur rythme ; immobiles si le téléphone réduit les animations ; cachés au lecteur d'écran.
+- **Tests** : app **359 / 45 suites** (`+ __tests__/trio-snack.test.tsx`, `+ __tests__/qr-code.test.tsx` ; `- __tests__/sac-kraft.test.tsx`), `tsc`, lint ; vu à l'aperçu web (carte, mode scan, écran vide). **Pas vu sur téléphone ; le scan du QR blanc par un vrai appareil photo reste à essayer.**
+- **Déploiement** : app seule, aucun module natif → mise à jour à distance possible, **pas publiée** (accord de Rémi à demander).
+
 ## [—] — 2026-12-07 — Incident du Dôme résolu chez Flaix (aucun code)
 
 - **Pourquoi** : BUG-2026-085, ouvert depuis le 04/12 — les commandes du Dôme ne remontaient jamais dans « Mes commandes ».

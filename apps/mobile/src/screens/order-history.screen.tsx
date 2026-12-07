@@ -55,7 +55,7 @@ import {
 import { MissingItemsBanner } from '@components/missing-items-banner';
 import { RemboursementBanner } from '@components/remboursement-banner';
 import { SuiviEtapes } from '@components/suivi-etapes';
-import { SacKraft } from '@components/sac-kraft';
+import { TrioSnack } from '@components/trio-snack';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -508,8 +508,8 @@ function RienEnCours({
   return (
     <View style={styles.vide}>
       <View style={styles.videCarte}>
-        {/* Un sac kraft qui flotte sur le blanc, sans rond derrière (Rémi, 04/12/2026). */}
-        <SacKraft />
+        {/* Burger, soda, hot-dog au trait : le sac faisait doublon avec la barre du bas (Rémi, 07/12/2026). */}
+        <TrioSnack />
         <Text style={styles.videTitre}>Aucune commande en cours</Text>
         <Text style={styles.videTexte}>
           Ta prochaine commande apparaîtra ici, avec son numéro à montrer au comptoir.
