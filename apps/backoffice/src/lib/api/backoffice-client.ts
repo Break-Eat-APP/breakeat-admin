@@ -933,3 +933,20 @@ export async function apiDeposerImage(
   }
   return res.json() as Promise<{ url: string; largeur: number; hauteur: number }>;
 }
+
+// ─── Version de l'app (07/12/2026) ─────────────────────────────────────────
+
+/** La version minimale (bloquante) et la version conseillée, par plateforme. */
+export interface ReglageVersionsApp {
+  ios: { minimale: string | null; conseillee: string | null };
+  android: { minimale: string | null; conseillee: string | null };
+  message: string | null;
+}
+
+export async function apiLireVersionsApp(): Promise<ReglageVersionsApp> {
+  return req<ReglageVersionsApp>('GET', '/backoffice/version-app');
+}
+
+export async function apiReglerVersionsApp(reglage: ReglageVersionsApp): Promise<ReglageVersionsApp> {
+  return req<ReglageVersionsApp>('PUT', '/backoffice/version-app', reglage);
+}

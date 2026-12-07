@@ -226,6 +226,7 @@ BreakEat and Flaix orders).
   the code in 26 pt with letter spacing (« K7M Q2P »), countdown, « Annuler » as
   an underlined link. Operator page `/r`: one white card, big orange
   « Remettre » and an outlined « Refuser ».
+- **Update screen** (07/12/2026, 1.7.155, `mise-a-jour-app.tsx`): a white sheet (radius 26, max 380 wide) with the floating yellow éclair, « Mets à jour BreakEat » (Raleway extrabold 22), one sentence naming the store, the optional message, a full-width orange pill « Mettre à jour » and a text link. Mandatory: the veil is full orange and the link is « J'ai une commande en cours »; recommended: a dark veil and « Plus tard ».
 - **VOLT card, restyled** (07/12/2026, 1.7.154, `carte-volt.tsx`): radius 24; diagonal gradient `#FF7A1F` → `THEME.orange` → `#D42E00`, a yellow radial glow (`#FFD233`, 55 % → 0) behind the éclair, a white top sheen (16 % → 0), a 190 pt éclair watermark (white 7 %, rotated 14°). The QR code is **white with no background** on a darker veil (`rgba(90,16,0,0.32)`, radius 16) inside four white viewfinder corners; tapping it opens the **scan mode**: a white sheet, black-on-white QR at 230 pt and the code (inverted QR codes are not read by every camera). The VOLT word's yellow relief is now 0.09 of the size (was 0.22).
 - **Éclairs celebration** (07/12/2026, 1.7.153, `fete-eclairs.tsx`): full
   screen over a dark veil (`rgba(14,10,24,0.92)`); the yellow 3D éclair

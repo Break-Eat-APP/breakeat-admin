@@ -26,6 +26,7 @@ import { AppSettingsModule } from './modules/app-settings/app-settings.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { BackofficeModule } from './modules/backoffice/backoffice.module';
 import { BlasonsModule } from './modules/blasons/blasons.module';
+import { VersionAppModule } from './modules/version-app/version-app.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { COMPTEURS } from './common/securite/limitation';
 import { creerStockageLimitation } from './common/securite/limitation-redis';
@@ -88,6 +89,7 @@ import appConfig from './config/app.config';
     GroupsModule,
     BackofficeModule,
     BlasonsModule,
+    VersionAppModule,
     // Phase 11 — Operator dashboard (configurable screens)
     // Phase 15 — Manager dashboard (org/event analytics)
     // Limitation de débit : deux compteurs, décrits et justifiés dans

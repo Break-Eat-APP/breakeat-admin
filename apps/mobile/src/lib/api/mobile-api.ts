@@ -6,6 +6,7 @@
  */
 
 import { ENV } from '@lib/config/env';
+import type { DecisionVersion } from '../version-app';
 import { useAuthStore } from '@store/auth.store';
 import { Platform } from 'react-native';
 import { fetchAvecReprises } from './reprise-lecture';
@@ -1422,6 +1423,12 @@ export interface MesRewards {
 
 /** La carte VOLT du client (06/12/2026) : son code et l'adresse de son QR code. */
 export const apiMaCarteVolt = () => req<{ code: string; codeAffiche: string; qr: string }>('/rewards/ma-carte');
+
+/** La version de la build est-elle encore prise en charge ? Public (07/12/2026, ADR-0025). */
+export const apiVersionApp = (plateforme: string, version: string) =>
+  req<DecisionVersion>(
+    `/app/version?plateforme=${encodeURIComponent(plateforme)}&version=${encodeURIComponent(version)}`,
+  );
 
 export const apiRewardsDuLieu = (venueId: string) => req<RewardsDuLieu>(`/rewards/venues/${venueId}`);
 

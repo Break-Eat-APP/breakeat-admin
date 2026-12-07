@@ -9770,5 +9770,14 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     appareils photo ne lisent pas un QR clair sur fond sombre ; on le pose sur
     un voile plus sombre (contraste) et le toucher l'ouvre en grand, noir sur
     blanc. Le style ne doit jamais coûter le scan au comptoir.
+76. **Une mise à jour à distance téléchargée n'est pas une mise à jour appliquée**
+    (1.7.155, ADR-0025) : `expo-updates` télécharge au lancement et applique
+    au lancement suivant ; un client qui ne ferme jamais l'app reste en
+    arrière. On relance au retour après une absence, jamais pendant une
+    commande. Et une garde de version n'atteint une build que par mise à
+    jour à distance : la poser AVANT d'en avoir besoin.
+77. **Ne rien écrire dans le dépôt pendant `eas update`** (07/12) : chaque
+    publication vérifie que le dossier est propre ; un fichier créé entre deux
+    publications fait refuser les suivantes. Lire « Published! » ×4.
 
 ---

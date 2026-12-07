@@ -487,6 +487,10 @@ deletion.
   The « fête des Éclairs » (07/12, 1.7.153, ADR-0024) adds nothing to the
   model: the app compares the balances of `GET /rewards/me` with the last
   ones it showed (kept on the phone) and celebrates a rise.
+  The app's minimum version (07/12, 1.7.155, ADR-0025) adds no table: one
+  `AppSetting` row, key `version_app`, scope GLOBAL, value
+  `{ ios: { minimale, conseillee }, android: { minimale, conseillee }, message }`
+  (native build versions such as « 1.1.6 », or null).
 - `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
   for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
   balance − set aside; nothing debited); `REMISE` = the operator handed it

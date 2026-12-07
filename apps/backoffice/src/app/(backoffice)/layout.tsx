@@ -11,6 +11,7 @@ import {
   Bell,
   Shield,
   Star,
+  Smartphone,
   type LucideIcon,
 } from 'lucide-react';
 import { BRAND, BreakEatLogo } from '@break-eat/brand';
@@ -56,6 +57,10 @@ const NAV: Groupe[] = [
   {
     titre: 'Communication',
     entrees: [{ href: '/notifications', icon: Bell, label: 'Notifications' }],
+  },
+  {
+    titre: 'Application',
+    entrees: [{ href: '/version-app', icon: Smartphone, label: "Version de l'app" }],
   },
 ];
 

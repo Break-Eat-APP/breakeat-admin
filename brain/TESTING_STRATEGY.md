@@ -278,6 +278,7 @@ They run in CI on a real PostgreSQL after replaying every migration
   tested by answering 401 (expired token), not by waiting; field checks on
   the installed app remain to be done (`REPRISE.md`).
 
+Counts on 07/12/2026 (1.7.155): server **1432 / 113 suites** (`version-app/regles-version-app.spec.ts`, `version-app.service.spec.ts`, `version-app.dto.spec.ts` — the real validation pipe), integration **271 / 35** on a real PostgreSQL 18 (`version-app.int-spec.ts`: written once in GLOBAL scope, rewritten without duplicate, decision reread), app **366 / 47 suites** (`lib/__tests__/version-app.test.ts`: when to block, to propose, to reload; `components/__tests__/mise-a-jour-app.test.tsx`: no « Plus tard » when mandatory, « J'ai une commande en cours » always). The automatic reload only shows on a real build.
 Counts on 07/12/2026 (1.7.154): app **359 / 45 suites** (`components/__tests__/trio-snack.test.tsx`: three drawings, anthracite line with orange touches and no kraft, hidden from the screen reader — replaces `sac-kraft.test.tsx`; `components/__tests__/qr-code.test.tsx`: black on white by default, white with no background for the VOLT card); server unchanged.
 Counts on 07/12/2026 (1.7.153): app **357 / 44 suites**
 (`lib/__tests__/gains-eclairs.test.ts`: no celebration on the first read,

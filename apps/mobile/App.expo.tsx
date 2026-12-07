@@ -11,7 +11,8 @@
  * 29/11/2026 (relevé par l'audit Codex).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -43,7 +44,7 @@ import { queryClient } from '@lib/query/query-client';
 import { useAppStore } from '@store/app.store';
 import { useAuthStore } from '@store/auth.store';
 import { THEME, FONT } from '@lib/theme';
-import { navigationRef } from '@navigation/nav-ref';
+import { navigateTo, navigationRef } from '@navigation/nav-ref';
 import { AppBottomBar } from '@components/app-bottom-bar';
 import type { RootStackParamList } from '@navigation/root-navigator';
 
@@ -89,7 +90,17 @@ import {
 } from '@screens/informations-legales.screen';
 
 import { BienvenueProfil } from '@components/bienvenue-profil';
-import { apiMesRewards, apiMonProfil, type MonProfil } from '@lib/api/mobile-api';
+import { apiMesRewards, apiMonProfil, apiVersionApp, type MonProfil } from '@lib/api/mobile-api';
+import { MiseAJourApp } from '@components/mise-a-jour-app';
+import {
+  aMontrer,
+  ECRANS_SANS_INTERRUPTION,
+  PAUSE_COMMANDE_MS,
+  RELECTURE_VERSION_MS,
+  relanceAutorisee,
+  type DecisionVersion,
+} from '@lib/version-app';
+import { chercherMiseAJourJs, miseAJourJsPrete, relancer, versionNative } from '@lib/mise-a-jour-js';
 import { FeteEclairs } from '@components/fete-eclairs';
 import { ecrireSoldesVus, gainsAFeter, lireSoldesVus, resumeDesGains } from '@lib/gains-eclairs';
 
@@ -170,6 +181,94 @@ function FeteDesEclairsAuDemarrage({ session, routeName }: { session: string | n
       onFermer={fermer}
     />
   );
+}
+
+/**
+ * LA VERSION DE L'APP (07/12/2026, Rémi : « je pousse les mises à jour mais
+ * les clients ont toujours les anciennes versions ») — deux gardes :
+ *  1. la BUILD du store : le serveur dit si elle est encore prise en charge
+ *     (`GET /app/version`, réglé dans le back-office, « Version de l'app ») ;
+ *     écran bloquant ou proposition (`MiseAJourApp`) ;
+ *  2. les MISES À JOUR À DISTANCE : cherchées et téléchargées à chaque retour
+ *     au premier plan, appliquées au retour après 10 minutes d'absence — jamais
+ *     pendant une commande ou un paiement (`relanceAutorisee`).
+ * Jamais sur le web. Sans réseau ou sans réponse du serveur : rien ne bloque.
+ */
+const CLE_CONSEILLEE_VUE = 'version_app_conseillee_vue';
+
+function VersionAppAuDemarrage({ routeName }: { routeName: string | undefined }) {
+  const [decision, setDecision] = useState<DecisionVersion | null>(null);
+  const [pauseJusqua, setPauseJusqua] = useState<number | null>(null);
+  const [conseilleeVue, setConseilleeVue] = useState<{ version: string; le: number } | null>(null);
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  const derniereLecture = useRef(0);
+  const parti = useRef<number | null>(null);
+  const ecran = useRef(routeName);
+  ecran.current = routeName;
+
+  const lire = useCallback(async () => {
+    const version = versionNative();
+    if (!version || Date.now() - derniereLecture.current < RELECTURE_VERSION_MS) return;
+    derniereLecture.current = Date.now();
+    try {
+      setDecision(await apiVersionApp(Platform.OS, version));
+    } catch {
+      // Serveur muet ou réseau du stade : on ne bloque personne.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void AsyncStorage.getItem(CLE_CONSEILLEE_VUE)
+      .then((t) => {
+        if (t) setConseilleeVue(JSON.parse(t) as { version: string; le: number });
+      })
+      .catch(() => undefined);
+    void lire();
+    const annuler = apresLeDemarrage(() => void chercherMiseAJourJs());
+    const abonnement = AppState.addEventListener('change', (etat) => {
+      if (etat === 'background') {
+        if (parti.current === null) parti.current = Date.now();
+        return;
+      }
+      if (etat !== 'active') return;
+      const absent = parti.current === null ? null : Date.now() - parti.current;
+      parti.current = null;
+      setMaintenant(Date.now());
+      if (relanceAutorisee({ prete: miseAJourJsPrete(), absentDepuisMs: absent, ecran: ecran.current })) {
+        void relancer();
+        return;
+      }
+      void lire();
+      void chercherMiseAJourJs();
+    });
+    return () => {
+      annuler();
+      abonnement.remove();
+    };
+  }, [lire]);
+
+  // La pause « commande en cours » finie, l'écran revient de lui-même.
+  useEffect(() => {
+    if (!pauseJusqua) return;
+    const t = setTimeout(() => setMaintenant(Date.now()), Math.max(0, pauseJusqua - Date.now()) + 500);
+    return () => clearTimeout(t);
+  }, [pauseJusqua]);
+
+  const mode = routeName && ECRANS_SANS_INTERRUPTION.has(routeName) ? null : aMontrer(decision, { pauseJusqua, conseilleeVue }, maintenant);
+
+  const plusTard = useCallback(() => {
+    const vue = { version: decision?.versionConseillee ?? '', le: Date.now() };
+    setConseilleeVue(vue);
+    void AsyncStorage.setItem(CLE_CONSEILLEE_VUE, JSON.stringify(vue)).catch(() => undefined);
+  }, [decision]);
+
+  const commandeEnCours = useCallback(() => {
+    setPauseJusqua(Date.now() + PAUSE_COMMANDE_MS);
+    navigateTo('Commandes');
+  }, []);
+
+  return <MiseAJourApp mode={mode} message={decision?.message ?? null} onPlusTard={plusTard} onCommandeEnCours={commandeEnCours} />;
 }
 
 function BienvenueAuDemarrage({ session, routeName }: { session: string | null; routeName: string | undefined }) {
@@ -470,6 +569,7 @@ export default function AppPreview() {
             <AppBottomBar currentRoute={routeName} />
             <BienvenueAuDemarrage session={session} routeName={routeName} />
             <FeteDesEclairsAuDemarrage session={session} routeName={routeName} />
+            <VersionAppAuDemarrage routeName={routeName} />
           </View>
         </NavigationContainer>
       </QueryClientProvider>

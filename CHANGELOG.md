@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.155] — 2026-12-07 — Version minimale de l'app pilotée par le serveur, mises à jour à distance appliquées sans attendre (ADR-0025)
+
+- **Pourquoi** : Rémi, le 07/12 : « je pousse les mises à jour mais les clients ont toujours les anciennes versions » ; il propose un « Force Update / Minimum Supported Version, piloté depuis le backend ». Deux causes : (1) une mise à jour à distance téléchargée ne s'appliquait qu'au lancement SUIVANT, et beaucoup de clients laissent l'app en arrière-plan des jours ; (2) rien ne permettait d'arrêter une vieille build du store.
+- **Serveur** (`+ modules/version-app/`) : `GET /api/v1/app/version?plateforme=&version=` **public** → `a_jour | conseillee | obligatoire` (+ versions et message) ; `GET/PUT /api/v1/backoffice/version-app` (SUPER_ADMIN). Réglage dans `app_settings` (clé `version_app`, portée GLOBALE) : **aucune migration**. Règles pures et testées (`regles-version-app.ts`) ; une valeur abîmée, une plateforme inconnue (web) ou une version illisible ne bloquent jamais ; décision relue au plus toutes les 30 s.
+- **Back-office** (`+ app/(backoffice)/version-app/page.tsx`, menu « Application » → « Version de l'app ») : version minimale et conseillée pour iPhone et Android, un message facultatif ; un encadré rappelle de ne régler une minimale qu'une fois la build **en ligne** sur le store.
+- **App** (`+ lib/version-app.ts`, `+ lib/mise-a-jour-js.ts`, `+ components/mise-a-jour-app.tsx`, `~ App.expo.tsx`, `~ lib/api/mobile-api.ts`) : la version de la build est lue dans `Updates.runtimeVersion` ; **obligatoire** → « Mets à jour BreakEat » sur fond orange, bouton vers l'App Store / Google Play, pas de « Plus tard » mais **« J'ai une commande en cours »** (l'écran se retire 30 min, « Mes commandes » s'ouvre) ; **conseillée** → proposée, « Plus tard » = dans 3 jours. Jamais pendant une commande, un paiement, une récompense ou une connexion ; jamais sur le web ; serveur muet = rien ne bloque.
+- **Mises à jour à distance** : l'app cherche et télécharge à chaque retour au premier plan, et **se relance d'elle-même au retour après 10 minutes d'absence** (hors des mêmes écrans) — elle repart alors sur l'accueil.
+- **Règle nouvelle** (ADR-0025) : ne régler une version minimale qu'une fois la build en ligne sur le store de la plateforme. **Rien n'est réglé** : aucun client n'est bloqué tant que Rémi n'a rien enregistré.
+- **Tests** : serveur **1432 / 113 suites** (+ `regles-version-app.spec.ts`, `version-app.service.spec.ts`, `version-app.dto.spec.ts` — le pipe réel), `pnpm run typecheck`, lint ; intégration **271 / 35** sur PostgreSQL 18 réel (+ `version-app.int-spec.ts` : écriture GLOBALE sans doublon, décision relue) ; app **366 / 47** (+ `version-app.test.ts`, `mise-a-jour-app.test.tsx`), `tsc`, lint ; back-office `tsc`, lint, `next build`. **Pas vu sur téléphone** ; la relance automatique ne se vérifie que sur une build.
+- **Déploiement** : serveur et back-office par `main` ; l'app par mise à jour à distance (pas publiée : accord de Rémi). Les builds 1.1.3 à 1.1.6 reçoivent la garde par mise à jour à distance ; une build plus ancienne ne peut pas être bloquée.
+
 ## [1.7.154] — 2026-12-07 — Carte VOLT plus stylée (QR blanc), relief du mot VOLT raccourci, burger-soda-hot-dog dans « Mes commandes »
 
 - **Pourquoi** : Rémi, le 07/12, sur son téléphone : la carte « beaucoup plus intéressante, avec beaucoup plus de style, pas de fond blanc, le QR code passe en blanc » ; le relief jaune du mot VOLT « trop profond, raccourcis-le » ; dans « Mes commandes », le sac kraft de l'écran vide faisait **doublon** avec le sac de la barre du bas — à la place, « un hot-dog, un soda, un burger… pas trop émoticône 3D, pas enfantin, plutôt classique ».
@@ -13,7 +24,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Mot VOLT** (`~ components/mot-volt.tsx`) : relief ramené de 0,22 à **0,09** de la taille (`PROFONDEUR_RELIEF`), en marches d'un point au plus (un bloc continu).
 - **Écran vide de « Mes commandes »** (`+ components/trio-snack.tsx`, `- components/sac-kraft.tsx`) : un burger, un soda (l'éclair de la marque sur le gobelet) et un hot-dog **au trait anthracite** avec des touches orange (cheddar, couvercle et paille, moutarde), qui flottent chacun à leur rythme ; immobiles si le téléphone réduit les animations ; cachés au lecteur d'écran.
 - **Tests** : app **359 / 45 suites** (`+ __tests__/trio-snack.test.tsx`, `+ __tests__/qr-code.test.tsx` ; `- __tests__/sac-kraft.test.tsx`), `tsc`, lint ; vu à l'aperçu web (carte, mode scan, écran vide). **Pas vu sur téléphone ; le scan du QR blanc par un vrai appareil photo reste à essayer.**
-- **Déploiement** : app seule, aucun module natif → mise à jour à distance possible, **pas publiée** (accord de Rémi à demander).
+- **Déploiement** : app seule, aucun module natif. **Mise à jour à distance publiée le 07/12 avec l'accord de Rémi** : 1.1.6 `47f71cc3`, 1.1.5 `195846bf`, `1.1.4 · ios` `d0d4ea52`, `1.1.3 · android` `92fa5ad1` (les trois dernières republiées : un fichier modifié pendant la publication avait fait refuser EAS — voir REPRISE, pièges).
 
 ## [—] — 2026-12-07 — Incident du Dôme résolu chez Flaix (aucun code)
 

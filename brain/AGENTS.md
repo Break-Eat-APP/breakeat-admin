@@ -109,6 +109,7 @@ tâches, gardé pour l'historique ; les nouveaux comptes rendus vont dans
     le webhook de création de commande Flaix).
 - **La preuve d'un correctif, c'est un test qui échoue sans lui.** Chaque
   correctif du 04/12 a son test vu rouge sur l'ancien code, puis vert.
+- **Pendant une publication `eas update`, ne rien modifier dans le dépôt** (07/12/2026) : préparer le travail suivant hors du dépôt (dossier temporaire), ou mettre de côté (`git stash -u`) avant de publier ; vérifier « Published! » sur les quatre canaux.
 - **Codex partage les conteneurs Docker** : les tests d'intégration de Claude
   Code tournent sur une base créée pour l'occasion, puis supprimée
   (`brain/TESTING_STRATEGY.md`).
