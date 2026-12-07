@@ -104,7 +104,7 @@ L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de 
 
 ## La fête des Éclairs — 1.7.153 (07/12)
 
-Une animation à chaque gain d'Éclairs (redessinée d'après la vidéo de Rémi, le vrai nombre qui défile), le mot VOLT de Rémi sur la carte, un sac orange dans « Mes commandes », retouches de l'écran du lieu. App seule ; **mise à jour à distance à publier avec l'accord de Rémi**.
+Une animation à chaque gain d'Éclairs (redessinée d'après la vidéo de Rémi, le vrai nombre qui défile), le mot VOLT de Rémi sur la carte, un sac orange dans « Mes commandes », retouches de l'écran du lieu. App seule ; mise à jour à distance publiée le 07/12 (1.1.6 `5b452b5c`, 1.1.5 `6885fb88`, `1.1.4 · ios` `405cf271`, `1.1.3 · android` `49786001`).
 
 ## VOLT — 1.7.152 (06/12)
 
