@@ -100,7 +100,7 @@ pas, pour que l'e-mail du client parte toujours chez Flaix.
 
 ## 🟢 Les commandes du Dôme ne remontent pas — RÉSOLU CHEZ FLAIX (07/12)
 
-**07/12** : la clé API Flaix de BreakEat n'avait pas accès aux boutiques du **Dôme** et du **Palais des sports** ; accès ouvert côté Flaix, rien changé dans BreakEat. À confirmer par une commande au Dôme. Historique :
+**07/12** : la clé API Flaix de BreakEat n'avait pas accès aux boutiques du **Dôme** et du **Palais des sports** ; Rémi a coché les lieux externes dans son back-office admin Flaix, rien changé dans BreakEat ; la clé exposée le 05/12 n'est pas remplacée (INC-2026-005 ouvert). À confirmer par une commande au Dôme. Historique :
 
 L'API Flaix (`POST /api/public/clients/commandes`) ne rend pas les commandes de la boutique du Dôme (`/o/plk`), alors qu'elles sont dans le back-office Flaix sous le même e-mail ; Aix remonte en quelques secondes. Le lien BreakEat est complet (prénom, nom, e-mail, téléphone). Message envoyé au développeur Flaix par Rémi. Chronologie et pistes écartées : [`brain/taches/2026-12-05-incident-commandes-flaix-dome.md`](brain/taches/2026-12-05-incident-commandes-flaix-dome.md). À sa correction : vérifier avec « Liste Flaix lue » (Railway), puis alléger ce journal.
 

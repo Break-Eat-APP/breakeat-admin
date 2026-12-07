@@ -42,8 +42,8 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 - **Pourquoi** : BUG-2026-085, ouvert depuis le 04/12 — les commandes du Dôme ne remontaient jamais dans « Mes commandes ».
 - **Cause** (trouvée par Rémi avec Flaix le 07/12) : la clé API Flaix de BreakEat n'avait pas accès aux boutiques du **Dôme** et du **Palais des sports**. L'API ne rendait donc rien de ces lieux, ni suivi, ni « prête », ni Éclairs.
-- **Correction** : accès ouvert côté Flaix. Aucun fichier de code BreakEat changé.
-- **À vérifier** : une commande au Dôme, puis Railway → « Liste Flaix lue » cite le Dôme. La clé exposée le 05/12 (INC-2026-005) reste à remplacer si ce n'est pas déjà fait.
+- **Correction** : Rémi a coché les lieux externes (Dôme, Palais des sports) dans son back-office admin Flaix. Aucun fichier de code BreakEat changé.
+- **À vérifier** : une commande au Dôme, puis Railway → « Liste Flaix lue » cite le Dôme. La clé exposée le 05/12 (INC-2026-005) **n'a pas été remplacée** (Rémi, 07/12) : toujours à faire.
 - `~ REPRISE.md`, `~ PROGRESS.md`, `~ brain/BUGS_ET_INCIDENTS.md`, `~ brain/taches/2026-12-05-incident-commandes-flaix-dome.md`, `~ brain/DECISIONS/ADR-0021-rewards-l-operatrice-decide.md`, Word des phases.
 
 ## [1.7.153] — 2026-12-07 — La fête des Éclairs, le mot VOLT de Rémi, le sac « Mes commandes »
