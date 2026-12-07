@@ -47,7 +47,7 @@ export function MiseAJourApp({
     >
       <View style={[styles.voile, obligatoire && styles.voilePlein]}>
         <View style={styles.feuille} accessibilityViewIsModal>
-          <Eclair taille={64} teinte="jaune" flotte />
+          <Eclair taille={64} teinte="jaune" />
           <Text style={styles.titre} accessibilityRole="header">
             {obligatoire ? 'Mets à jour BreakEat' : 'Une nouvelle version de BreakEat'}
           </Text>

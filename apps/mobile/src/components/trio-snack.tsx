@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import Svg, { Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { THEME } from '@lib/theme';
@@ -10,21 +10,24 @@ import { ECLAIR } from '@components/pastille-suivi';
  * soda et un hot-dog à la place du sac kraft, qui faisait doublon avec le sac
  * de la barre du bas. Un dessin au trait, classique — pas d'émoticône en
  * relief : un trait anthracite, quelques touches orange de la marque (cheddar,
- * couvercle et paille, moutarde ; le steak plein, l'éclair sur le gobelet). Chacun flotte à son
- * rythme ; rien ne bouge si le téléphone demande de réduire les animations.
+ * couvercle et paille, moutarde ; le steak plein, l'éclair sur le gobelet).
+ * IMMOBILES et plus petits depuis le 07/12 (Rémi : « trop gros » ; seul le sac
+ * de la barre du bas bouge).
  */
 
 const TRAIT = THEME.ink;
 const ORANGE = THEME.orange;
 const EPAISSEUR = 2.4;
-const natif = Platform.OS !== 'web';
+/** 0,7 : Rémi les a trouvés trop gros sur le téléphone (07/12/2026). */
+export const ECHELLE_TRIO = 0.7;
+const E = ECHELLE_TRIO;
 
 /** Un trait commun : anthracite, bouts ronds, fond blanc pour masquer ce qui passe derrière. */
 const trait = { stroke: TRAIT, strokeWidth: EPAISSEUR, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
 function Burger() {
   return (
-    <Svg width={60} height={56} viewBox="15 24 60 56">
+    <Svg width={60 * E} height={56 * E} viewBox="15 24 60 56">
       {/* Pain du dessous */}
       <Path d="M21 69 H69 V71.5 Q69 77 63.5 77 H26.5 Q21 77 21 71.5 Z" fill="#fff" {...trait} />
       {/* Steak, plein */}
@@ -41,7 +44,7 @@ function Burger() {
 function Soda() {
   const echelle = 11 / ECLAIR.hauteur;
   return (
-    <Svg width={46} height={84} viewBox="77 2 46 84">
+    <Svg width={46 * E} height={84 * E} viewBox="77 2 46 84">
       {/* Paille */}
       <Path d="M104 30 L108 10 L116 6.5" fill="none" stroke={ORANGE} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
       {/* Gobelet */}
@@ -59,7 +62,7 @@ function Soda() {
 
 function HotDog() {
   return (
-    <Svg width={80} height={38} viewBox="118 42 80 38">
+    <Svg width={80 * E} height={38 * E} viewBox="118 42 80 38">
       {/* Le dos du pain, derrière la saucisse */}
       <Path d="M133 58 C133 49 139 46 146 46 H170 C177 46 183 49 183 58" fill="#fff" {...trait} />
       {/* Saucisse, qui dépasse des deux côtés */}
@@ -72,66 +75,25 @@ function HotDog() {
   );
 }
 
-const PIECES: { cle: string; Dessin: () => React.JSX.Element; largeur: number; decalage: number }[] = [
-  { cle: 'burger', Dessin: Burger, largeur: 60, decalage: 0 },
-  { cle: 'soda', Dessin: Soda, largeur: 46, decalage: 466 },
-  { cle: 'hotdog', Dessin: HotDog, largeur: 80, decalage: 933 },
+const PIECES: { cle: string; Dessin: () => React.JSX.Element; largeur: number }[] = [
+  { cle: 'burger', Dessin: Burger, largeur: 60 * E },
+  { cle: 'soda', Dessin: Soda, largeur: 46 * E },
+  { cle: 'hotdog', Dessin: HotDog, largeur: 80 * E },
 ];
 
 export function TrioSnack() {
-  const [animer, setAnimer] = useState(true);
-  const valeurs = useRef(PIECES.map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    let vivant = true;
-    void AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((reduire) => {
-        if (vivant) setAnimer(!reduire);
-      })
-      .catch(() => undefined);
-    return () => {
-      vivant = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!animer) {
-      valeurs.forEach((v) => v.setValue(0));
-      return;
-    }
-    const boucles = valeurs.map((v, i) =>
-      Animated.sequence([
-        Animated.delay(PIECES[i].decalage),
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: natif }),
-            Animated.timing(v, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: natif }),
-          ]),
-        ),
-      ]),
-    );
-    boucles.forEach((b) => b.start());
-    return () => boucles.forEach((b) => b.stop());
-  }, [animer, valeurs]);
-
   return (
     <View
-      style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, height: 96 }}
+      style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: 96 * E }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {PIECES.map(({ cle, Dessin, largeur }, i) => (
+      {PIECES.map(({ cle, Dessin, largeur }) => (
         <View key={cle} style={{ alignItems: 'center', width: largeur }}>
-          <Animated.View style={{ transform: [{ translateY: valeurs[i].interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) }] }}>
-            <Dessin />
-          </Animated.View>
-          <Animated.View
-            style={{ marginTop: 3, transform: [{ scaleX: valeurs[i].interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] }) }] }}
-          >
-            <Svg width={largeur * 0.8} height={6} viewBox={`0 0 ${largeur * 0.8} 6`}>
-              <Ellipse cx={largeur * 0.4} cy={3} rx={largeur * 0.38} ry={2.4} fill="rgba(36, 31, 29, 0.10)" />
-            </Svg>
-          </Animated.View>
+          <Dessin />
+          <Svg width={largeur * 0.8} height={5} viewBox={`0 0 ${largeur * 0.8} 5`} style={{ marginTop: 3 }}>
+            <Ellipse cx={largeur * 0.4} cy={2.5} rx={largeur * 0.38} ry={2} fill="rgba(36, 31, 29, 0.10)" />
+          </Svg>
         </View>
       ))}
     </View>

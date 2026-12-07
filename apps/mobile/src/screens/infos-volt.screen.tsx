@@ -4,13 +4,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { PageHeader } from '@components/page-header';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { Eclair } from '@components/eclair';
+import { MotVolt } from '@components/mot-volt';
 import { Blason } from '@components/blason';
 import { HEAD, THEME, shadowCard } from '@lib/theme';
 
 /**
  * « VOLT, COMMENT ÇA MARCHE » (06/12/2026, Rémi : « comme Burger King, les
  * renseignements sur le programme pour expliquer comment ça fonctionne »).
- * Ouvert par « Plus d'infos » au-dessus de la carte VOLT. Les règles écrites
+ * Ouvert par « Plus d'infos » au-dessus de la carte VOLT, et depuis le 07/12
+ * par le profil (« VOLT, comment ça marche »). Le logo : le mot VOLT de Rémi. Les règles écrites
  * ici sont celles du serveur : ADR-0021 (Éclairs, paliers, saison), ADR-0022
  * (avatars), décisions du 06/12 (carte, blasons). Une règle qui change change
  * aussi ce texte.
@@ -22,8 +24,8 @@ export function InfosVoltScreen() {
       <PageHeader title="VOLT, comment ça marche" />
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: espaceBas + 16 }]}>
         <View style={[styles.hero, shadowCard]}>
-          <Eclair taille={64} teinte="jaune" flotte />
-          <Text style={styles.heroTitre}>VOLT</Text>
+          <Eclair taille={64} teinte="jaune" />
+          <MotVolt taille={44} />
           <Text style={styles.heroTexte}>
             Le programme de fidélité de BreakEat. Commande depuis l’app, gagne des Éclairs à chaque commande, et
             échange-les contre des produits offerts par ton club.
@@ -100,7 +102,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.bg },
   scroll: { padding: 16, gap: 14 },
   hero: { backgroundColor: THEME.orange, borderRadius: 24, padding: 22, alignItems: 'center', gap: 6 },
-  heroTitre: { color: '#fff', fontSize: 30, fontFamily: HEAD.extrabold, letterSpacing: 2 },
   heroTexte: { color: '#fff', fontSize: 14.5, lineHeight: 21, textAlign: 'center', fontFamily: HEAD.medium },
   section: { backgroundColor: THEME.surface, borderRadius: 18, padding: 16, gap: 10 },
   sectionTete: { flexDirection: 'row', alignItems: 'center', gap: 8 },

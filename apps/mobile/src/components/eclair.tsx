@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useRef } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { ECLAIR } from '@components/pastille-suivi';
 
@@ -11,7 +11,8 @@ import { ECLAIR } from '@components/pastille-suivi';
  * avec ce qui lui donne son relief : un dégradé du clair au foncé, un contour
  * sombre aux angles arrondis, et une ombre décalée dessous — la tranche de
  * l'éclair. Il remplace les éclairs d'icônes (Ionicons « flash ») partout dans
- * VOLT. `flotte` le fait flotter doucement, comme dans la barre du bas.
+ * VOLT. Il reste IMMOBILE (Rémi, 07/12/2026 : « l'éclair doit rester statique,
+ * il n'y a que le sac de commande qui bouge ») — plus d'option `flotte`.
  */
 
 const TEINTES = {
@@ -30,55 +31,20 @@ let compteur = 0;
 export function Eclair({
   taille,
   teinte = 'orange',
-  flotte = false,
   style,
 }: {
   /** Hauteur à l'écran ; la largeur suit les proportions. */
   taille: number;
   teinte?: TeinteEclair;
-  flotte?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = TEINTES[teinte];
   const id = useRef(`eclair-${++compteur}`).current;
   const largeur = Math.round((taille * ECLAIR.largeur) / ECLAIR.hauteur);
   const contour = (1.4 * ECLAIR.hauteur) / taille;
-  const mouvement = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!flotte) return;
-    let boucle: Animated.CompositeAnimation | null = null;
-    let annule = false;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduit) => {
-      if (reduit || annule) return;
-      boucle = Animated.loop(
-        Animated.sequence([
-          Animated.timing(mouvement, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-          Animated.timing(mouvement, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        ]),
-      );
-      boucle.start();
-    });
-    return () => {
-      annule = true;
-      boucle?.stop();
-    };
-  }, [flotte, mouvement]);
 
   return (
-    <Animated.View
-      style={[
-        style,
-        flotte && {
-          transform: [
-            { translateY: mouvement.interpolate({ inputRange: [0, 1], outputRange: [2, -3] }) },
-            { rotate: mouvement.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] }) },
-          ],
-        },
-      ]}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={style} accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg
         width={largeur}
         height={taille}
@@ -101,6 +67,6 @@ export function Eclair({
         />
         <Path d={ECLAIR.trace} fill={`url(#${id})`} stroke={t.contour} strokeWidth={contour} strokeLinejoin="round" />
       </Svg>
-    </Animated.View>
+    </View>
   );
 }

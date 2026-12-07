@@ -198,6 +198,10 @@ export function ProfileScreen() {
             <View style={styles.divider} />
           </>
         ) : null}
+        {/* Les règles du programme de fidélité (07/12/2026, Rémi : « mets-le dans
+            le profil ») ; retirées de l'écran VOLT d'un lieu. */}
+        <MenuItem label="VOLT, comment ça marche" icon="flash-outline" onPress={() => navigation.navigate('InfosVolt')} />
+        <View style={styles.divider} />
         <MenuItem label="Aide & contact" icon="help-circle-outline" onPress={() => navigation.navigate('Aide')} />
         <View style={styles.divider} />
         {/* Le partage : la feuille du système porte déjà WhatsApp, iMessage et

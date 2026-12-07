@@ -17,7 +17,8 @@ import { HEAD, THEME } from '@lib/theme';
  * QR code en blanc ») : un dégradé orange, une lueur jaune derrière l'éclair,
  * un grand éclair en filigrane ; le QR code blanc, sans fond, posé sur un
  * voile plus sombre (assez de contraste pour l'appareil photo) et tenu par
- * quatre coins de visée. Un QR « inversé » ne se lit pas sur TOUS les
+ * quatre coins de visée. Sous le mot VOLT, plus rien (Rémi, 07/12 : « pas
+ * besoin de BreakEat »). Un QR « inversé » ne se lit pas sur TOUS les
  * téléphones : le toucher l'ouvre en grand, noir sur blanc (« mode scan »).
  */
 
@@ -35,9 +36,8 @@ export function CarteVolt({ qr, codeAffiche }: { qr: string | null; codeAffiche:
       <Fond id={id} />
 
       <View style={styles.gauche}>
-        <Eclair taille={54} teinte="jaune" flotte />
+        <Eclair taille={54} teinte="jaune" />
         <MotVolt taille={46} />
-        <Text style={styles.sous}>BreakEat</Text>
       </View>
 
       <View style={styles.droite}>
@@ -149,7 +149,6 @@ const styles = StyleSheet.create({
   },
   filigrane: { position: 'absolute', left: '38%', top: -26, transform: [{ rotate: '14deg' }] },
   gauche: { flex: 1, alignItems: 'center', gap: 2 },
-  sous: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontFamily: HEAD.bold, letterSpacing: 1, marginTop: 2 },
   droite: { alignItems: 'center', gap: 10 },
   visee: {
     padding: 10,

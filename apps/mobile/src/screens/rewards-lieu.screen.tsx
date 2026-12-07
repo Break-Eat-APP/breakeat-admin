@@ -184,7 +184,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             {connecte && solde !== null ? (
               <>
                 <View style={styles.heroLigne}>
-                  <Eclair taille={42} teinte="jaune" flotte />
+                  <Eclair taille={42} teinte="jaune" />
                   <Text style={styles.heroTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
                     {formaterEclairs(disponible)}
                   </Text>
@@ -208,7 +208,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
               </>
             ) : (
               <>
-                <Eclair taille={46} teinte="jaune" flotte />
+                <Eclair taille={46} teinte="jaune" />
                 <Text style={styles.heroInvite}>Connecte-toi pour gagner des Éclairs et les dépenser ici</Text>
                 <Pressable style={styles.boutonBlanc} onPress={() => navigation.navigate('Login', undefined)} accessibilityRole="button">
                   <Text style={styles.boutonBlancTexte}>Me connecter</Text>
@@ -311,19 +311,9 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             </View>
           ) : null}
 
-          <View style={styles.carte}>
-            <Text style={styles.carteTitre}>Comment ça marche</Text>
-            <Ligne icone="phone-portrait-outline" texte="Commande depuis BreakEat, en étant connecté." />
-            <Ligne
-              icone="flash-outline"
-              texte={`${formaterEclairs(programme.eclairsParEuro ?? 0)} Éclairs par euro dépensé, dès que ta commande est récupérée à la buvette.`}
-            />
-            <Ligne icone="gift-outline" texte="Dépense-les quand tu veux sur un palier, ou garde-les pour un palier plus haut." />
-            <Ligne icone="calendar-outline" texte="Tes Éclairs repartent de zéro à chaque nouvelle saison." />
-            <Pressable onPress={() => navigation.navigate('InfosVolt')} accessibilityRole="link">
-              <Text style={styles.lien}>Tout savoir sur VOLT ›</Text>
-            </Pressable>
-          </View>
+          {/* « Comment ça marche » : retiré de cet écran le 07/12/2026 (Rémi) ; les
+              règles sont dans « VOLT, comment ça marche », ouvert par « Plus
+              d'infos › » et depuis le profil. */}
 
           {connecte && donnees && donnees.mouvements.length > 0 ? (
             <View style={styles.carte}>
@@ -372,15 +362,6 @@ function Frise({ paliers, disponible }: { paliers: PalierRewardsLieu[]; disponib
           </View>
         );
       })}
-    </View>
-  );
-}
-
-function Ligne({ icone, texte }: { icone: keyof typeof Ionicons.glyphMap; texte: string }) {
-  return (
-    <View style={styles.ligne}>
-      <Ionicons name={icone} size={18} color={THEME.orange} />
-      <Text style={styles.ligneTexte}>{texte}</Text>
     </View>
   );
 }
@@ -450,8 +431,6 @@ const styles = StyleSheet.create({
 
   carte: { backgroundColor: THEME.surface, borderRadius: 18, borderWidth: 1, borderColor: THEME.border, padding: 16, gap: 12 },
   carteTitre: { color: THEME.ink, fontSize: 16, fontFamily: HEAD.bold },
-  ligne: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  ligneTexte: { flex: 1, color: THEME.inkSoft, fontSize: 14, lineHeight: 20 },
 
   mouvement: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   mouvementLibelle: { color: THEME.ink, fontSize: 14, fontFamily: HEAD.semibold },

@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.156] — 2026-12-07 — L'éclair ne bouge plus, burger-soda-hot-dog plus petits, la carte VOLT sans « BreakEat », « VOLT, comment ça marche » dans le profil
+
+- **Pourquoi** : Rémi, le 07/12, sur son téléphone : « les 3 icônes sont trop gros », « arrête de mettre du mouvement sur l'éclair, elle doit rester statique, il n'y a que le sac de commande qui bouge », « sur la page du programme mets à jour le logo », « supprime l'intitulé BreakEat en dessous de VOLT », et la section « comment ça marche » de l'écran VOLT d'un lieu : « supprime-la de la page, tu peux la mettre dans le profil ».
+- **L'éclair est immobile partout** (`~ components/eclair.tsx`) : la prop `flotte` et toute l'animation sont retirées ; plus de flottement sur la carte, « Mon VOLT », l'écran d'un lieu, la page du programme ni l'écran « Mets à jour BreakEat ». **Seul le sac « Mes commandes » de la barre du bas bouge.** La fête des Éclairs (1.7.153) garde son entrée animée : c'est l'animation que Rémi a demandée à chaque gain.
+- **Burger, soda, hot-dog** (`~ components/trio-snack.tsx`) : **70 %** de leur taille (`ECHELLE_TRIO`) et **immobiles** (ils flottaient).
+- **Carte VOLT** (`~ components/carte-volt.tsx`) : plus de « BreakEat » sous le mot VOLT.
+- **Page du programme** (`~ screens/infos-volt.screen.tsx`) : le titre texte « VOLT » est remplacé par **le mot VOLT dessiné** (`mot-volt.tsx`, celui de la carte) sous l'éclair jaune.
+- **« Comment ça marche »** : la carte est **retirée de l'écran VOLT d'un lieu** (`~ screens/rewards-lieu.screen.tsx` ; « Plus d'infos › » au-dessus de la carte y mène toujours) ; nouvelle entrée **« VOLT, comment ça marche »** dans le profil, avant « Aide & contact » (`~ screens/profile.screen.tsx` ; elle n'y était pas).
+- **Aucune règle métier changée.**
+- **Tests** : app **367 / 48 suites** (`+ components/__tests__/eclair-immobile.test.tsx` : ni l'éclair ni le trio ne lancent d'animation), `tsc`, lint ; vu à l'aperçu web (« Mes commandes » vide, « Mon VOLT », profil, page du programme). Pas vu sur téléphone.
+- **Déploiement** : app seule, aucun module natif : mise à jour à distance, **à publier avec l'accord de Rémi**.
+
 ## [1.7.155] — 2026-12-07 — Version minimale de l'app pilotée par le serveur, mises à jour à distance appliquées sans attendre (ADR-0025)
 
 - **Pourquoi** : Rémi, le 07/12 : « je pousse les mises à jour mais les clients ont toujours les anciennes versions » ; il propose un « Force Update / Minimum Supported Version, piloté depuis le backend ». Deux causes : (1) une mise à jour à distance téléchargée ne s'appliquait qu'au lancement SUIVANT, et beaucoup de clients laissent l'app en arrière-plan des jours ; (2) rien ne permettait d'arrêter une vieille build du store.

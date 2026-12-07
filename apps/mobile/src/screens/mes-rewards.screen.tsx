@@ -71,7 +71,7 @@ export function MesRewardsScreen({ navigation }: Props) {
           }
           ListEmptyComponent={
             <View style={styles.videBloc}>
-              <Eclair taille={44} teinte="jaune" flotte />
+              <Eclair taille={44} teinte="jaune" />
               <Text style={styles.vide}>
                 Tu n’as pas encore d’Éclairs. Commande depuis BreakEat dans un lieu qui a un programme VOLT :
                 tes Éclairs arrivent dès que ta commande est récupérée.
