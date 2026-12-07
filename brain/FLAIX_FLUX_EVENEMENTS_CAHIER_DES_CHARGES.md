@@ -333,6 +333,11 @@ inutiles : **B, E1, E2 et E3 suffisent.**
 > qui rend les commandes d'un client, plus l'adresse publique de suivi
 > `GET /api/public/orders/<jeton>/status`. BreakEat s'en sert depuis la
 > 1.7.44 pour afficher les commandes Flaix dans « Mes commandes » (ADR-0015).
+> **La clé est limitée à des boutiques** (appris le 07/12/2026, BUG-2026-085) :
+> une commande d'une boutique que la clé ne couvre pas n'est JAMAIS rendue,
+> sans erreur. Le Dôme et le Palais des sports manquaient : rien ne remontait
+> pendant trois jours. À chaque nouveau lieu Flaix branché, demander à Flaix
+> d'ajouter sa boutique à la clé BreakEat, puis faire un essai dans ce lieu.
 > **Ce qui manque encore, et pourquoi** :
 > 1. **La liste complète des états** (`statut` de la liste, `status` du
 >    suivi). BreakEat doit savoir lesquels terminent une commande.

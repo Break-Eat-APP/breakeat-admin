@@ -90,7 +90,9 @@ Les messages de Rémi, le 05/12, fixent la V1 :
   servi en production).
 - Seules les commandes que BreakEat voit sont créditées. Au Dôme, l'API Flaix
   ne rend pas les commandes (BUG-2026-085) : sans correction chez Flaix, ses
-  clients risquent de ne rien gagner.
+  clients risquent de ne rien gagner. *(07/12 : cause trouvée — la clé
+  Flaix n'avait pas accès au Dôme ni au Palais des sports ; accès ouvert
+  chez Flaix.)*
 - Chaque buvette participante a besoin d'un compte `OPERATOR` rattaché à elle
   et d'un téléphone avec réseau au comptoir.
 - Aucune réservation ni dépense d'Éclairs : une récompense débloquée est un

@@ -4,7 +4,7 @@
 - **Agent / développeur :** Claude Code (Opus 5.5) ; essais réels par Rémi ; relecture par Codex
 - **Commit(s) :** journaux de diagnostic 1.7.133 `377a699` `cb07275` `5952705`, 1.7.134 `c37388e`, 1.7.135 `613ddaa`, 1.7.136 `2b86b16`, 1.7.137 `8a32c06`, 1.7.138 `4c19d30`, 1.7.139 `2aa360a` ; documents `387be22` `d9f6e0a` `90374a4` `8093077`
 - **Bug / décision liés :** BUG-2026-085 ; INC-2026-005 (clé API Flaix exposée pendant l'enquête) ; diagnostic écrit `brain/audits/DIAGNOSTIC_COMMANDE_FLAIX_ABSENTE_2026-12-04.md`
-- **Statut :** CAUSE ÉTABLIE — **chez Flaix**. Rien à corriger dans BreakEat. En attente de la réponse du développeur Flaix (message envoyé par Rémi le 05/12).
+- **Statut :** **RÉSOLU le 07/12** — chez Flaix : la clé API Flaix de BreakEat n'avait pas accès aux boutiques du **Dôme** et du **Palais des sports**. Accès ouvert par Flaix ; rien changé dans BreakEat. À confirmer par une commande au Dôme lue dans Railway. (Le 05/12 : cause établie chez Flaix, message envoyé par Rémi.)
 
 ## Objectif
 Rémi, le 04/12 au soir : « encore le problème des commandes qui remontent pas
@@ -154,3 +154,6 @@ Les journaux se retirent sans effet sur les données (aucune écriture en base).
 une autre — la liste de l'API peut différer d'une boutique à l'autre. Au
 prochain lieu Flaix branché, faire un essai **dans ce lieu**, et lire « Liste
 Flaix lue ».
+
+## Résolution (07/12/2026)
+Rémi, le 07/12 : « la clé API n'avait pas accès au Dôme et au Palais des sports. Le problème est réglé. » La clé que BreakEat utilise pour lire les commandes Flaix n'était autorisée que pour certaines boutiques : l'API ne pouvait pas rendre les commandes de ces deux lieux, d'où « 50 commandes rendues, pas celle-ci ». Aucun code BreakEat n'a changé. À vérifier : une commande au Dôme qui apparaît dans « Mes commandes », et dans Railway « Liste Flaix lue » qui cite le Dôme. **Leçon** : quand un seul lieu Flaix ne remonte pas, demander d'abord à quelles boutiques la clé donne accès.
