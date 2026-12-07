@@ -15,7 +15,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **« Comment ça marche »** : la carte est **retirée de l'écran VOLT d'un lieu** (`~ screens/rewards-lieu.screen.tsx` ; « Plus d'infos › » au-dessus de la carte y mène toujours) ; nouvelle entrée **« VOLT, comment ça marche »** dans le profil, avant « Aide & contact » (`~ screens/profile.screen.tsx` ; elle n'y était pas).
 - **Aucune règle métier changée.**
 - **Tests** : app **367 / 48 suites** (`+ components/__tests__/eclair-immobile.test.tsx` : ni l'éclair ni le trio ne lancent d'animation), `tsc`, lint ; vu à l'aperçu web (« Mes commandes » vide, « Mon VOLT », profil, page du programme). Pas vu sur téléphone.
-- **Déploiement** : app seule, aucun module natif : mise à jour à distance, **à publier avec l'accord de Rémi**.
+- **Déploiement** : app seule, aucun module natif (`75c0ae4`, CI verte, Vercel vert). **Mise à jour à distance publiée le 07/12 avec l'accord de Rémi** : 1.1.6 `4a56da8d`, 1.1.5 `3cf5814b`, `1.1.4 · ios` `e479648e`, `1.1.3 · android` `40f9930b` ; dépôt propre pendant la publication.
 
 ## [1.7.155] — 2026-12-07 — Version minimale de l'app pilotée par le serveur, mises à jour à distance appliquées sans attendre (ADR-0025)
 
