@@ -1,7 +1,8 @@
 /**
  * VOLT CLUB — CARTES ET DÉFIS, EN BASE (08/12/2026, ADR-0027).
  *
- * À prouver : le club compose sa collection et ses défis (contrôlés) ; le
+ * À prouver : le club compose sa collection et ses défis (contrôlés : 5
+ * missions et 6 cartes au plus par défi) ; le
  * client gagne les cartes des niveaux atteints, dans l'ordre, une fois, avec
  * ses seules commandes CRÉDITÉES ; une carte gagnée reste si le club change
  * ses défis ; la revente crédite des Éclairs une seule fois, sans toucher aux
@@ -169,18 +170,31 @@ decrire('VOLT CLUB : cartes et défis (base réelle)', () => {
   it('la saisie du club est contrôlée, et un autre club ne voit ni ne touche rien', async () => {
     const { org, venue, cartes } = await lieu();
     const autre = await lieu();
-    // Six cartes dans un défi : refusé.
+    // Sept cartes dans un défi : refusé (6 au plus, décision de Rémi du 08/12).
+    const { id: septieme } = await volt.creerCarte(org.id, venue.id, adminId, { nom: 'Joueur 7', rarete: 'COMMUNE' });
     await expect(
       volt.reglerDefis(org.id, venue.id, adminId, [
         {
           nom: 'Trop',
           niveaux: [
             { brique: 'COMMANDES_SAISON', seuil: 1, carteIds: cartes.slice(0, 3) },
-            { brique: 'COMMANDES_SAISON', seuil: 2, carteIds: cartes.slice(3, 6) },
+            { brique: 'COMMANDES_SAISON', seuil: 2, carteIds: [...cartes.slice(3, 6), septieme] },
           ],
         },
       ]),
     ).rejects.toBeInstanceOf(BadRequestException);
+    // Cinq missions, six cartes : accepté.
+    const admin = await volt.reglerDefis(org.id, venue.id, adminId, [
+      {
+        nom: 'Le grand défi',
+        niveaux: [1, 2, 3, 4, 5].map((seuil, i) => ({
+          brique: 'COMMANDES_SAISON',
+          seuil,
+          carteIds: i === 0 ? cartes.slice(0, 2) : [cartes[i + 1]],
+        })),
+      },
+    ]);
+    expect(admin.defis[0].niveaux.map((n) => n.rang)).toEqual([1, 2, 3, 4, 5]);
     // Une carte d'un autre lieu : refusée.
     await expect(
       volt.reglerDefis(org.id, venue.id, adminId, [

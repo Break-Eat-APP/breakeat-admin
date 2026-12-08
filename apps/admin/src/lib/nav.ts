@@ -5,6 +5,7 @@ import {
   CreditCard,
   FileBarChart,
   FileText,
+  GalleryHorizontalEnd,
   LayoutDashboard,
   Megaphone,
   Palette,
@@ -130,6 +131,15 @@ export const NAV_GROUPS: GroupeNav[] = [
         description:
           'Ton programme de fidélité : tes clients gagnent des Éclairs sur chaque commande récupérée. Règle le barème et ouvre-le ici.',
         enAvant: true,
+      },
+      {
+        // VOLT CLUB (08/12/2026, ADR-0027) : les cartes de joueurs du club,
+        // gagnées par des défis qu'il compose, revendables contre des Éclairs.
+        href: '/volt-club',
+        icon: GalleryHorizontalEnd,
+        label: 'VOLT CLUB',
+        description:
+          'Les cartes de tes joueurs : crée ta collection et tes défis, tes clients gagnent les cartes en commandant.',
       },
       {
         // UNE entrée pour le lieu, et une seule.

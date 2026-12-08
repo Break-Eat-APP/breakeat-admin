@@ -91,26 +91,40 @@ describe('VOLT CLUB — la saisie du club', () => {
   const cartes = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
   const niveau = (carteIds: string[], brique = 'COMMANDES_DANS_UN_MATCH', seuil = 3) => ({ brique, seuil, carteIds });
 
-  it('accepte un défi de 3 niveaux et 5 cartes', () => {
+  it('accepte un défi de 5 missions et 6 cartes, ou d’une mission qui donne les 6', () => {
     expect(
-      erreurDefis([{ nom: 'Le défi du gardien', niveaux: [niveau(['c1', 'c2', 'c3']), niveau(['c4']), niveau(['c5'])] }], cartes),
+      erreurDefis(
+        [
+          {
+            nom: 'Le défi du gardien',
+            niveaux: [niveau(['c1', 'c2']), niveau(['c3']), niveau(['c4']), niveau(['c5']), niveau(['c6'])],
+          },
+        ],
+        cartes,
+      ),
     ).toBeNull();
+    expect(erreurDefis([{ nom: 'Tout d’un coup', niveaux: [niveau(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'])] }], cartes)).toBeNull();
   });
 
-  it('refuse plus de 5 cartes par défi, une carte donnée deux fois, une carte étrangère', () => {
-    expect(erreurDefis([{ nom: 'D', niveaux: [niveau(['c1', 'c2', 'c3']), niveau(['c4', 'c5', 'c6'])] }], cartes)).toMatch(/au plus 5/);
+  it('refuse plus de 6 cartes par défi, une carte donnée deux fois, une carte étrangère', () => {
+    expect(
+      erreurDefis([{ nom: 'D', niveaux: [niveau(['c1', 'c2', 'c3']), niveau(['c4', 'c5', 'c6', 'c7'])] }], new Set([...cartes, 'c7'])),
+    ).toMatch(/au plus 6/);
     expect(
       erreurDefis([{ nom: 'A', niveaux: [niveau(['c1'])] }, { nom: 'B', niveaux: [niveau(['c1'])] }], cartes),
-    ).toMatch(/un seul niveau/);
+    ).toMatch(/une seule mission/);
     expect(erreurDefis([{ nom: 'A', niveaux: [niveau(['zz'])] }], cartes)).toMatch(/collection/);
   });
 
-  it('refuse un défi sans nom, sans niveau, à 4 niveaux, une brique inconnue, un seuil hors limites', () => {
+  it('refuse un défi sans nom, sans mission, à 6 missions, une brique inconnue, un seuil hors limites', () => {
     expect(erreurDefis([{ nom: ' ', niveaux: [niveau(['c1'])] }], cartes)).toMatch(/nom/);
-    expect(erreurDefis([{ nom: 'A', niveaux: [] }], cartes)).toMatch(/1 à 3/);
+    expect(erreurDefis([{ nom: 'A', niveaux: [] }], cartes)).toMatch(/1 à 5 missions/);
     expect(
-      erreurDefis([{ nom: 'A', niveaux: [niveau(['c1']), niveau(['c2']), niveau(['c3']), niveau(['c4'])] }], cartes),
-    ).toMatch(/1 à 3/);
+      erreurDefis(
+        [{ nom: 'A', niveaux: [niveau(['c1']), niveau(['c2']), niveau(['c3']), niveau(['c4']), niveau(['c5']), niveau(['c6'])] }],
+        cartes,
+      ),
+    ).toMatch(/1 à 5 missions/);
     expect(erreurDefis([{ nom: 'A', niveaux: [niveau(['c1'], 'TIRAGE')] }], cartes)).toMatch(/inconnu/);
     expect(erreurDefis([{ nom: 'A', niveaux: [niveau(['c1'], 'MONTANT_SAISON', 50)] }], cartes)).toMatch(/hors limites/);
     expect(erreurDefis([{ nom: 'A', niveaux: [niveau(['c1'], 'COMMANDES_SAISON', 0)] }], cartes)).toMatch(/hors limites/);

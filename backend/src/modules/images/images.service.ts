@@ -28,7 +28,7 @@ import { diagnostiquerStockage } from './etat-stockage';
  * (les téléphones peuvent la garder en cache pour toujours).
  */
 
-export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards' | 'joueur-volt';
 
 /** Ce que chaque usage accepte. */
 export const REGLES_IMAGES: Record<
@@ -47,7 +47,15 @@ export const REGLES_IMAGES: Record<
   // Un produit offert d'un palier Rewards (06/12/2026) : une vignette presque
   // carrée, détourée de préférence (la carte du palier est en couleur).
   'produit-rewards': { ratioMin: 0.5, ratioMax: 2, coteMin: 64, coteMax: 1024, forme: 'presque carrée' },
+  // La photo d'une carte de joueur VOLT CLUB (08/12/2026, ADR-0027) : en
+  // hauteur, au format d'une carte à collectionner (3:4) ; la console la
+  // recadre à 900 px de haut.
+  'joueur-volt': { ratioMin: 0.6, ratioMax: 0.9, coteMin: 200, coteMax: 1400, forme: 'en hauteur (portrait)' },
 };
+
+export function estUsageImage(usage: string): usage is UsageImage {
+  return (Object.keys(REGLES_IMAGES) as string[]).includes(usage);
+}
 
 /** Où l'on range les fichiers — un compartiment S3 en production, un double en test. */
 export interface DepotFichiers {
@@ -125,8 +133,9 @@ export class ImagesService implements OnApplicationBootstrap {
         'Le dépôt d’images n’est pas encore branché : colle l’adresse de l’image à la place.',
       );
     }
-    if (usage !== 'photo-lieu' && usage !== 'logo-club' && usage !== 'produit-rewards') {
-      throw new BadRequestException('Usage inconnu : « photo-lieu », « logo-club » ou « produit-rewards ».');
+    // Une liste fermée, pas `in` : « constructor » ou « toString » ne sont pas des usages.
+    if (!estUsageImage(usage)) {
+      throw new BadRequestException('Usage inconnu : « photo-lieu », « logo-club », « produit-rewards » ou « joueur-volt ».');
     }
     if (!fichier?.buffer?.length) throw new BadRequestException('Aucune image reçue.');
     if (fichier.size > ImagesService.TAILLE_MAX) {

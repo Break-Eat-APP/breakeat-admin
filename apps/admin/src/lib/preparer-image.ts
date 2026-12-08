@@ -7,18 +7,27 @@
  *  - le LOGO DU CLUB n'est pas recadré (un écusson se montre entier), réduit
  *    à 512 px et gardé en PNG (sa transparence reste) ;
  *  - le PRODUIT d'un palier Rewards (06/12/2026) se traite comme un logo :
- *    entier, fond uni retiré, 512 px, PNG.
+ *    entier, fond uni retiré, 512 px, PNG ;
+ *  - la PHOTO D'UN JOUEUR VOLT CLUB (08/12/2026) est recadrée en hauteur, au
+ *    format d'une carte à collectionner (3:4), réduite à 900 px, en JPEG.
  * Redessiner l'image ôte aussi ses métadonnées (appareil, position GPS).
  *
  * Les calculs sont PURS et testés (`preparer-image.spec.ts`) ; le dessin
  * (`preparerImage`) a besoin d'un vrai navigateur.
  */
 
-export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards' | 'joueur-volt';
 
 /** Le format de la photo du lieu : la carte de l'app est en 256 × 168, soit ~16:10. */
 export const RATIO_PHOTO = 16 / 10;
-const COTE_MAX = { 'photo-lieu': 1600, 'logo-club': 512, 'produit-rewards': 512 } as const;
+/** Une carte de joueur VOLT CLUB : en hauteur, 3:4. */
+export const RATIO_JOUEUR = 3 / 4;
+const COTE_MAX = { 'photo-lieu': 1600, 'logo-club': 512, 'produit-rewards': 512, 'joueur-volt': 900 } as const;
+
+/** Les usages recadrés à un format fixe (curseur « Partie gardée »), en JPEG. */
+export function estRecadree(usage: UsageImage): boolean {
+  return usage === 'photo-lieu' || usage === 'joueur-volt';
+}
 
 export interface Rectangle {
   x: number;
@@ -50,9 +59,9 @@ export function tailleDeSortie(largeur: number, hauteur: number, max: number): {
 
 /** Ce qui sera gardé d'une image de cette taille, pour cet usage. */
 export function zoneGardee(usage: UsageImage, largeur: number, hauteur: number, position = 0.5): Rectangle {
-  return usage === 'photo-lieu'
-    ? cadrage(largeur, hauteur, RATIO_PHOTO, position)
-    : { x: 0, y: 0, largeur, hauteur };
+  if (usage === 'photo-lieu') return cadrage(largeur, hauteur, RATIO_PHOTO, position);
+  if (usage === 'joueur-volt') return cadrage(largeur, hauteur, RATIO_JOUEUR, position);
+  return { x: 0, y: 0, largeur, hauteur };
 }
 
 /**
@@ -177,7 +186,7 @@ export async function preparerImage(
     let zone = zoneGardee(usage, source.width, source.height, position);
     let fondRetire = false;
 
-    if (usage !== 'photo-lieu' && options.sansFond) {
+    if (!estRecadree(usage) && options.sansFond) {
       // Travail à 1 024 px au plus : assez pour un bord net, sans geler l'onglet.
       const travail = tailleDeSortie(source.width, source.height, 1024);
       const t = document.createElement('canvas');
@@ -206,10 +215,17 @@ export async function preparerImage(
     if (!ctx) throw new Error('Le navigateur ne sait pas dessiner l’image.');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(image, zone.x, zone.y, zone.largeur, zone.hauteur, 0, 0, sortie.largeur, sortie.hauteur);
-    const type = usage === 'photo-lieu' ? 'image/jpeg' : 'image/png';
+    const type = estRecadree(usage) ? 'image/jpeg' : 'image/png';
     const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, type, 0.85));
     if (!blob) throw new Error('L’image n’a pas pu être préparée.');
-    const nom = usage === 'photo-lieu' ? 'photo.jpg' : usage === 'produit-rewards' ? 'produit.png' : 'logo.png';
+    const nom =
+      usage === 'photo-lieu'
+        ? 'photo.jpg'
+        : usage === 'joueur-volt'
+          ? 'joueur.jpg'
+          : usage === 'produit-rewards'
+            ? 'produit.png'
+            : 'logo.png';
     return { blob, nom, ...sortie, fondRetire };
   } finally {
     source.close();

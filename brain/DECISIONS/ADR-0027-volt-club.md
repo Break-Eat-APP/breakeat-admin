@@ -1,7 +1,7 @@
 # ADR-0027 — VOLT CLUB : des cartes de joueurs, gagnées par des défis que le club compose
 
 - **Date :** 08/12/2026
-- **Statut :** ACCEPTÉE — serveur livré en 1.7.159 (08/12/2026) ; console et app à construire ; cahier `brain/rewards/VOLT_CLUB.md`
+- **Statut :** ACCEPTÉE — serveur livré en 1.7.159, console en 1.7.160 (08/12/2026) ; app à construire ; limites revues par Rémi le 08/12 (5 missions, 6 cartes) ; cahier `brain/rewards/VOLT_CLUB.md`
 - **Décidée par :** Rémi (08/12/2026 : cartes fixées, défis libres par club, blasons gardés, revente fixée par le club par rareté), sur proposition de l'agent
 - **Liée à :** ADR-0021 (Rewards, l'opératrice décide), ADR-0023 (VOLT, blasons)
 
@@ -17,10 +17,11 @@ comme référence : on en reprend les idées, pas l'habillage.
 2. **Pas de hasard** : chaque niveau d'un défi donne des cartes connues
    d'avance. Pas de paquet surprise, pas de doublon — et pas de mécanique de
    loterie (achat + hasard + gain convertible en produits).
-3. **Le club compose ses défis** (1 à 3 niveaux, faits dans l'ordre) à partir
+3. **Le club compose ses défis** (1 à 5 missions, faites dans l'ordre — 1 à 3
+   niveaux au départ, porté à 5 par Rémi le 08/12) à partir
    de briques que BreakEat sait mesurer sur les commandes Flaix remises du
    lieu (nombre de commandes dans un match, matchs, série, avant / pendant le
-   match, saison, montants). Au plus 5 cartes par défi ; une carte n'est
+   match, saison, montants). Au plus 6 cartes par défi (5 au départ, 6 par Rémi le 08/12) ; une carte n'est
    donnée que par un niveau.
 4. **Le calcul est fait au serveur**, sur les commandes qui créditent des
    Éclairs (CREDITEE) ; rien dans l'app ne suffit à gagner une carte.

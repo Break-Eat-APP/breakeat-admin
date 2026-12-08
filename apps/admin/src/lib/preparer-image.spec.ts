@@ -25,6 +25,11 @@ describe('préparer une image avant de la déposer (30/11/2026)', () => {
     expect(zoneGardee('photo-lieu', 1000, 1000).hauteur).toBe(625);
   });
 
+  it('la photo d’un joueur VOLT CLUB est recadrée en hauteur, au format carte (3:4)', () => {
+    expect(zoneGardee('joueur-volt', 1000, 1000)).toEqual({ x: 125, y: 0, largeur: 750, hauteur: 1000 });
+    expect(zoneGardee('joueur-volt', 600, 1200, 0)).toEqual({ x: 0, y: 0, largeur: 600, hauteur: 800 });
+  });
+
   it('la sortie est réduite au plus grand côté, jamais agrandie', () => {
     expect(tailleDeSortie(4000, 2500, 1600)).toEqual({ largeur: 1600, hauteur: 1000 });
     expect(tailleDeSortie(300, 300, 512)).toEqual({ largeur: 300, hauteur: 300 });

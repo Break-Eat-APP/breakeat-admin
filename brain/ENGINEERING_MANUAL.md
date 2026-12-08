@@ -9797,5 +9797,15 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     la base. La protection est dans le service (une carte gagnée s'archive),
     la base suit en cascade. Avant de poser `RESTRICT`, remonter la chaîne
     des `CASCADE` au-dessus.
+81. **`in` sur un objet accepte ses clés héritées** (1.7.160) : pour
+    accepter un nouveau format d'image, `usage in REGLES_IMAGES` remplaçait
+    une liste de `!==`. Or `'constructor' in {}` est vrai : un appel direct
+    avec `?usage=constructor` passait le contrôle et lisait une règle
+    absente. Une liste fermée (`Object.keys(...).includes`) ou `hasOwn` ;
+    et un test avec une clé héritée.
+82. **Un champ ajouté à un écran doit l'être aussi à l'envoi** (BUG-2026-091) :
+    le blason d'un palier avait son champ, son aperçu et sa colonne en base,
+    mais pas sa place dans le corps de la requête — et le serveur remplace
+    tout. Isoler le corps dans une fonction testée (`corpsPaliers`).
 
 ---

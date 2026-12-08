@@ -501,9 +501,10 @@ deletion.
   https `imageUrl`, `rarete` (`COMMUNE` | `RARE` | `LEGENDAIRE`), `ordre`,
   `archivee` (a card someone earned is archived, never deleted by the club),
   `niveauId` (the one level that gives it, or null). `VoltDefi`
-  (`volt_defis`): a club challenge (`nom`, `ordre`) with 1-3 `VoltDefiNiveau`
-  (`volt_defi_niveaux`: `rang` 1-3, `brique`, `seuil` — euros in cents),
-  done in order; at most 5 cards per challenge. `VoltCarteGagnee`
+  (`volt_defis`): a club challenge (`nom`, `ordre`) with 1-5 `VoltDefiNiveau`
+  (`volt_defi_niveaux`: `rang` 1-5, `brique`, `seuil` — euros in cents),
+  done in order — called « missions » for the club and the customer (Rémi,
+  08/12, 1.7.160); at most 6 cards per challenge. `VoltCarteGagnee`
   (`volt_cartes_gagnees`): unique per (user, card), with `venueId`,
   `saison`, `gagneeLe`, and `revendueLe` / `eclairsRevente` once sold back.
   Written when the customer reads the album, from the season's credited

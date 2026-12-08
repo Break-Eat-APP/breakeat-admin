@@ -32,7 +32,7 @@ export class ImagesController {
   }
 
   /**
-   * POST ?usage=photo-lieu|logo-club|produit-rewards — une image (champ `fichier`).
+   * POST ?usage=photo-lieu|logo-club|produit-rewards|joueur-volt — une image (champ `fichier`).
    * La borne de taille est posée dans l'intercepteur : un fichier trop lourd
    * est arrêté pendant l'envoi, pas après.
    */

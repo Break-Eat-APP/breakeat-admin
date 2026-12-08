@@ -77,11 +77,18 @@ describe('le dépôt d’images (30/11/2026)', () => {
     expect(envoyes).toHaveLength(1);
   });
 
+  it('la photo d’une carte de joueur VOLT CLUB doit être en hauteur (08/12/2026)', async () => {
+    await expect(service().deposer(ORG, 'u1', 'joueur-volt', fichier(png(800, 600)))).rejects.toThrow(/en hauteur/);
+    await expect(service().deposer(ORG, 'u1', 'joueur-volt', fichier(png(675, 900)))).resolves.toMatchObject({ largeur: 675 });
+    expect(envoyes).toHaveLength(1);
+  });
+
   it('refuse ce qui n’est pas une image, une image trop petite ou un usage inconnu', async () => {
     await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(Buffer.from('%PDF-1.7')))).rejects.toThrow(/pas une image/);
     await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(16, 16)))).rejects.toThrow(/trop petite/);
     await expect(service().deposer(ORG, 'u1', 'logo-club', fichier(png(2000, 400)))).rejects.toThrow(/ni une bande/);
     await expect(service().deposer(ORG, 'u1', 'affiche', fichier(png(512, 512)))).rejects.toThrow(/Usage inconnu/);
+    await expect(service().deposer(ORG, 'u1', 'constructor', fichier(png(512, 512)))).rejects.toThrow(/Usage inconnu/);
     await expect(service().deposer(ORG, 'u1', 'logo-club', undefined)).rejects.toThrow(/Aucune image/);
     expect(envoyes).toEqual([]);
   });

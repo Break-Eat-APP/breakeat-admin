@@ -255,6 +255,7 @@ BreakEat and Flaix orders).
   padlock; shown in a horizontal row « Mes blasons ». Info page: orange hero,
   then white shadowed sections with an orange outline icon. Profile menu
   entries all carry an outline icon.
+- **VOLT CLUB player card** (club console, 08/12/2026, 1.7.160, `components/volt-club/carte-joueur.tsx`): trading-card format 3:4, photo full bleed (else the number, large and faint, on a dark slate gradient), number top-left, name and position on a dark gradient at the bottom, rarity in yellow. The 4 px frame says the rarity: silver gradient (common), gold (rare), iridescent pink-blue-green-gold (legendary). Archived cards are greyed. Our own design — nothing taken from Winamax. In the challenge editor, chosen cards are chips filled with their rarity gradient.
 - **Highlighted section entry** (club console, 06/12/2026, 1.7.144): an entry
   marked `enAvant` in `lib/nav.ts` (Rewards) is the first card of its section
   page, full width, `orangeTint` background, orange border, « Nouveau » chip.

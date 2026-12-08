@@ -51,7 +51,7 @@ export class CarteSaisieDto {
   ordre?: number;
 }
 
-/** Un niveau d'un défi : une brique, un objectif, les cartes qu'il donne. */
+/** Une mission d'un défi (« niveau » dans le code) : une brique, un objectif, les cartes qu'elle donne. */
 export class NiveauSaisiDto {
   @IsIn(NOMS_BRIQUES as string[])
   brique!: string;

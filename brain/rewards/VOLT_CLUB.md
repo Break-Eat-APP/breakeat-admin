@@ -28,11 +28,11 @@
   par la console), nom, numéro (facultatif), poste (texte libre : gardien,
   ailier…), **rareté** (commune, rare, légendaire), ordre d'affichage. Une
   carte gagnée par quelqu'un ne se supprime plus : elle s'archive.
-- **Un défi** : un nom (« Le défi du gardien »), de **1 à 3 niveaux**. Un
-  niveau = **une brique + un seuil + les cartes qu'il donne** (1 à 5).
-  **Au plus 5 cartes par défi au total** (lecture de « chaque défi remporté
-  en entier débloque 5 cartes » — à corriger si Rémi voulait 5 de plus à la
-  fin). Une carte n'est donnée que par **un seul** niveau.
+- **Un défi** : un nom (« Le défi du gardien »), de **1 à 5 missions** (Rémi,
+  08/12 : « mission » devant le club et le client ; « niveau » dans le code). Une
+  mission = **une brique + un seuil + les cartes qu'elle donne**.
+  **Au plus 6 cartes par défi au total** (Rémi, 08/12 ; une mission seule peut
+  toutes les donner). Une carte n'est donnée que par **un seul** niveau.
 - **Les niveaux se font dans l'ordre** : le niveau 2 ne se gagne qu'une fois
   le 1 gagné (s'ils sont atteints ensemble, les deux tombent ensemble).
 - **Les briques** (ce que les commandes Flaix permettent de mesurer) :
@@ -89,7 +89,9 @@
    VOLT du lieu ; `POST /rewards/volt-club/cartes/:carteId/revendre`), tests
    unitaires et d'intégration. Compte rendu :
    `brain/taches/2026-12-08-volt-club-serveur.md`.
-2. **Console du club** : les trois écrans.
+2. **Console du club** — **livrée en 1.7.160 (08/12)** : Configuration →
+   « VOLT CLUB » (collection, défis et missions, revente) ; photo au format
+   `joueur-volt` (portrait 3:4).
 3. **App** : album, défis, carte en grand, revente, révélation ; mise à jour
    à distance avec l'accord de Rémi.
 

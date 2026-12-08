@@ -30,10 +30,15 @@ function euros(centimes: number): string {
   return `${Number.isInteger(e) ? e : e.toFixed(2).replace('.', ',')} €`;
 }
 
-export const NIVEAUX_MAX = 3;
-export const CARTES_PAR_NIVEAU_MAX = 5;
-/** « Chaque défi remporté en entier débloque 5 cartes » (Rémi) : au plus 5 sur ses niveaux. */
-export const CARTES_PAR_DEFI_MAX = 5;
+/**
+ * LES MISSIONS D'UN DÉFI (Rémi, 08/12/2026) : un défi est fait de 1 à 5
+ * MISSIONS, faites dans l'ordre (le code les appelle « niveaux » ; le club et
+ * le client lisent « mission »). Un défi gagné en entier donne au plus 6
+ * cartes, toutes missions comprises ; une mission seule peut toutes les donner.
+ */
+export const NIVEAUX_MAX = 5;
+export const CARTES_PAR_DEFI_MAX = 6;
+export const CARTES_PAR_NIVEAU_MAX = CARTES_PAR_DEFI_MAX;
 export const DEFIS_MAX = 20;
 export const CARTES_MAX = 200;
 
@@ -108,7 +113,7 @@ export interface NiveauRegle {
 
 /**
  * Les niveaux gagnés, DANS L'ORDRE : le niveau 2 ne se gagne qu'une fois le 1
- * gagné. Rend le nombre de niveaux gagnés (0 à 3) et la valeur de chacun.
+ * gagné. Rend le nombre de niveaux gagnés (0 à 5) et la valeur de chacun.
  */
 export function avancementDefi(
   niveaux: ReadonlyArray<NiveauRegle>,
@@ -148,23 +153,23 @@ export function erreurDefis(defis: ReadonlyArray<DefiSaisi>, cartesDuLieu: Reado
     const nom = d.nom?.trim() ?? '';
     if (!nom) return 'Chaque défi a besoin d’un nom.';
     if (d.niveaux.length < 1 || d.niveaux.length > NIVEAUX_MAX) {
-      return `« ${nom} » : un défi a de 1 à ${NIVEAUX_MAX} niveaux.`;
+      return `« ${nom} » : un défi a de 1 à ${NIVEAUX_MAX} missions.`;
     }
     let total = 0;
     for (const [i, n] of d.niveaux.entries()) {
-      if (!(n.brique in BRIQUES)) return `« ${nom} », niveau ${i + 1} : défi inconnu.`;
+      if (!(n.brique in BRIQUES)) return `« ${nom} », mission ${i + 1} : défi inconnu.`;
       const unite = BRIQUES[n.brique as Brique].unite;
       const min = unite === 'euros' ? 100 : 1;
       const max = unite === 'euros' ? 1_000_000 : 1000;
       if (!Number.isInteger(n.seuil) || n.seuil < min || n.seuil > max) {
-        return `« ${nom} », niveau ${i + 1} : objectif hors limites.`;
+        return `« ${nom} », mission ${i + 1} : objectif hors limites.`;
       }
       if (n.carteIds.length < 1 || n.carteIds.length > CARTES_PAR_NIVEAU_MAX) {
-        return `« ${nom} », niveau ${i + 1} : de 1 à ${CARTES_PAR_NIVEAU_MAX} cartes par niveau.`;
+        return `« ${nom} », mission ${i + 1} : de 1 à ${CARTES_PAR_NIVEAU_MAX} cartes par mission.`;
       }
       for (const id of n.carteIds) {
-        if (!cartesDuLieu.has(id)) return `« ${nom} », niveau ${i + 1} : une carte n’est pas dans la collection.`;
-        if (dejaDonnees.has(id)) return `« ${nom} » : une carte ne se gagne que par un seul niveau.`;
+        if (!cartesDuLieu.has(id)) return `« ${nom} », mission ${i + 1} : une carte n’est pas dans la collection.`;
+        if (dejaDonnees.has(id)) return `« ${nom} » : une carte ne se gagne que par une seule mission.`;
         dejaDonnees.add(id);
       }
       total += n.carteIds.length;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '@/lib/brand';
-import { preparerImage, type ImagePreparee, type UsageImage } from '@/lib/preparer-image';
+import { estRecadree, preparerImage, type ImagePreparee, type UsageImage } from '@/lib/preparer-image';
 import { apiDeposerImage, apiDepotImagesDisponible } from '@/lib/api/admin-client';
 
 /**
@@ -113,7 +113,9 @@ export function ChoisirImage({
             style={
               usage === 'photo-lieu'
                 ? { width: 256, height: 160, objectFit: 'cover', borderRadius: 10, border: `1px solid ${BRAND.border}` }
-                : {
+                : usage === 'joueur-volt'
+                  ? { width: 120, height: 160, objectFit: 'cover', borderRadius: 10, border: `1px solid ${BRAND.border}` }
+                  : {
                     width: 96,
                     height: 96,
                     objectFit: 'contain',
@@ -128,7 +130,7 @@ export function ChoisirImage({
                   }
             }
           />
-          {usage === 'photo-lieu' ? (
+          {estRecadree(usage) ? (
             <label style={{ fontSize: 12, color: BRAND.inkSoft, display: 'flex', flexDirection: 'column', gap: 4 }}>
               Partie gardée
               <input
@@ -199,7 +201,13 @@ export function DeposerImage({
       <ChoisirImage
         key={cle}
         usage={usage}
-        libelle={usage === 'photo-lieu' ? 'Déposer une photo…' : usage === 'produit-rewards' ? 'Déposer une image…' : 'Déposer un logo…'}
+        libelle={
+          usage === 'photo-lieu' || usage === 'joueur-volt'
+            ? 'Déposer une photo…'
+            : usage === 'produit-rewards'
+              ? 'Déposer une image…'
+              : 'Déposer un logo…'
+        }
         onPret={(p) => {
           setImage(p);
           setMessage('');

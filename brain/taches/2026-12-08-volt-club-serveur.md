@@ -112,7 +112,8 @@ AGENTS et DESIGN_SYSTEM relus : rien à ajouter à cette étape (aucun écran).
 - Une revente apparaît dans l'historique de l'app comme « Correction » tant
   que l'étape 3 n'a pas ajouté son libellé — sans effet aujourd'hui : aucune
   app ne peut revendre avant l'étape 3.
-- Lecture de « 5 cartes par défi » (= 5 au total) à confirmer par Rémi.
+- ~~Lecture de « 5 cartes par défi » à confirmer~~ : tranché par Rémi le
+  08/12 — 5 missions, 6 cartes au plus par défi (1.7.160).
 - Droits sur les photos des joueurs : à la charge de chaque club.
 
 ## Déploiement
@@ -129,7 +130,16 @@ une migration qui supprime les quatre tables et les trois colonnes, et remet
 la contrainte des mouvements sans `REVENTE_CARTE` (après avoir vérifié
 qu'aucun mouvement de ce type n'existe).
 
-## Suite
+## Suite — étape 2 livrée en 1.7.160 (08/12)
+
+La console du club (Configuration → « VOLT CLUB ») ; limites portées à
+5 missions et 6 cartes (migration `20261208c_volt_club_cinq_missions`) ;
+format de photo `joueur-volt` ; BUG-2026-091 corrigé (le blason d'un palier
+s'effaçait à l'enregistrement). Vu à l'aperçu local, avec le serveur compilé
+lancé hors de `backend/` (pour ne pas lire `backend/.env`), sur une base
+Docker jetable et le compte de démonstration de `prisma/seed.ts`.
+
+## Suite (au 08/12, avant l'étape 2)
 
 Étape 2 : la console du club (collection, défis, revente). Étape 3 : l'app
 (album, défis et jauges, carte en grand, revente, révélation) — mise à jour

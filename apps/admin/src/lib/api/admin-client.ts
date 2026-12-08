@@ -1433,14 +1433,127 @@ export async function apiReglerPaliersRewards(
   venueId: string,
   paliers: PalierRewards[],
 ): Promise<{ paliers: PalierRewards[]; proposes: PalierRewards[] }> {
-  return req('PUT', `/organizations/${orgId}/venues/${venueId}/rewards/paliers`, {
+  return req('PUT', `/organizations/${orgId}/venues/${venueId}/rewards/paliers`, corpsPaliers(paliers));
+}
+
+/**
+ * Le corps envoyé pour les paliers. BUG-2026-091 (08/12/2026) : le blason
+ * n'était pas envoyé, et le serveur, qui remplace tout, l'effaçait à chaque
+ * enregistrement des paliers.
+ */
+export function corpsPaliers(paliers: PalierRewards[]) {
+  return {
     paliers: paliers.map((p) => ({
       eclairs: p.eclairs,
       nom: p.nom,
       ...(p.couleur ? { couleur: p.couleur } : {}),
+      ...(p.blasonUrl ? { blasonUrl: p.blasonUrl } : {}),
       produits: p.produits.map((pr) => ({ nom: pr.nom, ...(pr.imageUrl ? { imageUrl: pr.imageUrl } : {}) })),
     })),
+  };
+}
+
+// ─── VOLT CLUB (08/12/2026, ADR-0027) ─────────────────────────────────────────
+
+export type RareteVolt = 'COMMUNE' | 'RARE' | 'LEGENDAIRE';
+
+/** Une carte de joueur de la collection, telle que la console la règle. */
+export interface CarteVolt {
+  id: string;
+  nom: string;
+  numero: number | null;
+  poste: string | null;
+  imageUrl: string | null;
+  rarete: RareteVolt;
+  ordre: number;
+  /** Gagnée par quelqu'un puis retirée : elle reste chez ceux qui l'ont. */
+  archivee: boolean;
+  /** Nombre de clients qui l'ont gagnée cette saison. */
+  gagnees: number;
+}
+
+/** Une mission d'un défi (« niveau » côté serveur) : une brique, un objectif, ses cartes. */
+export interface MissionVolt {
+  rang?: number;
+  brique: string;
+  /** En centimes pour une brique en euros. */
+  seuil: number;
+  libelle?: string;
+  carteIds: string[];
+}
+
+export interface DefiVolt {
+  id?: string;
+  nom: string;
+  niveaux: MissionVolt[];
+}
+
+export interface BriqueVolt {
+  brique: string;
+  unite: 'commandes' | 'matchs' | 'euros';
+  exemple: string;
+}
+
+export interface ReventeVolt {
+  commune: number;
+  rare: number;
+  legendaire: number;
+}
+
+export interface VoltClubAdmin {
+  saison: string;
+  programmeOuvert: boolean;
+  revente: ReventeVolt;
+  briques: BriqueVolt[];
+  cartes: CarteVolt[];
+  defis: DefiVolt[];
+}
+
+export interface CarteVoltSaisie {
+  nom: string;
+  numero?: number | null;
+  poste?: string | null;
+  imageUrl?: string | null;
+  rarete: RareteVolt;
+  ordre?: number;
+}
+
+const voltClub = (orgId: string, venueId: string) => `/organizations/${orgId}/venues/${venueId}/rewards/volt-club`;
+
+export async function apiGetVoltClub(orgId: string, venueId: string): Promise<VoltClubAdmin> {
+  return req<VoltClubAdmin>('GET', voltClub(orgId, venueId));
+}
+
+export async function apiCreerCarteVolt(orgId: string, venueId: string, carte: CarteVoltSaisie): Promise<{ id: string }> {
+  return req('POST', `${voltClub(orgId, venueId)}/cartes`, carte);
+}
+
+export async function apiModifierCarteVolt(
+  orgId: string,
+  venueId: string,
+  carteId: string,
+  carte: CarteVoltSaisie,
+): Promise<{ id: string }> {
+  return req('PUT', `${voltClub(orgId, venueId)}/cartes/${carteId}`, carte);
+}
+
+/** Supprimée si personne ne l'a gagnée ; sinon archivée. */
+export async function apiRetirerCarteVolt(orgId: string, venueId: string, carteId: string): Promise<{ archivee: boolean }> {
+  return req('DELETE', `${voltClub(orgId, venueId)}/cartes/${carteId}`);
+}
+
+/** Tous les défis de la saison d'un coup : ceux d'avant sont remplacés. */
+export async function apiReglerDefisVolt(orgId: string, venueId: string, defis: DefiVolt[]): Promise<VoltClubAdmin> {
+  return req('PUT', `${voltClub(orgId, venueId)}/defis`, {
+    defis: defis.map((d) => ({
+      nom: d.nom.trim(),
+      niveaux: d.niveaux.map((n) => ({ brique: n.brique, seuil: n.seuil, carteIds: n.carteIds })),
+    })),
   });
+}
+
+export async function apiReglerReventeVolt(orgId: string, venueId: string, revente: ReventeVolt): Promise<ReventeVolt> {
+  return req('PUT', `${voltClub(orgId, venueId)}/revente`, revente);
 }
 
 // ─── Categories ───────────────────────────────────────────────────────────────
@@ -2130,7 +2243,7 @@ export async function apiSupprimerDocument(orgId: string, documentId: string): P
 
 // ─── Dépôt d'images (30/11/2026) ──────────────────────────────────────────────
 
-export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards';
+export type UsageImage = 'photo-lieu' | 'logo-club' | 'produit-rewards' | 'joueur-volt';
 
 /** Le dépôt est-il branché côté serveur (compartiment configuré) ? */
 export async function apiDepotImagesDisponible(orgId?: string): Promise<boolean> {
