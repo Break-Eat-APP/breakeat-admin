@@ -239,6 +239,7 @@ Au 26/11/2026 :
   `HISTORIQUE_CA_HT_CENTIMES`, `HISTORIQUE_COMMANDES` sur Railway (entiers,
   centimes pour les montants) ; ajoutées au tableau de bord du back-office.
   Vides : la base seule. Jamais dans le dépôt (public).
+- **Ventes Flaix officielles** (1.7.158, 08/12/2026, ADR-0026) : `HISTORIQUE_FLAIX_CA_TTC_CENTIMES`, `HISTORIQUE_FLAIX_CA_HT_CENTIMES`, `HISTORIQUE_FLAIX_COMMANDES`, `VENTES_FLAIX_DEPUIS` sur Railway. Le chiffre officiel Flaix arrêté à la date ; les commandes Flaix suivies passées depuis s'ajoutent. **Sans `VENTES_FLAIX_DEPUIS`, aucune commande Flaix ne compte** (commandes d'essai). Valeurs données par Rémi, jamais dans le dépôt.
 - **Règle de cycle de vie R2** (posée le 01/12, active) : les fichiers du
   préfixe `diagnostic/` (contrôle du démarrage) sont supprimés après 7 jours.
   Seul ce préfixe est concerné : photos et logos ne sont jamais touchés.

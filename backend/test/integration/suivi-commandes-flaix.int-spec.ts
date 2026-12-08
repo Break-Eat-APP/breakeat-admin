@@ -512,6 +512,11 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
 
   it('les ventes Flaix entrent dans le CA du back-office, HT taux par taux, annulées exclues (Rémi, 08/12, ADR-0026)', async () => {
     const svc = service();
+    // Les commandes Flaix ne comptent qu'à partir de la date d'arrêt du chiffre
+    // officiel (Rémi, 08/12 : des commandes fictives) ; sans elle, aucune.
+    const sansDate = await s.backoffice.getGlobalKpis();
+    expect(sansDate.flaix.commandes).toBe(0);
+    process.env.VENTES_FLAIX_DEPUIS = new Date(T0.getTime() - 3_600_000).toISOString();
     const avant = await s.backoffice.getGlobalKpis();
     // Frites à 10 % (10 €) + bière à 20 % (6 €) : 16 € TTC, 14,09 € HT.
     const detaillee = commande({ totalTtc: 16, lignes: [
@@ -539,5 +544,11 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     const complete = await suivi(sansTaux.id);
     expect(complete.totalHtCentimes).toBe(474);
     expect(complete.totalTtcCentimes).toBe(500);
+
+    // Une commande passée AVANT la date d'arrêt est dans le chiffre officiel : pas de doublon.
+    process.env.VENTES_FLAIX_DEPUIS = new Date(T0.getTime() + 3_600_000).toISOString();
+    const plusTard = await s.backoffice.getGlobalKpis();
+    expect(apres.flaix.commandes - plusTard.flaix.commandes).toBeGreaterThanOrEqual(2);
+    delete process.env.VENTES_FLAIX_DEPUIS;
   });
 });

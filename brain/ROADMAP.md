@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.158 | 2026-12-08 | Correction : les ventes Flaix ne comptent qu'à partir du chiffre officiel de Rémi, arrêté à une date (`VENTES_FLAIX_DEPUIS`) ; sans lui, rien de Flaix (commandes d'essai) |
 | 1.7.157 | 2026-12-08 | Les ventes Flaix (passées depuis l'app) comptent dans le CA TTC/HT et les commandes du back-office, HT taux par taux, part Flaix dite sous chaque chiffre (ADR-0026) |
 | 1.7.156 | 2026-12-07 | L'éclair immobile partout (seul le sac « Mes commandes » bouge), burger-soda-hot-dog à 70 % et immobiles, carte VOLT sans « BreakEat », le mot VOLT sur la page du programme, « VOLT, comment ça marche » déplacé dans le profil |
 | 1.7.155 | 2026-12-07 | Version minimale de l'app pilotée par le serveur (back-office « Version de l'app », écran « Mets à jour BreakEat », « J'ai une commande en cours ») ; mises à jour à distance appliquées au retour après 10 min d'absence (ADR-0025) |

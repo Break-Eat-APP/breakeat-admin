@@ -9,6 +9,12 @@ import { OrgStatus, GlobalRole } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
 import { ETATS_FLAIX_SANS_VENTE } from '../flaix/montants-commande-flaix';
+
+/** Aucune vente Flaix comptée (`VENTES_FLAIX_DEPUIS` absente) : la forme d'un agrégat vide. */
+const AUCUNE_VENTE_FLAIX = {
+  _sum: { totalTtcCentimes: null as number | null, totalHtCentimes: null as number | null },
+  _count: { _all: 0, totalTtcCentimes: 0, totalHtCentimes: 0 },
+};
 import { ExpoPushService } from '../notifications/expo-push.service';
 import { PushTokensService } from '../notifications/push-tokens.service';
 import { ScheduledPushService } from '../notifications/scheduled-push.service';
@@ -22,7 +28,7 @@ import type { CreateBackofficeOrgDto } from './dto/create-backoffice-org.dto';
 import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
 import type { ScheduleNotificationDto } from './dto/schedule-notification.dto';
-import { lireHistoriqueVentes } from './historique-ventes';
+import { lireDebutVentesFlaix, lireHistoriqueFlaix, lireHistoriqueVentes } from './historique-ventes';
 
 /**
  * Cross-tenant KPI snapshot for the back-office overview.
@@ -99,6 +105,7 @@ export class BackofficeService {
    * l'écart grandissait avec le nombre d'annulations.
    */
   async getGlobalKpis(): Promise<GlobalKpis> {
+    const debutFlaix = lireDebutVentesFlaix();
     const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa(),
@@ -108,11 +115,15 @@ export class BackofficeService {
       // Les ventes Flaix (08/12/2026, Rémi : « ce sont la même société, pas de
       // différence de CA », ADR-0026) : une commande Flaix n'a pas d'`Order`,
       // son montant vit sur son suivi. `_count` d'une colonne = ses valeurs non nulles.
-      this.prisma.suiviCommandeFlaix.aggregate({
-        where: { etat: { notIn: ETATS_FLAIX_SANS_VENTE } },
-        _sum: { totalTtcCentimes: true, totalHtCentimes: true },
-        _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
-      }),
+      // SEULEMENT à partir de `VENTES_FLAIX_DEPUIS` (Rémi : des commandes
+      // fictives, attendre les chiffres officiels) ; absente : aucune.
+      debutFlaix
+        ? this.prisma.suiviCommandeFlaix.aggregate({
+            where: { etat: { notIn: ETATS_FLAIX_SANS_VENTE }, passeeLe: { gte: debutFlaix } },
+            _sum: { totalTtcCentimes: true, totalHtCentimes: true },
+            _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
+          })
+        : Promise.resolve(AUCUNE_VENTE_FLAIX),
       this.prisma.user.count(),
       this.prisma.organization.count(),
     ]);
@@ -123,10 +134,13 @@ export class BackofficeService {
     // le tableau dit le total depuis l'ouverture — voir `historique-ventes.ts`.
     // La ventilation par taux de TVA reste celle de la base seule.
     const historique = lireHistoriqueVentes();
+    // Le chiffre officiel Flaix (variables Railway), arrêté à `VENTES_FLAIX_DEPUIS`,
+    // plus les commandes suivies depuis.
+    const officielFlaix = lireHistoriqueFlaix();
     const flaix = {
-      commandes: aggFlaix._count._all,
-      caTtcCents: aggFlaix._sum.totalTtcCentimes ?? 0,
-      caHtCents: aggFlaix._sum.totalHtCentimes ?? 0,
+      commandes: officielFlaix.commandes + aggFlaix._count._all,
+      caTtcCents: officielFlaix.caTtcCents + (aggFlaix._sum.totalTtcCentimes ?? 0),
+      caHtCents: officielFlaix.caHtCents + (aggFlaix._sum.totalHtCentimes ?? 0),
       commandesSansHt: aggFlaix._count._all - aggFlaix._count.totalHtCentimes,
     };
     const caTtcCents = caBaseTtcCents + historique.caTtcCents + flaix.caTtcCents;
@@ -136,8 +150,8 @@ export class BackofficeService {
 
     // Le panier moyen ne divise que par les commandes dont le montant est
     // connu : un suivi Flaix d'avant le 05/12 sans total le ferait baisser à tort.
-    const avecTtc = commandesHorsFlaix + aggFlaix._count.totalTtcCentimes;
-    const avecHt = commandesHorsFlaix + aggFlaix._count.totalHtCentimes;
+    const avecTtc = commandesHorsFlaix + officielFlaix.commandes + aggFlaix._count.totalTtcCentimes;
+    const avecHt = commandesHorsFlaix + officielFlaix.commandes + aggFlaix._count.totalHtCentimes;
     const avgBasketTtcCents = avecTtc > 0 ? Math.round(caTtcCents / avecTtc) : 0;
     const avgBasketHtCents = avecHt > 0 ? Math.round(caHtCents / avecHt) : 0;
 

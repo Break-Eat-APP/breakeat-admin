@@ -56,6 +56,13 @@ sur `suivis_commandes_flaix`, sans clé étrangère. Rejouée sur base vierge
 ## Retour arrière
 Retirer l'agrégat Flaix de `getGlobalKpis` ; la colonne peut rester.
 
+## Correction (1.7.158, le même jour)
+Rémi : des commandes fictives (le Mans) étaient comptées ; attendre ses
+chiffres officiels. Sans `VENTES_FLAIX_DEPUIS`, rien de Flaix ne compte ;
+le chiffre officiel (variables `HISTORIQUE_FLAIX_*`) arrêté à cette date
+s'ajoute, puis les commandes suivies depuis. Tests : serveur 1441 / 114,
+intégration 272 / 35.
+
 ## Suite
 Ouvrir « Vue d'ensemble » après déploiement : le CA doit monter de la part
 Flaix. Si « sans TVA détaillée » égale le nombre de commandes Flaix, Flaix ne

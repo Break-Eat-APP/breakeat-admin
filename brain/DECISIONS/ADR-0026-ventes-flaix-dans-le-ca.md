@@ -1,7 +1,7 @@
 # ADR-0026 — Les ventes Flaix comptent dans le chiffre d'affaires et les commandes du back-office
 
 - **Date :** 08/12/2026
-- **Statut :** ACCEPTÉE — serveur et back-office 1.7.157
+- **Statut :** ACCEPTÉE, CORRIGÉE le 08/12 (1.7.158) — rien de Flaix ne compte avant les chiffres officiels de Rémi
 - **Décidée par :** Rémi (08/12/2026 : « ce sont la même société, pas de différence de CA, donc je veux que mes commandes et CA augmentent lorsque Flaix fait remonter des commandes »)
 - **Liée à :** ADR-0017 (les lieux publics encaissent par Flaix), ADR-0021 (le total TTC Flaix, base des Éclairs)
 
@@ -28,6 +28,21 @@ BreakEat et Flaix sont la même société.
    et le nombre de commandes Flaix sans TVA détaillée.
 4. Le panier moyen ne divise que par les commandes dont le montant est connu.
 5. La ventilation par taux de TVA reste celle des commandes BreakEat.
+
+## Correction du 08/12 (1.7.158)
+Rémi, une heure après la mise en ligne : les commandes suivies comprenaient
+des commandes **fictives** (essais, le Mans) — « tu aurais dû attendre que je
+te donne les résultats officiels ». Désormais :
+1. **Sans `VENTES_FLAIX_DEPUIS` (Railway), aucune commande Flaix ne compte** :
+   le tableau revient aux chiffres d'avant le 08/12.
+2. Rémi donne le **chiffre officiel Flaix** (CA TTC, CA HT, commandes) arrêté à
+   une date : `HISTORIQUE_FLAIX_CA_TTC_CENTIMES`, `HISTORIQUE_FLAIX_CA_HT_CENTIMES`, `HISTORIQUE_FLAIX_COMMANDES`, `VENTES_FLAIX_DEPUIS`. Le chiffre officiel s'ajoute ; les commandes suivies
+   ne comptent qu'à partir de la date (celles d'avant sont dans le chiffre
+   officiel — pas de doublon).
+3. Le panier moyen se recalcule (CA ÷ commandes au montant connu) : on ne le
+   saisit pas.
+Leçon : une règle de CA ne se met pas en ligne sur des données qu'on n'a pas
+fait valider — demander d'abord s'il y a des commandes d'essai.
 
 ## Conséquences
 - **Seules les commandes Flaix passées depuis l'app BreakEat** (client

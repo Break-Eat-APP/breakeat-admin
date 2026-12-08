@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.158] — 2026-12-08 — Les ventes Flaix ne comptent qu'à partir des chiffres officiels de Rémi (correction de la 1.7.157)
+
+- **Pourquoi** : Rémi, après la 1.7.157 : les commandes Flaix suivies comprenaient des commandes **fictives** (essais, le Mans) — « tu aurais dû attendre que je te donne les résultats officiels avant de mettre à jour les chiffres ». L'agent avait mis la règle en ligne sans demander s'il y avait des commandes d'essai.
+- **Correction** (`~ backoffice.service.ts`, `~ historique-ventes.ts`) : **sans la variable Railway `VENTES_FLAIX_DEPUIS`, aucune commande Flaix ne compte** — le tableau revient aux chiffres d'avant le 08/12. Quand Rémi donne le chiffre officiel Flaix arrêté à une date (`HISTORIQUE_FLAIX_CA_TTC_CENTIMES`, `HISTORIQUE_FLAIX_CA_HT_CENTIMES`, `HISTORIQUE_FLAIX_COMMANDES`, `VENTES_FLAIX_DEPUIS`), il s'ajoute, et seules les commandes suivies passées depuis cette date s'y ajoutent (pas de doublon). Le panier moyen se recalcule.
+- Le HT des commandes Flaix (1.7.157) reste calculé et gardé ; il ne s'affiche que dans ce cadre.
+- **Tests** : serveur **1441 / 114 suites** (+ sans date : rien de Flaix ; chiffre officiel + suivies depuis la date), `pnpm run typecheck`, lint ; intégration **272 / 35** (+ une commande d'avant la date ne compte pas).
+- **Déploiement** : serveur par `main` ; aucune migration ; variables à poser par Rémi quand il aura les chiffres officiels.
+
 ## [1.7.157] — 2026-12-08 — Les ventes Flaix comptent dans le CA et les commandes du back-office (ADR-0026)
 
 - **Pourquoi** : Rémi, le 08/12 : « ce sont la même société, pas de différence de CA, donc je veux que mes commandes et CA augmentent lorsque Flaix fait remonter des commandes ». Le tableau de bord ne comptait que les commandes payées par BreakEat (Stripe) ; tous les lieux publics encaissant par Flaix (ADR-0017), il ne bougeait plus.

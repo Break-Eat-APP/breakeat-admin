@@ -9785,5 +9785,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     dit. Un taux unique « moyen » aurait faussé la comptabilité sans bruit.
     Et une règle de chiffre d'affaires est une règle métier : elle se décide
     avec Rémi et s'écrit (ADR), même quand le code ne fait qu'additionner.
+79. **Demander s'il y a des données d'essai avant de les compter** (1.7.158) :
+    la 1.7.157 a mis des commandes Flaix fictives (essais, le Mans) dans le CA
+    du back-office ; Rémi voulait des chiffres officiels. Un compteur nouveau
+    part éteint (`VENTES_FLAIX_DEPUIS` absente) et ne s'allume que sur une
+    date et des chiffres donnés par Rémi.
 
 ---

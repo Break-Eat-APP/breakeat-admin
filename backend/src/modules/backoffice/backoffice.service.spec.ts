@@ -114,7 +114,55 @@ describe('BackofficeService', () => {
   });
 
   describe('getGlobalKpis', () => {
+    it('sans VENTES_FLAIX_DEPUIS, aucune commande Flaix ne compte (commandes fictives, Rémi 08/12)', async () => {
+      prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
+      prisma.user.count.mockResolvedValue(1);
+      prisma.organization.count.mockResolvedValue(1);
+      const avant = { ...process.env };
+      delete process.env.VENTES_FLAIX_DEPUIS;
+      try {
+        const kpis = await service.getGlobalKpis();
+        expect(prisma.suiviCommandeFlaix.aggregate).not.toHaveBeenCalled();
+        expect(kpis.revenue.caTtcCents).toBe(11_000);
+        expect(kpis.ordersCount).toBe(4);
+        expect(kpis.flaix.commandes).toBe(0);
+      } finally {
+        process.env = avant;
+      }
+    });
+
+    it('chiffre officiel Flaix + commandes suivies depuis la date d’arrêt, sans doublon', async () => {
+      prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
+      prisma.suiviCommandeFlaix.aggregate.mockResolvedValue({
+        _sum: { totalTtcCentimes: 2_000, totalHtCentimes: 1_800 },
+        _count: { _all: 1, totalTtcCentimes: 1, totalHtCentimes: 1 },
+      });
+      prisma.user.count.mockResolvedValue(1);
+      prisma.organization.count.mockResolvedValue(1);
+      const avant = { ...process.env };
+      process.env.VENTES_FLAIX_DEPUIS = '2026-12-08T00:00:00+01:00';
+      process.env.HISTORIQUE_FLAIX_CA_TTC_CENTIMES = '100000';
+      process.env.HISTORIQUE_FLAIX_CA_HT_CENTIMES = '88000';
+      process.env.HISTORIQUE_FLAIX_COMMANDES = '50';
+      try {
+        const kpis = await service.getGlobalKpis();
+        expect(prisma.suiviCommandeFlaix.aggregate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({ passeeLe: { gte: new Date('2026-12-08T00:00:00+01:00') } }),
+          }),
+        );
+        expect(kpis.revenue.caTtcCents).toBe(11_000 + 100_000 + 2_000);
+        expect(kpis.revenue.caHtCents).toBe(10_000 + 88_000 + 1_800);
+        expect(kpis.ordersCount).toBe(4 + 50 + 1);
+        expect(kpis.flaix).toEqual({ commandes: 51, caTtcCents: 102_000, caHtCents: 89_800, commandesSansHt: 0 });
+        expect(kpis.averageBasket.ttcCents).toBe(Math.round(113_000 / 55));
+      } finally {
+        process.env = avant;
+      }
+    });
+
     it('compte les commandes Flaix dans le CA et les commandes (Rémi, 08/12, ADR-0026)', async () => {
+      process.env.VENTES_FLAIX_DEPUIS = '2026-12-01';
       prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
       // 3 commandes Flaix non annulées : 2 avec leur total, dont 1 avec son HT.
       prisma.suiviCommandeFlaix.aggregate.mockResolvedValue({
@@ -126,8 +174,9 @@ describe('BackofficeService', () => {
 
       const kpis = await service.getGlobalKpis();
 
+      delete process.env.VENTES_FLAIX_DEPUIS;
       expect(prisma.suiviCommandeFlaix.aggregate).toHaveBeenCalledWith({
-        where: { etat: { notIn: expect.arrayContaining(['cancelled', 'refunded']) } },
+        where: { etat: { notIn: expect.arrayContaining(['cancelled', 'refunded']) }, passeeLe: { gte: new Date('2026-12-01') } },
         _sum: { totalTtcCentimes: true, totalHtCentimes: true },
         _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
       });
