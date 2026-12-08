@@ -68,7 +68,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DOMAIN_MODEL.md`](brain/DOMAIN_MODEL.md) | Le modèle métier : clubs, lieux, événements, commandes, blasons, compétition… |
+| [`brain/DOMAIN_MODEL.md`](brain/DOMAIN_MODEL.md) | Le modèle métier : clubs, lieux, événements, commandes, blasons, compétition, Rewards, cartes VOLT CLUB… |
 | [`brain/ORDER_STATE_MACHINE.md`](brain/ORDER_STATE_MACHINE.md) | Les états d'une commande et leurs transitions |
 | [`brain/REALTIME_CONTRACTS.md`](brain/REALTIME_CONTRACTS.md) | Les messages temps réel (Socket.IO) |
 | `backend/prisma/schema.prisma` et `backend/prisma/migrations/` | Le schéma de la base, migration par migration |
@@ -144,7 +144,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 26 comptes rendus datés (dernier : [`2026-12-08-ventes-flaix-dans-le-ca.md`](brain/taches/2026-12-08-ventes-flaix-dans-le-ca.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 27 comptes rendus datés (dernier : [`2026-12-08-volt-club-serveur.md`](brain/taches/2026-12-08-volt-club-serveur.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

@@ -61,7 +61,7 @@
 - **La revente** : une carte gagnée se revend contre le nombre d'Éclairs que
   le club a fixé pour sa rareté ; elle quitte l'album, ne se regagne pas, et
   les Éclairs entrent dans le portefeuille du lieu (mouvement `REVENTE_CARTE`,
-  dans la même transaction). **La revente ne compte pas pour les blasons**
+  dans la même transaction ; l'API la rend `gagnee: false, revendue: true`). **La revente ne compte pas pour les blasons**
   (eux comptent les Éclairs GAGNÉS par les commandes).
 
 ## Les écrans
@@ -81,9 +81,14 @@
 
 ## Les étapes
 
-1. **Serveur** : tables (migration, clés UUID), règles pures des briques
-   (testées), API du club, API du client (collection, défis, revente), tests
-   unitaires et d'intégration.
+1. **Serveur** — **livré en 1.7.159 (08/12)** : tables (migration
+   `20261208b_volt_club`, clés UUID), règles pures des briques
+   (`regles-volt-club.ts`), `volt-club.service.ts`, API du club
+   (`…/rewards/volt-club` : lire, cartes, défis, revente) et du client
+   (`GET /rewards/venues/:venueId/volt-club` — l'album, à part de l'écran
+   VOLT du lieu ; `POST /rewards/volt-club/cartes/:carteId/revendre`), tests
+   unitaires et d'intégration. Compte rendu :
+   `brain/taches/2026-12-08-volt-club-serveur.md`.
 2. **Console du club** : les trois écrans.
 3. **App** : album, défis, carte en grand, revente, révélation ; mise à jour
    à distance avec l'accord de Rémi.

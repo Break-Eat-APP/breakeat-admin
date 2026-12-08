@@ -1,7 +1,7 @@
 # ADR-0027 — VOLT CLUB : des cartes de joueurs, gagnées par des défis que le club compose
 
 - **Date :** 08/12/2026
-- **Statut :** ACCEPTÉE — à construire (serveur, console, app), cahier `brain/rewards/VOLT_CLUB.md`
+- **Statut :** ACCEPTÉE — serveur livré en 1.7.159 (08/12/2026) ; console et app à construire ; cahier `brain/rewards/VOLT_CLUB.md`
 - **Décidée par :** Rémi (08/12/2026 : cartes fixées, défis libres par club, blasons gardés, revente fixée par le club par rareté), sur proposition de l'agent
 - **Liée à :** ADR-0021 (Rewards, l'opératrice décide), ADR-0023 (VOLT, blasons)
 

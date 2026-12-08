@@ -496,6 +496,21 @@ deletion.
   `AppSetting` row, key `version_app`, scope GLOBAL, value
   `{ ios: { minimale, conseillee }, android: { minimale, conseillee }, message }`
   (native build versions such as « 1.1.6 », or null).
+- **VOLT CLUB (08/12/2026, 1.7.159, ADR-0027).** Player cards per venue and
+  season. `VoltCarte` (`volt_cartes`): `nom`, optional `numero`, `poste`,
+  https `imageUrl`, `rarete` (`COMMUNE` | `RARE` | `LEGENDAIRE`), `ordre`,
+  `archivee` (a card someone earned is archived, never deleted by the club),
+  `niveauId` (the one level that gives it, or null). `VoltDefi`
+  (`volt_defis`): a club challenge (`nom`, `ordre`) with 1-3 `VoltDefiNiveau`
+  (`volt_defi_niveaux`: `rang` 1-3, `brique`, `seuil` — euros in cents),
+  done in order; at most 5 cards per challenge. `VoltCarteGagnee`
+  (`volt_cartes_gagnees`): unique per (user, card), with `venueId`,
+  `saison`, `gagneeLe`, and `revendueLe` / `eclairsRevente` once sold back.
+  Written when the customer reads the album, from the season's credited
+  Flaix orders at that venue (match = `evenementFlaix` → `Event.flaixEventId`).
+  `RewardsProgramme.reventeCommune` / `reventeRare` / `reventeLegendaire`:
+  Éclairs paid per rarity (0 = not bought back); a sale writes a
+  `RewardsMouvement` of type `REVENTE_CARTE`, not counted for badges.
 - `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
   for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
   balance − set aside; nothing debited); `REMISE` = the operator handed it

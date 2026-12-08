@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -7,6 +7,8 @@ import { RewardsService } from './rewards.service';
 import { ReglerProgrammeDto } from './dto/regler-programme.dto';
 import { RecompensesService } from './recompenses.service';
 import { LireRecompenseDto, RefuserRecompenseDto, ReglerPaliersDto, UtiliserDto } from './dto/recompenses.dto';
+import { VoltClubService } from './volt-club.service';
+import { CarteSaisieDto, ReglerDefisDto, ReglerReventeDto } from './dto/volt-club.dto';
 
 /**
  * REWARDS, CÔTÉ CLIENT (05/12/2026, ADR-0021).
@@ -20,13 +22,29 @@ import { LireRecompenseDto, RefuserRecompenseDto, ReglerPaliersDto, UtiliserDto 
  *   GET  /rewards/utilisations/:id           — sa récompense, QR code frais
  *   POST /rewards/utilisations/:id/annuler   — il renonce, les Éclairs reviennent
  *   GET  /rewards/me                         — les lieux où il a des Éclairs cette saison
+ *   GET  /rewards/venues/:venueId/volt-club  — VOLT CLUB : son album, ses défis (les cartes gagnées s'écrivent ici)
+ *   POST /rewards/volt-club/cartes/:carteId/revendre — revend une carte gagnée contre des Éclairs, une fois
  */
 @Controller('rewards')
 export class RewardsController {
   constructor(
     private readonly rewards: RewardsService,
     private readonly recompenses: RecompensesService,
+    private readonly volt: VoltClubService,
   ) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('venues/:venueId/volt-club')
+  maCollection(@Param('venueId', ParseUUIDPipe) venueId: string, @CurrentUser() user: JwtPayload) {
+    return this.volt.maCollection(user.sub, venueId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('volt-club/cartes/:carteId/revendre')
+  @HttpCode(200)
+  revendre(@Param('carteId', ParseUUIDPipe) carteId: string, @CurrentUser() user: JwtPayload) {
+    return this.volt.revendre(user.sub, carteId);
+  }
 
   @UseGuards(OptionalJwtAuthGuard)
   @Get('venues/:venueId')
@@ -119,6 +137,14 @@ export class RewardsOperateurController {
  *   PUT /organizations/:orgId/venues/:venueId/rewards
  *   GET /organizations/:orgId/venues/:venueId/rewards/paliers
  *   PUT /organizations/:orgId/venues/:venueId/rewards/paliers   — la liste entière
+ *
+ * VOLT CLUB (08/12/2026, ADR-0027), mêmes droits :
+ *   GET    …/rewards/volt-club                    — collection, défis, revente de la saison
+ *   POST   …/rewards/volt-club/cartes             — une carte de joueur
+ *   PUT    …/rewards/volt-club/cartes/:carteId
+ *   DELETE …/rewards/volt-club/cartes/:carteId    — supprimée, ou archivée si déjà gagnée
+ *   PUT    …/rewards/volt-club/defis              — la liste entière
+ *   PUT    …/rewards/volt-club/revente            — Éclairs rendus par rareté
  */
 @UseGuards(JwtAuthGuard)
 @Controller('organizations/:orgId/venues/:venueId/rewards')
@@ -126,7 +152,69 @@ export class RewardsAdminController {
   constructor(
     private readonly rewards: RewardsService,
     private readonly recompenses: RecompensesService,
+    private readonly volt: VoltClubService,
   ) {}
+
+  @Get('volt-club')
+  voltClub(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.volt.clubAdmin(orgId, venueId, user.sub);
+  }
+
+  @Post('volt-club/cartes')
+  @HttpCode(201)
+  creerCarte(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CarteSaisieDto,
+  ) {
+    return this.volt.creerCarte(orgId, venueId, user.sub, dto);
+  }
+
+  @Put('volt-club/cartes/:carteId')
+  modifierCarte(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @Param('carteId', ParseUUIDPipe) carteId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CarteSaisieDto,
+  ) {
+    return this.volt.modifierCarte(orgId, venueId, user.sub, carteId, dto);
+  }
+
+  @Delete('volt-club/cartes/:carteId')
+  retirerCarte(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @Param('carteId', ParseUUIDPipe) carteId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.volt.retirerCarte(orgId, venueId, user.sub, carteId);
+  }
+
+  @Put('volt-club/defis')
+  reglerDefis(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ReglerDefisDto,
+  ) {
+    return this.volt.reglerDefis(orgId, venueId, user.sub, dto.defis);
+  }
+
+  @Put('volt-club/revente')
+  reglerRevente(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ReglerReventeDto,
+  ) {
+    return this.volt.reglerRevente(orgId, venueId, user.sub, dto);
+  }
 
   @Get('paliers')
   paliers(

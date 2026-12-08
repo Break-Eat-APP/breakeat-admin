@@ -9790,5 +9790,12 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     du back-office ; Rémi voulait des chiffres officiels. Un compteur nouveau
     part éteint (`VENTES_FLAIX_DEPUIS` absente) et ne s'allume que sur une
     date et des chiffres donnés par Rémi.
+80. **Une clé `RESTRICT` sous une cascade bloque la cascade** (1.7.159) :
+    VOLT CLUB voulait protéger une carte gagnée par `ON DELETE RESTRICT`.
+    Or la carte part en cascade avec son lieu, lui-même en cascade avec le
+    club : la suppression d'un club aurait échoué sur une erreur brute de
+    la base. La protection est dans le service (une carte gagnée s'archive),
+    la base suit en cascade. Avant de poser `RESTRICT`, remonter la chaîne
+    des `CASCADE` au-dessus.
 
 ---

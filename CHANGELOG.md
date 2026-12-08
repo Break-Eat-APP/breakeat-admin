@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.159] — 2026-12-08 — VOLT CLUB, étape 1 : le serveur (cartes de joueurs, défis des clubs, revente ; ADR-0027)
+
+- **Pourquoi** : Rémi, le 08/12 : des cartes à collectionner des joueurs de chaque équipe, « façon Pokémon », chacune débloquée par un défi (« le défi du gardien : commander 3 fois dans le match »), revendables contre des Éclairs ; nom : **VOLT CLUB**, « un programme spécialisé pour les clubs ». Ses choix : cartes fixées d'avance (pas de hasard), défis libres par club, blasons gardés, revente fixée par le club par rareté. Cahier : `brain/rewards/VOLT_CLUB.md`.
+- **Règle métier nouvelle** (ADR-0027) : un défi a 1 à 3 niveaux, faits dans l'ordre ; un niveau = une brique (8 : commandes dans un même match, matchs avec commande, série de matchs, avant le coup d'envoi, pendant le match, saison, montant dans un match, montant de la saison) + un objectif + 1 à 5 cartes ; **5 cartes au plus par défi** ; une carte n'est donnée que par un niveau. Seules comptent les commandes Flaix **créditées** du lieu dans la saison. Une carte gagnée l'est pour de bon (même si le club change ses défis) ; revendue, elle quitte l'album et ne se regagne pas ; la revente ne compte pas pour les blasons.
+- **Serveur** (`+ rewards/regles-volt-club.ts`, `+ rewards/volt-club.service.ts`, `+ rewards/dto/volt-club.dto.ts`, `~ rewards.controller.ts`, `~ rewards.module.ts`) : routes du club sous `organizations/:orgId/venues/:venueId/rewards/volt-club` (lire ; cartes : créer, modifier, retirer — archivée si déjà gagnée ; défis : la liste entière ; revente par rareté) ; routes du client `GET /rewards/venues/:venueId/volt-club` (l'album : les cartes des niveaux atteints s'écrivent à la lecture, une fois, `nouvelle: true` pour la révélation) et `POST /rewards/volt-club/cartes/:carteId/revendre` (une fois, plan ouvert, prix > 0 ; mouvement `REVENTE_CARTE`).
+- **Base** : migration `20261208b_volt_club` — quatre tables (`volt_cartes`, `volt_defis`, `volt_defi_niveaux`, `volt_cartes_gagnees`, clés UUID, contraintes), trois colonnes de revente sur `rewards_programmes` (0 par défaut), `REVENTE_CARTE` dans la contrainte des mouvements. Rien de destructif.
+- **Rien de visible** : la console (étape 2) et l'app (étape 3) suivent.
+- **Tests** : serveur **1452 / 115 suites** (+ `regles-volt-club.spec.ts`), `pnpm run typecheck`, lint ; `pnpm db:verifier` ; intégration **276 / 36** sur PostgreSQL 18 (+ `volt-club.int-spec.ts` : cartes gagnées dans l'ordre et une fois, remise défaite non comptée, saisie contrôlée, autre club refusé, revente unique sans toucher aux blasons, archivage). Compte rendu : `brain/taches/2026-12-08-volt-club-serveur.md`.
+- **Déploiement** : serveur par `main` (migration appliquée par Railway). Aucune variable, rien dans l'app.
+
 ## [—] — 2026-12-08 — CI : délai des tests de l'app porté à 20 s (BUG-2026-090)
 
 - **Pourquoi** : le job « Tests » échouait sur `suivi-etapes.test.tsx` (« Exceeded timeout of 5000 ms » au premier rendu), alors que l'app n'avait pas changé et que tout passait en local. Le serveur de la CI fait tourner les tests des cinq paquets en même temps, sans cache Jest : le premier rendu d'un fichier dépasse 5 s.

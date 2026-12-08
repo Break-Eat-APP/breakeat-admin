@@ -228,28 +228,28 @@ enum FlaixDecisionType {
 
 /// A platform user: customer, operator, admin, or super admin.
 model User {
-  id            String     @id @default(uuid())
-  email         String     @unique
+  id               String       @id @default(uuid())
+  email            String       @unique
   /// Nul pour un compte cree par Apple/Google : il n'y a jamais eu de mot de
   /// passe. Un hachage bidon aurait laisse croire qu'il en existe un, et la
   /// connexion par mot de passe aurait echoue sans jamais dire pourquoi.
-  passwordHash  String?    @map("password_hash")
+  passwordHash     String?      @map("password_hash")
   /// L'adresse d'origine d'un compte ARCHIVÉ dont l'adresse a été libérée.
   ///
   /// Se réinscrire après un archivage crée un compte NEUF : l'ancien garde son
   /// historique (la comptabilité reste juste) mais rend son adresse, remplacée
   /// par une adresse-témoin. Celle-ci est conservée ici, pour le back-office et
   /// pour une éventuelle réactivation.
-  archivedEmail String?    @map("archived_email")
+  archivedEmail    String?      @map("archived_email")
   /// Ce qu'on affiche : calculé depuis prénom + nom quand ils existent, sinon
   /// ce que le client (ou Apple) a fourni. Un seul endroit décide.
-  displayName   String     @map("display_name")
+  displayName      String       @map("display_name")
   /// Prénom et nom SÉPARÉS — ce qu'un club attend dans son fichier client.
   /// Nuls pour les comptes antérieurs et pour ceux créés par Apple ou Google,
   /// qui ne les transmettent pas toujours.
-  firstName     String?    @map("first_name")
-  lastName      String?    @map("last_name")
-  phone         String?
+  firstName        String?      @map("first_name")
+  lastName         String?      @map("last_name")
+  phone            String?
   /// LA PREUVE D'ACCEPTATION DES CGU : la version LUE, et la date.
   ///
   /// L'écran impose une case décochée au départ, mais la réponse ne quittait
@@ -264,8 +264,8 @@ model User {
   /// Nuls pour les comptes antérieurs, et pour ceux créés par Apple ou Google,
   /// qui passent par une autre route : une preuve fabriquée serait pire
   /// qu'une preuve absente.
-  cguVersion    String?    @map("cgu_version")
-  cguAcceptedAt DateTime?  @map("cgu_accepted_at")
+  cguVersion       String?      @map("cgu_version")
+  cguAcceptedAt    DateTime?    @map("cgu_accepted_at")
   /// L'AVATAR CHOISI PAR LE CLIENT (06/12/2026) : l'identifiant stable d'une
   /// image livrée avec l'app (`supporter`, `frites`…, `auth/avatars.ts`). Nul :
   /// ses initiales s'affichent.
@@ -282,10 +282,10 @@ model User {
   avatarsDebloques String[]     @default([]) @map("avatars_debloques")
   /// La carte membre VOLT (06/12/2026) : 9 caractères, posé à la première lecture.
   codeMembre       String?      @unique @map("code_membre")
-  globalRole    GlobalRole @default(CUSTOMER) @map("global_role")
-  isActive      Boolean    @default(true) @map("is_active")
-  createdAt     DateTime   @default(now()) @map("created_at")
-  updatedAt     DateTime   @updatedAt @map("updated_at")
+  globalRole       GlobalRole   @default(CUSTOMER) @map("global_role")
+  isActive         Boolean      @default(true) @map("is_active")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
 
   memberships          OrganizationMember[]
   invitations          OrganizationInvitation[] @relation("InvitationsRecues")
@@ -306,6 +306,7 @@ model User {
   rewardsPortefeuilles RewardsPortefeuille[]
   rewardsRemisesFaites RewardsUtilisation[]     @relation("RewardsRemisesFaites")
   rewardsBlasons       RewardsBlason[]
+  voltCartesGagnees    VoltCarteGagnee[]
 
   @@map("users")
 }
@@ -603,6 +604,8 @@ model Venue {
   rewardsPortefeuilles RewardsPortefeuille[]
   rewardsUtilisations  RewardsUtilisation[]
   rewardsBlasons       RewardsBlason[]
+  voltCartes           VoltCarte[]
+  voltDefis            VoltDefi[]
 
   @@map("venues")
 }
@@ -2353,15 +2356,20 @@ model BlasonClub {
 
 /// Le plan d'un lieu : son nom, son barème, et s'il est ouvert aux clients.
 model RewardsProgramme {
-  id             String    @id @default(uuid())
-  venueId        String    @unique @map("venue_id")
-  nom            String    @default("Rewards")
-  eclairsParEuro Int       @default(10) @map("eclairs_par_euro")
+  id                String    @id @default(uuid())
+  venueId           String    @unique @map("venue_id")
+  nom               String    @default("Rewards")
+  eclairsParEuro    Int       @default(10) @map("eclairs_par_euro")
   /// Ouvert aux clients depuis cette date. Null : fermé. Une commande remise
   /// avant l'ouverture ne rapporte rien.
-  ouvertLe       DateTime? @map("ouvert_le")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  ouvertLe          DateTime? @map("ouvert_le")
+  /// VOLT CLUB (08/12/2026, ADR-0027) : les Éclairs que rapporte la revente
+  /// d'une carte, par rareté, fixés par le club ; 0 : pas de revente.
+  reventeCommune    Int       @default(0) @map("revente_commune")
+  reventeRare       Int       @default(0) @map("revente_rare")
+  reventeLegendaire Int       @default(0) @map("revente_legendaire")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   venue   Venue           @relation(fields: [venueId], references: [id], onDelete: Cascade)
   paliers RewardsPalier[]
@@ -2478,6 +2486,91 @@ model RewardsBlason {
   @@unique([userId, venueId, eclairs])
   @@index([venueId])
   @@map("rewards_blasons")
+}
+
+/// ── VOLT CLUB (08/12/2026, ADR-0027) ────────────────────────────────────
+/// Des cartes de joueurs par lieu et par saison, gagnées par des défis que le
+/// club compose. Cartes FIXÉES d'avance (pas de hasard, décision de Rémi).
+/// Cahier : brain/rewards/VOLT_CLUB.md.
+
+/// Une carte de la collection d'un lieu : un joueur. Une carte gagnée par un
+/// client ne se supprime plus (`archivee`).
+model VoltCarte {
+  id        String   @id @default(uuid())
+  venueId   String   @map("venue_id")
+  saison    String
+  nom       String
+  numero    Int?
+  poste     String?
+  imageUrl  String?  @map("image_url")
+  /// COMMUNE, RARE ou LEGENDAIRE.
+  rarete    String   @default("COMMUNE")
+  ordre     Int      @default(0)
+  archivee  Boolean  @default(false)
+  /// Le niveau de défi qui la donne (une carte ne se gagne que par un niveau).
+  niveauId  String?  @map("niveau_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  venue   Venue             @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  niveau  VoltDefiNiveau?   @relation(fields: [niveauId], references: [id], onDelete: SetNull)
+  gagnees VoltCarteGagnee[]
+
+  @@index([venueId, saison])
+  @@index([niveauId])
+  @@map("volt_cartes")
+}
+
+/// Un défi composé par le club : de 1 à 3 niveaux, gagnés dans l'ordre.
+model VoltDefi {
+  id        String   @id @default(uuid())
+  venueId   String   @map("venue_id")
+  saison    String
+  nom       String
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  venue   Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  niveaux VoltDefiNiveau[]
+
+  @@index([venueId, saison])
+  @@map("volt_defis")
+}
+
+/// Un niveau d'un défi : une brique (`regles-volt-club.ts`), un seuil, et les
+/// cartes qu'il donne (`VoltCarte.niveauId`).
+model VoltDefiNiveau {
+  id     String @id @default(uuid())
+  defiId String @map("defi_id")
+  rang   Int
+  brique String
+  seuil  Int
+
+  defi   VoltDefi    @relation(fields: [defiId], references: [id], onDelete: Cascade)
+  cartes VoltCarte[]
+
+  @@unique([defiId, rang])
+  @@map("volt_defi_niveaux")
+}
+
+/// Une carte gagnée par un client, une fois pour toutes. Revendue : elle
+/// quitte l'album et ne se regagne pas (la ligne reste).
+model VoltCarteGagnee {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  carteId        String    @map("carte_id")
+  venueId        String    @map("venue_id")
+  saison         String
+  gagneeLe       DateTime  @default(now()) @map("gagnee_le")
+  revendueLe     DateTime? @map("revendue_le")
+  eclairsRevente Int?      @map("eclairs_revente")
+
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carte VoltCarte @relation(fields: [carteId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, carteId])
+  @@index([userId, venueId])
+  @@map("volt_cartes_gagnees")
 }
 
 model RewardsProduit {
