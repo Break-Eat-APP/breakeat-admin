@@ -9827,5 +9827,14 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     capture affichait encore « 1 matchs »). Recompiler, relancer, puis
     capturer ; `prisma generate` échoue tant que le serveur tient la DLL :
     `npx nest build` seul suffit.
+87. **Une fonction cachée tant qu'elle est vide, on la cherche** (1.7.163) :
+    l'entrée VOLT CLUB de « Mon VOLT » ne se montrait que si le club avait
+    des cartes ; Rémi a demandé « où se trouvent mes cartes ? ». Une section
+    a sa place et son titre, toujours ; vide, elle dit pourquoi et ce qui
+    viendra.
+88. **Un écran déplacé garde son ancienne adresse** (1.7.163) : `/volt-club`
+    est devenue un onglet de `/rewards` ; la page reste, réduite à un
+    `redirect`, pour les liens gardés. L'onglet ouvert vit dans l'adresse
+    (`?section=`, lu et écrit par des fonctions pures testées).
 
 ---

@@ -91,13 +91,16 @@
    `brain/taches/2026-12-08-volt-club-serveur.md`.
 2. **Console du club** — **livrée en 1.7.160 (08/12)** : Configuration →
    « VOLT CLUB » (collection, défis et missions, revente) ; photo au format
-   `joueur-volt` (portrait 3:4).
+   `joueur-volt` (portrait 3:4). **Depuis 1.7.163** (Rémi) : un seul module
+   « VOLT CLUB · Rewards », onglets Rewards · Collection des cartes ·
+   Configuration VOLT CLUB.
 3. **App** — **écrite en 1.7.161 (08/12)** : « Mon VOLT » d'un lieu →
    entrée « VOLT CLUB » → album, défis (jauge de la mission en cours,
    suivantes sous cadenas), carte en grand (revente avec confirmation, ou la
    mission qui la débloque), révélation animée des cartes nouvelles (gardées
-   sur le téléphone jusqu'à être montrées). Mise à jour à distance avec
-   l'accord de Rémi.
+   sur le téléphone jusqu'à être montrées). **Publiée à distance le 08/12.**
+   Depuis 1.7.163 : la section « Mes cartes de collection » de « Mon VOLT »
+   porte l'entrée, même quand le club n'a pas encore de cartes.
 
 ## Points ouverts
 

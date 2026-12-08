@@ -235,9 +235,26 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             )}
           </View>
 
-          {/* VOLT CLUB : l'entrée de l'album (client connecté, club avec des cartes) */}
-          {connecte && club && club.cartes.length > 0 ? (
-            <EntreeVoltClub club={club} aReveler={aReveler} onPress={() => navigation.navigate('VoltClub', { venueId, venueName })} />
+          {/* MES CARTES DE COLLECTION (VOLT CLUB) — une section à part entière
+              (Rémi, 08/12/2026 : « où se trouvent mes cartes de collection ? ») :
+              titrée comme « Ma carte » et « Mes blasons », toujours là pour un
+              client connecté. Le club n'a pas encore de cartes : on le dit, au
+              lieu de ne rien montrer. */}
+          {connecte && club ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitre}>Mes cartes de collection</Text>
+              {club.cartes.length > 0 ? (
+                <EntreeVoltClub club={club} aReveler={aReveler} onPress={() => navigation.navigate('VoltClub', { venueId, venueName })} />
+              ) : (
+                <View style={[styles.clubVide, shadowCard]}>
+                  <Ionicons name="albums-outline" size={26} color={THEME.inkSoft} />
+                  <Text style={styles.clubVideTexte}>
+                    {venueName ? `${venueName} n’a pas encore créé ses cartes de joueurs.` : 'Ce club n’a pas encore créé ses cartes de joueurs.'}{' '}
+                    Elles arriveront ici : tu les gagneras en relevant les défis du club.
+                  </Text>
+                </View>
+              )}
+            </View>
           ) : null}
 
           {/* La récompense en cours */}
@@ -477,6 +494,8 @@ const styles = StyleSheet.create({
   clubTitre: { color: '#fff', fontSize: 17, fontFamily: HEAD.extrabold, letterSpacing: 1 },
   clubSous: { color: 'rgba(255,255,255,0.78)', fontSize: 13, fontFamily: HEAD.semibold, marginTop: 2 },
   clubPastille: { alignSelf: 'flex-start', backgroundColor: THEME.orange, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, marginTop: 6 },
+  clubVide: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, padding: 16 },
+  clubVideTexte: { flex: 1, color: THEME.inkSoft, fontSize: 13, lineHeight: 19, fontFamily: HEAD.medium },
   clubPastilleTexte: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.extrabold },
 
   enCours: {

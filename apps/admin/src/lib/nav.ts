@@ -5,7 +5,6 @@ import {
   CreditCard,
   FileBarChart,
   FileText,
-  GalleryHorizontalEnd,
   LayoutDashboard,
   Megaphone,
   Palette,
@@ -122,24 +121,18 @@ export const NAV_GROUPS: GroupeNav[] = [
     sous: 'Tous les réglages du lieu, au même endroit.',
     items: [
       {
-        // REWARDS (05/12/2026, ADR-0021) : le programme de fidélité DU LIEU.
-        // En tête de Configuration et mis en avant (Rémi, 06/12) : c'est là
-        // qu'on l'ouvre, et l'ancienne case « fidélité » de Mon lieu a disparu.
+        // VOLT CLUB · REWARDS (08/12/2026, Rémi) : UN module pour toute la
+        // fidélité du lieu — Rewards (05/12, ADR-0021) et VOLT CLUB (08/12,
+        // ADR-0027) étaient deux entrées. Trois sections dedans : Rewards
+        // (programme, barème, paliers), Collection des cartes, Configuration
+        // VOLT CLUB (défis, revente) — `lib/module-rewards.ts`. En tête de
+        // Configuration et mis en avant (Rémi, 06/12). `/volt-club` y renvoie.
         href: '/rewards',
         icon: Zap,
-        label: 'Rewards',
+        label: 'VOLT CLUB · Rewards',
         description:
-          'Ton programme de fidélité : tes clients gagnent des Éclairs sur chaque commande récupérée. Règle le barème et ouvre-le ici.',
+          'Ta fidélité au même endroit : les Éclairs gagnés sur chaque commande et leurs paliers, puis les cartes de tes joueurs, leurs défis et leur revente.',
         enAvant: true,
-      },
-      {
-        // VOLT CLUB (08/12/2026, ADR-0027) : les cartes de joueurs du club,
-        // gagnées par des défis qu'il compose, revendables contre des Éclairs.
-        href: '/volt-club',
-        icon: GalleryHorizontalEnd,
-        label: 'VOLT CLUB',
-        description:
-          'Les cartes de tes joueurs : crée ta collection et tes défis, tes clients gagnent les cartes en commandant.',
       },
       {
         // UNE entrée pour le lieu, et une seule.
