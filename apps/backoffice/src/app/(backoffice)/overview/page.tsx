@@ -63,6 +63,9 @@ export default function OverviewPage() {
   const nbNouveaux = compterNouveaux(avis?.notes ?? [], vuJusquAu);
 
   const tauxCollectes = data?.revenue.vatBreakdown?.map((t) => t.label) ?? [];
+  // Les ventes Flaix comptent dans le CA (08/12/2026, Rémi : « ce sont la même
+  // société », ADR-0026) ; leur part est dite sous chaque chiffre.
+  const flaix = data?.flaix && data.flaix.commandes > 0 ? data.flaix : null;
 
   const nbClubs = clubs?.length ?? data?.organizationsCount ?? 0;
   const nbEvenements = clubs?.reduce((t, c) => t + (c._count?.events ?? 0), 0) ?? 0;
@@ -91,17 +94,30 @@ export default function OverviewPage() {
         <>
           <TitreSection>Chiffre d&apos;affaires</TitreSection>
           <Grille min={230}>
-            <Kpi libelle="CA total TTC" valeur={formatEuros(data.revenue.caTtcCents)} accent />
+            <Kpi
+              libelle="CA total TTC"
+              valeur={formatEuros(data.revenue.caTtcCents)}
+              accent
+              indice={flaix ? `dont Flaix ${formatEuros(flaix.caTtcCents)}` : undefined}
+            />
             <Kpi
               libelle="CA total HT"
               valeur={formatEuros(data.revenue.caHtCents)}
               indice={
-                tauxCollectes.length > 0
-                  ? `TVA ${tauxCollectes.join(' · ')}`
-                  : 'TVA par taux de produit'
+                flaix && flaix.commandesSansHt > 0
+                  ? `dont Flaix ${formatEuros(flaix.caHtCents)} · ${flaix.commandesSansHt} sans TVA détaillée`
+                  : flaix
+                    ? `dont Flaix ${formatEuros(flaix.caHtCents)}`
+                    : tauxCollectes.length > 0
+                      ? `TVA ${tauxCollectes.join(' · ')}`
+                      : 'TVA par taux de produit'
               }
             />
-            <Kpi libelle="Commandes" valeur={data.ordersCount.toLocaleString('fr-FR')} />
+            <Kpi
+              libelle="Commandes"
+              valeur={data.ordersCount.toLocaleString('fr-FR')}
+              indice={flaix ? `dont ${flaix.commandes.toLocaleString('fr-FR')} Flaix` : undefined}
+            />
           </Grille>
 
           <TitreSection>Panier moyen</TitreSection>

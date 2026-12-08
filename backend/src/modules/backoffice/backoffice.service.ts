@@ -8,6 +8,7 @@ import {
 import { OrgStatus, GlobalRole } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
+import { ETATS_FLAIX_SANS_VENTE } from '../flaix/montants-commande-flaix';
 import { ExpoPushService } from '../notifications/expo-push.service';
 import { PushTokensService } from '../notifications/push-tokens.service';
 import { ScheduledPushService } from '../notifications/scheduled-push.service';
@@ -43,6 +44,18 @@ export interface GlobalKpis {
   averageBasket: {
     htCents: number;
     ttcCents: number;
+  };
+  /**
+   * LA PART FLAIX, déjà comprise dans le CA et les commandes ci-dessus
+   * (08/12/2026, ADR-0026) : les commandes passées chez Flaix depuis l'app,
+   * non annulées. `commandesSansHt` : celles dont Flaix n'a pas donné les taux
+   * de TVA — leur TTC compte, leur HT manque au total HT.
+   */
+  flaix: {
+    commandes: number;
+    caTtcCents: number;
+    caHtCents: number;
+    commandesSansHt: number;
   };
   /** Total customer + admin accounts on the platform. */
   accountsCount: number;
@@ -86,11 +99,19 @@ export class BackofficeService {
    * l'écart grandissait avec le nombre d'annulations.
    */
   async getGlobalKpis(): Promise<GlobalKpis> {
-    const [agg, accountsCount, organizationsCount] = await Promise.all([
+    const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa(),
         _sum: { totalCents: true },
         _count: { _all: true },
+      }),
+      // Les ventes Flaix (08/12/2026, Rémi : « ce sont la même société, pas de
+      // différence de CA », ADR-0026) : une commande Flaix n'a pas d'`Order`,
+      // son montant vit sur son suivi. `_count` d'une colonne = ses valeurs non nulles.
+      this.prisma.suiviCommandeFlaix.aggregate({
+        where: { etat: { notIn: ETATS_FLAIX_SANS_VENTE } },
+        _sum: { totalTtcCentimes: true, totalHtCentimes: true },
+        _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
       }),
       this.prisma.user.count(),
       this.prisma.organization.count(),
@@ -102,12 +123,23 @@ export class BackofficeService {
     // le tableau dit le total depuis l'ouverture — voir `historique-ventes.ts`.
     // La ventilation par taux de TVA reste celle de la base seule.
     const historique = lireHistoriqueVentes();
-    const caTtcCents = caBaseTtcCents + historique.caTtcCents;
-    const caHtCents = ventilation.htCents + historique.caHtCents;
-    const ordersCount = agg._count._all + historique.commandes;
+    const flaix = {
+      commandes: aggFlaix._count._all,
+      caTtcCents: aggFlaix._sum.totalTtcCentimes ?? 0,
+      caHtCents: aggFlaix._sum.totalHtCentimes ?? 0,
+      commandesSansHt: aggFlaix._count._all - aggFlaix._count.totalHtCentimes,
+    };
+    const caTtcCents = caBaseTtcCents + historique.caTtcCents + flaix.caTtcCents;
+    const caHtCents = ventilation.htCents + historique.caHtCents + flaix.caHtCents;
+    const commandesHorsFlaix = agg._count._all + historique.commandes;
+    const ordersCount = commandesHorsFlaix + flaix.commandes;
 
-    const avgBasketTtcCents = ordersCount > 0 ? Math.round(caTtcCents / ordersCount) : 0;
-    const avgBasketHtCents = ordersCount > 0 ? Math.round(caHtCents / ordersCount) : 0;
+    // Le panier moyen ne divise que par les commandes dont le montant est
+    // connu : un suivi Flaix d'avant le 05/12 sans total le ferait baisser à tort.
+    const avecTtc = commandesHorsFlaix + aggFlaix._count.totalTtcCentimes;
+    const avecHt = commandesHorsFlaix + aggFlaix._count.totalHtCentimes;
+    const avgBasketTtcCents = avecTtc > 0 ? Math.round(caTtcCents / avecTtc) : 0;
+    const avgBasketHtCents = avecHt > 0 ? Math.round(caHtCents / avecHt) : 0;
 
     return {
       revenue: {
@@ -118,6 +150,7 @@ export class BackofficeService {
       },
       ordersCount,
       averageBasket: { htCents: avgBasketHtCents, ttcCents: avgBasketTtcCents },
+      flaix,
       accountsCount,
       organizationsCount,
     };

@@ -2253,6 +2253,10 @@ model SuiviCommandeFlaix {
   /// gardé en centimes (05/12/2026) : la base des Éclairs Rewards (ADR-0021).
   /// Null pour un suivi créé avant cette colonne.
   totalTtcCentimes  Int?      @map("total_ttc_centimes")
+  /// Le total HORS TAXES (08/12/2026, Rémi : les ventes Flaix comptent dans le CA du
+  /// back-office) : déduit des lignes Flaix, taux par taux (`montants-commande-flaix.ts`).
+  /// Null si une ligne n'a pas de taux, ou pour un suivi créé avant cette colonne.
+  totalHtCentimes   Int?      @map("total_ht_centimes")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 

@@ -251,6 +251,14 @@ export interface GlobalKpis {
     htCents: number;
     ttcCents: number;
   };
+  /** La part Flaix, DÉJÀ comprise dans le CA et les commandes (08/12/2026, ADR-0026). */
+  flaix?: {
+    commandes: number;
+    caTtcCents: number;
+    caHtCents: number;
+    /** Commandes Flaix sans taux de TVA : leur HT manque au total HT. */
+    commandesSansHt: number;
+  };
   accountsCount: number;
   organizationsCount: number;
 }

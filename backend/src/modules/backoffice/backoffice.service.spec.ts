@@ -22,6 +22,7 @@ describe('BackofficeService', () => {
   let prisma: {
     order: { aggregate: jest.Mock; count: jest.Mock };
     orderItem: { groupBy: jest.Mock };
+    suiviCommandeFlaix: { aggregate: jest.Mock };
     user: {
       count: jest.Mock;
       findUnique: jest.Mock;
@@ -57,6 +58,13 @@ describe('BackofficeService', () => {
     jest.clearAllMocks();
     prisma = {
       order: { aggregate: jest.fn(), count: jest.fn() },
+      // Les ventes Flaix (ADR-0026) : aucune par défaut.
+      suiviCommandeFlaix: {
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: { totalTtcCentimes: null, totalHtCentimes: null },
+          _count: { _all: 0, totalTtcCentimes: 0, totalHtCentimes: 0 },
+        }),
+      },
       // La ventilation TVA lit les lignes de commande groupees par taux.
       // Par defaut : tout a 10 %, le regime historique de la plateforme.
       orderItem: {
@@ -106,6 +114,32 @@ describe('BackofficeService', () => {
   });
 
   describe('getGlobalKpis', () => {
+    it('compte les commandes Flaix dans le CA et les commandes (Rémi, 08/12, ADR-0026)', async () => {
+      prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
+      // 3 commandes Flaix non annulées : 2 avec leur total, dont 1 avec son HT.
+      prisma.suiviCommandeFlaix.aggregate.mockResolvedValue({
+        _sum: { totalTtcCentimes: 3_000, totalHtCentimes: 1_000 },
+        _count: { _all: 3, totalTtcCentimes: 2, totalHtCentimes: 1 },
+      });
+      prisma.user.count.mockResolvedValue(1);
+      prisma.organization.count.mockResolvedValue(1);
+
+      const kpis = await service.getGlobalKpis();
+
+      expect(prisma.suiviCommandeFlaix.aggregate).toHaveBeenCalledWith({
+        where: { etat: { notIn: expect.arrayContaining(['cancelled', 'refunded']) } },
+        _sum: { totalTtcCentimes: true, totalHtCentimes: true },
+        _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
+      });
+      expect(kpis.revenue.caTtcCents).toBe(11_000 + 3_000);
+      expect(kpis.revenue.caHtCents).toBe(10_000 + 1_000);
+      expect(kpis.ordersCount).toBe(4 + 3);
+      expect(kpis.flaix).toEqual({ commandes: 3, caTtcCents: 3_000, caHtCents: 1_000, commandesSansHt: 2 });
+      // Le panier moyen ne compte que les commandes au montant connu.
+      expect(kpis.averageBasket.ttcCents).toBe(Math.round(14_000 / 6));
+      expect(kpis.averageBasket.htCents).toBe(Math.round(11_000 / 5));
+    });
+
     it('ajoute les ventes de l’ancienne plateforme (variables d’environnement)', async () => {
       prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
       prisma.user.count.mockResolvedValue(42);

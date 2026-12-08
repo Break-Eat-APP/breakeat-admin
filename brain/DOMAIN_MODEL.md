@@ -452,6 +452,11 @@ deletion.
 - `SuiviCommandeFlaix.totalTtcCentimes`: the order's TTC total as Flaix
   returns it (`total.ttc`, euros → cents), kept when the tracking is created and
   filled in later if it was missing.
+- `SuiviCommandeFlaix.totalHtCentimes` (08/12/2026, 1.7.157, ADR-0026): the
+  order's total before tax, computed from the Flaix lines rate by rate
+  (`montants-commande-flaix.ts`); null when a line has no readable VAT rate.
+  The back-office revenue (TTC, HT, order count) adds every tracked Flaix
+  order not cancelled, refunded, failed or expired (`ETATS_FLAIX_SANS_VENTE`).
 - `RewardsProgramme` (`rewards_programmes`): one per venue (`venueId` unique) —
   `nom` (1-40 characters), `eclairsParEuro` (1-1000, default 10), `ouvertLe`
   (null = closed). Re-opening keeps the opening date.

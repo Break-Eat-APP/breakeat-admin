@@ -509,4 +509,35 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
       svc.enregistrerActivite({ userId: autre, jeton: c.id, activityId: 'x', pushToken: 'cd'.repeat(32) }),
     ).rejects.toThrow(/introuvable/);
   });
+
+  it('les ventes Flaix entrent dans le CA du back-office, HT taux par taux, annulées exclues (Rémi, 08/12, ADR-0026)', async () => {
+    const svc = service();
+    const avant = await s.backoffice.getGlobalKpis();
+    // Frites à 10 % (10 €) + bière à 20 % (6 €) : 16 € TTC, 14,09 € HT.
+    const detaillee = commande({ totalTtc: 16, lignes: [
+      { produit: 'Frites', quantite: 2, totalTtc: 10, tauxTva: 10 },
+      { produit: 'Bière', quantite: 1, totalTtc: 6, tauxTva: 20 },
+    ] });
+    // Sans taux de TVA : son TTC compte, son HT manque.
+    const sansTaux = commande({ totalTtc: 5 });
+    const annulee = commande({ totalTtc: 40 });
+    await svc.surveiller(userId, [detaillee, sansTaux, annulee]);
+    await s.prisma.suiviCommandeFlaix.update({ where: { jeton: annulee.id }, data: { etat: 'cancelled' } });
+
+    expect((await suivi(detaillee.id)).totalHtCentimes).toBe(909 + 500);
+    expect((await suivi(sansTaux.id)).totalHtCentimes).toBeNull();
+
+    const apres = await s.backoffice.getGlobalKpis();
+    expect(apres.revenue.caTtcCents - avant.revenue.caTtcCents).toBe(1600 + 500);
+    expect(apres.revenue.caHtCents - avant.revenue.caHtCents).toBe(1409);
+    expect(apres.ordersCount - avant.ordersCount).toBe(2);
+    expect(apres.flaix.commandes - avant.flaix.commandes).toBe(2);
+    expect(apres.flaix.commandesSansHt - avant.flaix.commandesSansHt).toBe(1);
+
+    // La liste relue apporte enfin les taux : le HT se complète, sans rien écraser.
+    await svc.surveiller(userId, [{ ...sansTaux, lignes: [{ produit: 'Eau', quantite: 1, totalTtc: 5, tauxTva: 5.5 }] }]);
+    const complete = await suivi(sansTaux.id);
+    expect(complete.totalHtCentimes).toBe(474);
+    expect(complete.totalTtcCentimes).toBe(500);
+  });
 });

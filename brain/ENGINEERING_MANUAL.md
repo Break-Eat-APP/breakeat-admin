@@ -9779,5 +9779,11 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
 77. **Ne rien écrire dans le dépôt pendant `eas update`** (07/12) : chaque
     publication vérifie que le dossier est propre ; un fichier créé entre deux
     publications fait refuser les suivantes. Lire « Published! » ×4.
+78. **Un HT ne se devine pas** (1.7.157, ADR-0026) : pour mettre les ventes
+    Flaix dans le CA, le HT est calculé ligne par ligne avec le taux de chaque
+    ligne ; une ligne sans taux laisse la commande sans HT, et le tableau le
+    dit. Un taux unique « moyen » aurait faussé la comptabilité sans bruit.
+    Et une règle de chiffre d'affaires est une règle métier : elle se décide
+    avec Rémi et s'écrit (ADR), même quand le code ne fait qu'additionner.
 
 ---

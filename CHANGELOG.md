@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.157] — 2026-12-08 — Les ventes Flaix comptent dans le CA et les commandes du back-office (ADR-0026)
+
+- **Pourquoi** : Rémi, le 08/12 : « ce sont la même société, pas de différence de CA, donc je veux que mes commandes et CA augmentent lorsque Flaix fait remonter des commandes ». Le tableau de bord ne comptait que les commandes payées par BreakEat (Stripe) ; tous les lieux publics encaissant par Flaix (ADR-0017), il ne bougeait plus.
+- **Règle métier changée** (ADR-0026) : le CA TTC, le CA HT et le nombre de commandes de « Vue d'ensemble » **comprennent les commandes Flaix** suivies par BreakEat, hors annulées, remboursées, échouées ou expirées. Sous chaque chiffre : « dont Flaix … ».
+- **Serveur** (`+ modules/flaix/montants-commande-flaix.ts`, `~ surveillance-commandes-flaix.service.ts`, `~ backoffice.service.ts`) : le **HT** d'une commande Flaix est déduit de ses lignes, **taux par taux** (une bière à 20 % et des frites à 10 % ne se ramènent pas à un taux unique) ; une ligne sans taux → pas de HT (jamais deviné), le TTC compte quand même et le tableau dit « N sans TVA détaillée ». Le HT et le TTC manquants se complètent quand la liste Flaix du client est relue. Panier moyen sur les montants connus.
+- **Base** : migration `20261208_suivi_flaix_total_ht` — une colonne `INTEGER` facultative (`suivis_commandes_flaix.total_ht_centimes`), rien de destructif.
+- **Limites** (dites à Rémi) : seules les commandes Flaix **passées depuis l'app** comptent, pas tout ce que vend un lieu chez Flaix ; la console du club ne compte pas encore les ventes Flaix.
+- **Tests** : serveur **1437 / 114 suites** (+ `montants-commande-flaix.spec.ts`, + un test de `getGlobalKpis`), `pnpm run typecheck`, lint ; `pnpm db:verifier` ; intégration **272 / 35** sur PostgreSQL 18 (+ ventes Flaix dans le CA, HT complété sans rien écraser) ; back-office `tsc`, lint, 44 tests, `next build`.
+- **Déploiement** : serveur et back-office par `main` (migration appliquée par Railway). Rien dans l'app.
+
 ## [1.7.156] — 2026-12-07 — L'éclair ne bouge plus, burger-soda-hot-dog plus petits, la carte VOLT sans « BreakEat », « VOLT, comment ça marche » dans le profil
 
 - **Pourquoi** : Rémi, le 07/12, sur son téléphone : « les 3 icônes sont trop gros », « arrête de mettre du mouvement sur l'éclair, elle doit rester statique, il n'y a que le sac de commande qui bouge », « sur la page du programme mets à jour le logo », « supprime l'intitulé BreakEat en dessous de VOLT », et la section « comment ça marche » de l'écran VOLT d'un lieu : « supprime-la de la page, tu peux la mettre dans le profil ».

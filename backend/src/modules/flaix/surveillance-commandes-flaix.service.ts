@@ -24,6 +24,7 @@ import {
 import { entierEnv, traiterEnParallele } from './limiteur';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
 import { centimesDepuisTtc } from '../rewards/regles-rewards';
+import { centimesHtDepuisLignes } from './montants-commande-flaix';
 import { nomsDesLieuxFlaix, texteRelanceNote } from './lieu-commande-flaix';
 import { diagnosticSuiviRefuse } from './diagnostic-suivi-flaix';
 
@@ -169,6 +170,7 @@ export class SurveillanceCommandesFlaixService {
         lieuFlaix: c.lieuId ?? null,
         evenementFlaix: c.evenementId ?? null,
         totalTtcCentimes: centimesDepuisTtc(c.totalTtc),
+        totalHtCentimes: centimesHtDepuisLignes(c.lignes),
       })),
       // Déjà suivie (par ce client) : rien à faire. Un jeton est unique chez Flaix.
       skipDuplicates: true,
@@ -184,24 +186,39 @@ export class SurveillanceCommandesFlaixService {
   }
 
   /**
-   * LE TOTAL TTC, POUR LES ÉCLAIRS (05/12/2026, ADR-0021). Un suivi créé avant
-   * la colonne `totalTtcCentimes` ne l'a pas : la liste Flaix relue le donne,
-   * on le complète. Rien n'est écrasé : un total déjà gardé reste.
+   * LE TOTAL TTC, POUR LES ÉCLAIRS (05/12/2026, ADR-0021), ET LE HT, POUR LE
+   * CHIFFRE D'AFFAIRES (08/12/2026, ADR-0026). Un suivi créé avant l'une de ces
+   * colonnes ne l'a pas : la liste Flaix relue le donne, on le complète. Rien
+   * n'est écrasé : un montant déjà gardé reste.
    */
   private async completerLesTotaux(userId: string, commandes: CommandeFlaix[]): Promise<void> {
-    const avecTotal = commandes.filter((c) => c.id && centimesDepuisTtc(c.totalTtc) !== null);
-    if (avecTotal.length === 0) return;
-    const sansTotal = await this.prisma.suiviCommandeFlaix.findMany({
-      where: { userId, totalTtcCentimes: null, jeton: { in: avecTotal.map((c) => c.id) } },
-      select: { jeton: true },
+    const lisibles = commandes.filter((c) => c.id);
+    if (lisibles.length === 0) return;
+    const incomplets = await this.prisma.suiviCommandeFlaix.findMany({
+      where: {
+        userId,
+        jeton: { in: lisibles.map((c) => c.id) },
+        OR: [{ totalTtcCentimes: null }, { totalHtCentimes: null }],
+      },
+      select: { jeton: true, totalTtcCentimes: true, totalHtCentimes: true },
     });
-    for (const s of sansTotal) {
-      const c = avecTotal.find((x) => x.id === s.jeton);
+    for (const s of incomplets) {
+      const c = lisibles.find((x) => x.id === s.jeton);
       if (!c) continue;
-      await this.prisma.suiviCommandeFlaix.updateMany({
-        where: { jeton: s.jeton, totalTtcCentimes: null },
-        data: { totalTtcCentimes: centimesDepuisTtc(c.totalTtc) },
-      });
+      const ttc = centimesDepuisTtc(c.totalTtc);
+      if (s.totalTtcCentimes === null && ttc !== null) {
+        await this.prisma.suiviCommandeFlaix.updateMany({
+          where: { jeton: s.jeton, totalTtcCentimes: null },
+          data: { totalTtcCentimes: ttc },
+        });
+      }
+      const ht = centimesHtDepuisLignes(c.lignes);
+      if (s.totalHtCentimes === null && ht !== null) {
+        await this.prisma.suiviCommandeFlaix.updateMany({
+          where: { jeton: s.jeton, totalHtCentimes: null },
+          data: { totalHtCentimes: ht },
+        });
+      }
     }
   }
 
@@ -293,6 +310,7 @@ export class SurveillanceCommandesFlaixService {
         lieuFlaix: c.lieuId ?? null,
         evenementFlaix: c.evenementId ?? null,
         totalTtcCentimes: centimesDepuisTtc(c.totalTtc),
+        totalHtCentimes: centimesHtDepuisLignes(c.lignes),
       })),
       skipDuplicates: true,
     });

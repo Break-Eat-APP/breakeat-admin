@@ -111,7 +111,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0025 (version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0026 (ventes Flaix dans le CA, 08/12 ; version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
 
 ## 9 bis. Projets à l'étude
 
@@ -144,7 +144,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 25 comptes rendus datés (dernier : [`2026-12-07-version-minimale-app.md`](brain/taches/2026-12-07-version-minimale-app.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 26 comptes rendus datés (dernier : [`2026-12-08-ventes-flaix-dans-le-ca.md`](brain/taches/2026-12-08-ventes-flaix-dans-le-ca.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 
