@@ -42,6 +42,8 @@ describe('VOLT CLUB console — les objectifs', () => {
     expect(saisieDepuisSeuil('matchs', 4)).toBe('4');
     expect(phraseMission('COMMANDES_DANS_UN_MATCH', '3')).toBe('Commande 3 fois pendant un même match');
     expect(phraseMission('MONTANT_SAISON', '')).toBe('Dépense … € dans la saison');
+    expect(phraseMission('MATCHS_AVEC_COMMANDE', '1')).toBe('Commande à 1 match de la saison');
+    expect(phraseMission('SERIE_DE_MATCHS', '1')).toBe('Commande à 1 match');
   });
 });
 

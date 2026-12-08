@@ -130,6 +130,18 @@ une migration qui supprime les quatre tables et les trois colonnes, et remet
 la contrainte des mouvements sans `REVENTE_CARTE` (après avoir vérifié
 qu'aucun mouvement de ce type n'existe).
 
+## Suite — étape 3 écrite en 1.7.161 (08/12)
+
+L'app : `screens/volt-club.screen.tsx` et `components/volt-club/`, entrée
+depuis « Mon VOLT » du lieu. Vu à l'aperçu web local (même méthode que
+l'étape 2, plus un compte client de test créé dans la base jetable et deux
+commandes créditées) : révélation, jauges, album, revente (+30 Éclairs, solde
+120 → 150, ligne « Carte revendue »). Audit Codex rendu le même jour ; ses
+deux P2 corrigés (bouton « Réessayer », cartes à révéler gardées sur le
+téléphone). Reste : la mise à jour à distance (accord de Rémi) et un coup
+d'œil sur iPhone et Android. Piège de l'aperçu : Metro lancé avec `CI=1`
+ne recharge rien (leçon 83).
+
 ## Suite — étape 2 livrée en 1.7.160 (08/12)
 
 La console du club (Configuration → « VOLT CLUB ») ; limites portées à

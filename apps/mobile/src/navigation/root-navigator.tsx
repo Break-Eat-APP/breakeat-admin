@@ -66,6 +66,8 @@ export type RootStackParamList = {
   MesRewards: undefined;
   /** VOLT (06/12/2026) : comment marche le programme de fidélité. */
   InfosVolt: undefined;
+  /** VOLT CLUB (08/12/2026, ADR-0027) : les cartes de joueurs d'un lieu et ses défis. */
+  VoltClub: { venueId: string; venueName?: string };
   /**
    * Le relais Flaix. `url` est l'adresse RESOLUE par le serveur pour le match
    * en cours — l'app ne la fabrique jamais elle-meme.

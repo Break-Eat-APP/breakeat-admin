@@ -13,8 +13,12 @@ export type Rarete = (typeof RARETES)[number];
 /** Les briques qu'un club assemble : ce que les commandes Flaix remises permettent de mesurer. */
 export const BRIQUES = {
   COMMANDES_DANS_UN_MATCH: { unite: 'commandes', libelle: (n: number) => `Commande ${n} fois pendant un même match` },
-  MATCHS_AVEC_COMMANDE: { unite: 'matchs', libelle: (n: number) => `Commande à ${n} matchs de la saison` },
-  SERIE_DE_MATCHS: { unite: 'matchs', libelle: (n: number) => `Commande à ${n} matchs d’affilée` },
+  // « 1 match » au singulier (vu à l'aperçu de l'app, 08/12) ; une série d'un seul match n'est qu'un match.
+  MATCHS_AVEC_COMMANDE: { unite: 'matchs', libelle: (n: number) => `Commande à ${n} ${n > 1 ? 'matchs' : 'match'} de la saison` },
+  SERIE_DE_MATCHS: {
+    unite: 'matchs',
+    libelle: (n: number) => (n > 1 ? `Commande à ${n} matchs d’affilée` : 'Commande à 1 match'),
+  },
   COMMANDES_AVANT_COUP_ENVOI: { unite: 'commandes', libelle: (n: number) => `Commande ${n} fois avant le coup d’envoi` },
   COMMANDES_PENDANT_MATCH: { unite: 'commandes', libelle: (n: number) => `Commande ${n} fois pendant le match` },
   COMMANDES_SAISON: { unite: 'commandes', libelle: (n: number) => `Commande ${n} fois dans la saison` },

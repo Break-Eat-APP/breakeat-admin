@@ -29,6 +29,7 @@ describe('rewards (affichage)', () => {
       'Repris : remise annulée (commande n° 1004)',
     );
     expect(libelleMouvement({ type: 'DEPENSE', numero: null, motif: 'Soda' })).toBe('Récompense : Soda');
+    expect(libelleMouvement({ type: 'REVENTE_CARTE', numero: null, motif: 'Léo Martin' })).toBe('Carte revendue : Léo Martin');
     expect(libelleMouvement({ type: 'CORRECTION', numero: null, motif: 'geste commercial' })).toBe(
       'Correction : geste commercial',
     );

@@ -92,8 +92,12 @@
 2. **Console du club** — **livrée en 1.7.160 (08/12)** : Configuration →
    « VOLT CLUB » (collection, défis et missions, revente) ; photo au format
    `joueur-volt` (portrait 3:4).
-3. **App** : album, défis, carte en grand, revente, révélation ; mise à jour
-   à distance avec l'accord de Rémi.
+3. **App** — **écrite en 1.7.161 (08/12)** : « Mon VOLT » d'un lieu →
+   entrée « VOLT CLUB » → album, défis (jauge de la mission en cours,
+   suivantes sous cadenas), carte en grand (revente avec confirmation, ou la
+   mission qui la débloque), révélation animée des cartes nouvelles (gardées
+   sur le téléphone jusqu'à être montrées). Mise à jour à distance avec
+   l'accord de Rémi.
 
 ## Points ouverts
 

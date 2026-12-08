@@ -9,12 +9,15 @@ import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { Eclair } from '@components/eclair';
 import { Blason } from '@components/blason';
 import { CarteVolt } from '@components/carte-volt';
+import { CarteJoueur } from '@components/volt-club/carte-joueur';
 import {
   apiMaCarteVolt,
   apiRewardsDuLieu,
   apiUtiliserRecompense,
+  apiVoltClub,
   type PalierRewardsLieu,
   type RewardsDuLieu,
+  type VoltClub,
 } from '@lib/api/mobile-api';
 import {
   avancementFrise,
@@ -24,6 +27,7 @@ import {
   libelleMouvement,
   tempsRestant,
 } from '@lib/rewards';
+import { compteAlbum, libelleAlbum, noterNouvelles, restaurerNouvelles } from '@lib/volt-club';
 import { confirmAction, showAlert } from '@lib/alert';
 import { messageServeur } from '@lib/message-serveur';
 import { useAuthStore } from '@store/auth.store';
@@ -64,6 +68,8 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   const [envoi, setEnvoi] = useState<string | null>(null);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const [carte, setCarte] = useState<{ qr: string; codeAffiche: string } | null>(null);
+  const [club, setClub] = useState<VoltClub | null>(null);
+  const [aReveler, setAReveler] = useState(0);
 
   const charger = useCallback(async () => {
     try {
@@ -74,7 +80,19 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
         apiMaCarteVolt()
           .then((c) => setCarte({ qr: c.qr, codeAffiche: c.codeAffiche }))
           .catch((e: unknown) => console.warn('Carte VOLT illisible:', e));
-      } else setCarte(null);
+        // VOLT CLUB (08/12) : l'entrée ne se montre que si le club a des
+        // cartes. Cette lecture peut donner des cartes : elles sont notées
+        // pour que l'écran VOLT CLUB les révèle quand même (`noterNouvelles`).
+        Promise.all([apiVoltClub(venueId), restaurerNouvelles(venueId)])
+          .then(([c]) => {
+            setClub(c);
+            setAReveler(noterNouvelles(venueId, c.cartes).length);
+          })
+          .catch((e: unknown) => console.warn('VOLT CLUB illisible:', e));
+      } else {
+        setCarte(null);
+        setClub(null);
+      }
     } catch (e: unknown) {
       console.warn('Rewards du lieu illisibles:', e);
       setErreur(true);
@@ -217,6 +235,11 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             )}
           </View>
 
+          {/* VOLT CLUB : l'entrée de l'album (client connecté, club avec des cartes) */}
+          {connecte && club && club.cartes.length > 0 ? (
+            <EntreeVoltClub club={club} aReveler={aReveler} onPress={() => navigation.navigate('VoltClub', { venueId, venueName })} />
+          ) : null}
+
           {/* La récompense en cours */}
           {enCours ? (
             <Pressable style={[styles.enCours, shadowCard]} onPress={() => ouvrirRecompense(enCours.id)} accessibilityRole="button">
@@ -337,6 +360,55 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   );
 }
 
+/**
+ * L'ENTRÉE VOLT CLUB (08/12/2026, ADR-0027) : trois cartes en éventail, le
+ * compte de l'album, et une pastille quand des cartes attendent d'être
+ * révélées. Sombre comme l'écran qu'elle ouvre.
+ */
+function EntreeVoltClub({ club, aReveler, onPress }: { club: VoltClub; aReveler: number; onPress: () => void }) {
+  const album = compteAlbum(club.cartes);
+  // L'éventail : d'abord les cartes à soi, puis les autres (verrouillées).
+  const montrees = [...club.cartes.filter((c) => c.gagnee), ...club.cartes.filter((c) => !c.gagnee && !c.revendue)].slice(0, 3);
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.club, shadowCard, pressed && { opacity: 0.9 }]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`VOLT CLUB, ${libelleAlbum(album)}${aReveler > 0 ? `, ${aReveler} à découvrir` : ''}`}
+    >
+      <View style={styles.clubEventail}>
+        {montrees.map((c, i) => (
+          <View
+            key={c.id}
+            style={[
+              styles.clubCarte,
+              { left: i * 22, transform: [{ rotate: `${(i - 1) * 8}deg` }], zIndex: i === 1 ? 2 : 1 },
+            ]}
+          >
+            <CarteJoueur carte={{ ...c, nouvelle: false }} largeur={46} />
+          </View>
+        ))}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.clubTitre} numberOfLines={1}>
+          VOLT CLUB
+        </Text>
+        <Text style={styles.clubSous} numberOfLines={1}>
+          {album.gagnees} / {album.total} cartes de joueurs
+        </Text>
+        {aReveler > 0 ? (
+          <View style={styles.clubPastille}>
+            <Text style={styles.clubPastilleTexte}>
+              {aReveler > 1 ? `${aReveler} nouvelles cartes` : 'Nouvelle carte'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.7)" />
+    </Pressable>
+  );
+}
+
 /** La frise : les paliers à égale distance, l'avancée en blanc, un éclair ou un cadenas par cran. */
 function Frise({ paliers, disponible }: { paliers: PalierRewardsLieu[]; disponible: number }) {
   const avance = avancementFrise(
@@ -390,6 +462,22 @@ const styles = StyleSheet.create({
   friseCran: { position: 'absolute', top: 0, width: CRAN, marginLeft: -CRAN / 2, alignItems: 'center', gap: 4 },
   friseSeuil: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.bold },
   friseSeuilVerrouille: { color: 'rgba(255,255,255,0.75)' },
+
+  club: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: THEME.ink,
+    borderRadius: 20,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+  },
+  clubEventail: { width: 46 + 2 * 22, height: 66 },
+  clubCarte: { position: 'absolute', top: 2 },
+  clubTitre: { color: '#fff', fontSize: 17, fontFamily: HEAD.extrabold, letterSpacing: 1 },
+  clubSous: { color: 'rgba(255,255,255,0.78)', fontSize: 13, fontFamily: HEAD.semibold, marginTop: 2 },
+  clubPastille: { alignSelf: 'flex-start', backgroundColor: THEME.orange, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, marginTop: 6 },
+  clubPastilleTexte: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.extrabold },
 
   enCours: {
     flexDirection: 'row',

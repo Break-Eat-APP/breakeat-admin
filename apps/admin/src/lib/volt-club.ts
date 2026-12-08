@@ -21,8 +21,8 @@ export type Unite = 'commandes' | 'matchs' | 'euros';
 /** Les briques, dans l'ordre du menu, avec la phrase que lit le client (miroir du serveur). */
 export const BRIQUES: { brique: string; unite: Unite; phrase: (n: string) => string }[] = [
   { brique: 'COMMANDES_DANS_UN_MATCH', unite: 'commandes', phrase: (n) => `Commande ${n} fois pendant un même match` },
-  { brique: 'MATCHS_AVEC_COMMANDE', unite: 'matchs', phrase: (n) => `Commande à ${n} matchs de la saison` },
-  { brique: 'SERIE_DE_MATCHS', unite: 'matchs', phrase: (n) => `Commande à ${n} matchs d’affilée` },
+  { brique: 'MATCHS_AVEC_COMMANDE', unite: 'matchs', phrase: (n) => `Commande à ${n} ${n === '1' ? 'match' : 'matchs'} de la saison` },
+  { brique: 'SERIE_DE_MATCHS', unite: 'matchs', phrase: (n) => (n === '1' ? 'Commande à 1 match' : `Commande à ${n} matchs d’affilée`) },
   { brique: 'COMMANDES_AVANT_COUP_ENVOI', unite: 'commandes', phrase: (n) => `Commande ${n} fois avant le coup d’envoi` },
   { brique: 'COMMANDES_PENDANT_MATCH', unite: 'commandes', phrase: (n) => `Commande ${n} fois pendant le match` },
   { brique: 'COMMANDES_SAISON', unite: 'commandes', phrase: (n) => `Commande ${n} fois dans la saison` },

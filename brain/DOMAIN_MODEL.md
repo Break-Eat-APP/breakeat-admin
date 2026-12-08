@@ -506,6 +506,8 @@ deletion.
   done in order — called « missions » for the club and the customer (Rémi,
   08/12, 1.7.160); at most 6 cards per challenge. `VoltCarteGagnee`
   (`volt_cartes_gagnees`): unique per (user, card), with `venueId`,
+  (the app keeps, per venue, the ids of cards still to reveal on the phone —
+  `volt_club_a_reveler:<venue>` — 1.7.161; a display state, not data),
   `saison`, `gagneeLe`, and `revendueLe` / `eclairsRevente` once sold back.
   Written when the customer reads the album, from the season's credited
   Flaix orders at that venue (match = `evenementFlaix` → `Event.flaixEventId`).

@@ -77,6 +77,14 @@ export function InfosVoltScreen() {
           cadenas dans le choix de ton avatar pour voir où tu en es.
         </Section>
 
+        <Section icone="albums-outline" titre="VOLT CLUB, les cartes de joueurs">
+          Certains clubs ont leurs cartes de joueurs à collectionner : communes, rares ou légendaires. Chacune se
+          débloque par un défi du club (par exemple « Commande à 3 matchs d’affilée ») ; un défi compte jusqu’à 5
+          missions, à réussir dans l’ordre. Une carte gagnée se révèle en grand et rejoint ton album, dans « Mon VOLT »
+          du lieu. Tu peux la revendre au club contre des Éclairs, au prix qu’il fixe : elle quitte alors ton album, pour
+          de bon.
+        </Section>
+
         <Section icone="calendar-outline" titre="Une saison, un compteur">
           Tes Éclairs repartent de zéro le 1er juillet, au début de chaque saison sportive. Tes blasons et tes avatars,
           eux, restent.

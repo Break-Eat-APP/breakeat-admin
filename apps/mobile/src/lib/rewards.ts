@@ -28,6 +28,8 @@ export function libelleMouvement(m: Pick<MouvementRewards, 'type' | 'numero' | '
       return `Repris : remise annulée (${commande})`;
     case 'DEPENSE':
       return m.motif ? `Récompense : ${m.motif}` : 'Récompense remise';
+    case 'REVENTE_CARTE':
+      return m.motif ? `Carte revendue : ${m.motif}` : 'Carte revendue au club';
     default:
       return m.motif ? `Correction : ${m.motif}` : 'Correction';
   }

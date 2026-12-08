@@ -1,13 +1,13 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { THEME, HEAD } from '@lib/theme';
 import { useNotifStore } from '@store/notif.store';
 import { navigateTo } from '@navigation/nav-ref';
-import { PastilleSuivi } from '@components/pastille-suivi';
+import { PastilleSuivi, TAILLE_PASTILLE } from '@components/pastille-suivi';
 import { useEtatPastille } from '@lib/use-etat-pastille';
 import type { RootStackParamList } from '@navigation/root-navigator';
 
@@ -207,6 +207,73 @@ function IconeLieu({ actif, taille = 24 }: { actif: boolean; taille?: number }) 
   );
 }
 
+/**
+ * L'INTITULÉ ARRONDI DE « MES COMMANDES » (Rémi, 08/12/2026, sur le modèle
+ * des grandes apps de restauration rapide).
+ *
+ * Le mot ne se pose plus à plat sous la pastille : il SUIT le bas de
+ * l'anneau, en sourire, comme gravé autour du bouton. Raleway extra-gras
+ * (la police des titres de l'app), un cran au-dessus du gras des onglets :
+ * le bouton central est le seul qui parle fort.
+ *
+ * Le BAS du mot est à `BAS_ARC` sous le centre de la pastille : le haut des
+ * lettres (≈ 8 px plus haut) reste hors de l'anneau (rayon 40). La courbe,
+ * elle, est celle d'un cercle plus grand (`RAYON_ARC`), centré au-dessus :
+ * concentrique à l'anneau, le mot s'enroulait trop et ses bouts remontaient
+ * (vu à l'aperçu du 08/12). Plus grand, il sourit sans se tordre.
+ *
+ * Dessiné en vecteur (`TextPath`) : un texte courbe ne s'obtient pas avec
+ * `Text`. La police est celle chargée par `expo-font` (même nom que
+ * `HEAD.extrabold`) ; le web la lit par son nom CSS.
+ */
+const BAS_ARC = 51;
+const RAYON_ARC = 82;
+const LARGEUR_ARC = 118; // = `fabWrap`
+const HAUTEUR_ARC = BAS_ARC + 2;
+
+/**
+ * Le chemin du sourire : un demi-cercle de rayon `rayon` dont le point le
+ * plus BAS est à `bas` (y = 0 : le centre de la pastille), parcouru de la
+ * gauche à la droite. Dans le repère SVG (y vers le bas), ce trajet tourne
+ * dans le sens négatif : drapeau de balayage à 0. Parcouru dans ce sens, le
+ * haut des lettres regarde le centre : le mot se lit à l'endroit. Centré à
+ * 50 % du chemin, le mot tombe sur le point bas ; le reste du demi-cercle
+ * (hors du dessin) ne porte rien.
+ */
+export function traceArc(largeur: number, rayon: number, bas: number): string {
+  const cx = largeur / 2;
+  const cy = bas - rayon;
+  return `M ${cx - rayon} ${cy} A ${rayon} ${rayon} 0 0 0 ${cx + rayon} ${cy}`;
+}
+
+function LibelleArrondi({ actif }: { actif: boolean }) {
+  return (
+    <Svg
+      width={LARGEUR_ARC}
+      height={HAUTEUR_ARC}
+      // Le haut de ce dessin (y = 0) se pose au centre de la pastille : on
+      // remonte de la moitié de son cadre.
+      style={styles.arc}
+      pointerEvents="none"
+    >
+      <Defs>
+        <Path id="arc-mes-commandes" d={traceArc(LARGEUR_ARC, RAYON_ARC, BAS_ARC)} />
+      </Defs>
+      <SvgText
+        fill={actif ? THEME.orange : THEME.inkSoft}
+        fontFamily={HEAD.extrabold}
+        fontSize={11}
+        letterSpacing={0.6}
+        textAnchor="middle"
+      >
+        <TextPath href="#arc-mes-commandes" startOffset="50%">
+          Mes commandes
+        </TextPath>
+      </SvgText>
+    </Svg>
+  );
+}
+
 function Onglet({
   icone,
   libelle,
@@ -286,13 +353,18 @@ export function AppBottomBar({ currentRoute }: { currentRoute?: string }) {
           icone={<IconeLieu actif={isLieux} />}
         />
         {/* Mes commandes — la pastille surélevée. */}
-        <Pressable style={styles.fabWrap} onPress={() => navigateTo('Commandes')} hitSlop={6}>
+        <Pressable
+          style={styles.fabWrap}
+          onPress={() => navigateTo('Commandes')}
+          hitSlop={6}
+          // Le mot est dessiné : il ne se lit plus seul au lecteur d'écran.
+          accessibilityRole="button"
+          accessibilityLabel="Mes commandes"
+        >
           <View style={styles.fabCadre}>
             <PastilleSuivi etat={etatPastille} actif={isCommandes} />
           </View>
-          <Text style={[styles.fabLabel, !isCommandes && styles.fabLabelInactive]} numberOfLines={1}>
-            Mes commandes
-          </Text>
+          <LibelleArrondi actif={isCommandes} />
         </Pressable>
 
         <Onglet
@@ -361,16 +433,10 @@ const styles = StyleSheet.create({
   // 32 : la pastille doit se loger DANS le creux et le dépasser, sinon le
   // creux se voit sans que le bouton paraisse détaché — le pire des deux.
   fabCadre: { marginTop: -38 },
-  fabLabel: {
-    fontSize: 10,
-    fontFamily: HEAD.bold,
-    color: THEME.orange,
-    // L'anneau garde 2 px vides sous son trait : on les reprend, sinon le
-    // libelle frole le bas de la barre.
-    marginTop: -2,
-    letterSpacing: 0.2,
-  },
-  fabLabelInactive: { color: THEME.inkSoft },
+  // Le dessin de l'intitulé remonte jusqu'au centre de la pastille (voir
+  // `LibelleArrondi`) : son y = 0 tombe pile sur le centre de l'anneau. Le
+  // bas des lettres arrive où se posait l'ancien libellé à plat.
+  arc: { marginTop: -TAILLE_PASTILLE / 2 },
 
   badge: {
     position: 'absolute',

@@ -9807,5 +9807,16 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     le blason d'un palier avait son champ, son aperçu et sa colonne en base,
     mais pas sa place dans le corps de la requête — et le serveur remplace
     tout. Isoler le corps dans une fonction testée (`corpsPaliers`).
+83. **Metro lancé avec `CI=1` ne recharge rien** (1.7.161) : pour un aperçu
+    web sans questions, `CI=1` coupe AUSSI la surveillance des fichiers
+    (« reloads are disabled »). Les écrans vus restaient ceux du premier
+    paquet, et une erreur de syntaxe passait inaperçue. Lancer `expo start
+    --web` sans `CI`, et relire le journal (« Bundled ») après chaque
+    modification avant de croire une capture.
+84. **Un état que le serveur ne dit qu'une fois se garde côté client**
+    (1.7.161) : `nouvelle: true` n'existe qu'à la lecture qui donne la
+    carte. Deux écrans lisent la même route : le premier « consomme » la
+    nouveauté. On la garde en mémoire et sur le téléphone jusqu'à l'avoir
+    montrée (audit Codex du 08/12).
 
 ---

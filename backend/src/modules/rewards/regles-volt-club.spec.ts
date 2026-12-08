@@ -57,6 +57,10 @@ describe('VOLT CLUB — les briques (ADR-0027)', () => {
     expect(BRIQUES.COMMANDES_DANS_UN_MATCH.libelle(3)).toBe('Commande 3 fois pendant un même match');
     expect(BRIQUES.MONTANT_SAISON.libelle(5000)).toBe('Dépense 50 € dans la saison');
     expect(BRIQUES.MONTANT_DANS_UN_MATCH.libelle(1250)).toBe('Dépense 12,50 € pendant un même match');
+    expect(BRIQUES.MATCHS_AVEC_COMMANDE.libelle(1)).toBe('Commande à 1 match de la saison');
+    expect(BRIQUES.MATCHS_AVEC_COMMANDE.libelle(4)).toBe('Commande à 4 matchs de la saison');
+    expect(BRIQUES.SERIE_DE_MATCHS.libelle(1)).toBe('Commande à 1 match');
+    expect(BRIQUES.SERIE_DE_MATCHS.libelle(3)).toBe('Commande à 3 matchs d’affilée');
   });
 });
 

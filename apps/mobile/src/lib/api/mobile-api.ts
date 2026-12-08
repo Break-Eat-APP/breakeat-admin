@@ -1342,7 +1342,8 @@ export interface ProgrammeRewardsLieu {
 
 export interface MouvementRewards {
   id: string;
-  type: 'GAIN' | 'ANNULATION' | 'CORRECTION' | 'DEPENSE';
+  /** `REVENTE_CARTE` : une carte VOLT CLUB revendue au club (08/12/2026). */
+  type: 'GAIN' | 'ANNULATION' | 'CORRECTION' | 'DEPENSE' | 'REVENTE_CARTE';
   eclairs: number;
   numero: string | null;
   montantTtcCentimes: number | null;
@@ -1443,6 +1444,68 @@ export const apiUtiliserRecompense = (venueId: string, produitId: string) =>
 
 /** La récompense, avec un QR code frais (il change toutes les 30 secondes). */
 export const apiRecompense = (id: string) => req<RecompenseClient>(`/rewards/utilisations/${id}`);
+
+/**
+ * VOLT CLUB (08/12/2026, ADR-0027) — les cartes de joueurs d'un lieu et les
+ * défis qui les débloquent. Calculé à la lecture : c'est CETTE lecture qui
+ * donne les cartes nouvellement gagnées (`nouvelle: true`, une seule fois).
+ */
+export type RareteVolt = 'COMMUNE' | 'RARE' | 'LEGENDAIRE';
+
+export interface CarteVoltClub {
+  id: string;
+  nom: string;
+  numero: number | null;
+  poste: string | null;
+  imageUrl: string | null;
+  rarete: RareteVolt;
+  /** Dans l'album : gagnée et pas revendue. */
+  gagnee: boolean;
+  gagneeLe: string | null;
+  /** Revendue au club : elle a quitté l'album et ne se regagne pas. */
+  revendue: boolean;
+  /** Gagnée à CETTE lecture : l'app la révèle. */
+  nouvelle: boolean;
+  /** Ce que le club en donne, en Éclairs (0 : il ne la reprend pas). */
+  valeurRevente: number;
+}
+
+export interface MissionVoltClub {
+  rang: number;
+  /** « Commande à 3 matchs d’affilée » — la phrase du serveur. */
+  libelle: string;
+  unite: 'commandes' | 'matchs' | 'euros';
+  /** En centimes pour les euros. */
+  seuil: number;
+  valeur: number;
+  gagne: boolean;
+  carteIds: string[];
+}
+
+export interface DefiVoltClub {
+  id: string;
+  nom: string;
+  /** Combien de missions réussies, dans l'ordre. */
+  gagnes: number;
+  niveaux: MissionVoltClub[];
+}
+
+export interface VoltClub {
+  ouvert: boolean;
+  saison: string;
+  revente: { commune: number; rare: number; legendaire: number };
+  cartes: CarteVoltClub[];
+  defis: DefiVoltClub[];
+}
+
+export const apiVoltClub = (venueId: string) => req<VoltClub>(`/rewards/venues/${venueId}/volt-club`);
+
+/** Revendre une carte gagnée au club : ses Éclairs vont au solde de la saison. */
+export const apiRevendreCarte = (carteId: string) =>
+  req<{ eclairs: number; solde: number }>(`/rewards/volt-club/cartes/${carteId}/revendre`, {
+    method: 'POST',
+    body: '{}',
+  });
 
 /** Le client renonce : ses Éclairs reviennent tout de suite. */
 export const apiAnnulerRecompense = (id: string) =>
