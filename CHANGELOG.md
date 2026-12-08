@@ -5,6 +5,12 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [—] — 2026-12-08 — CI : délai des tests de l'app porté à 20 s (BUG-2026-090)
+
+- **Pourquoi** : le job « Tests » échouait sur `suivi-etapes.test.tsx` (« Exceeded timeout of 5000 ms » au premier rendu), alors que l'app n'avait pas changé et que tout passait en local. Le serveur de la CI fait tourner les tests des cinq paquets en même temps, sans cache Jest : le premier rendu d'un fichier dépasse 5 s.
+- `~ apps/mobile/package.json` : `testTimeout: 20000`. App inchangée, rien à publier.
+- **Tests** : app **367 / 48** en local ; CI à relire après le push.
+
 ## [1.7.158] — 2026-12-08 — Les ventes Flaix ne comptent qu'à partir des chiffres officiels de Rémi (correction de la 1.7.157)
 
 - **Pourquoi** : Rémi, après la 1.7.157 : les commandes Flaix suivies comprenaient des commandes **fictives** (essais, le Mans) — « tu aurais dû attendre que je te donne les résultats officiels avant de mettre à jour les chiffres ». L'agent avait mis la règle en ligne sans demander s'il y avait des commandes d'essai.
