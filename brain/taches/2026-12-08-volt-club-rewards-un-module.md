@@ -4,7 +4,7 @@
 - **Agent / développeur :** Claude Code (Claude Opus 5.5)
 - **Commit(s) :** 1.7.163 (voir `git log`) ; avant elle, 1.7.161 et 1.7.162 publiées à distance le même jour
 - **Bug / décision liés :** ADR-0021 (Rewards), ADR-0027 (VOLT CLUB) — aucune décision nouvelle : rangement des écrans, pas de règle métier
-- **Statut :** TERMINÉ côté code ; mise à jour à distance de l'app **à demander** à Rémi
+- **Statut :** TERMINÉ — en ligne (`0606010`) et publié à distance le 08/12 (1.1.6 `f19b00d4`, 1.1.5 `b46cccf3`, `1.1.4 · ios` `6dfd2e9d`, `1.1.3 · android` `5ca677ed`)
 
 ## Objectif
 
@@ -126,7 +126,7 @@ serveur), `brain/AGENTS.md`.
 Console et app web : push sur `main` (Vercel), après accord de Rémi sur les
 captures. Vérifier : CI verte, déploiements Vercel (console,
 `breakeat-admin-mobile`). Serveur non touché (`/health` garde son commit).
-Téléphones : mise à jour à distance à demander.
+Fait : CI verte, Vercel vert (console, `breakeat-admin-mobile`, back-office, opérateur). Téléphones : mise à jour à distance publiée le 08/12 avec l'accord de Rémi (1.1.6 `f19b00d4`, 1.1.5 `b46cccf3`, `1.1.4 · ios` `6dfd2e9d`, `1.1.3 · android` `5ca677ed`, « Published! » ×4).
 
 ## Retour arrière
 
@@ -135,7 +135,6 @@ entrées de menu reviennent ; aucune donnée à reprendre.
 
 ## Suite
 
-- Mise à jour à distance de la 1.7.163 (accord de Rémi).
 - Regarder sur iPhone et Android : l'arc de « Mes commandes », le rond en
   couleur, l'éclair blanc, l'album, la révélation et la nouvelle section.
 - Les clubs : créer leurs cartes et défis dans le nouvel onglet ; recette
