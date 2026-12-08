@@ -9818,5 +9818,14 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     carte. Deux écrans lisent la même route : le premier « consomme » la
     nouveauté. On la garde en mémoire et sur le téléphone jusqu'à l'avoir
     montrée (audit Codex du 08/12).
+85. **Un changement visible se montre avant de partir** (1.7.162) : le push
+    sur `main` met l'app WEB en ligne (Vercel) ; l'arrondi de « Mes
+    commandes » y est parti sans que Rémi l'ait vu. Captures d'abord (une
+    planche de variantes si on hésite), son accord ensuite, le push après.
+86. **L'aperçu local du serveur tourne sur `dist/`** (1.7.162) : une
+    correction dans `src/` n'y apparaît qu'après `nest build` (la
+    capture affichait encore « 1 matchs »). Recompiler, relancer, puis
+    capturer ; `prisma generate` échoue tant que le serveur tient la DLL :
+    `npx nest build` seul suffit.
 
 ---

@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.162] — 2026-12-08 — Le bouton « Mes commandes » en couleur, son intitulé autour du rond ; l'éclair de l'en-tête en blanc
+
+- **Pourquoi** : Rémi a vu les captures de la 1.7.161 (il demandait à voir avant toute mise à jour à distance : l'arrondi avait été livré sans son accord). Sur une planche de quatre arrondis, il choisit celui qui **suit le rond** ; puis : « le rond passe orange, le sac devient blanc et l'éclair dessus est orange de l'arrière-plan » ; enfin, l'éclair jaune de l'en-tête « en blanc : à côté de l'image de profil, avec un avatar, ça peut vite faire dessin animé » — l'éclair jaune d'origine, en relief, reste celui qu'on retrouve en le touchant.
+- **Intitulé** (`~ components/app-bottom-bar.tsx`) : l'arc de « Mes commandes » devient **concentrique** au bouton (rayon 51 au lieu de 82) : le mot fait le tour du rond, à égale distance de son bord, et reste hors de l'anneau de suivi.
+- **Bouton** (`~ components/pastille-suivi.tsx`) : **le rond prend la couleur de l'étape** (orange au repos et en préparation, jaune à la réception, vert quand c'est prêt ou récupéré, bleu remboursée), **le sac est blanc**, et l'éclair posé dessus reprend la couleur du rond, comme découpé dans le sac (un contour plus foncé sur le jaune, pâle sur blanc). L'anneau, l'onde verte, la pastille ✓ / ↶ et le fondu des couleurs ne changent pas.
+- **En-tête de l'accueil** (`~ components/eclair.tsx`, `~ screens/venue-discovery.screen.tsx`) : nouvelle teinte **`blanc`** de l'éclair, **à plat** (sans tranche ni dégradé), comme le logo et l'avatar du bandeau. « Mes Éclairs » et tous les écrans VOLT gardent l'éclair **jaune en relief**.
+- **Tests** : app **377 / 49 suites**, `tsc`, lint des fichiers touchés. **Vu à l'aperçu web local** : l'accueil (éclair blanc, rond orange, intitulé en arc), « Mes Éclairs » (éclair jaune) ; les cinq états du bouton sur une planche redessinée avec les mêmes tracés et couleurs. **Non vu** : iPhone et Android.
+- **Déploiement** : l'app web par `main` (Vercel) ; les téléphones attendent **la mise à jour à distance, à demander à Rémi** (avec la 1.7.161). Rien côté serveur.
+
 ## [1.7.161] — 2026-12-08 — VOLT CLUB, étape 3 : l'album dans l'app ; l'intitulé « Mes commandes » arrondi
 
 - **Pourquoi** : Rémi, « Oui, étape 3 », puis « continue de terminer Volt Club » ; et, pour la barre du bas : reprendre l'intitulé sous le rond « Mes commandes », « en arrondi, comme Burger King », en Raleway « un peu plus en mode gras » (les maquettes de bandeau proposées avant étaient un malentendu, abandonnées).

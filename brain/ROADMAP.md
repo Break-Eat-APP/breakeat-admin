@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.162 | 2026-12-08 | Bouton « Mes commandes » : rond à la couleur de l'étape, sac blanc, éclair de la couleur du rond ; intitulé en arc concentrique au rond ; éclair de l'en-tête blanc et à plat (mise à jour à distance à demander) |
 | 1.7.161 | 2026-12-08 | VOLT CLUB, étape 3 : l'app — album, défis et jauges des missions, carte en grand, revente contre des Éclairs, révélation animée des cartes gagnées ; « Mes commandes » écrit en arc sous le rond, Raleway ExtraBold (mise à jour à distance à demander) |
 | 1.7.160 | 2026-12-08 | VOLT CLUB, étape 2 : console du club (collection, défis et missions, revente), 5 missions et 6 cartes par défi, photo de joueur en portrait ; le blason d'un palier ne s'efface plus à l'enregistrement (BUG-2026-091) |
 | 1.7.159 | 2026-12-08 | VOLT CLUB, étape 1 : serveur — cartes de joueurs par lieu et saison, défis composés par le club (8 briques, 1 à 3 niveaux, passés à 5 missions en 1.7.160), album calculé à la lecture, revente par rareté contre des Éclairs (ADR-0027) |

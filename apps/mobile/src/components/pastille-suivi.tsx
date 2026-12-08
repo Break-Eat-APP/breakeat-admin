@@ -233,8 +233,8 @@ export function PastilleSuivi({ etat, actif }: { etat: EtatPastille; actif: bool
 
       {/* Deux vues imbriquees, et non une seule : sur iOS, une ombre posee sur
           la meme vue qu'un `overflow: hidden` est rognee avec le contenu. */}
-      <View style={[styles.ombre, actif && styles.ombreActive]}>
-        <View style={styles.disque}>
+      <View style={[styles.ombre, actif && styles.ombreActive, { backgroundColor: remplissage }]}>
+        <View style={[styles.disque, { backgroundColor: remplissage }]}>
           <Animated.View
             style={{
               transform: [
@@ -243,23 +243,22 @@ export function PastilleSuivi({ etat, actif }: { etat: EtatPastille; actif: bool
               ],
             }}
           >
-            {/* LE SAC BREAKEAT (07/12/2026, choix de Rémi) : il prend la couleur
-                de l'étape ; l'éclair jaune de la marque est posé dessus (blanc
-                quand le sac est jaune, pour rester visible). */}
+            {/* LE SAC BREAKEAT, en négatif (08/12/2026, demande de Rémi) : le
+                ROND prend la couleur de l'étape, le sac est BLANC et l'éclair,
+                posé dessus, reprend la couleur du rond — comme découpé dans le
+                sac. Le contour plus sombre ne sert qu'au jaune, pâle sur blanc. */}
             <Svg width={LARGEUR_SAC} height={HAUTEUR_SAC} viewBox="0 0 40 44">
-              <Path d="M13.5 14 C13.5 4.5 26.5 4.5 26.5 14" fill="none" stroke={contour} strokeWidth={3.2} strokeLinecap="round" />
+              <Path d="M13.5 14 C13.5 4.5 26.5 4.5 26.5 14" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" />
               <Path
                 d="M5 13 L35 13 L32.6 40.6 Q32.4 43 30 43 L10 43 Q7.6 43 7.4 40.6 Z"
-                fill={remplissage}
-                stroke={contour}
-                strokeWidth={1.8}
+                fill="#fff"
                 strokeLinejoin="round"
               />
               <G transform={`translate(${X_ECLAIR_SAC} ${Y_ECLAIR_SAC}) scale(${ECHELLE_ECLAIR_SAC})`}>
                 <Path
                   d={ECLAIR.trace}
-                  fill={etat === 'recue' ? '#fff' : '#FFE45C'}
-                  stroke={etat === 'recue' ? '#A16207' : '#7C4A03'}
+                  fill={remplissage}
+                  stroke={etat === 'recue' ? contour : remplissage}
                   strokeWidth={CONTOUR_ECLAIR_SAC}
                   strokeLinejoin="round"
                 />

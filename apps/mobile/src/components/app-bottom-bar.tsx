@@ -217,17 +217,18 @@ function IconeLieu({ actif, taille = 24 }: { actif: boolean; taille?: number }) 
  * le bouton central est le seul qui parle fort.
  *
  * Le BAS du mot est à `BAS_ARC` sous le centre de la pastille : le haut des
- * lettres (≈ 8 px plus haut) reste hors de l'anneau (rayon 40). La courbe,
- * elle, est celle d'un cercle plus grand (`RAYON_ARC`), centré au-dessus :
- * concentrique à l'anneau, le mot s'enroulait trop et ses bouts remontaient
- * (vu à l'aperçu du 08/12). Plus grand, il sourit sans se tordre.
+ * lettres (≈ 8 px plus haut) reste hors de l'anneau de suivi (bord à 38). La
+ * courbe est CONCENTRIQUE à la pastille (`RAYON_ARC` = `BAS_ARC`) : le mot
+ * fait le tour du rond, à égale distance de son bord. Choisi par Rémi le
+ * 08/12 sur une planche de quatre arrondis (un cercle plus grand, rayon 82,
+ * ne faisait qu'un léger sourire ; plus près, rayon 48, il frôlait l'anneau).
  *
  * Dessiné en vecteur (`TextPath`) : un texte courbe ne s'obtient pas avec
  * `Text`. La police est celle chargée par `expo-font` (même nom que
  * `HEAD.extrabold`) ; le web la lit par son nom CSS.
  */
 const BAS_ARC = 51;
-const RAYON_ARC = 82;
+const RAYON_ARC = 51;
 const LARGEUR_ARC = 118; // = `fabWrap`
 const HAUTEUR_ARC = BAS_ARC + 2;
 

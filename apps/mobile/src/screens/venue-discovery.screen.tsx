@@ -420,7 +420,7 @@ export function VenueDiscoveryScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Mes Éclairs"
               >
-                <Eclair taille={30} teinte="jaune" />
+                <Eclair taille={30} teinte="blanc" />
               </Pressable>
             ) : null}
             <Pressable

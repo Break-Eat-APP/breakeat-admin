@@ -19,6 +19,11 @@ const TEINTES = {
   orange: { haut: '#FF8A3D', bas: '#F15A0E', contour: '#C73200', tranche: '#9A2700' },
   jaune: { haut: '#FFE45C', bas: '#FFC400', contour: '#A16207', tranche: '#7C4A03' },
   gris: { haut: '#D6D3D1', bas: '#A8A29E', contour: '#78716C', tranche: '#57534E' },
+  // À PLAT, sans relief (08/12/2026, Rémi) : l'éclair de l'en-tête, posé sur
+  // le bandeau orange à côté du logo et de l'avatar, tous deux blancs. Jaune
+  // en relief à côté d'un avatar, « ça peut vite faire dessin animé ». Le
+  // jaune en relief reste celui de l'écran « Mes Éclairs », derrière.
+  blanc: { haut: '#FFFFFF', bas: '#FFFFFF', contour: '#FFFFFF', tranche: null },
 } as const;
 
 export type TeinteEclair = keyof typeof TEINTES;
@@ -57,14 +62,16 @@ export function Eclair({
           </LinearGradient>
         </Defs>
         {/* La tranche : le même éclair, plus sombre, un peu plus bas. */}
-        <Path
-          d={ECLAIR.trace}
-          fill={t.tranche}
-          stroke={t.tranche}
-          strokeWidth={contour}
-          strokeLinejoin="round"
-          transform={`translate(0 ${DECALAGE})`}
-        />
+        {t.tranche ? (
+          <Path
+            d={ECLAIR.trace}
+            fill={t.tranche}
+            stroke={t.tranche}
+            strokeWidth={contour}
+            strokeLinejoin="round"
+            transform={`translate(0 ${DECALAGE})`}
+          />
+        ) : null}
         <Path d={ECLAIR.trace} fill={`url(#${id})`} stroke={t.contour} strokeWidth={contour} strokeLinejoin="round" />
       </Svg>
     </View>
