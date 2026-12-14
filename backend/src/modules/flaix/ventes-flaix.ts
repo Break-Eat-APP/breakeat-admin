@@ -46,6 +46,78 @@ export function perimetreVentesFlaix(
   };
 }
 
+/**
+ * LES LIEUX D'ESSAI (Rémi, 14/12/2026) : « Stade Marie-Marvingt, Le Mans FC,
+ * Stade Marcel-Michelin ». Rémi y a passé une cinquantaine de commandes de
+ * test, depuis plusieurs comptes ; aucune n'est réelle. Rien de ce qui s'y
+ * commande ne compte, quel que soit le compte ou la date.
+ *
+ * Reconnus par leur NOM (en minuscules, sans accents, tirets lus comme des
+ * espaces) : ce sont des noms de stades publics, et le dépôt n'a pas accès aux
+ * identifiants de la production. Ajouter un lieu d'essai = ajouter ici un
+ * morceau de son nom.
+ */
+export const LIEUX_D_ESSAI = ['marie marvingt', 'le mans fc', 'marcel michelin'];
+
+function normaliser(nom: string): string {
+  return nom
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[-‐‑–—'’]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function estLieuDEssai(nom: string): boolean {
+  const n = normaliser(nom);
+  return LIEUX_D_ESSAI.some((m) => n.includes(m));
+}
+
+/** Les repères Flaix des lieux d'essai : leurs lieux, leurs matchs, chez nous et chez Flaix. */
+export interface ReperesDEssai {
+  venueIds: Set<string>;
+  lieuxFlaix: Set<string>;
+  evenementsFlaix: Set<string>;
+}
+
+export async function reperesDEssai(prisma: PrismaService): Promise<ReperesDEssai> {
+  // Une recherche large en base (un mot de chaque nom), puis la règle exacte ici.
+  const candidats = await prisma.venue.findMany({
+    where: {
+      OR: ['marvingt', 'mans', 'michelin'].map((mot) => ({ name: { contains: mot, mode: 'insensitive' as const } })),
+    },
+    select: { id: true, name: true, flaixVenueId: true },
+  });
+  const lieux = candidats.filter((l) => estLieuDEssai(l.name));
+  const venueIds = new Set(lieux.map((l) => l.id));
+  const lieuxFlaix = new Set(lieux.map((l) => l.flaixVenueId).filter((x): x is string => !!x));
+  const evenementsFlaix = new Set<string>();
+  if (venueIds.size > 0) {
+    const matchs = await prisma.event.findMany({
+      where: { venueId: { in: [...venueIds] }, flaixEventId: { not: null } },
+      select: { flaixEventId: true },
+    });
+    for (const m of matchs) if (m.flaixEventId) evenementsFlaix.add(m.flaixEventId);
+  }
+  return { venueIds, lieuxFlaix, evenementsFlaix };
+}
+
+/**
+ * La même exclusion en filtre Prisma (le CA du back-office, qui agrège sans
+ * rattacher). `notIn` seul écarterait aussi les lignes à repère NULL : d'où le OR.
+ */
+export function horsEssais(e: ReperesDEssai): Prisma.SuiviCommandeFlaixWhereInput {
+  const et: Prisma.SuiviCommandeFlaixWhereInput[] = [];
+  if (e.evenementsFlaix.size > 0) {
+    et.push({ OR: [{ evenementFlaix: null }, { evenementFlaix: { notIn: [...e.evenementsFlaix] } }] });
+  }
+  if (e.lieuxFlaix.size > 0) {
+    et.push({ OR: [{ lieuFlaix: null }, { lieuFlaix: { notIn: [...e.lieuxFlaix] } }] });
+  }
+  return et.length > 0 ? { AND: et } : {};
+}
+
 /** Une commande Flaix rattachée à un club : ce que les écrans du club en lisent. */
 export interface VenteFlaix {
   userId: string;
@@ -156,6 +228,7 @@ export async function ventesFlaixDuClub(
     },
   });
   if (suivis.length === 0) return [];
+  const essais = await reperesDEssai(prisma);
 
   const evenements = [
     ...new Set(suivis.map((s) => s.evenementFlaix).filter((x): x is string => !!x)),
@@ -179,8 +252,12 @@ export async function ventesFlaixDuClub(
 
   const ventes: VenteFlaix[] = [];
   for (const s of suivis) {
+    // Un repère d'essai, quel qu'il soit, écarte la commande (Rémi, 14/12).
+    if (s.evenementFlaix && essais.evenementsFlaix.has(s.evenementFlaix)) continue;
+    if (s.lieuFlaix && essais.lieuxFlaix.has(s.lieuFlaix)) continue;
     const r = rattacher(s);
     if (!r || r.organizationId !== orgId) continue;
+    if (essais.venueIds.has(r.venueId)) continue;
     if (filtre.venueId && r.venueId !== filtre.venueId) continue;
     if (filtre.eventId && r.eventId !== filtre.eventId) continue;
     ventes.push({

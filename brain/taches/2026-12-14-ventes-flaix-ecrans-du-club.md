@@ -93,6 +93,14 @@ Par `main` : Railway (serveur) et Vercel (console). Vérifier CI, Vercel et
 ## Retour arrière
 Revenir le commit ; aucune donnée écrite.
 
+## Complément — les lieux d'essai (1.7.165)
+Rémi, juste après la mise en ligne : une cinquantaine de commandes de test,
+depuis plusieurs comptes, aucune réelle ; lieux d'essai : Stade
+Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin. `LIEUX_D_ESSAI`
+(`flaix/ventes-flaix.ts`) les écarte partout (écrans du club et back-office).
+Serveur 1470 / 116, intégration 276 / 36. Reste ouvert : les commandes
+BreakEat (`Order`) de ces lieux, toujours comptées.
+
 ## Suite
 Rémi ouvre le tableau de bord du Dôme, de l'Arena d'Aix et des Spartiates
 et dit si les chiffres correspondent à ce qu'il attend.

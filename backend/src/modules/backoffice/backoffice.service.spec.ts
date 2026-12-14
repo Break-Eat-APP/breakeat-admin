@@ -23,6 +23,8 @@ describe('BackofficeService', () => {
     order: { aggregate: jest.Mock; count: jest.Mock };
     orderItem: { groupBy: jest.Mock };
     suiviCommandeFlaix: { aggregate: jest.Mock };
+    venue: { findMany: jest.Mock };
+    event: { findMany: jest.Mock };
     user: {
       count: jest.Mock;
       findUnique: jest.Mock;
@@ -58,6 +60,9 @@ describe('BackofficeService', () => {
     jest.clearAllMocks();
     prisma = {
       order: { aggregate: jest.fn(), count: jest.fn() },
+      // Les lieux d'essai (Rémi, 14/12) : aucun par défaut.
+      venue: { findMany: jest.fn().mockResolvedValue([]) },
+      event: { findMany: jest.fn().mockResolvedValue([]) },
       // Les ventes Flaix (ADR-0026) : aucune par défaut.
       suiviCommandeFlaix: {
         aggregate: jest.fn().mockResolvedValue({

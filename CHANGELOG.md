@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.165] — 2026-12-14 — Les lieux d'essai ne comptent jamais : Stade Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin
+
+- **Pourquoi** : Rémi, juste après la 1.7.164 : une cinquantaine de commandes passées pour des tests, depuis plusieurs comptes, aucune réelle — au Mans (la plus ancienne le 10/08/2026, toujours « en préparation ») jusqu'au stade Marcel-Michelin le 10/12. « Voici les endroits test : stade Marie-Marvingt, Le Mans FC, stade Marcel-Michelin. »
+- **Règle métier changée** : aucune commande Flaix passée dans un **lieu d'essai** ne compte, quels que soient le compte et la date — ni dans « Mes clients », ni dans le tableau de bord du club ou d'un match, ni dans le CA du back-office. Les lieux sont reconnus par leur nom (`LIEUX_D_ESSAI` dans `flaix/ventes-flaix.ts`, sans accents ni tirets ; « Le Mans Sarthe Basket » n'en est pas un) ; une commande est écartée si son match importé, son lieu Flaix ou son lieu BreakEat est d'essai.
+- **Serveur** (`~ flaix/ventes-flaix.ts` : `estLieuDEssai`, `reperesDEssai`, `horsEssais` ; `~ backoffice.service.ts`). Les commandes BreakEat (`Order`) de ces lieux ne sont pas touchées par cette version.
+- **Tests** : serveur **1470 / 116 suites** (les trois noms reconnus, accents et tirets compris ; vrais lieux non pris ; filtre Prisma qui garde les commandes sans repère ; commande d'essai écartée par son match ou son lieu Flaix), `pnpm run typecheck`, lint ; intégration **276 / 36**. Aucun changement d'écran (les chiffres baissent seulement).
+- **Déploiement** : serveur par `main` (Railway). Aucune migration, aucune variable.
+
 ## [1.7.164] — 2026-12-14 — Les commandes Flaix remises comptent dans « Mes clients », le tableau de bord du club, la page d'un match et le CA du back-office (BUG-2026-092, ADR-0026 révisée)
 
 - **Pourquoi** : Rémi, le 14/12 : « J'ai pas l'impression que les statistiques et les données remontent sur le dashboard. Tout est à 0, alors que j'ai fait beaucoup plus d'événements… au Dôme de Marseille, Arena d'Aix-en-Provence, Spartiate, tout est à 0. » Cause (lecture du code) : ces lieux encaissent par Flaix (ADR-0017) ; une commande Flaix n'a pas d'`Order`, elle vit dans `suivis_commandes_flaix`, que « Mes clients » (`clients`, `frequentation`) et les statistiques du club (`stats`) ne lisaient pas. Ce n'était pas une panne.

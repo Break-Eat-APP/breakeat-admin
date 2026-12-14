@@ -2,6 +2,8 @@ import {
   bilanVentesFlaix,
   construireRattachement,
   debutVentesFlaix,
+  estLieuDEssai,
+  horsEssais,
   perimetreVentesFlaix,
   ventesFlaixDuClub,
   type VenteFlaix,
@@ -100,9 +102,11 @@ describe('ventesFlaixDuClub', () => {
   function prisma(suivis: ReturnType<typeof suivi>[]) {
     return {
       event: {
-        findMany: jest.fn(({ where }: { where: { organizationId?: string } }) =>
+        findMany: jest.fn(({ where }: { where: { organizationId?: string; venueId?: unknown } }) =>
           Promise.resolve(
-            where.organizationId
+            where.venueId
+              ? [{ flaixEventId: 'F-MATCH-MANS' }]
+              : where.organizationId
               ? [{ flaixEventId: 'F-MATCH-1' }]
               : [
                   { id: 'ev-dome', flaixEventId: 'F-MATCH-1', venueId: 'dome', organizationId: 'marseille' },
@@ -112,11 +116,17 @@ describe('ventesFlaixDuClub', () => {
         ),
       },
       venue: {
-        findMany: jest.fn(({ where }: { where: { organizationId?: string } }) =>
+        findMany: jest.fn(({ where }: { where: { organizationId?: string; OR?: unknown } }) =>
           Promise.resolve(
-            where.organizationId
-              ? [{ flaixVenueId: 'F-LIEU-DOME' }]
-              : [{ id: 'dome', flaixVenueId: 'F-LIEU-DOME', organizationId: 'marseille' }],
+            where.OR
+              ? // La recherche des lieux d'essai : un vrai, et un faux ami.
+                [
+                  { id: 'mans', name: 'Le Mans FC', flaixVenueId: 'F-LIEU-MANS' },
+                  { id: 'antares', name: 'Antarès — Le Mans Sarthe Basket', flaixVenueId: 'F-LIEU-ANTARES' },
+                ]
+              : where.organizationId
+                ? [{ flaixVenueId: 'F-LIEU-DOME' }]
+                : [{ id: 'dome', flaixVenueId: 'F-LIEU-DOME', organizationId: 'marseille' }],
           ),
         ),
       },
@@ -142,6 +152,16 @@ describe('ventesFlaixDuClub', () => {
     expect(where.OR).toEqual([{ evenementFlaix: { in: ['F-MATCH-1'] } }, { lieuFlaix: { in: ['F-LIEU-DOME'] } }]);
   });
 
+  it('écarte toute commande d’un lieu d’essai, par son match ou son lieu Flaix (Rémi, 14/12)', async () => {
+    const p = prisma([
+      suivi({}),
+      suivi({ userId: 'essai-1', evenementFlaix: 'F-MATCH-MANS' }),
+      suivi({ userId: 'essai-2', evenementFlaix: null, lieuFlaix: 'F-LIEU-MANS' }),
+    ]);
+    const ventes = await ventesFlaixDuClub(p as never, 'marseille', {}, debut);
+    expect(ventes.map((v) => v.userId)).toEqual(['u1']);
+  });
+
   it('filtre par match : une commande rattachée au seul lieu n’y entre pas', async () => {
     const p = prisma([suivi({}), suivi({ userId: 'u2', evenementFlaix: null })]);
     const ventes = await ventesFlaixDuClub(p as never, 'marseille', { eventId: 'ev-dome' }, debut);
@@ -156,6 +176,32 @@ describe('ventesFlaixDuClub', () => {
     };
     expect(await ventesFlaixDuClub(p as never, 'breakeat-seul', {}, debut)).toEqual([]);
     expect(p.suiviCommandeFlaix.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('les lieux d’essai (Rémi, 14/12/2026)', () => {
+  it('reconnaît les trois lieux, accents, tirets et majuscules compris', () => {
+    for (const nom of ['Stade Marie-Marvingt', 'STADE MARIE MARVINGT', 'Le Mans FC', 'Stade Marcel-Michelin', 'stade marcel michelin']) {
+      expect(estLieuDEssai(nom)).toBe(true);
+    }
+  });
+
+  it('ne prend pas un vrai lieu pour un lieu d’essai', () => {
+    for (const nom of ['Le Dôme de Marseille', 'Arena du Pays d’Aix', 'Patinoire des Spartiates', 'Antarès — Le Mans Sarthe Basket']) {
+      expect(estLieuDEssai(nom)).toBe(false);
+    }
+  });
+
+  it('en filtre Prisma, garde les commandes sans repère', () => {
+    expect(horsEssais({ venueIds: new Set(), lieuxFlaix: new Set(), evenementsFlaix: new Set() })).toEqual({});
+    expect(
+      horsEssais({ venueIds: new Set(['mans']), lieuxFlaix: new Set(['L']), evenementsFlaix: new Set(['E']) }),
+    ).toEqual({
+      AND: [
+        { OR: [{ evenementFlaix: null }, { evenementFlaix: { notIn: ['E'] } }] },
+        { OR: [{ lieuFlaix: null }, { lieuFlaix: { notIn: ['L'] } }] },
+      ],
+    });
   });
 });
 

@@ -54,6 +54,11 @@ clubs Flaix (Dôme de Marseille, Arena d'Aix, Spartiates). Ses réponses :
 3. **Une seule date** : la même règle vaut pour le CA du back-office.
 `VENTES_FLAIX_DEPUIS`, si elle est posée, remplace le 01/12 (le jour d'un
 chiffre officiel Flaix, pour ne rien compter deux fois).
+4. **Les lieux d'essai ne comptent jamais** (1.7.165) : Stade Marie-Marvingt,
+   Le Mans FC, Stade Marcel-Michelin — Rémi y a passé une cinquantaine de
+   commandes de test depuis plusieurs comptes. Reconnus par leur nom
+   (`LIEUX_D_ESSAI`) ; une commande est écartée si son match, son lieu Flaix
+   ou son lieu BreakEat en est un.
 La règle vit à un seul endroit : `backend/src/modules/flaix/ventes-flaix.ts`
 (`debutVentesFlaix`, `perimetreVentesFlaix`, `ventesFlaixDuClub` qui rattache
 chaque commande à son club par le match importé, sinon par le lieu Flaix).

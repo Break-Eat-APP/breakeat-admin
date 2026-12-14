@@ -8,7 +8,7 @@ import {
 import { OrgStatus, GlobalRole } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
-import { debutVentesFlaix, perimetreVentesFlaix } from '../flaix/ventes-flaix';
+import { debutVentesFlaix, horsEssais, perimetreVentesFlaix, reperesDEssai } from '../flaix/ventes-flaix';
 import { ExpoPushService } from '../notifications/expo-push.service';
 import { PushTokensService } from '../notifications/push-tokens.service';
 import { ScheduledPushService } from '../notifications/scheduled-push.service';
@@ -99,6 +99,8 @@ export class BackofficeService {
    * l'écart grandissait avec le nombre d'annulations.
    */
   async getGlobalKpis(): Promise<GlobalKpis> {
+    // Les lieux d'essai de Rémi (14/12) ne comptent jamais.
+    const essais = await reperesDEssai(this.prisma);
     const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa(),
@@ -111,7 +113,7 @@ export class BackofficeService {
       // REMISES, depuis le 01/12/2026 (Rémi, 14/12 : « une seule date » avec
       // les écrans du club) — ou depuis `VENTES_FLAIX_DEPUIS` si elle est posée.
       this.prisma.suiviCommandeFlaix.aggregate({
-        where: perimetreVentesFlaix(debutVentesFlaix()),
+        where: { ...perimetreVentesFlaix(debutVentesFlaix()), ...horsEssais(essais) },
         _sum: { totalTtcCentimes: true, totalHtCentimes: true },
         _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
       }),
