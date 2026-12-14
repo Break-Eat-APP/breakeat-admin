@@ -111,6 +111,10 @@ Rémi : seule l'Arena d'Aix remonte ; Dôme, Spartiates et autres à 0. Cause
 non établie (pas d'accès à la base de production) ; pistes et chiffres à
 relever chez Flaix : REPRISE, « POINT SUR LES VENTES FLAIX ».
 
+Mis de côté par Rémi le 14/12 : « toutes les commandes passent par BreakEat » ;
+il apportera les chiffres de son ancien back-office et de Flaix, on retirera les
+essais et on cherchera pourquoi les nouvelles commandes par lieu ne remontent pas.
+
 ## Suite
 Rémi ouvre le tableau de bord du Dôme, de l'Arena d'Aix et des Spartiates
 et dit si les chiffres correspondent à ce qu'il attend.
