@@ -1,7 +1,7 @@
 # ADR-0026 — Les ventes Flaix comptent dans le chiffre d'affaires et les commandes du back-office
 
 - **Date :** 08/12/2026
-- **Statut :** ACCEPTÉE, CORRIGÉE le 08/12 (1.7.158) — rien de Flaix ne compte avant les chiffres officiels de Rémi
+- **Statut :** ACCEPTÉE, CORRIGÉE le 08/12 (1.7.158), RÉVISÉE le 14/12 (1.7.164) — les commandes Flaix remises comptent depuis le 01/12/2026, au back-office ET dans les écrans du club
 - **Décidée par :** Rémi (08/12/2026 : « ce sont la même société, pas de différence de CA, donc je veux que mes commandes et CA augmentent lorsque Flaix fait remonter des commandes »)
 - **Liée à :** ADR-0017 (les lieux publics encaissent par Flaix), ADR-0021 (le total TTC Flaix, base des Éclairs)
 
@@ -44,14 +44,29 @@ te donne les résultats officiels ». Désormais :
 Leçon : une règle de CA ne se met pas en ligne sur des données qu'on n'a pas
 fait valider — demander d'abord s'il y a des commandes d'essai.
 
+## Révision du 14/12 (1.7.164)
+Rémi voyait « tout à 0 » dans « Mes clients » et le tableau de bord de ses
+clubs Flaix (Dôme de Marseille, Arena d'Aix, Spartiates). Ses réponses :
+1. Les commandes Flaix comptent **à partir du 01/12/2026** — les essais
+   d'avant restent de côté.
+2. **Remises seulement** (`remiseLe` posé, état ni annulé ni remboursé) : la
+   vente réellement servie, comme pour les Éclairs.
+3. **Une seule date** : la même règle vaut pour le CA du back-office.
+`VENTES_FLAIX_DEPUIS`, si elle est posée, remplace le 01/12 (le jour d'un
+chiffre officiel Flaix, pour ne rien compter deux fois).
+La règle vit à un seul endroit : `backend/src/modules/flaix/ventes-flaix.ts`
+(`debutVentesFlaix`, `perimetreVentesFlaix`, `ventesFlaixDuClub` qui rattache
+chaque commande à son club par le match importé, sinon par le lieu Flaix).
+Dans les statistiques du club, les ventes Flaix sont un bloc **à part** : la
+comptabilité du club reste ce que BreakEat a encaissé ; le tableau de bord et
+la page d'un match additionnent.
+
 ## Conséquences
 - **Seules les commandes Flaix passées depuis l'app BreakEat** (client
   connecté, vues par le suivi) comptent, pas tout ce que vend un lieu chez
   Flaix. Un suivi d'avant le 05/12 n'a pas de total tant que la liste Flaix
   du client n'est pas relue.
-- Les statistiques de la console du club (`stats`, `clients`,
-  `frequentation`, `perimetreCa`) ne comptent toujours que les commandes
-  BreakEat : les y ajouter demanderait de rattacher chaque suivi à son lieu
-  (`lieuFlaix` → `Venue`). Non fait.
+- ~~Les statistiques de la console du club ne comptent que les commandes
+  BreakEat.~~ Fait le 14/12 (1.7.164), voir la révision ci-dessus.
 - Retour arrière : retirer l'agrégat `suiviCommandeFlaix` de
   `BackofficeService.getGlobalKpis` ; la colonne peut rester.

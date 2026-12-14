@@ -24,6 +24,7 @@ describe('StatsService', () => {
     order: { aggregate: jest.Mock; groupBy: jest.Mock; findMany: jest.Mock };
     orderItem: { groupBy: jest.Mock };
     event: { findMany: jest.Mock; findUnique: jest.Mock };
+    venue: { findMany: jest.Mock };
     $queryRaw: jest.Mock;
   };
 
@@ -53,7 +54,9 @@ describe('StatsService', () => {
       organizationMember: { findUnique: jest.fn() },
       order: { aggregate: jest.fn(), groupBy: jest.fn(), findMany: jest.fn() },
       orderItem: { groupBy: jest.fn() },
-      event: { findMany: jest.fn(), findUnique: jest.fn() },
+      event: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn() },
+      // Les repères Flaix du club : aucun ici (voir `flaix/ventes-flaix.spec.ts`).
+      venue: { findMany: jest.fn().mockResolvedValue([]) },
       $queryRaw: jest.fn().mockResolvedValue([]),
     };
 
@@ -154,6 +157,48 @@ describe('StatsService', () => {
       expect(result.eventsCount).toBe(0);
       expect(result.activeEventsCount).toBe(0);
       expect(result.events).toEqual([]);
+    });
+
+    it('ajoute les ventes Flaix remises À PART, club et match (Rémi, 14/12/2026)', async () => {
+      prisma.user.findUnique.mockResolvedValue({ globalRole: GlobalRole.SUPER_ADMIN });
+      prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: null }, _count: { _all: 0 } });
+      prisma.order.groupBy.mockResolvedValue([]);
+      const match = {
+        id: EVENT_ID,
+        name: 'Marseille – Aix',
+        status: 'PUBLISHED',
+        startAt: new Date('2026-12-06T19:00:00Z'),
+        endAt: new Date('2026-12-06T22:00:00Z'),
+      };
+      prisma.event.findMany.mockImplementation(({ where }: { where: { flaixEventId?: unknown; organizationId?: string } }) => {
+        if (!where.flaixEventId) return Promise.resolve([match]);
+        return Promise.resolve(
+          where.organizationId
+            ? [{ flaixEventId: 'F-1' }]
+            : [{ id: EVENT_ID, flaixEventId: 'F-1', venueId: 'dome', organizationId: ORG_ID }],
+        );
+      });
+      const suivi = (ttc: number | null, ht: number | null) => ({
+        userId: 'u1',
+        passeeLe: new Date('2026-12-06T20:00:00Z'),
+        totalTtcCentimes: ttc,
+        totalHtCentimes: ht,
+        numero: '1010',
+        pointDeRetrait: null,
+        evenementFlaix: 'F-1',
+        lieuFlaix: null,
+      });
+      (prisma as unknown as { suiviCommandeFlaix: { findMany: jest.Mock } }).suiviCommandeFlaix = {
+        findMany: jest.fn().mockResolvedValue([suivi(1600, 1409), suivi(500, null)]),
+      };
+
+      const result = await service.getOrgOverview(ORG_ID, USER_ID);
+
+      // La comptabilité lit `revenue` : elle reste ce que BreakEat a encaissé.
+      expect(result.revenue.caTtcCents).toBe(0);
+      expect(result.ordersCount).toBe(0);
+      expect(result.flaix).toMatchObject({ commandes: 2, caTtcCents: 2100, caHtCents: 1409, commandesSansHt: 1 });
+      expect(result.events[0].flaix).toEqual({ commandes: 2, caTtcCents: 2100, caHtCents: 1409 });
     });
 
     it('rejects a non-manager (OPERATOR) and runs no revenue query', async () => {

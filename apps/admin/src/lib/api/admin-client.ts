@@ -1845,6 +1845,21 @@ export interface OrgEventStat {
   caTtcCents: number;
   caHtCents: number;
   ordersCount: number;
+  /** Les commandes Flaix remises de ce match (14/12/2026), à part. Absent d'un serveur plus ancien. */
+  flaix?: { commandes: number; caTtcCents: number; caHtCents: number };
+}
+
+/**
+ * Les ventes Flaix d'un club ou d'un match (14/12/2026) : remises, depuis le
+ * 01/12/2026. À part des chiffres BreakEat, que la comptabilité lit seuls.
+ */
+export interface BilanVentesFlaix {
+  depuis: string;
+  commandes: number;
+  caTtcCents: number;
+  caHtCents: number;
+  commandesSansTotal: number;
+  commandesSansHt: number;
 }
 
 export interface OrgStatsOverview {
@@ -1856,6 +1871,8 @@ export interface OrgStatsOverview {
   /** Events currently in progress (startAt <= now <= endAt). */
   activeEventsCount: number;
   events: OrgEventStat[];
+  /** Absent d'un serveur plus ancien. */
+  flaix?: BilanVentesFlaix;
 }
 
 export interface TopProduct {
@@ -1881,6 +1898,8 @@ export interface EventStats {
   ordersByStatus: Record<OperatorOrderStatus, number>;
   /** Best sellers by quantity (max 10). */
   topProducts: TopProduct[];
+  /** Absent d'un serveur plus ancien. */
+  flaix?: BilanVentesFlaix;
 }
 
 /** GET /organizations/:orgId/stats — org KPIs + per-event revenue rollup. */

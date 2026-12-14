@@ -3,6 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { nomsDesLieuxFlaix } from '../flaix/lieu-commande-flaix';
+import { bilanVentesFlaix, debutVentesFlaix, ventesFlaixDuClub, type BilanVentesFlaix } from '../flaix/ventes-flaix';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
 import {
   requireOrgAccess,
@@ -52,6 +53,8 @@ export interface OrgEventStat {
   caTtcCents: number;
   caHtCents: number;
   ordersCount: number;
+  /** Les commandes Flaix remises de ce match (14/12/2026), À PART des chiffres BreakEat. */
+  flaix: { commandes: number; caTtcCents: number; caHtCents: number };
 }
 
 export interface OrgStatsOverview {
@@ -63,6 +66,12 @@ export interface OrgStatsOverview {
   /** Events currently in progress (startAt <= now <= endAt). */
   activeEventsCount: number;
   events: OrgEventStat[];
+  /**
+   * Les ventes Flaix du club (14/12/2026, Rémi : « tout est à 0 » là où Flaix
+   * encaisse). À PART : `revenue` et `ordersCount` restent ce que BreakEat a
+   * encaissé — la comptabilité les lit ; le tableau de bord additionne.
+   */
+  flaix: BilanVentesFlaix;
 }
 
 /** Granularité d'une lecture par période. */
@@ -114,6 +123,8 @@ export interface EventStats {
   ordersByStatus: Record<OrderStatus, number>;
   /** Best sellers by quantity (max 10). */
   topProducts: TopProduct[];
+  /** Les commandes Flaix remises de ce match (14/12/2026), à part. */
+  flaix: BilanVentesFlaix;
 }
 
 /**
@@ -450,7 +461,8 @@ export class StatsService {
   async getOrgOverview(orgId: string, userId: string): Promise<OrgStatsOverview> {
     await requireOrgAccess(this.prisma, userId, orgId, MANAGE_ROLES);
 
-    const [agg, events, perEvent] = await Promise.all([
+    const debutFlaix = debutVentesFlaix();
+    const [agg, events, perEvent, ventesFlaix] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa({ organizationId: orgId }),
         _sum: { totalCents: true },
@@ -471,7 +483,20 @@ export class StatsService {
         _sum: { totalCents: true },
         _count: { _all: true },
       }),
+      ventesFlaixDuClub(this.prisma, orgId, {}, debutFlaix),
     ]);
+
+    // Les ventes Flaix de chaque match (celles rattachées par le seul lieu
+    // n'ont pas de match : elles comptent dans le total du club seulement).
+    const flaixParMatch = new Map<string, { commandes: number; caTtcCents: number; caHtCents: number }>();
+    for (const v of ventesFlaix) {
+      if (!v.eventId) continue;
+      const f = flaixParMatch.get(v.eventId) ?? { commandes: 0, caTtcCents: 0, caHtCents: 0 };
+      f.commandes += 1;
+      f.caTtcCents += v.totalCents;
+      f.caHtCents += v.totalHtCents ?? 0;
+      flaixParMatch.set(v.eventId, f);
+    }
 
     const revByEvent = new Map<string, { ttc: number; count: number }>();
     for (const row of perEvent) {
@@ -507,6 +532,7 @@ export class StatsService {
         caTtcCents: r.ttc,
         caHtCents: v.htCents,
         ordersCount: r.count,
+        flaix: flaixParMatch.get(e.id) ?? { commandes: 0, caTtcCents: 0, caHtCents: 0 },
       };
     });
 
@@ -522,6 +548,7 @@ export class StatsService {
       eventsCount: events.length,
       activeEventsCount,
       events: eventStats,
+      flaix: bilanVentesFlaix(ventesFlaix, debutFlaix),
     };
   }
 
@@ -699,7 +726,8 @@ export class StatsService {
 
     await requireOrgAccess(this.prisma, userId, event.organizationId, MANAGE_ROLES);
 
-    const [agg, byStatus, topItems] = await Promise.all([
+    const debutFlaix = debutVentesFlaix();
+    const [agg, byStatus, topItems, ventesFlaix] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa({ eventId }),
         _sum: { totalCents: true },
@@ -717,6 +745,7 @@ export class StatsService {
         orderBy: { _sum: { quantity: 'desc' } },
         take: 10,
       }),
+      ventesFlaixDuClub(this.prisma, event.organizationId, { eventId }, debutFlaix),
     ]);
 
     // Seed every status to 0 so the UI always renders the full lifecycle.
@@ -760,6 +789,7 @@ export class StatsService {
       averageBasket: this.averageBasket(caTtcCents, ventilation.htCents, ordersCount),
       ordersByStatus,
       topProducts,
+      flaix: bilanVentesFlaix(ventesFlaix, debutFlaix),
     };
   }
 

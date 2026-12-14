@@ -34,6 +34,7 @@ import {
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
 import { COULEURS_TON, etatCommandeFlaix, libelleStatut } from '@/lib/statut-evenement';
+import { avecFlaix, depuisLe } from '@/lib/ventes-flaix';
 import { RapportFlaix } from '@/components/rapport-flaix';
 import { LiensCommandeFlaix } from '@/components/liens-commande-flaix';
 
@@ -868,22 +869,43 @@ export default function EventDetailPage() {
           <div style={{ color: '#dc2626', fontSize: 14 }}>{statsError}</div>
         ) : stats ? (
           <>
-            {/* KPI tiles */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 20 }}>
-              <StatTile
-                label="CA HT"
-                value={euros(stats.revenue.caHtCents)}
-                sub={sousTitreTva(stats.revenue)}
-                accent
-              />
-              <StatTile label="CA TTC" value={euros(stats.revenue.caTtcCents)} sub="Encaissé" />
-              <StatTile label="Commandes" value={intFmt(stats.ordersCount)} sub="Payées" />
-              <StatTile
-                label="Panier moyen TTC"
-                value={euros(stats.averageBasket.ttcCents)}
-                sub={`HT ${euros(stats.averageBasket.htCents)}`}
-              />
-            </div>
+            {/* KPI tiles — BreakEat et Flaix ensemble (14/12/2026). */}
+            {(() => {
+              const c = avecFlaix(stats, stats.flaix);
+              return (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: c.flaix ? 8 : 20 }}>
+                    <StatTile
+                      label="CA HT"
+                      value={euros(c.caHtCents)}
+                      sub={c.flaix ? `dont ${euros(c.flaix.caHtCents)} via Flaix` : sousTitreTva(stats.revenue)}
+                      accent
+                    />
+                    <StatTile
+                      label="CA TTC"
+                      value={euros(c.caTtcCents)}
+                      sub={c.flaix ? `dont ${euros(c.flaix.caTtcCents)} via Flaix` : 'Encaissé'}
+                    />
+                    <StatTile
+                      label="Commandes"
+                      value={intFmt(c.commandes)}
+                      sub={c.flaix ? `dont ${intFmt(c.flaix.commandes)} via Flaix` : 'Payées'}
+                    />
+                    <StatTile
+                      label="Panier moyen TTC"
+                      value={euros(c.panierTtcCents)}
+                      sub={`HT ${euros(c.panierHtCents)}`}
+                    />
+                  </div>
+                  {c.flaix && (
+                    <p style={{ fontSize: 12, color: BRAND.grey, margin: '0 0 20px' }}>
+                      Commandes Flaix remises comptées {depuisLe(c.flaix.depuis)}. La répartition par statut et
+                      les meilleures ventes ne concernent que les commandes BreakEat.
+                    </p>
+                  )}
+                </>
+              );
+            })()}
 
             {/* Orders by status */}
             <div style={{ marginBottom: 20 }}>

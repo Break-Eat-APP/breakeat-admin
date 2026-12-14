@@ -457,6 +457,13 @@ deletion.
   (`montants-commande-flaix.ts`); null when a line has no readable VAT rate.
   The back-office revenue (TTC, HT, order count) adds every tracked Flaix
   order not cancelled, refunded, failed or expired (`ETATS_FLAIX_SANS_VENTE`).
+- **A counted Flaix sale** (14/12/2026, 1.7.164, `flaix/ventes-flaix.ts`): a
+  `SuiviCommandeFlaix` DELIVERED (`remiseLe` set), not in
+  `ETATS_FLAIX_SANS_VENTE`, placed since 01/12/2026 (or `VENTES_FLAIX_DEPUIS`).
+  It belongs to a club through `Event.flaixEventId` (imported match), else
+  `Venue.flaixVenueId` when only one venue carries it; ambiguous → no club.
+  Counted in the back-office revenue, the club's customers and audience, and
+  a separate `flaix` block of the club and match statistics.
 - `RewardsProgramme` (`rewards_programmes`): one per venue (`venueId` unique) —
   `nom` (1-40 characters), `eclairsParEuro` (1-1000, default 10), `ouvertLe`
   (null = closed). Re-opening keeps the opening date.

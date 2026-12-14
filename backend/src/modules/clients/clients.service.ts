@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
+import { ventesFlaixDuClub, type VenteFlaix } from '../flaix/ventes-flaix';
 import { requireOrgAccess } from '../../common/helpers/require-org-access';
 import { OrgRole } from '../../common/enums/role.enum';
 import { dateCourte, euros, versCsv } from '../../common/helpers/csv';
@@ -19,6 +20,12 @@ import { dateCourte, euros, versCsv } from '../../common/helpers/csv';
  * (`stats.service`) : paiement réussi, commande non annulée. Deux conventions
  * différentes donneraient deux totaux différents pour le même client, et c'est
  * la page qui afficherait le plus petit qu'on croirait cassée.
+ *
+ * LES COMMANDES FLAIX COMPTENT AUSSI (14/12/2026, Rémi : « tout est à 0 » au
+ * Dôme, à l'Arena, chez les Spartiates). Là où Flaix encaisse, il n'y a pas
+ * d'`Order` : la commande vit sur son suivi. Remises, depuis le 01/12/2026 —
+ * la règle est dans `flaix/ventes-flaix.ts`. Flaix ne nous donne pas ses
+ * lignes de façon durable : elles n'entrent pas dans le « produit préféré ».
  */
 @Injectable()
 export class ClientsService {
@@ -62,17 +69,39 @@ export class ClientsService {
     await requireOrgAccess(this.prisma, userId, orgId, ClientsService.ROLES);
     const where = this.perimetre(orgId, filtre);
 
-    const groupes = await this.prisma.order.groupBy({
-      by: ['userId'],
-      where,
-      _count: { _all: true },
-      _sum: { totalCents: true },
-      _min: { createdAt: true },
-      _max: { createdAt: true },
-    });
-    if (groupes.length === 0) return [];
+    const [groupes, flaix] = await Promise.all([
+      this.prisma.order.groupBy({
+        by: ['userId'],
+        where,
+        _count: { _all: true },
+        _sum: { totalCents: true },
+        _min: { createdAt: true },
+        _max: { createdAt: true },
+      }),
+      this.ventesFlaix(orgId, filtre),
+    ]);
 
-    const ids = groupes.map((g) => g.userId);
+    // BreakEat et Flaix, client par client.
+    const agregats = new Map<string, { commandes: number; totalCents: number; premiere: Date; derniere: Date }>();
+    const ajouter = (id: string, commandes: number, totalCents: number, premiere: Date, derniere: Date) => {
+      const a = agregats.get(id);
+      if (!a) {
+        agregats.set(id, { commandes, totalCents, premiere, derniere });
+        return;
+      }
+      a.commandes += commandes;
+      a.totalCents += totalCents;
+      if (premiere < a.premiere) a.premiere = premiere;
+      if (derniere > a.derniere) a.derniere = derniere;
+    };
+    for (const g of groupes) {
+      const premiere = g._min.createdAt ?? new Date();
+      ajouter(g.userId, g._count._all, g._sum.totalCents ?? 0, premiere, g._max.createdAt ?? premiere);
+    }
+    for (const v of flaix) ajouter(v.userId, 1, v.totalCents, v.quand, v.quand);
+    if (agregats.size === 0) return [];
+
+    const ids = [...agregats.keys()];
     const [comptes, lieux, preferes] = await Promise.all([
       this.prisma.user.findMany({
         where: { id: { in: ids } },
@@ -86,18 +115,17 @@ export class ClientsService {
           createdAt: true,
         },
       }),
-      this.lieuxFrequentes(where),
+      this.lieuxFrequentes(where, flaix),
       this.produitsPreferes(where),
     ]);
     const parId = new Map(comptes.map((c) => [c.id, c]));
 
-    return groupes
-      .map((g) => {
-        const compte = parId.get(g.userId);
-        const commandes = g._count._all;
-        const totalCents = g._sum.totalCents ?? 0;
+    return [...agregats.entries()]
+      .map(([clientId, a]) => {
+        const compte = parId.get(clientId);
+        const { commandes, totalCents } = a;
         return {
-          userId: g.userId,
+          userId: clientId,
           // Prénom et nom séparés depuis le 19/09. Vides pour les comptes
           // antérieurs et pour ceux créés par Apple, qui ne les fournit pas
           // toujours : le nom affiché reste alors la seule chose qu'on ait.
@@ -111,18 +139,33 @@ export class ClientsService {
           // Arrondi à l'entier : un panier moyen au centime près donnerait une
           // fausse précision sur des effectifs de quelques commandes.
           panierMoyenCents: commandes > 0 ? Math.round(totalCents / commandes) : 0,
-          premiereCommande: (g._min.createdAt ?? new Date()).toISOString(),
-          derniereCommande: (g._max.createdAt ?? new Date()).toISOString(),
-          lieux: lieux.get(g.userId) ?? [],
-          produitPrefere: preferes.get(g.userId) ?? null,
+          premiereCommande: a.premiere.toISOString(),
+          derniereCommande: a.derniere.toISOString(),
+          lieux: lieux.get(clientId) ?? [],
+          produitPrefere: preferes.get(clientId) ?? null,
         };
       })
       .sort((a, b) => b.totalCents - a.totalCents);
   }
 
-  /** Les lieux où ce client a commandé, par leur nom. */
-  private async lieuxFrequentes(where: Prisma.OrderWhereInput): Promise<Map<string, string[]>> {
-    const couples = await this.prisma.order.groupBy({ by: ['userId', 'venueId'], where });
+  /** Les ventes Flaix du club, dans le même périmètre (lieu, période). */
+  private ventesFlaix(orgId: string, filtre: FiltreClients): Promise<VenteFlaix[]> {
+    return ventesFlaixDuClub(this.prisma, orgId, { venueId: filtre.venueId, du: filtre.du, au: filtre.au });
+  }
+
+  /** Les lieux où ce client a commandé, par leur nom (BreakEat et Flaix). */
+  private async lieuxFrequentes(
+    where: Prisma.OrderWhereInput,
+    flaix: VenteFlaix[] = [],
+  ): Promise<Map<string, string[]>> {
+    const deBreakEat = await this.prisma.order.groupBy({ by: ['userId', 'venueId'], where });
+    const vus = new Set<string>();
+    const couples = [...deBreakEat, ...flaix.map((v) => ({ userId: v.userId, venueId: v.venueId }))].filter((c) => {
+      const cle = `${c.userId}|${c.venueId}`;
+      if (vus.has(cle)) return false;
+      vus.add(cle);
+      return true;
+    });
     const noms = new Map(
       (
         await this.prisma.venue.findMany({
@@ -190,28 +233,31 @@ export class ClientsService {
   ): Promise<FicheDetaillee> {
     await requireOrgAccess(this.prisma, userId, orgId, ClientsService.ROLES);
 
-    const commandes = await this.prisma.order.findMany({
-      where: { ...this.perimetre(orgId, filtre), userId: clientId },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        publicOrderNumber: true,
-        dailyNumber: true,
-        createdAt: true,
-        totalCents: true,
-        status: true,
-        venueId: true,
-        items: {
-          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-          select: { productNameSnapshot: true, quantity: true, lineTotalCents: true },
+    const [commandes, flaix] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { ...this.perimetre(orgId, filtre), userId: clientId },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          publicOrderNumber: true,
+          dailyNumber: true,
+          createdAt: true,
+          totalCents: true,
+          status: true,
+          venueId: true,
+          items: {
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            select: { productNameSnapshot: true, quantity: true, lineTotalCents: true },
+          },
         },
-      },
-    });
+      }),
+      this.ventesFlaix(orgId, filtre).then((v) => v.filter((x) => x.userId === clientId)),
+    ]);
 
     const noms = new Map(
       (
         await this.prisma.venue.findMany({
-          where: { id: { in: [...new Set(commandes.map((c) => c.venueId))] } },
+          where: { id: { in: [...new Set([...commandes, ...flaix].map((c) => c.venueId))] } },
           select: { id: true, name: true },
         })
       ).map((v) => [v.id, v.name]),
@@ -225,20 +271,36 @@ export class ClientsService {
 
     return {
       client,
-      commandes: commandes.map((c) => ({
-        id: c.id,
-        numero: c.dailyNumber != null ? `N° ${c.dailyNumber}` : c.publicOrderNumber,
-        reference: c.publicOrderNumber,
-        quand: c.createdAt.toISOString(),
-        lieu: noms.get(c.venueId) ?? 'Lieu supprimé',
-        totalCents: c.totalCents,
-        statut: c.status,
-        articles: c.items.map((a) => ({
-          nom: a.productNameSnapshot,
-          quantite: a.quantity,
-          totalCents: a.lineTotalCents,
+      commandes: [
+        ...commandes.map((c) => ({
+          source: 'breakeat' as const,
+          id: c.id,
+          numero: c.dailyNumber != null ? `N° ${c.dailyNumber}` : c.publicOrderNumber,
+          reference: c.publicOrderNumber,
+          quand: c.createdAt.toISOString(),
+          lieu: noms.get(c.venueId) ?? 'Lieu supprimé',
+          totalCents: c.totalCents,
+          statut: c.status as string,
+          articles: c.items.map((a) => ({
+            nom: a.productNameSnapshot,
+            quantite: a.quantity,
+            totalCents: a.lineTotalCents,
+          })),
         })),
-      })),
+        // Une commande Flaix : son numéro de comptoir, sans le jeton (un droit
+        // d'accès, jamais renvoyé), ni ses lignes (non gardées).
+        ...flaix.map((v) => ({
+          source: 'flaix' as const,
+          id: `flaix-${v.quand.getTime()}-${v.numero}`,
+          numero: `N° ${v.numero}`,
+          reference: v.numero,
+          quand: v.quand.toISOString(),
+          lieu: noms.get(v.venueId) ?? 'Lieu supprimé',
+          totalCents: v.totalCents,
+          statut: 'COLLECTED',
+          articles: [],
+        })),
+      ].sort((a, b) => b.quand.localeCompare(a.quand)),
     };
   }
 
@@ -329,6 +391,8 @@ export interface FicheClient {
 
 /** Une commande, telle qu'elle apparaît dans la fiche d'un client. */
 export interface CommandeDeLaFiche {
+  /** BreakEat, ou Flaix là où Flaix encaisse (14/12/2026). */
+  source: 'breakeat' | 'flaix';
   id: string;
   /** Le numéro du jour quand il existe, sinon la référence longue. */
   numero: string;

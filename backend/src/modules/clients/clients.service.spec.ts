@@ -69,6 +69,8 @@ describe('ClientsService', () => {
       },
       order: { groupBy },
       venue: { findMany: jest.fn().mockResolvedValue([{ id: LIEU, name: 'Vélodrome' }]) },
+      // Les repères Flaix du club : aucun ici (voir `flaix/ventes-flaix.spec.ts`).
+      event: { findMany: jest.fn().mockResolvedValue([]) },
       orderItem: {
         findMany: jest.fn().mockResolvedValue([
           { productNameSnapshot: 'Bière', quantity: 4, order: { userId: JO } },
@@ -147,6 +149,46 @@ describe('ClientsService', () => {
     (prisma.order.groupBy as jest.Mock).mockResolvedValue([]);
     expect(await service.lister(ORG, MOI)).toEqual([]);
     expect(prisma.user.findMany).not.toHaveBeenCalled();
+  });
+
+  it('compte aussi les commandes Flaix remises, là où Flaix encaisse (Rémi, 14/12/2026)', async () => {
+    const { service, prisma } = monter();
+    const p = prisma as unknown as {
+      event: { findMany: jest.Mock };
+      venue: { findMany: jest.Mock };
+      suiviCommandeFlaix?: { findMany: jest.Mock };
+    };
+    // Le club a importé le match Flaix « F-1 » dans son lieu.
+    p.event.findMany.mockImplementation(({ where }: { where: { organizationId?: string } }) =>
+      Promise.resolve(
+        where.organizationId
+          ? [{ flaixEventId: 'F-1' }]
+          : [{ id: 'ev-1', flaixEventId: 'F-1', venueId: LIEU, organizationId: ORG }],
+      ),
+    );
+    p.venue.findMany.mockImplementation(({ where }: { where: { organizationId?: string; flaixVenueId?: unknown } }) =>
+      Promise.resolve(where.organizationId || where.flaixVenueId ? [] : [{ id: LIEU, name: 'Vélodrome' }]),
+    );
+    const suivi = (userId: string, ttc: number) => ({
+      userId,
+      passeeLe: new Date('2026-12-06T20:00:00Z'),
+      totalTtcCentimes: ttc,
+      totalHtCentimes: null,
+      numero: '1010',
+      pointDeRetrait: 'Buvette J',
+      evenementFlaix: 'F-1',
+      lieuFlaix: null,
+    });
+    p.suiviCommandeFlaix = { findMany: jest.fn().mockResolvedValue([suivi(ANA, 2000), suivi('user-lea', 1500)]) };
+
+    const clients = await service.lister(ORG, MOI);
+    const ana = clients.find((c) => c.userId === ANA);
+    expect(ana).toMatchObject({ commandes: 2, totalCents: 2700, derniereCommande: '2026-12-06T20:00:00.000Z' });
+    // Une cliente qui n'a commandé que chez Flaix entre dans le fichier.
+    const lea = clients.find((c) => c.userId === 'user-lea');
+    expect(lea).toMatchObject({ commandes: 1, totalCents: 1500, lieux: ['Vélodrome'] });
+    // Remises seulement.
+    expect(p.suiviCommandeFlaix.findMany.mock.calls[0][0].where.remiseLe).toEqual({ not: null });
   });
 
   it('survit à un compte supprimé', async () => {

@@ -9836,5 +9836,13 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     est devenue un onglet de `/rewards` ; la page reste, réduite à un
     `redirect`, pour les liens gardés. L'onglet ouvert vit dans l'adresse
     (`?section=`, lu et écrit par des fonctions pures testées).
+89. **Un chiffre à 0 n'est pas forcément une panne** (1.7.164) : « tout est
+    à 0 » chez les clubs Flaix venait d'un écran qui ne lisait qu'une des
+    deux sources de commandes (`Order` BreakEat, pas `suivis_commandes_flaix`).
+    Avant d'accuser les journaux, vérifier QUELLE table l'écran lit. Et une
+    règle de comptage partagée par plusieurs écrans s'écrit une fois
+    (`flaix/ventes-flaix.ts`, comme `perimetreCa`) ; les chiffres d'une autre
+    source restent à part dans la réponse du serveur, l'écran additionne —
+    la comptabilité, elle, ne doit pas changer en silence.
 
 ---

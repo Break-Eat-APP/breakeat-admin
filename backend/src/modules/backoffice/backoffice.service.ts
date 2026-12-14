@@ -8,13 +8,7 @@ import {
 import { OrgStatus, GlobalRole } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
-import { ETATS_FLAIX_SANS_VENTE } from '../flaix/montants-commande-flaix';
-
-/** Aucune vente Flaix comptée (`VENTES_FLAIX_DEPUIS` absente) : la forme d'un agrégat vide. */
-const AUCUNE_VENTE_FLAIX = {
-  _sum: { totalTtcCentimes: null as number | null, totalHtCentimes: null as number | null },
-  _count: { _all: 0, totalTtcCentimes: 0, totalHtCentimes: 0 },
-};
+import { debutVentesFlaix, perimetreVentesFlaix } from '../flaix/ventes-flaix';
 import { ExpoPushService } from '../notifications/expo-push.service';
 import { PushTokensService } from '../notifications/push-tokens.service';
 import { ScheduledPushService } from '../notifications/scheduled-push.service';
@@ -28,7 +22,7 @@ import type { CreateBackofficeOrgDto } from './dto/create-backoffice-org.dto';
 import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
 import type { ScheduleNotificationDto } from './dto/schedule-notification.dto';
-import { lireDebutVentesFlaix, lireHistoriqueFlaix, lireHistoriqueVentes } from './historique-ventes';
+import { lireHistoriqueFlaix, lireHistoriqueVentes } from './historique-ventes';
 
 /**
  * Cross-tenant KPI snapshot for the back-office overview.
@@ -105,7 +99,6 @@ export class BackofficeService {
    * l'écart grandissait avec le nombre d'annulations.
    */
   async getGlobalKpis(): Promise<GlobalKpis> {
-    const debutFlaix = lireDebutVentesFlaix();
     const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa(),
@@ -115,15 +108,13 @@ export class BackofficeService {
       // Les ventes Flaix (08/12/2026, Rémi : « ce sont la même société, pas de
       // différence de CA », ADR-0026) : une commande Flaix n'a pas d'`Order`,
       // son montant vit sur son suivi. `_count` d'une colonne = ses valeurs non nulles.
-      // SEULEMENT à partir de `VENTES_FLAIX_DEPUIS` (Rémi : des commandes
-      // fictives, attendre les chiffres officiels) ; absente : aucune.
-      debutFlaix
-        ? this.prisma.suiviCommandeFlaix.aggregate({
-            where: { etat: { notIn: ETATS_FLAIX_SANS_VENTE }, passeeLe: { gte: debutFlaix } },
-            _sum: { totalTtcCentimes: true, totalHtCentimes: true },
-            _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
-          })
-        : Promise.resolve(AUCUNE_VENTE_FLAIX),
+      // REMISES, depuis le 01/12/2026 (Rémi, 14/12 : « une seule date » avec
+      // les écrans du club) — ou depuis `VENTES_FLAIX_DEPUIS` si elle est posée.
+      this.prisma.suiviCommandeFlaix.aggregate({
+        where: perimetreVentesFlaix(debutVentesFlaix()),
+        _sum: { totalTtcCentimes: true, totalHtCentimes: true },
+        _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
+      }),
       this.prisma.user.count(),
       this.prisma.organization.count(),
     ]);

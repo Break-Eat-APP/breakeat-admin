@@ -28,6 +28,7 @@ import {
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
 import { libelleStatut } from '@/lib/statut-evenement';
+import { avecFlaix, depuisLe } from '@/lib/ventes-flaix';
 import { CarteLien, Grille, TitreSection } from '@/components/ui';
 
 // ─── Formatting helpers ─────────────────────────────────────────────────────────
@@ -268,7 +269,11 @@ export default function DashboardPage() {
       )}
 
       {/* ── Stats ── */}
-      {stats && !denied && (
+      {stats && !denied && (() => {
+        // BreakEat ET Flaix (14/12/2026, Rémi : « tout est à 0 » là où Flaix
+        // encaisse). Sans vente Flaix, les chiffres restent ceux d'avant.
+        const c = avecFlaix(stats, stats.flaix);
+        return (
         <>
           {/* KPI grid */}
           <div
@@ -276,21 +281,34 @@ export default function DashboardPage() {
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
               gap: 14,
-              marginBottom: 28,
+              marginBottom: c.flaix ? 10 : 28,
             }}
           >
             <KpiCard
               label="Chiffre d'affaires HT"
-              value={euros(stats.revenue.caHtCents)}
-              sub={sousTitreTva(stats.revenue)}
+              value={euros(c.caHtCents)}
+              sub={
+                c.flaix
+                  ? `dont ${euros(c.flaix.caHtCents)} via Flaix` +
+                    (c.flaix.commandesSansHt > 0 ? ` · HT inconnu pour ${INT.format(c.flaix.commandesSansHt)}` : '')
+                  : sousTitreTva(stats.revenue)
+              }
               accent
             />
-            <KpiCard label="CA TTC" value={euros(stats.revenue.caTtcCents)} sub="Encaissé (paiements réussis)" />
-            <KpiCard label="Commandes" value={INT.format(stats.ordersCount)} sub="Payées et confirmées" />
+            <KpiCard
+              label="CA TTC"
+              value={euros(c.caTtcCents)}
+              sub={c.flaix ? `dont ${euros(c.flaix.caTtcCents)} via Flaix` : 'Encaissé (paiements réussis)'}
+            />
+            <KpiCard
+              label="Commandes"
+              value={INT.format(c.commandes)}
+              sub={c.flaix ? `dont ${INT.format(c.flaix.commandes)} via Flaix` : 'Payées et confirmées'}
+            />
             <KpiCard
               label="Panier moyen TTC"
-              value={euros(stats.averageBasket.ttcCents)}
-              sub={`HT ${euros(stats.averageBasket.htCents)}`}
+              value={euros(c.panierTtcCents)}
+              sub={`HT ${euros(c.panierHtCents)}`}
             />
             <KpiCard
               label="Événements"
@@ -298,6 +316,11 @@ export default function DashboardPage() {
               sub={`${stats.activeEventsCount} en cours`}
             />
           </div>
+          {c.flaix && (
+            <p style={{ fontSize: 12, color: BRAND.grey, margin: '0 0 28px' }}>
+              Commandes Flaix remises comptées {depuisLe(c.flaix.depuis)}.
+            </p>
+          )}
 
           {/* Per-event breakdown */}
           <div style={{ marginBottom: 12, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -324,7 +347,8 @@ export default function DashboardPage() {
             </div>
           )}
         </>
-      )}
+        );
+      })()}
 
       {/*
         OÙ ALLER MAINTENANT.
@@ -504,9 +528,10 @@ function EventRow({ ev, active }: { ev: OrgEventStat; active: boolean }) {
         </div>
 
         {/* Mini stats */}
-        <Metric label="CA HT" value={euros(ev.caHtCents)} strong />
-        <Metric label="CA TTC" value={euros(ev.caTtcCents)} />
-        <Metric label="Cmd." value={INT.format(ev.ordersCount)} />
+        {/* BreakEat et Flaix ensemble (14/12/2026). */}
+        <Metric label="CA HT" value={euros(ev.caHtCents + (ev.flaix?.caHtCents ?? 0))} strong />
+        <Metric label="CA TTC" value={euros(ev.caTtcCents + (ev.flaix?.caTtcCents ?? 0))} />
+        <Metric label="Cmd." value={INT.format(ev.ordersCount + (ev.flaix?.commandes ?? 0))} />
 
         {/* Status */}
         <span

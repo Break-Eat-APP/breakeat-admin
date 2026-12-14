@@ -91,6 +91,8 @@ describe('FrequentationService — lire l’audience', () => {
     ventes: unknown[] = [],
     matchs: unknown[] = [],
     premieres_commandes: unknown[] = [],
+    /** Commandes Flaix remises, toutes portant le match Flaix « F-1 » importé ici. */
+    suivisFlaix: unknown[] = [],
   ) {
     const prisma = {
       user: { findUnique: jest.fn().mockResolvedValue({ globalRole: 'SUPER_ADMIN' }) },
@@ -104,7 +106,18 @@ describe('FrequentationService — lire l’audience', () => {
           .mockResolvedValue(premieres_commandes),
         findMany: jest.fn().mockResolvedValue(ventes),
       },
-      event: { findMany: jest.fn().mockResolvedValue(matchs) },
+      event: {
+        findMany: jest.fn(({ where }: { where: { organizationId?: string; flaixEventId?: unknown } }) => {
+          if (!where.flaixEventId) return Promise.resolve(matchs);
+          if (suivisFlaix.length === 0) return Promise.resolve([]);
+          return Promise.resolve(
+            where.organizationId
+              ? [{ flaixEventId: 'F-1' }]
+              : [{ id: 'ev-1', flaixEventId: 'F-1', venueId: LIEU, organizationId: ORG }],
+          );
+        }),
+      },
+      suiviCommandeFlaix: { findMany: jest.fn().mockResolvedValue(suivisFlaix) },
       venue: {
         findMany: jest
           .fn()
@@ -359,6 +372,42 @@ describe('FrequentationService — lire l’audience', () => {
     expect(audience.clientsAyantCommande).toBe(2);
     expect(audience.clientsNouveaux).toBe(1);
     expect(audience.parJour[0]).toMatchObject({ clientsAyantCommande: 2, clientsNouveaux: 1 });
+  });
+
+  it('compte les commandes Flaix remises : clients, nouveaux clients, jour par jour (Rémi, 14/12/2026)', async () => {
+    const suivi = (userId: string, quand: string, ttc: number) => ({
+      userId,
+      passeeLe: new Date(quand),
+      totalTtcCentimes: ttc,
+      totalHtCentimes: null,
+      numero: '1010',
+      pointDeRetrait: null,
+      evenementFlaix: 'F-1',
+      lieuFlaix: null,
+    });
+    // `u1` a déjà commandé chez Flaix le 03/12 ; `u2` commande pour la première fois.
+    const service = monter(
+      [visite('a', '2026-12-06T18:00:00Z', 1, 'u1')],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+        suivi('u1', '2026-12-03T19:00:00Z', 900),
+        suivi('u1', '2026-12-06T18:30:00Z', 1200),
+        suivi('u2', '2026-12-06T18:40:00Z', 800),
+      ],
+    );
+    const audience = await service.pourOrganisation(ORG, 'moi', { du: new Date('2026-12-05T00:00:00Z') });
+
+    expect(audience.clientsAyantCommande).toBe(2);
+    expect(audience.clientsNouveaux).toBe(1);
+    expect(audience.connectesAyantCommande).toBe(1);
+    expect(audience.parJour).toEqual([
+      expect.objectContaining({ jour: '2026-12-06', commandes: 2, caTtcCents: 2000, clientsNouveaux: 1 }),
+    ]);
+    expect(audience.parLieu[0]).toMatchObject({ clients: 2 });
   });
 
   it('pas de meilleur jour quand personne n’est venu', async () => {

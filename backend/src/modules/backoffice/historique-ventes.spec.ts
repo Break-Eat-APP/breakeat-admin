@@ -1,4 +1,4 @@
-import { lireHistoriqueVentes, lireDebutVentesFlaix, lireHistoriqueFlaix } from './historique-ventes';
+import { lireHistoriqueVentes, lireHistoriqueFlaix } from './historique-ventes';
 
 describe('les ventes de l’ancienne plateforme', () => {
   it('lit les trois totaux en centimes', () => {
@@ -24,16 +24,8 @@ describe('les ventes de l’ancienne plateforme', () => {
 });
 
 describe('ventes Flaix officielles (ADR-0026, Rémi 08/12)', () => {
-  it('sans date d’arrêt : aucune commande Flaix suivie ne compte', () => {
-    expect(lireDebutVentesFlaix({})).toBeNull();
-    expect(lireDebutVentesFlaix({ VENTES_FLAIX_DEPUIS: 'demain' })).toBeNull();
-    expect(lireDebutVentesFlaix({ VENTES_FLAIX_DEPUIS: '2026-13-45' })).toBeNull();
-  });
-
-  it('lit la date d’arrêt et le chiffre officiel', () => {
-    expect(lireDebutVentesFlaix({ VENTES_FLAIX_DEPUIS: '2026-12-08T00:00:00+01:00' })?.toISOString()).toBe(
-      '2026-12-07T23:00:00.000Z',
-    );
+  // La date de début du comptage vit dans `flaix/ventes-flaix.ts` (14/12/2026).
+  it('lit le chiffre officiel', () => {
     expect(
       lireHistoriqueFlaix({
         HISTORIQUE_FLAIX_CA_TTC_CENTIMES: '100000',

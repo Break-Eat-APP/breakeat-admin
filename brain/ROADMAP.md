@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.164 | 2026-12-14 | Les commandes Flaix remises depuis le 01/12/2026 comptent dans « Mes clients », le tableau de bord du club, la page d'un match et le CA du back-office (une seule règle, `flaix/ventes-flaix.ts` ; BUG-2026-092, ADR-0026 révisée) |
 | 1.7.163 | 2026-12-08 | Console : un seul module « VOLT CLUB · Rewards » (onglets Rewards, Collection des cartes, Configuration VOLT CLUB ; `/volt-club` y renvoie) ; app : section « Mes cartes de collection » dans Mon VOLT (publiée à distance le 08/12) |
 | 1.7.162 | 2026-12-08 | Bouton « Mes commandes » : rond à la couleur de l'étape, sac blanc, éclair de la couleur du rond ; intitulé en arc concentrique au rond ; éclair de l'en-tête blanc et à plat (publiée à distance le 08/12) |
 | 1.7.161 | 2026-12-08 | VOLT CLUB, étape 3 : l'app — album, défis et jauges des missions, carte en grand, revente contre des Éclairs, révélation animée des cartes gagnées ; « Mes commandes » écrit en arc sous le rond, Raleway ExtraBold (publiée à distance le 08/12) |

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
+import { ventesFlaixDuClub } from '../flaix/ventes-flaix';
 import { jourDeService } from '../../common/helpers/jour-de-service';
 import { requireOrgAccess } from '../../common/helpers/require-org-access';
 import { OrgRole } from '../../common/enums/role.enum';
@@ -187,7 +188,7 @@ export class FrequentationService {
     // client chez ce club ne dépend pas de la période qu'on regarde.
     const wherePremieres: Prisma.OrderWhereInput = { ...whereCommandes, createdAt: undefined };
 
-    const [visites, commandes, ventes, matchs, premieresCommandes] = await Promise.all([
+    const [visites, commandesBreakEat, ventesBreakEat, matchs, premieresBreakEat, flaixTout] = await Promise.all([
       this.prisma.frequentation.findMany({
         where,
         select: {
@@ -228,13 +229,32 @@ export class FrequentationService {
         where: wherePremieres,
         _min: { createdAt: true },
       }),
+      // Les commandes FLAIX du club (14/12/2026, Rémi : « tout est à 0 » au
+      // Dôme, à l'Arena, chez les Spartiates — Flaix y encaisse, sans `Order`).
+      // Remises, depuis le 01/12/2026 : `flaix/ventes-flaix.ts`. Lues SANS
+      // borne de date, pour la première commande ; la période se filtre ici.
+      ventesFlaixDuClub(this.prisma, orgId, { venueId: filtre.venueId, eventId: filtre.eventId }),
     ]);
+
+    const flaix = flaixTout.filter(
+      (v) => (!filtre.du || v.quand >= filtre.du) && (!filtre.au || v.quand <= filtre.au),
+    );
+    const commandes = [...commandesBreakEat, ...flaix.map((v) => ({ userId: v.userId, venueId: v.venueId }))];
+    const ventes = [
+      ...ventesBreakEat,
+      ...flaix.map((v) => ({ createdAt: v.quand, totalCents: v.totalCents, venueId: v.venueId, userId: v.userId })),
+    ];
 
     // Un NOUVEAU client : sa toute première commande chez ce club tombe dans la
     // période regardée. Sur « Tout », ils le sont tous — et c'est juste.
-    const premiereCommande = new Map(
-      premieresCommandes.map((c) => [c.userId, c._min.createdAt as Date | null]),
-    );
+    // BreakEat et Flaix mêlés : la plus ancienne des deux.
+    const premiereCommande = new Map<string, Date | null>();
+    const retenir = (userId: string, quand: Date | null) => {
+      const deja = premiereCommande.get(userId);
+      if (!deja || (quand && quand < deja)) premiereCommande.set(userId, quand);
+    };
+    for (const c of premieresBreakEat) retenir(c.userId, c._min.createdAt as Date | null);
+    for (const v of flaixTout) retenir(v.userId, v.quand);
     const estNouveauClient = (userId: string, borne?: Date) => {
       const premiere = premiereCommande.get(userId);
       return premiere !== undefined && premiere !== null && (!borne || premiere >= borne);

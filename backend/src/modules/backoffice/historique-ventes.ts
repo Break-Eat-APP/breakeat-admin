@@ -40,8 +40,8 @@ export function lireHistoriqueVentes(env: NodeJS.ProcessEnv = process.env): Hist
  *
  * Rémi, le 08/12, après la 1.7.157 : les commandes Flaix suivies comprenaient
  * des commandes FICTIVES (essais, le Mans) — « tu aurais dû attendre que je te
- * donne les résultats officiels ». Rien de Flaix ne compte donc tant que
- * `VENTES_FLAIX_DEPUIS` n'est pas posée :
+ * donne les résultats officiels ». Jusqu'au 14/12, rien de Flaix ne comptait tant que
+ * `VENTES_FLAIX_DEPUIS` n'était pas posée :
  *
  *   HISTORIQUE_FLAIX_CA_TTC_CENTIMES   le CA officiel donné par Flaix,
  *   HISTORIQUE_FLAIX_CA_HT_CENTIMES    arrêté à la date ci-dessous
@@ -52,7 +52,9 @@ export function lireHistoriqueVentes(env: NodeJS.ProcessEnv = process.env): Hist
  *                                      d'avant sont dans le chiffre officiel —
  *                                      pas de doublon).
  *
- * Absente ou illisible : aucune commande Flaix suivie ne compte.
+ * Absente ou illisible : depuis le 14/12/2026, les commandes Flaix REMISES
+ * comptent à partir du 01/12/2026 (Rémi : « une seule date » avec les écrans
+ * du club) — la règle et la date vivent dans `flaix/ventes-flaix.ts`.
  */
 export function lireHistoriqueFlaix(env: NodeJS.ProcessEnv = process.env): HistoriqueVentes {
   return {
@@ -60,11 +62,4 @@ export function lireHistoriqueFlaix(env: NodeJS.ProcessEnv = process.env): Histo
     caHtCents: entierPositif(env.HISTORIQUE_FLAIX_CA_HT_CENTIMES),
     commandes: entierPositif(env.HISTORIQUE_FLAIX_COMMANDES),
   };
-}
-
-export function lireDebutVentesFlaix(env: NodeJS.ProcessEnv = process.env): Date | null {
-  const brut = env.VENTES_FLAIX_DEPUIS?.trim();
-  if (!brut || !/^\d{4}-\d{2}-\d{2}/.test(brut)) return null;
-  const date = new Date(brut);
-  return Number.isNaN(date.getTime()) ? null : date;
 }

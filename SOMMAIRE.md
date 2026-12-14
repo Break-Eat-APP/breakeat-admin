@@ -145,7 +145,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/taches/`](brain/taches/) | 28 comptes rendus datés (dernier : [`2026-12-08-volt-club-rewards-un-module.md`](brain/taches/2026-12-08-volt-club-rewards-un-module.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
+| [`brain/taches/`](brain/taches/) | 29 comptes rendus datés (dernier : [`2026-12-14-ventes-flaix-ecrans-du-club.md`](brain/taches/2026-12-14-ventes-flaix-ecrans-du-club.md)) des tâches importantes (migrations, Flaix, sécurité, incidents), au modèle `MODELE.md` |
 
 ## 12. Légal
 

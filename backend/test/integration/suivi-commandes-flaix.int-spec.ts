@@ -510,12 +510,10 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     ).rejects.toThrow(/introuvable/);
   });
 
-  it('les ventes Flaix entrent dans le CA du back-office, HT taux par taux, annulées exclues (Rémi, 08/12, ADR-0026)', async () => {
+  it('les ventes Flaix REMISES entrent dans le CA du back-office, HT taux par taux, annulées exclues (Rémi, 08/12 et 14/12)', async () => {
     const svc = service();
-    // Les commandes Flaix ne comptent qu'à partir de la date d'arrêt du chiffre
-    // officiel (Rémi, 08/12 : des commandes fictives) ; sans elle, aucune.
-    const sansDate = await s.backoffice.getGlobalKpis();
-    expect(sansDate.flaix.commandes).toBe(0);
+    // Les commandes Flaix comptent à partir du 01/12/2026, ou de la date posée
+    // sur Railway (Rémi, 14/12 : « une seule date ») ; ici, une heure avant T0.
     process.env.VENTES_FLAIX_DEPUIS = new Date(T0.getTime() - 3_600_000).toISOString();
     const avant = await s.backoffice.getGlobalKpis();
     // Frites à 10 % (10 €) + bière à 20 % (6 €) : 16 € TTC, 14,09 € HT.
@@ -526,8 +524,14 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     // Sans taux de TVA : son TTC compte, son HT manque.
     const sansTaux = commande({ totalTtc: 5 });
     const annulee = commande({ totalTtc: 40 });
-    await svc.surveiller(userId, [detaillee, sansTaux, annulee]);
+    // Jamais remise : ne compte pas (Rémi, 14/12 : remises seulement).
+    const jamaisRemise = commande({ totalTtc: 25 });
+    await svc.surveiller(userId, [detaillee, sansTaux, annulee, jamaisRemise]);
     await s.prisma.suiviCommandeFlaix.update({ where: { jeton: annulee.id }, data: { etat: 'cancelled' } });
+    await s.prisma.suiviCommandeFlaix.updateMany({
+      where: { jeton: { in: [detaillee.id, sansTaux.id, annulee.id] } },
+      data: { remiseLe: plus(1_800_000) },
+    });
 
     expect((await suivi(detaillee.id)).totalHtCentimes).toBe(909 + 500);
     expect((await suivi(sansTaux.id)).totalHtCentimes).toBeNull();

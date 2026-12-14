@@ -114,15 +114,26 @@ describe('BackofficeService', () => {
   });
 
   describe('getGlobalKpis', () => {
-    it('sans VENTES_FLAIX_DEPUIS, aucune commande Flaix ne compte (commandes fictives, Rémi 08/12)', async () => {
+    it('sans VENTES_FLAIX_DEPUIS, les commandes Flaix remises comptent depuis le 01/12/2026 (Rémi, 14/12)', async () => {
       prisma.order.aggregate.mockResolvedValue({ _sum: { totalCents: 11_000 }, _count: { _all: 4 } });
+      prisma.suiviCommandeFlaix.aggregate.mockResolvedValue({
+        _sum: { totalTtcCentimes: null, totalHtCentimes: null },
+        _count: { _all: 0, totalTtcCentimes: 0, totalHtCentimes: 0 },
+      });
       prisma.user.count.mockResolvedValue(1);
       prisma.organization.count.mockResolvedValue(1);
       const avant = { ...process.env };
       delete process.env.VENTES_FLAIX_DEPUIS;
       try {
         const kpis = await service.getGlobalKpis();
-        expect(prisma.suiviCommandeFlaix.aggregate).not.toHaveBeenCalled();
+        expect(prisma.suiviCommandeFlaix.aggregate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({
+              remiseLe: { not: null },
+              passeeLe: { gte: new Date('2026-12-01T00:00:00+01:00') },
+            }),
+          }),
+        );
         expect(kpis.revenue.caTtcCents).toBe(11_000);
         expect(kpis.ordersCount).toBe(4);
         expect(kpis.flaix.commandes).toBe(0);
@@ -176,7 +187,11 @@ describe('BackofficeService', () => {
 
       delete process.env.VENTES_FLAIX_DEPUIS;
       expect(prisma.suiviCommandeFlaix.aggregate).toHaveBeenCalledWith({
-        where: { etat: { notIn: expect.arrayContaining(['cancelled', 'refunded']) }, passeeLe: { gte: new Date('2026-12-01') } },
+        where: {
+          remiseLe: { not: null },
+          etat: { notIn: expect.arrayContaining(['cancelled', 'refunded']) },
+          passeeLe: { gte: new Date('2026-12-01') },
+        },
         _sum: { totalTtcCentimes: true, totalHtCentimes: true },
         _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
       });

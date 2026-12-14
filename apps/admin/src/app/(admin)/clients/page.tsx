@@ -521,6 +521,10 @@ export default function ClientsPage() {
         La fréquentation est mesurée depuis le <strong>18 septembre 2026</strong> : sur une période
         qui commence avant, « Ont commandé » peut dépasser les visiteurs — les commandes, elles,
         sont comptées depuis toujours.
+        <br />
+        Là où <strong>Flaix</strong> encaisse, ses commandes passées depuis l&apos;app comptent
+        aussi, une fois <em>remises</em>, depuis le <strong>1er décembre 2026</strong>. Flaix ne
+        transmet pas le détail des articles : elles n&apos;entrent pas dans le produit préféré.
       </p>
 
       {/* ─── Audience par lieu ───────────────────────────────── */}
