@@ -101,9 +101,10 @@ export class BackofficeService {
   async getGlobalKpis(): Promise<GlobalKpis> {
     // Les lieux d'essai de Rémi (14/12) ne comptent jamais.
     const essais = await reperesDEssai(this.prisma);
+    const caBreakEat = perimetreCa({}, [...essais.venueIds]);
     const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
-        where: perimetreCa(),
+        where: caBreakEat,
         _sum: { totalCents: true },
         _count: { _all: true },
       }),
@@ -122,7 +123,7 @@ export class BackofficeService {
     ]);
 
     const caBaseTtcCents = agg._sum.totalCents ?? 0;
-    const ventilation = await ventilationCommandes(this.prisma, perimetreCa(), caBaseTtcCents);
+    const ventilation = await ventilationCommandes(this.prisma, caBreakEat, caBaseTtcCents);
     // Les ventes de l'ancienne plateforme s'ajoutent (variables Railway) :
     // le tableau dit le total depuis l'ouverture — voir `historique-ventes.ts`.
     // La ventilation par taux de TVA reste celle de la base seule.

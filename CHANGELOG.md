@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.166] — 2026-12-14 — Les commandes BreakEat des lieux d'essai ne comptent plus non plus
+
+- **Pourquoi** : Rémi, après la 1.7.165 (qui n'écartait que les commandes Flaix) : « Oui, écarte-les » — les commandes payées dans BreakEat (`Order`, d'avant Flaix) au Stade Marie-Marvingt, au Mans FC et au Stade Marcel-Michelin sont aussi des essais (la plus ancienne, au Mans le 10/08/2026, est toujours « en préparation »).
+- **Règle métier changée** : `perimetreCa` (le CA BreakEat : payé, non annulé) écarte aussi les lieux d'essai. Elle sert le CA du back-office, le tableau de bord et la comptabilité du club (par match, par période, TVA comprise), la page d'un match, « Mes clients » et la fréquentation. Les flux de paiement, de remboursement et de versement ne changent pas.
+- **Serveur** (`+ common/helpers/lieux-d-essai.ts` : `LIEUX_D_ESSAI`, `estLieuDEssai`, `lireLieuxDEssai`, `idsLieuxDEssai` — la règle commune aux ventes Flaix et BreakEat ; `~ perimetre-ca.ts` : second paramètre, sous `AND` pour ne jamais écraser le lieu filtré ; `~ stats`, `clients`, `frequentation`, `backoffice`, et le SQL de la TVA par match). Les commandes n'ont pas de lien vers leur lieu en base (pas de clé étrangère) : les lieux d'essai sont relus par leur nom, puis écartés par identifiant.
+- **Tests** : serveur **1473 / 117 suites** (+ `common/helpers/lieux-d-essai.spec.ts`, le cas « lieu d'essai » de `perimetre-ca.spec.ts`), `pnpm run typecheck`, lint ; intégration **277 / 37** sur PostgreSQL 18 (+ un club avec un lieu « Le Mans FC » : ni le fichier client, ni le tableau de bord, ni la fréquentation ne comptent sa commande). Aucun changement d'écran.
+- **Déploiement** : serveur par `main`. Aucune migration, aucune variable.
+
 ## [1.7.165] — 2026-12-14 — Les lieux d'essai ne comptent jamais : Stade Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin
 
 - **Pourquoi** : Rémi, juste après la 1.7.164 : une cinquantaine de commandes passées pour des tests, depuis plusieurs comptes, aucune réelle — au Mans (la plus ancienne le 10/08/2026, toujours « en préparation ») jusqu'au stade Marcel-Michelin le 10/12. « Voici les endroits test : stade Marie-Marvingt, Le Mans FC, stade Marcel-Michelin. »

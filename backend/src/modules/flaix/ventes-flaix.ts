@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { PrismaService } from '../../database/prisma.service';
 import { ETATS_FLAIX_SANS_VENTE } from './montants-commande-flaix';
+import { lireLieuxDEssai } from '../../common/helpers/lieux-d-essai';
 
 /**
  * LES VENTES FLAIX QUI COMPTENT (14/12/2026, Rémi).
@@ -46,33 +47,9 @@ export function perimetreVentesFlaix(
   };
 }
 
-/**
- * LES LIEUX D'ESSAI (Rémi, 14/12/2026) : « Stade Marie-Marvingt, Le Mans FC,
- * Stade Marcel-Michelin ». Rémi y a passé une cinquantaine de commandes de
- * test, depuis plusieurs comptes ; aucune n'est réelle. Rien de ce qui s'y
- * commande ne compte, quel que soit le compte ou la date.
- *
- * Reconnus par leur NOM (en minuscules, sans accents, tirets lus comme des
- * espaces) : ce sont des noms de stades publics, et le dépôt n'a pas accès aux
- * identifiants de la production. Ajouter un lieu d'essai = ajouter ici un
- * morceau de son nom.
- */
-export const LIEUX_D_ESSAI = ['marie marvingt', 'le mans fc', 'marcel michelin'];
-
-function normaliser(nom: string): string {
-  return nom
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[-‐‑–—'’]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export function estLieuDEssai(nom: string): boolean {
-  const n = normaliser(nom);
-  return LIEUX_D_ESSAI.some((m) => n.includes(m));
-}
+// Les lieux d'essai (Rémi, 14/12/2026) : la règle vit dans `common/helpers/lieux-d-essai.ts`,
+// partagée avec les commandes BreakEat (`perimetreCa`).
+export { LIEUX_D_ESSAI, estLieuDEssai } from '../../common/helpers/lieux-d-essai';
 
 /** Les repères Flaix des lieux d'essai : leurs lieux, leurs matchs, chez nous et chez Flaix. */
 export interface ReperesDEssai {
@@ -82,14 +59,7 @@ export interface ReperesDEssai {
 }
 
 export async function reperesDEssai(prisma: PrismaService): Promise<ReperesDEssai> {
-  // Une recherche large en base (un mot de chaque nom), puis la règle exacte ici.
-  const candidats = await prisma.venue.findMany({
-    where: {
-      OR: ['marvingt', 'mans', 'michelin'].map((mot) => ({ name: { contains: mot, mode: 'insensitive' as const } })),
-    },
-    select: { id: true, name: true, flaixVenueId: true },
-  });
-  const lieux = candidats.filter((l) => estLieuDEssai(l.name));
+  const lieux = await lireLieuxDEssai(prisma);
   const venueIds = new Set(lieux.map((l) => l.id));
   const lieuxFlaix = new Set(lieux.map((l) => l.flaixVenueId).filter((x): x is string => !!x));
   const evenementsFlaix = new Set<string>();

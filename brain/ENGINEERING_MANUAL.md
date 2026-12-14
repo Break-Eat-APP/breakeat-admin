@@ -9844,5 +9844,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     (`flaix/ventes-flaix.ts`, comme `perimetreCa`) ; les chiffres d'une autre
     source restent à part dans la réponse du serveur, l'écran additionne —
     la comptabilité, elle, ne doit pas changer en silence.
+90. **Demander s'il y a des données d'essai AVANT de compter** (1.7.165-166) :
+    la 1.7.164 a compté des commandes de test pendant un quart d'heure. La
+    leçon d'ADR-0026 (« demander d'abord s'il y a des commandes d'essai »)
+    valait aussi pour les écrans du club. Les lieux d'essai vivent dans UNE
+    règle (`lieux-d-essai.ts`), lue par les deux sources de commandes.
 
 ---

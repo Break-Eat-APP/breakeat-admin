@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
+import { idsLieuxDEssai } from '../../common/helpers/lieux-d-essai';
 import { ventesFlaixDuClub, type VenteFlaix } from '../flaix/ventes-flaix';
 import { requireOrgAccess } from '../../common/helpers/require-org-access';
 import { OrgRole } from '../../common/enums/role.enum';
@@ -49,7 +50,7 @@ export class ClientsService {
    * mêmes commandes, sans quoi l'export ne correspondrait pas à l'écran qui l'a
    * produit.
    */
-  private perimetre(orgId: string, filtre: FiltreClients): Prisma.OrderWhereInput {
+  private async perimetre(orgId: string, filtre: FiltreClients): Promise<Prisma.OrderWhereInput> {
     return perimetreCa({
       organizationId: orgId,
       ...(filtre.venueId ? { venueId: filtre.venueId } : {}),
@@ -61,13 +62,13 @@ export class ClientsService {
             },
           }
         : {}),
-    });
+    }, await idsLieuxDEssai(this.prisma));
   }
 
   /** Les clients du club, du plus dépensier au moins dépensier. */
   async lister(orgId: string, userId: string, filtre: FiltreClients = {}): Promise<FicheClient[]> {
     await requireOrgAccess(this.prisma, userId, orgId, ClientsService.ROLES);
-    const where = this.perimetre(orgId, filtre);
+    const where = await this.perimetre(orgId, filtre);
 
     const [groupes, flaix] = await Promise.all([
       this.prisma.order.groupBy({
@@ -235,7 +236,7 @@ export class ClientsService {
 
     const [commandes, flaix] = await Promise.all([
       this.prisma.order.findMany({
-        where: { ...this.perimetre(orgId, filtre), userId: clientId },
+        where: { ...(await this.perimetre(orgId, filtre)), userId: clientId },
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,

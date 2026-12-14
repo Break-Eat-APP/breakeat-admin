@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
 import { ventesFlaixDuClub } from '../flaix/ventes-flaix';
+import { idsLieuxDEssai } from '../../common/helpers/lieux-d-essai';
 import { jourDeService } from '../../common/helpers/jour-de-service';
 import { requireOrgAccess } from '../../common/helpers/require-org-access';
 import { OrgRole } from '../../common/enums/role.enum';
@@ -170,6 +171,7 @@ export class FrequentationService {
     // Le même périmètre que la comptabilité : payé, et non annulé — la règle
     // vit dans `perimetreCa`, employée par tous les écrans qui montrent un
     // chiffre d'affaires.
+    const essais = await idsLieuxDEssai(this.prisma);
     const whereCommandes: Prisma.OrderWhereInput = perimetreCa({
       organizationId: orgId,
       ...(filtre.venueId ? { venueId: filtre.venueId } : {}),
@@ -182,7 +184,7 @@ export class FrequentationService {
             },
           }
         : {}),
-    });
+    }, essais);
 
     // Le même périmètre, mais SANS borne de date : la première commande d'un
     // client chez ce club ne dépend pas de la période qu'on regarde.

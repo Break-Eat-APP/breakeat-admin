@@ -101,6 +101,16 @@ Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin. `LIEUX_D_ESSAI`
 Serveur 1470 / 116, intégration 276 / 36. Reste ouvert : les commandes
 BreakEat (`Order`) de ces lieux, toujours comptées.
 
+## Complément — commandes BreakEat des lieux d'essai (1.7.166)
+« Oui, écarte-les » : `perimetreCa` écarte aussi les lieux d'essai
+(`common/helpers/lieux-d-essai.ts`), partout où le CA BreakEat est lu.
+Serveur 1473 / 117, intégration 277 / 37.
+
+## Constat après la mise en ligne
+Rémi : seule l'Arena d'Aix remonte ; Dôme, Spartiates et autres à 0. Cause
+non établie (pas d'accès à la base de production) ; pistes et chiffres à
+relever chez Flaix : REPRISE, « POINT SUR LES VENTES FLAIX ».
+
 ## Suite
 Rémi ouvre le tableau de bord du Dôme, de l'Arena d'Aix et des Spartiates
 et dit si les chiffres correspondent à ce qu'il attend.

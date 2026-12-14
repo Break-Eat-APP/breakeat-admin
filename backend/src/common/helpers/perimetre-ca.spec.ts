@@ -27,6 +27,14 @@ describe('perimetreCa — ce qui compte dans le chiffre d’affaires', () => {
     expect(where.venueId).toBe('lieu-1');
   });
 
+  it('écarte les lieux d’essai sans écraser le lieu filtré (Rémi, 14/12/2026)', () => {
+    const where = perimetreCa({ venueId: 'lieu-1' }, ['mans', 'marvingt']);
+    expect(where.venueId).toBe('lieu-1');
+    expect(where.AND).toEqual([{ venueId: { notIn: ['mans', 'marvingt'] } }]);
+    // Sans lieu d'essai en base : la règle d'avant, à l'identique.
+    expect(perimetreCa({}, [])).not.toHaveProperty('AND');
+  });
+
   it('rend un objet NEUF à chaque appel', () => {
     // Une constante partagée se ferait modifier par le premier appelant qui
     // ajoute une borne, et tous les autres écrans compteraient autrement.

@@ -59,6 +59,8 @@ chiffre officiel Flaix, pour ne rien compter deux fois).
    commandes de test depuis plusieurs comptes. Reconnus par leur nom
    (`LIEUX_D_ESSAI`) ; une commande est écartée si son match, son lieu Flaix
    ou son lieu BreakEat en est un.
+   Depuis la 1.7.166, les commandes BreakEat (`Order`) de ces lieux sont aussi
+   écartées (`perimetreCa`, `common/helpers/lieux-d-essai.ts`).
 La règle vit à un seul endroit : `backend/src/modules/flaix/ventes-flaix.ts`
 (`debutVentesFlaix`, `perimetreVentesFlaix`, `ventesFlaixDuClub` qui rattache
 chaque commande à son club par le match importé, sinon par le lieu Flaix).

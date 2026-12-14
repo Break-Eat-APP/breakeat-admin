@@ -27,12 +27,17 @@ import { OrderStatus, PaymentStatus, type Prisma } from '@prisma/client';
  * this.prisma.order.aggregate({ where: perimetreCa({ organizationId: orgId }) })
  */
 export function perimetreCa(
-  en: Omit<Prisma.OrderWhereInput, 'paymentStatus' | 'status'> = {},
+  en: Omit<Prisma.OrderWhereInput, 'paymentStatus' | 'status' | 'AND'> = {},
+  lieuxDEssai: string[] = [],
 ): Prisma.OrderWhereInput {
   return {
     paymentStatus: PaymentStatus.SUCCEEDED,
     status: { not: OrderStatus.CANCELLED },
     ...en,
+    // Les commandes des LIEUX D'ESSAI ne comptent jamais (Rémi, 14/12/2026) :
+    // l'appelant les lit avec `idsLieuxDEssai` (`lieux-d-essai.ts`). Sous
+    // `AND` pour ne jamais écraser le `venueId` qu'un appelant filtre.
+    ...(lieuxDEssai.length > 0 ? { AND: [{ venueId: { notIn: lieuxDEssai } }] } : {}),
   };
 }
 
@@ -45,3 +50,4 @@ export function perimetreCa(
  * seule le jour où la règle change.
  */
 export const PERIMETRE_CA_SQL = `o.payment_status::text = 'SUCCEEDED' AND o.status::text <> 'CANCELLED'`;
+// + les lieux d'essai : `AND NOT (o.venue_id = ANY(<idsLieuxDEssai>::uuid[]))` (stats, `lignesParEvenement`).

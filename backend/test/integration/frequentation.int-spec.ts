@@ -9,6 +9,7 @@
  */
 import { FrequentationService } from '../../src/modules/frequentation/frequentation.service';
 import { ClientsService } from '../../src/modules/clients/clients.service';
+import { StatsService } from '../../src/modules/stats/stats.service';
 import { monterServices, unique, creerOrganisationComplete, creerCommande } from './banc';
 
 const url = process.env.DATABASE_URL_TEST;
@@ -213,6 +214,30 @@ decrire('fréquentation et fichier client (base réelle)', () => {
 
     const fichier = await clients.lister(mien.org.id, sa);
     expect(fichier.map((c) => c.nom)).toEqual(['Chez moi']);
+  });
+
+  it('un lieu d’essai ne compte nulle part : fichier client, tableau de bord (Rémi, 14/12/2026)', async () => {
+    const club = await creerOrganisationComplete(s.prisma, unique('essai'), sa);
+    const reel = await s.prisma.user.create({
+      data: { email: `${unique('reel')}@test.fr`, passwordHash: 'x', displayName: 'Vrai client' },
+    });
+    const testeur = await s.prisma.user.create({
+      data: { email: `${unique('test')}@test.fr`, passwordHash: 'x', displayName: 'Testeur' },
+    });
+    await creerCommande(s.prisma, reel.id, club);
+    // Le même club, un second lieu : un lieu d'essai.
+    const mans = await s.prisma.venue.create({
+      data: { organizationId: club.org.id, name: `Le Mans FC ${unique('m')}`, address: 'x', operatingMode: 'PERMANENT' },
+    });
+    await creerCommande(s.prisma, testeur.id, { ...club, venue: mans });
+
+    const fichier = await clients.lister(club.org.id, sa);
+    expect(fichier.map((c) => c.nom)).toEqual(['Vrai client']);
+    const stats = await new StatsService(s.prisma).getOrgOverview(club.org.id, sa);
+    expect(stats.ordersCount).toBe(1);
+    expect(stats.revenue.caTtcCents).toBe(700);
+    const audience = await frequentation.pourOrganisation(club.org.id, sa);
+    expect(audience.clientsAyantCommande).toBe(1);
   });
 
   it('la fiche d’un client ne montre QUE les commandes passées chez ce club', async () => {
