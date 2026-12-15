@@ -11,6 +11,7 @@ import { Blason } from '@components/blason';
 import { CarteVolt } from '@components/carte-volt';
 import { CarteJoueur } from '@components/volt-club/carte-joueur';
 import { FondCollection } from '@components/volt-club/fond-collection';
+import { DefiVolt } from '@components/volt-club/defi-volt';
 import {
   apiMaCarteVolt,
   apiRewardsDuLieu,
@@ -59,6 +60,12 @@ const FLOTTE = {
  * ne dépense rien ; l'éclair 3D de « Mes commandes » remplace les icônes ;
  * le blason de chaque palier est sur son cran de la frise (« Mes blasons »
  * retiré le 15/12/2026), gagné pour toujours.
+ *
+ * 15/12/2026 (Rémi, « ça évite d'avoir de double ») : un seul gros bloc
+ * orange en tête, la carte VOLT. Le solde et la frise sont posés sur la page,
+ * sans bloc ; le bloc orange ne reste que pour inviter à se connecter. Les
+ * défis du club ont leur propre section, « Les défis », sous les cartes de
+ * collection.
  */
 export function RewardsLieuScreen({ route, navigation }: Props) {
   const { venueId, venueName } = route.params;
@@ -199,31 +206,31 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             </View>
           ) : null}
 
-          {/* Le solde et la frise */}
-          <View style={[styles.hero, shadowCard]}>
+          {/* Le solde et la frise : posés sur la page, sans bloc orange (15/12/2026) */}
+          <View style={connecte && solde !== null ? styles.solde : [styles.hero, shadowCard]}>
             {connecte && solde !== null ? (
               <>
                 <View style={styles.heroLigne}>
                   <Eclair taille={42} teinte="jaune" />
-                  <Text style={styles.heroTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
+                  <Text style={styles.soldeTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
                     {formaterEclairs(disponible)}
                   </Text>
                 </View>
-                <Text style={styles.heroUnite}>Éclairs disponibles</Text>
+                <Text style={styles.soldeUnite}>Éclairs disponibles</Text>
                 {(donnees?.misDeCote ?? 0) > 0 ? (
-                  <Text style={styles.heroSous}>+ {formaterEclairs(donnees?.misDeCote ?? 0)} mis de côté pour ta récompense</Text>
+                  <Text style={styles.soldeSous}>+ {formaterEclairs(donnees?.misDeCote ?? 0)} mis de côté pour ta récompense</Text>
                 ) : (
-                  <Text style={styles.heroSous}>
+                  <Text style={styles.soldeSous}>
                     {venueName ? `${venueName} · ` : ''}saison {donnees?.saison}
                   </Text>
                 )}
                 {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} blasons={blasons} /> : null}
                 {prochain ? (
-                  <Text style={styles.heroProchain}>
+                  <Text style={styles.soldeProchain}>
                     Plus que {formaterEclairs(prochain.manque)} Éclairs pour « {prochain.nom} »
                   </Text>
                 ) : paliers.length > 0 ? (
-                  <Text style={styles.heroProchain}>Tous les paliers sont à ta portée !</Text>
+                  <Text style={styles.soldeProchain}>Tous les paliers sont à ta portée !</Text>
                 ) : null}
               </>
             ) : (
@@ -239,7 +246,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
 
           {/* MES CARTES DE COLLECTION (VOLT CLUB) — une section à part entière
               (Rémi, 08/12/2026 : « où se trouvent mes cartes de collection ? ») :
-              titrée comme « Ma carte » et « Mes blasons », toujours là pour un
+              titrée comme « Ma carte », toujours là pour un
               client connecté. Le club n'a pas encore de cartes : on le dit, au
               lieu de ne rien montrer. */}
           {connecte && club ? (
@@ -256,6 +263,25 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                   </Text>
                 </View>
               )}
+            </View>
+          ) : null}
+
+          {/* LES DÉFIS (Rémi, 15/12/2026 : « une nouvelle section que pour les
+              défis ») : les blocs d'image du club, l'un après l'autre ; toucher
+              un bloc montre ses missions. Une carte touchée s'ouvre en grand
+              dans VOLT CLUB (revente, mission qui la débloque). */}
+          {connecte && club && club.defis.length > 0 ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitre}>Les défis</Text>
+              <Text style={styles.carteAide}>Touche un défi pour voir ses missions. Réussis-les dans l’ordre : chacune débloque ses cartes.</Text>
+              {club.defis.map((d) => (
+                <DefiVolt
+                  key={d.id}
+                  defi={d}
+                  cartes={club.cartes}
+                  onCarte={(c) => navigation.navigate('VoltClub', { venueId, venueName, carteId: c.id })}
+                />
+              ))}
             </View>
           ) : null}
 
@@ -460,20 +486,21 @@ const styles = StyleSheet.create({
 
   hero: { backgroundColor: THEME.orange, borderRadius: 24, paddingTop: 22, paddingBottom: 18, paddingHorizontal: 20, alignItems: 'center' },
   heroLigne: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heroTotal: { color: '#fff', fontSize: 48, fontFamily: HEAD.extrabold, letterSpacing: -1.5 },
-  heroUnite: { color: '#fff', fontSize: 15, fontFamily: HEAD.bold, marginTop: -4 },
-  heroSous: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontFamily: HEAD.medium, marginTop: 6 },
-  heroProchain: { color: '#fff', fontSize: 13.5, fontFamily: HEAD.bold, marginTop: 4, textAlign: 'center' },
+  solde: { alignItems: 'center', paddingTop: 4 },
+  soldeTotal: { color: THEME.ink, fontSize: 48, fontFamily: HEAD.extrabold, letterSpacing: -1.5 },
+  soldeUnite: { color: THEME.ink, fontSize: 15, fontFamily: HEAD.bold, marginTop: -4 },
+  soldeSous: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: HEAD.medium, marginTop: 6 },
+  soldeProchain: { color: THEME.ink, fontSize: 13.5, fontFamily: HEAD.bold, marginTop: 4, textAlign: 'center' },
   heroInvite: { color: '#fff', fontSize: 17, fontFamily: HEAD.bold, textAlign: 'center', marginTop: 6 },
   boutonBlanc: { backgroundColor: '#fff', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 22, marginTop: 14 },
   boutonBlancTexte: { color: THEME.orangeDark, fontFamily: HEAD.bold, fontSize: 14.5 },
 
   frise: { alignSelf: 'stretch', height: 66, marginTop: 14, marginRight: CRAN / 2, marginLeft: 4 },
-  friseRail: { position: 'absolute', left: 0, right: 0, top: 14, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
-  friseAvance: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
+  friseRail: { position: 'absolute', left: 0, right: 0, top: 14, height: 6, borderRadius: 3, backgroundColor: THEME.border },
+  friseAvance: { height: 6, borderRadius: 3, backgroundColor: THEME.orange },
   friseCran: { position: 'absolute', top: 0, width: CRAN, marginLeft: -CRAN / 2, alignItems: 'center', gap: 2 },
-  friseSeuil: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.bold },
-  friseSeuilVerrouille: { color: 'rgba(255,255,255,0.75)' },
+  friseSeuil: { color: THEME.ink, fontSize: 11.5, fontFamily: HEAD.bold },
+  friseSeuilVerrouille: { color: THEME.grey },
 
   club: {
     flexDirection: 'row',

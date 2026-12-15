@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,7 +13,6 @@ import { useFocusEffect, useRoute, type RouteProp } from '@react-navigation/nati
 import { PageHeader } from '@components/page-header';
 import { useBottomBarSpace } from '@components/app-bottom-bar';
 import { CarteJoueur } from '@components/volt-club/carte-joueur';
-import { DefiVolt } from '@components/volt-club/defi-volt';
 import { GrandeCarte } from '@components/volt-club/grande-carte';
 import { RevelationCarte } from '@components/volt-club/revelation-carte';
 import { MotVolt } from '@components/mot-volt';
@@ -43,8 +42,10 @@ import type { RootStackParamList } from '@navigation/root-navigator';
  * éclairs »).
  *
  * Ouvert depuis « Mon VOLT » d'un lieu (client connecté). En tête, l'album
- * (combien de cartes à soi) ; puis les défis du club et leurs missions, chacune
- * avec sa jauge et ses cartes ; puis l'album complet. Toucher une carte
+ * (combien de cartes à soi) ; puis l'album complet. Les défis ont quitté cet
+ * écran le 15/12/2026 (Rémi : « une nouvelle section que pour les défis ») :
+ * ils sont dans « Mon VOLT » ; une carte touchée dans une mission ouvre cet
+ * écran sur elle (`carteId`). Toucher une carte
  * l'ouvre en grand (revente, ou la mission qui la débloque). Une carte gagnée
  * depuis la dernière visite se RÉVÈLE en arrivant (`RevelationCarte`).
  *
@@ -53,7 +54,9 @@ import type { RootStackParamList } from '@navigation/root-navigator';
  */
 export function VoltClubScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'VoltClub'>>();
-  const { venueId, venueName } = route.params;
+  const { venueId, venueName, carteId } = route.params;
+  // La carte demandée par « Mon VOLT » ne s'ouvre qu'une fois, pas à chaque retour.
+  const carteDemandee = useRef(carteId ?? null);
   const espaceBas = useBottomBarSpace();
   const { width } = useWindowDimensions();
   const [club, setClub] = useState<VoltClub | null>(null);
@@ -72,6 +75,11 @@ export function VoltClubScreen() {
       const ids = new Set(noterNouvelles(venueId, c.cartes));
       const nouvelles = c.cartes.filter((x) => ids.has(x.id) && x.gagnee);
       if (nouvelles.length > 0) setAReveler(nouvelles);
+      if (carteDemandee.current) {
+        const demandee = c.cartes.find((x) => x.id === carteDemandee.current);
+        carteDemandee.current = null;
+        if (demandee) setOuverte(demandee);
+      }
     } catch (e: unknown) {
       console.warn('VOLT CLUB illisible:', e);
       setErreur(true);
@@ -192,19 +200,6 @@ export function VoltClubScreen() {
             ) : null}
           </View>
 
-          {club.defis.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitre}>Les défis</Text>
-              <Text style={styles.aide}>
-                Touche un défi pour voir ses missions. Réussis-les dans l’ordre : chacune débloque
-                ses cartes.
-              </Text>
-              {club.defis.map((d) => (
-                <DefiVolt key={d.id} defi={d} cartes={club.cartes} onCarte={setOuverte} />
-              ))}
-            </View>
-          ) : null}
-
           <View style={styles.section}>
             <Text style={styles.sectionTitre}>Mon album</Text>
             <View style={styles.grille}>
@@ -296,6 +291,5 @@ const styles = StyleSheet.create({
 
   section: { gap: 12 },
   sectionTitre: { color: THEME.ink, fontSize: 20, fontFamily: HEAD.extrabold },
-  aide: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium, marginTop: -6 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

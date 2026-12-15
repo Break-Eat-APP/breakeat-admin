@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.169] — 2026-12-15 — « Mon VOLT » : un seul bloc orange, les défis dans leur propre section
+
+- **Pourquoi** : Rémi, le 15/12, après la 1.7.168 : en haut de « Mon VOLT », « 2 gros blocs orange », la carte au QR code et le solde avec la frise — « ça évite d'avoir de double » ; et les défis étaient rangés avec les cartes à collectionner : « une nouvelle section que pour les défis ». Captures de l'app en local montrées, puis « Oui, pousse ».
+- **Règle métier** : aucune (Éclairs, paliers, blasons, missions et cartes inchangés).
+- **App** (`~ screens/rewards-lieu.screen.tsx` : le solde, la frise et « Plus que … » posés sur la page, sans bloc — chiffres foncés, éclair jaune, rail `THEME.border` et avance orange ; le bloc orange ne reste que pour inviter à se connecter ; nouvelle section « Les défis » sous « Mes cartes de collection », blocs d'image `DefiVolt` ; une carte touchée dans une mission ouvre VOLT CLUB sur elle ; `~ screens/volt-club.screen.tsx` : les défis en sont retirés, l'écran est l'album ; paramètre `carteId` ouvert une fois ; `~ navigation/root-navigator.tsx` : le type de la route). **Demande une mise à jour à distance.**
+- **Tests** : app **380 / 49** ; typage et lint. **Vu en local** (build web, faux serveur) : « Mon VOLT » sans bloc orange, la section « Les défis », un défi ouvert, la carte touchée ouverte en grand dans VOLT CLUB, l'album seul. **Non vu** : iPhone et Android.
+- **Déploiement** : l'app web par `main` (Vercel) ; les téléphones par une mise à jour à distance, à demander. Rien côté serveur ni console.
+
 ## [1.7.168] — 2026-12-15 — Rewards : les blasons sur la frise, les images du club sur la collection et les défis (ADR-0029)
 
 - **Pourquoi** : Rémi, le 15/12 : « Mes blasons » ne servait à rien « si on ne peut pas les utiliser », ils ont leur place « sur la barre d'étape de points » ; le club doit pouvoir mettre « l'image qu'il souhaite » derrière sa carte de collection, et sur le résumé de l'album ; les défis « comme Winamax » — un bloc arrondi à l'image du club, les uns après les autres, qu'on touche pour voir les missions ; l'éclair de « Tes récompenses » jaune « comme partout » ; plus de carré blanc derrière les Éclairs du calendrier. Captures de l'app en local montrées, puis « Oui, code-la ».
