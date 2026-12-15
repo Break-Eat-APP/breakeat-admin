@@ -48,6 +48,16 @@ describe('VOLT CLUB console — les objectifs', () => {
 });
 
 describe('VOLT CLUB console — la saisie des défis (5 missions, 6 cartes : Rémi, 08/12)', () => {
+  it('l’image d’un défi (15/12/2026) : https ou rien, envoyée telle quelle', () => {
+    const d = { ...defi('Derby', [mission(['c1'])]), imageUrl: ' https://images.exemple.fr/derby.jpg ' };
+    expect(erreurDefisSaisie([d], cartes)).toBeNull();
+    expect(versEnvoi([d])[0].imageUrl).toBe('https://images.exemple.fr/derby.jpg');
+    expect(versEnvoi([defi('Sans', [mission(['c1'])])])[0].imageUrl).toBeNull();
+    expect(erreurDefisSaisie([{ ...d, imageUrl: 'http://images.exemple.fr/derby.jpg' }], cartes)).toMatch(/https/);
+    expect(versSaisie({ nom: 'Derby', imageUrl: 'https://x.fr/a.jpg', niveaux: [] }).imageUrl).toBe('https://x.fr/a.jpg');
+    expect(versSaisie({ nom: 'Derby', niveaux: [] }).imageUrl).toBe('');
+  });
+
   it('accepte 5 missions et 6 cartes', () => {
     const d = defi('Le défi du gardien', [
       mission(['c1', 'c2']),

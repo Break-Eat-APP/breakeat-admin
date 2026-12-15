@@ -75,7 +75,13 @@ export class VoltClubService {
       }),
       this.prisma.rewardsProgramme.findUnique({
         where: { venueId },
-        select: { ouvertLe: true, reventeCommune: true, reventeRare: true, reventeLegendaire: true },
+        select: {
+          ouvertLe: true,
+          reventeCommune: true,
+          reventeRare: true,
+          reventeLegendaire: true,
+          fondCollectionUrl: true,
+        },
       }),
       this.prisma.voltCarteGagnee.groupBy({ by: ['carteId'], where: { venueId, saison }, _count: { _all: true } }),
     ]);
@@ -83,6 +89,7 @@ export class VoltClubService {
     return {
       saison,
       programmeOuvert: !!programme?.ouvertLe,
+      fondUrl: programme?.fondCollectionUrl ?? null,
       revente: {
         commune: programme?.reventeCommune ?? 0,
         rare: programme?.reventeRare ?? 0,
@@ -103,6 +110,7 @@ export class VoltClubService {
       defis: defis.map((d) => ({
         id: d.id,
         nom: d.nom,
+        imageUrl: d.imageUrl,
         niveaux: d.niveaux.map((n) => ({
           rang: n.rang,
           brique: n.brique,
@@ -182,7 +190,9 @@ export class VoltClubService {
       await tx.voltCarte.updateMany({ where: { venueId, saison }, data: { niveauId: null } });
       await tx.voltDefi.deleteMany({ where: { venueId, saison } });
       for (const [ordre, d] of defis.entries()) {
-        const defi = await tx.voltDefi.create({ data: { venueId, saison, nom: d.nom.trim(), ordre } });
+        const defi = await tx.voltDefi.create({
+          data: { venueId, saison, nom: d.nom.trim(), imageUrl: d.imageUrl || null, ordre },
+        });
         for (const [i, n] of d.niveaux.entries()) {
           const niveau = await tx.voltDefiNiveau.create({
             data: { defiId: defi.id, rang: i + 1, brique: n.brique, seuil: n.seuil },
@@ -207,6 +217,22 @@ export class VoltClubService {
     return { ...revente };
   }
 
+  /**
+   * Le fond de la collection (15/12/2026) : l'image que le club met derrière
+   * « VOLT CLUB » au lieu du fond noir ; null la retire. Pose le plan (fermé)
+   * s'il n'existe pas encore, comme la revente.
+   */
+  async reglerFondCollection(organizationId: string, venueId: string, userId: string, url: string | null) {
+    await this.rewards.lieuDuClub(organizationId, venueId, userId);
+    const fondCollectionUrl = url?.trim() || null;
+    await this.prisma.rewardsProgramme.upsert({
+      where: { venueId },
+      create: { venueId, fondCollectionUrl },
+      update: { fondCollectionUrl },
+    });
+    return { fondUrl: fondCollectionUrl };
+  }
+
   private donneesCarte(s: CarteSaisie) {
     return {
       nom: s.nom.trim(),
@@ -229,7 +255,13 @@ export class VoltClubService {
     const saison = saisonDe(maintenant);
     const programme = await this.prisma.rewardsProgramme.findUnique({
       where: { venueId },
-      select: { ouvertLe: true, reventeCommune: true, reventeRare: true, reventeLegendaire: true },
+      select: {
+        ouvertLe: true,
+        reventeCommune: true,
+        reventeRare: true,
+        reventeLegendaire: true,
+        fondCollectionUrl: true,
+      },
     });
     const ouvert = !!programme?.ouvertLe;
     const revente = {
@@ -290,6 +322,8 @@ export class VoltClubService {
     return {
       ouvert,
       saison,
+      // Le fond choisi par le club (15/12/2026) ; null : l'app garde le noir.
+      fondUrl: programme?.fondCollectionUrl ?? null,
       revente,
       // Une carte archivée ne se montre qu'à ceux qui l'ont.
       cartes: cartes
@@ -314,6 +348,7 @@ export class VoltClubService {
       defis: defis.map((d, i) => ({
         id: d.id,
         nom: d.nom,
+        imageUrl: d.imageUrl,
         gagnes: avancements[i].gagnes,
         niveaux: d.niveaux.map((n, j) => ({
           rang: n.rang,

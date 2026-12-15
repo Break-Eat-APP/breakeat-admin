@@ -1485,6 +1485,8 @@ export interface MissionVolt {
 export interface DefiVolt {
   id?: string;
   nom: string;
+  /** L'image du bloc du défi dans l'app (15/12/2026) ; null : un dégradé orange. */
+  imageUrl?: string | null;
   niveaux: MissionVolt[];
 }
 
@@ -1503,6 +1505,8 @@ export interface ReventeVolt {
 export interface VoltClubAdmin {
   saison: string;
   programmeOuvert: boolean;
+  /** Le fond de la collection dans l'app (15/12/2026) ; null : fond noir. */
+  fondUrl: string | null;
   revente: ReventeVolt;
   briques: BriqueVolt[];
   cartes: CarteVolt[];
@@ -1547,9 +1551,15 @@ export async function apiReglerDefisVolt(orgId: string, venueId: string, defis: 
   return req('PUT', `${voltClub(orgId, venueId)}/defis`, {
     defis: defis.map((d) => ({
       nom: d.nom.trim(),
+      imageUrl: d.imageUrl?.trim() || null,
       niveaux: d.niveaux.map((n) => ({ brique: n.brique, seuil: n.seuil, carteIds: n.carteIds })),
     })),
   });
+}
+
+/** Le fond de la collection VOLT CLUB (15/12/2026) ; null le retire. */
+export async function apiReglerFondVolt(orgId: string, venueId: string, url: string | null): Promise<{ fondUrl: string | null }> {
+  return req('PUT', `${voltClub(orgId, venueId)}/fond`, { url });
 }
 
 export async function apiReglerReventeVolt(orgId: string, venueId: string, revente: ReventeVolt): Promise<ReventeVolt> {

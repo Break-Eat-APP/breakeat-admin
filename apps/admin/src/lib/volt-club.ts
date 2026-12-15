@@ -86,6 +86,8 @@ export interface MissionSaisie {
 export interface DefiSaisi {
   cle: number;
   nom: string;
+  /** L'image du bloc du défi (15/12/2026) ; vide : un dégradé orange dans l'app. */
+  imageUrl?: string;
   missions: MissionSaisie[];
 }
 
@@ -96,6 +98,7 @@ export function versSaisie(d: DefiVolt): DefiSaisi {
   return {
     cle: nouvelleCle(),
     nom: d.nom,
+    imageUrl: d.imageUrl ?? '',
     missions: d.niveaux.map((n) => ({
       cle: nouvelleCle(),
       brique: n.brique,
@@ -134,6 +137,8 @@ export function erreurDefisSaisie(defis: DefiSaisi[], cartes: Pick<CarteVolt, 'i
     const nom = d.nom.trim();
     if (!nom) return 'Chaque défi a besoin d’un nom.';
     if (nom.length > 60) return `« ${nom.slice(0, 20)}… » : 60 caractères au plus.`;
+    const image = d.imageUrl?.trim();
+    if (image && !/^https:\/\/\S+$/.test(image)) return `« ${nom} » : l’image doit être une adresse https.`;
     if (d.missions.length < 1 || d.missions.length > MISSIONS_MAX) {
       return `« ${nom} » : un défi a de 1 à ${MISSIONS_MAX} missions.`;
     }
@@ -159,6 +164,7 @@ export function erreurDefisSaisie(defis: DefiSaisi[], cartes: Pick<CarteVolt, 'i
 export function versEnvoi(defis: DefiSaisi[]): DefiVolt[] {
   return defis.map((d) => ({
     nom: d.nom.trim(),
+    imageUrl: d.imageUrl?.trim() || null,
     niveaux: d.missions.map((m) => ({
       brique: m.brique,
       seuil: seuilDepuisSaisie(uniteDe(m.brique), m.objectif) as number,

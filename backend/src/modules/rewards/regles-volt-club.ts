@@ -143,6 +143,8 @@ export interface NiveauSaisi {
 }
 export interface DefiSaisi {
   nom: string;
+  /** L'image du bloc du défi (15/12/2026), en https ; absente : un dégradé. */
+  imageUrl?: string | null;
   niveaux: NiveauSaisi[];
 }
 
@@ -156,6 +158,7 @@ export function erreurDefis(defis: ReadonlyArray<DefiSaisi>, cartesDuLieu: Reado
   for (const d of defis) {
     const nom = d.nom?.trim() ?? '';
     if (!nom) return 'Chaque défi a besoin d’un nom.';
+    if (d.imageUrl && !/^https:\/\/\S+$/.test(d.imageUrl)) return `« ${nom} » : l’image doit être une adresse https.`;
     if (d.niveaux.length < 1 || d.niveaux.length > NIVEAUX_MAX) {
       return `« ${nom} » : un défi a de 1 à ${NIVEAUX_MAX} missions.`;
     }

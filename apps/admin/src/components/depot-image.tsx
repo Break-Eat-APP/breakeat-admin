@@ -168,6 +168,7 @@ export function DeposerImage({
   usage,
   onDepose,
   enregistrer,
+  boutonEnregistrer = 'Enregistrer le lieu',
 }: {
   orgId: string;
   usage: UsageImage;
@@ -178,6 +179,8 @@ export function DeposerImage({
    * jamais touché — l'app n'a rien reçu. Donné seulement quand la fiche existe.
    */
   enregistrer?: (url: string) => Promise<void>;
+  /** Le bouton à toucher si l'enregistrement immédiat échoue (15/12/2026 : pas toujours « le lieu »). */
+  boutonEnregistrer?: string;
 }) {
   const [disponible, setDisponible] = useState(false);
   const [image, setImage] = useState<ImagePreparee | null>(null);
@@ -235,7 +238,7 @@ export function DeposerImage({
                     setMessage(
                       'Image déposée, mais pas enregistrée' +
                         (e instanceof Error ? ` (${e.message})` : '') +
-                        ' : clique « Enregistrer le lieu ».',
+                        ` : clique « ${boutonEnregistrer} ».`,
                     );
                   }
                 } else {

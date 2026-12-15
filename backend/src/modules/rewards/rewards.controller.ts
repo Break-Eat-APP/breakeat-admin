@@ -8,7 +8,7 @@ import { ReglerProgrammeDto } from './dto/regler-programme.dto';
 import { RecompensesService } from './recompenses.service';
 import { LireRecompenseDto, RefuserRecompenseDto, ReglerPaliersDto, UtiliserDto } from './dto/recompenses.dto';
 import { VoltClubService } from './volt-club.service';
-import { CarteSaisieDto, ReglerDefisDto, ReglerReventeDto } from './dto/volt-club.dto';
+import { CarteSaisieDto, ReglerDefisDto, ReglerReventeDto, ReglerFondCollectionDto } from './dto/volt-club.dto';
 
 /**
  * REWARDS, CÔTÉ CLIENT (05/12/2026, ADR-0021).
@@ -145,6 +145,7 @@ export class RewardsOperateurController {
  *   DELETE …/rewards/volt-club/cartes/:carteId    — supprimée, ou archivée si déjà gagnée
  *   PUT    …/rewards/volt-club/defis              — la liste entière
  *   PUT    …/rewards/volt-club/revente            — Éclairs rendus par rareté
+ *   PUT    …/rewards/volt-club/fond               — l'image de fond de la collection (15/12/2026)
  */
 @UseGuards(JwtAuthGuard)
 @Controller('organizations/:orgId/venues/:venueId/rewards')
@@ -214,6 +215,16 @@ export class RewardsAdminController {
     @Body() dto: ReglerReventeDto,
   ) {
     return this.volt.reglerRevente(orgId, venueId, user.sub, dto);
+  }
+
+  @Put('volt-club/fond')
+  reglerFondCollection(
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+    @Param('venueId', ParseUUIDPipe) venueId: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: ReglerFondCollectionDto,
+  ) {
+    return this.volt.reglerFondCollection(orgId, venueId, user.sub, dto.url ?? null);
   }
 
   @Get('paliers')

@@ -1,13 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { apiGetVenues, apiGetVoltClub, apiReglerReventeVolt, getOrgId, type VoltClubAdmin } from '@/lib/api/admin-client';
+import {
+  apiGetVenues,
+  apiGetVoltClub,
+  apiReglerFondVolt,
+  apiReglerReventeVolt,
+  getOrgId,
+  type VoltClubAdmin,
+} from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
 import { RARETES } from '@/lib/volt-club';
 import { Bouton, Carte, Grille, Kpi, TitreCarte } from '@/components/ui';
 import { Bandeau } from '@/components/rewards/bandeau';
 import { CollectionVolt } from '@/components/volt-club/collection-volt';
 import { EditeurDefis } from '@/components/volt-club/editeur-defis';
+import { ApercuCarteCollection } from '@/components/volt-club/apercu-volt';
+import { DeposerImage } from '@/components/depot-image';
 
 /**
  * VOLT CLUB — LES CARTES DE JOUEURS DU CLUB (08/12/2026, ADR-0027).
@@ -26,6 +35,7 @@ export function ConsoleVoltClub({ vue, onOuvrirRewards }: { vue: 'cartes' | 'def
   const [venueId, setVenueId] = useState<string | null>(null);
   const [donnees, setDonnees] = useState<VoltClubAdmin | null>(null);
   const [revente, setRevente] = useState({ commune: '0', rare: '0', legendaire: '0' });
+  const [fond, setFond] = useState('');
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
@@ -35,6 +45,7 @@ export function ConsoleVoltClub({ vue, onOuvrirRewards }: { vue: 'cartes' | 'def
     const d = await apiGetVoltClub(oid, vid);
     setDonnees(d);
     setRevente({ commune: String(d.revente.commune), rare: String(d.revente.rare), legendaire: String(d.revente.legendaire) });
+    setFond(d.fondUrl ?? '');
   }, []);
 
   const charger = useCallback(async () => {
@@ -70,6 +81,31 @@ export function ConsoleVoltClub({ vue, onOuvrirRewards }: { vue: 'cartes' | 'def
   const apresChangement = useCallback(async () => {
     if (orgId && venueId) await relire(orgId, venueId);
   }, [orgId, venueId, relire]);
+
+  /**
+   * LE FOND DE LA COLLECTION (15/12/2026, Rémi : « que le club puisse mettre
+   * l'image qu'il souhaite » au lieu du fond noir). Vide : retour au noir.
+   */
+  const enregistrerFond = async (url: string) => {
+    if (!orgId || !venueId) return;
+    const propre = url.trim();
+    if (propre && !/^https:\/\/\S+$/.test(propre)) {
+      setErreur('Le fond : une adresse https.');
+      return;
+    }
+    setEnvoi(true);
+    setErreur('');
+    setMessage('');
+    try {
+      await apiReglerFondVolt(orgId, venueId, propre || null);
+      setMessage(propre ? 'Fond enregistré : tes clients le voient dans l’app.' : 'Fond retiré : la carte reprend le fond noir.');
+      await relire(orgId, venueId);
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : 'Enregistrement impossible');
+    } finally {
+      setEnvoi(false);
+    }
+  };
 
   const enregistrerRevente = async () => {
     if (!orgId || !venueId) return;
@@ -121,6 +157,50 @@ export function ConsoleVoltClub({ vue, onOuvrirRewards }: { vue: 'cartes' | 'def
           <Kpi libelle="Défis" valeur={String(donnees.defis.length)} />
           <Kpi libelle="Cartes gagnées par tes clients" valeur={gagnees.toLocaleString('fr-FR')} accent={gagnees > 0} />
         </Grille>
+      ) : null}
+
+      {donnees && orgId && venueId && vue === 'cartes' ? (
+        <Carte>
+          <TitreCarte
+            titre="Le fond de ta collection"
+            sous="L’image derrière « VOLT CLUB » dans l’app : sur la carte de collection et en haut de l’album. Sans image, le fond reste noir."
+          />
+          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            <ApercuCarteCollection
+              fondUrl={fond}
+              sousTitre={`${Math.min(1, actives.length)} / ${actives.length} cartes de joueurs`}
+            />
+            <div style={{ flex: '1 1 280px', display: 'grid', gap: 8 }}>
+              <input
+                value={fond}
+                maxLength={500}
+                placeholder="https://… (une image en largeur)"
+                onChange={(e) => setFond(e.target.value)}
+                style={{ ...champ, width: '100%', maxWidth: 420 }}
+              />
+              <DeposerImage
+                orgId={orgId}
+                usage="photo-lieu"
+                onDepose={(url) => setFond(url)}
+                enregistrer={async (url) => {
+                  await apiReglerFondVolt(orgId, venueId, url);
+                  await relire(orgId, venueId);
+                }}
+                boutonEnregistrer="Enregistrer le fond"
+              />
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Bouton disabled={envoi || fond.trim() === (donnees.fondUrl ?? '')} onClick={() => void enregistrerFond(fond)}>
+                  Enregistrer le fond
+                </Bouton>
+                {donnees.fondUrl ? (
+                  <Bouton variante="discret" disabled={envoi} onClick={() => void enregistrerFond('')}>
+                    Retirer le fond
+                  </Bouton>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </Carte>
       ) : null}
 
       {donnees && orgId && venueId && vue === 'cartes' ? (

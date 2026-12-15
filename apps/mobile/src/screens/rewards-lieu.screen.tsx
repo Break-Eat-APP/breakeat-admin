@@ -10,6 +10,7 @@ import { Eclair } from '@components/eclair';
 import { Blason } from '@components/blason';
 import { CarteVolt } from '@components/carte-volt';
 import { CarteJoueur } from '@components/volt-club/carte-joueur';
+import { FondCollection } from '@components/volt-club/fond-collection';
 import {
   apiMaCarteVolt,
   apiRewardsDuLieu,
@@ -56,7 +57,8 @@ const FLOTTE = {
  * VOLT (06/12/2026, Rémi) : le programme s'appelle VOLT ; la CARTE VOLT (QR +
  * code à 9 caractères) est en tête, elle identifie le client au comptoir et
  * ne dépense rien ; l'éclair 3D de « Mes commandes » remplace les icônes ;
- * « Mes blasons » montre le blason de chaque palier, gagné pour toujours.
+ * le blason de chaque palier est sur son cran de la frise (« Mes blasons »
+ * retiré le 15/12/2026), gagné pour toujours.
  */
 export function RewardsLieuScreen({ route, navigation }: Props) {
   const { venueId, venueName } = route.params;
@@ -215,7 +217,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                     {venueName ? `${venueName} · ` : ''}saison {donnees?.saison}
                   </Text>
                 )}
-                {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} /> : null}
+                {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} blasons={blasons} /> : null}
                 {prochain ? (
                   <Text style={styles.heroProchain}>
                     Plus que {formaterEclairs(prochain.manque)} Éclairs pour « {prochain.nom} »
@@ -279,7 +281,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                 return (
                   <View key={p.id} style={styles.palier}>
                     <View style={styles.palierTete}>
-                      {atteint ? <Eclair taille={20} /> : <Ionicons name="lock-closed" size={18} color={THEME.grey} />}
+                      {atteint ? <Eclair taille={20} teinte="jaune" /> : <Ionicons name="lock-closed" size={18} color={THEME.grey} />}
                       <Text style={styles.palierSeuil}>{formaterEclairs(p.eclairs)}</Text>
                       <Text style={styles.palierNom} numberOfLines={1}>
                         {p.nom}
@@ -325,31 +327,10 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
             </View>
           ) : null}
 
-          {/* Les blasons : un par palier, gagné pour toujours dès le palier atteint dans la saison */}
-          {paliers.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitre}>Mes blasons</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.blasons}>
-                {paliers.map((p) => {
-                  const gagne = blasons.find((b) => b.eclairs === p.eclairs);
-                  return (
-                    <View key={p.id} style={styles.blasonCase} accessibilityLabel={`Blason ${p.nom}, ${gagne ? 'gagné' : 'à gagner'}`}>
-                      <Blason taille={64} couleur={p.couleur ?? null} imageUrl={gagne?.blasonUrl ?? p.blasonUrl ?? null} gagne={!!gagne} />
-                      <Text style={[styles.blasonNom, !gagne && styles.blasonNomVerrouille]} numberOfLines={1}>
-                        {p.nom}
-                      </Text>
-                      <Text style={styles.blasonSeuil}>{formaterEclairs(p.eclairs)}</Text>
-                    </View>
-                  );
-                })}
-              </ScrollView>
-              <Text style={styles.carteAide}>
-                {connecte
-                  ? `Atteins un palier avec les Éclairs gagnés cette saison${donnees?.gagnesSaison != null ? ` (${formaterEclairs(donnees.gagnesSaison)} pour l’instant)` : ''} : son blason est à toi pour toujours.`
-                  : 'Atteins un palier pour gagner son blason, pour toujours.'}
-              </Text>
-            </View>
-          ) : null}
+          {/* « MES BLASONS » RETIRÉ (Rémi, 15/12/2026 : « à quoi servent-ils si on
+              ne peut pas les utiliser ? ») : chaque blason est désormais sur
+              SON cran de la frise, en haut — gagné en couleur, à gagner en
+              pointillés. Une seule place, là où l'on voit sa progression. */}
 
           {/* « Comment ça marche » : retiré de cet écran le 07/12/2026 (Rémi) ; les
               règles sont dans « VOLT, comment ça marche », ouvert par « Plus
@@ -393,6 +374,7 @@ function EntreeVoltClub({ club, aReveler, onPress }: { club: VoltClub; aReveler:
       accessibilityRole="button"
       accessibilityLabel={`VOLT CLUB, ${libelleAlbum(album)}${aReveler > 0 ? `, ${aReveler} à découvrir` : ''}`}
     >
+      <FondCollection url={club.fondUrl} arrondi={20} />
       <View style={styles.clubEventail}>
         {montrees.map((c, i) => (
           <View
@@ -426,8 +408,20 @@ function EntreeVoltClub({ club, aReveler, onPress }: { club: VoltClub; aReveler:
   );
 }
 
-/** La frise : les paliers à égale distance, l'avancée en blanc, un éclair ou un cadenas par cran. */
-function Frise({ paliers, disponible }: { paliers: PalierRewardsLieu[]; disponible: number }) {
+/**
+ * La frise : les paliers à égale distance, l'avancée en blanc, et sur chaque
+ * cran SON BLASON (15/12/2026) — en couleur une fois gagné (pour toujours),
+ * en pointillés tant qu'il reste à gagner.
+ */
+function Frise({
+  paliers,
+  disponible,
+  blasons,
+}: {
+  paliers: PalierRewardsLieu[];
+  disponible: number;
+  blasons: { eclairs: number; blasonUrl?: string | null }[];
+}) {
   const avance = avancementFrise(
     paliers.map((p) => p.eclairs),
     disponible,
@@ -440,13 +434,14 @@ function Frise({ paliers, disponible }: { paliers: PalierRewardsLieu[]; disponib
       </View>
       {paliers.map((p, i) => {
         const atteint = disponible >= p.eclairs;
+        const gagne = blasons.find((b) => b.eclairs === p.eclairs);
         return (
-          <View key={p.id} style={[styles.friseCran, { left: `${((i + 1) / n) * 100}%` }]}>
-            {atteint ? (
-              <Eclair taille={24} teinte="jaune" />
-            ) : (
-              <Ionicons name="lock-closed" size={16} color="rgba(255,255,255,0.75)" />
-            )}
+          <View
+            key={p.id}
+            style={[styles.friseCran, { left: `${((i + 1) / n) * 100}%` }]}
+            accessibilityLabel={`Blason ${p.nom}, ${gagne ? 'gagné' : 'à gagner'}`}
+          >
+            <Blason taille={34} couleur={p.couleur ?? null} imageUrl={gagne?.blasonUrl ?? p.blasonUrl ?? null} gagne={!!gagne} />
             <Text style={[styles.friseSeuil, !atteint && styles.friseSeuilVerrouille]}>{formaterEclairs(p.eclairs)}</Text>
           </View>
         );
@@ -473,10 +468,10 @@ const styles = StyleSheet.create({
   boutonBlanc: { backgroundColor: '#fff', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 22, marginTop: 14 },
   boutonBlancTexte: { color: THEME.orangeDark, fontFamily: HEAD.bold, fontSize: 14.5 },
 
-  frise: { alignSelf: 'stretch', height: 62, marginTop: 14, marginRight: CRAN / 2, marginLeft: 4 },
-  friseRail: { position: 'absolute', left: 0, right: 0, top: 10, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
+  frise: { alignSelf: 'stretch', height: 66, marginTop: 14, marginRight: CRAN / 2, marginLeft: 4 },
+  friseRail: { position: 'absolute', left: 0, right: 0, top: 14, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
   friseAvance: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
-  friseCran: { position: 'absolute', top: 0, width: CRAN, marginLeft: -CRAN / 2, alignItems: 'center', gap: 4 },
+  friseCran: { position: 'absolute', top: 0, width: CRAN, marginLeft: -CRAN / 2, alignItems: 'center', gap: 2 },
   friseSeuil: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.bold },
   friseSeuilVerrouille: { color: 'rgba(255,255,255,0.75)' },
 
@@ -516,11 +511,6 @@ const styles = StyleSheet.create({
   sectionLigne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   lien: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
   carteAide: { color: THEME.inkSoft, fontSize: 13, lineHeight: 19, fontFamily: HEAD.medium },
-  blasons: { gap: 14, paddingRight: 4 },
-  blasonCase: { width: 84, alignItems: 'center', gap: 4 },
-  blasonNom: { color: THEME.ink, fontSize: 12.5, fontFamily: HEAD.bold },
-  blasonNomVerrouille: { color: THEME.grey },
-  blasonSeuil: { color: THEME.grey, fontSize: 11.5, fontFamily: HEAD.semibold },
   palier: { gap: 10 },
   palierTete: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   palierSeuil: { color: THEME.ink, fontSize: 16, fontFamily: HEAD.extrabold },

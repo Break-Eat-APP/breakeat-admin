@@ -625,12 +625,13 @@ export function SaisonScreen({ route, navigation }: Props) {
             ) : null}
             {rewards ? (
               <Pressable
-                style={[styles.pastille, styles.pastillePlan]}
+                style={[styles.pastille, styles.pastilleLegere, styles.pastilleEclairs]}
                 onPress={() => navigation.navigate('RewardsLieu', { venueId, venueName: lieu?.name ?? venueName })}
                 accessibilityRole="button"
                 accessibilityLabel={rewards.eclairs !== null ? `${rewards.eclairs} Éclairs, voir mon VOLT` : 'Voir le programme VOLT du lieu'}
               >
-                {/* L'éclair jaune et le nombre seul (Rémi, 07/12/2026). */}
+                {/* L'éclair jaune et le nombre seul (Rémi, 07/12/2026) ; sans fond
+                    blanc, chiffres en blanc, décalé de l'intitulé (15/12/2026). */}
                 <Eclair taille={18} teinte="jaune" />
                 <Text style={[styles.pastilleTexte, styles.pastilleNombre]}>
                   {rewards.eclairs !== null ? formaterEclairs(rewards.eclairs) : 'VOLT'}
@@ -960,7 +961,9 @@ const styles = StyleSheet.create({
   pastilles: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 20, gap: 8 },
   pastillePlan: { backgroundColor: '#fff' },
   pastilleLegere: { backgroundColor: 'transparent', paddingHorizontal: 2 },
-  pastilleNombre: { color: THEME.orange, fontFamily: HEAD.extrabold, fontSize: 14 },
+  pastilleNombre: { color: '#fff', fontFamily: HEAD.extrabold, fontSize: 14 },
+  // Décalée de l'intitulé à sa gauche (« Aucun événement programmé »), Rémi 15/12.
+  pastilleEclairs: { marginLeft: 10 },
 
   mois: { marginBottom: 18 },
   suite: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginBottom: 12 },

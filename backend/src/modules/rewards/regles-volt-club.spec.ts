@@ -110,6 +110,16 @@ describe('VOLT CLUB — la saisie du club', () => {
     expect(erreurDefis([{ nom: 'Tout d’un coup', niveaux: [niveau(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'])] }], cartes)).toBeNull();
   });
 
+  it('accepte l’image https d’un défi (15/12/2026), refuse une adresse non https', () => {
+    expect(
+      erreurDefis([{ nom: 'Derby', imageUrl: 'https://images.exemple.fr/derby.jpg', niveaux: [niveau(['c1'])] }], cartes),
+    ).toBeNull();
+    expect(erreurDefis([{ nom: 'Derby', imageUrl: null, niveaux: [niveau(['c1'])] }], cartes)).toBeNull();
+    expect(
+      erreurDefis([{ nom: 'Derby', imageUrl: 'http://images.exemple.fr/derby.jpg', niveaux: [niveau(['c1'])] }], cartes),
+    ).toMatch(/https/);
+  });
+
   it('refuse plus de 6 cartes par défi, une carte donnée deux fois, une carte étrangère', () => {
     expect(
       erreurDefis([{ nom: 'D', niveaux: [niveau(['c1', 'c2', 'c3']), niveau(['c4', 'c5', 'c6', 'c7'])] }], new Set([...cartes, 'c7'])),

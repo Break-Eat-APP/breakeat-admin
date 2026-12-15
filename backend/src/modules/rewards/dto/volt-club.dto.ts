@@ -74,6 +74,13 @@ export class DefiSaisiDto {
   @MaxLength(60)
   nom!: string;
 
+  /** L'image du bloc du défi (15/12/2026) ; absente : un dégradé orange. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^https:\/\/\S+$/, { message: 'L’image d’un défi doit être une adresse https.' })
+  imageUrl?: string | null;
+
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(NIVEAUX_MAX)
@@ -107,4 +114,13 @@ export class ReglerReventeDto {
   @Min(0)
   @Max(100_000)
   legendaire!: number;
+}
+
+/** Le fond de la collection VOLT CLUB, choisi par le club (15/12/2026) ; null : fond noir. */
+export class ReglerFondCollectionDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^https:\/\/\S+$/, { message: 'Le fond de la collection doit être une adresse https.' })
+  url?: string | null;
 }

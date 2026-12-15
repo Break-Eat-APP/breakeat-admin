@@ -9858,5 +9858,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     Rémi. La garde veut « le code publié = un commit » : vérifié (`git status`
     sans modification suivie, HEAD poussé), on la lève pour UNE commande
     (`EAS_NO_VCS=1`) plutôt que de toucher à ses fichiers.
+93. **Une section qui ne sert à rien se retire, elle ne se décore pas**
+    (1.7.168, ADR-0029) : « Mes blasons » répétait la frise sans rien
+    permettre. L'information va là où l'on voit sa progression. Côté
+    technique : un fond d'image sur un bloc ombré porte l'arrondi LUI-MÊME —
+    `overflow: hidden` sur le parent couperait l'ombre sur iOS.
 
 ---

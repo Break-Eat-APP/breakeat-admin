@@ -17,6 +17,7 @@ import { DefiVolt } from '@components/volt-club/defi-volt';
 import { GrandeCarte } from '@components/volt-club/grande-carte';
 import { RevelationCarte } from '@components/volt-club/revelation-carte';
 import { MotVolt } from '@components/mot-volt';
+import { FondCollection } from '@components/volt-club/fond-collection';
 import {
   apiRevendreCarte,
   apiVoltClub,
@@ -168,6 +169,8 @@ export function VoltClubScreen() {
           }
         >
           <View style={[styles.hero, shadowCard]}>
+            {/* Le même fond que l'entrée de « Mon VOLT » (15/12/2026). */}
+            <FondCollection url={club.fondUrl} arrondi={24} />
             <View style={styles.heroLigne}>
               <MotVolt taille={30} />
               <Text style={styles.heroClub}>CLUB</Text>
@@ -193,7 +196,8 @@ export function VoltClubScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitre}>Les défis</Text>
               <Text style={styles.aide}>
-                Réussis les missions dans l’ordre : chacune débloque ses cartes.
+                Touche un défi pour voir ses missions. Réussis-les dans l’ordre : chacune débloque
+                ses cartes.
               </Text>
               {club.defis.map((d) => (
                 <DefiVolt key={d.id} defi={d} cartes={club.cartes} onCarte={setOuverte} />

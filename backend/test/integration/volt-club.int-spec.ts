@@ -215,6 +215,56 @@ decrire('VOLT CLUB : cartes et défis (base réelle)', () => {
     expect((await s.prisma.voltCarte.findUniqueOrThrow({ where: { id: cartes[0] } })).nom).toBe('Joueur 1');
   });
 
+  it('les images du club (15/12/2026) : le fond de la collection et l’image de chaque défi', async () => {
+    const { org, venue, cartes } = await lieu();
+    const autre = await lieu();
+    // Rien de posé : le client a un fond et des défis sans image (l'app garde le noir, le dégradé).
+    await volt.reglerDefis(org.id, venue.id, adminId, [
+      { nom: 'Sans image', niveaux: [{ brique: 'COMMANDES_SAISON', seuil: 1, carteIds: [cartes[0]] }] },
+      {
+        nom: 'Derby',
+        imageUrl: 'https://images.exemple.fr/derby.jpg',
+        niveaux: [{ brique: 'COMMANDES_SAISON', seuil: 2, carteIds: [cartes[1]] }],
+      },
+    ]);
+    const clientId = await utilisateur('client');
+    let vue = await volt.maCollection(clientId, venue.id);
+    expect(vue.fondUrl).toBeNull();
+    expect(vue.defis.map((d) => d.imageUrl)).toEqual([null, 'https://images.exemple.fr/derby.jpg']);
+
+    // Le club pose son fond : le client et la console le lisent.
+    expect(await volt.reglerFondCollection(org.id, venue.id, adminId, 'https://images.exemple.fr/stade.jpg')).toEqual({
+      fondUrl: 'https://images.exemple.fr/stade.jpg',
+    });
+    vue = await volt.maCollection(clientId, venue.id);
+    expect(vue.fondUrl).toBe('https://images.exemple.fr/stade.jpg');
+    const admin = await volt.clubAdmin(org.id, venue.id, adminId);
+    expect(admin.fondUrl).toBe('https://images.exemple.fr/stade.jpg');
+    expect(admin.defis.map((d) => d.imageUrl)).toEqual([null, 'https://images.exemple.fr/derby.jpg']);
+    // Un autre lieu n'en hérite pas.
+    expect((await volt.maCollection(clientId, autre.venue.id)).fondUrl).toBeNull();
+
+    // Une adresse non https : refusée, rien n'est remplacé.
+    await expect(
+      volt.reglerDefis(org.id, venue.id, adminId, [
+        { nom: 'Piège', imageUrl: 'javascript:alert(1)', niveaux: [{ brique: 'COMMANDES_SAISON', seuil: 1, carteIds: [cartes[0]] }] },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect((await volt.maCollection(clientId, venue.id)).defis).toHaveLength(2);
+
+    // Le gérant d'un autre club ne touche pas au fond.
+    const intrus = await utilisateur('intrus');
+    await s.prisma.organizationMember.create({ data: { userId: intrus, organizationId: autre.org.id, orgRole: 'ORG_ADMIN' } });
+    await expect(volt.reglerFondCollection(org.id, venue.id, intrus, 'https://pirate.exemple/x.jpg')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(volt.reglerFondCollection(autre.org.id, venue.id, intrus, 'https://pirate.exemple/x.jpg')).rejects.toThrow();
+
+    // Le club le retire : retour au noir.
+    await volt.reglerFondCollection(org.id, venue.id, adminId, null);
+    expect((await volt.maCollection(clientId, venue.id)).fondUrl).toBeNull();
+  });
+
   it('la revente crédite des Éclairs une seule fois, sans toucher aux blasons', async () => {
     const { org, venue, m1, cartes } = await lieu();
     await volt.reglerDefis(org.id, venue.id, adminId, [

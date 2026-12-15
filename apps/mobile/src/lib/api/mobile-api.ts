@@ -1491,6 +1491,8 @@ export interface MissionVoltClub {
 export interface DefiVoltClub {
   id: string;
   nom: string;
+  /** L'image du bloc du défi, choisie par le club (15/12/2026) ; absente : un dégradé. */
+  imageUrl?: string | null;
   /** Combien de missions réussies, dans l'ordre. */
   gagnes: number;
   niveaux: MissionVoltClub[];
@@ -1498,6 +1500,8 @@ export interface DefiVoltClub {
 
 export interface VoltClub {
   ouvert: boolean;
+  /** Le fond de la collection, choisi par le club (15/12/2026) ; absent : fond noir. */
+  fondUrl?: string | null;
   saison: string;
   revente: { commune: number; rare: number; legendaire: number };
   cartes: CarteVoltClub[];

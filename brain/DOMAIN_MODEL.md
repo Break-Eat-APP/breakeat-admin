@@ -529,6 +529,9 @@ deletion.
   `RewardsProgramme.reventeCommune` / `reventeRare` / `reventeLegendaire`:
   Éclairs paid per rarity (0 = not bought back); a sale writes a
   `RewardsMouvement` of type `REVENTE_CARTE`, not counted for badges.
+  Club images (15/12/2026, 1.7.168, ADR-0029): `RewardsProgramme.fondCollectionUrl`
+  (the background behind « VOLT CLUB » in the app; null = black) and
+  `VoltDefi.imageUrl` (the challenge block; null = orange gradient), https only.
 - `RewardsUtilisation` (`rewards_utilisations`): a reward the customer asked
   for. `ACTIVE` = its Éclairs are SET ASIDE for 15 minutes (available =
   balance − set aside; nothing debited); `REMISE` = the operator handed it

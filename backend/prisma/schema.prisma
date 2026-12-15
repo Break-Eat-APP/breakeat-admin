@@ -2376,6 +2376,9 @@ model RewardsProgramme {
   reventeCommune    Int       @default(0) @map("revente_commune")
   reventeRare       Int       @default(0) @map("revente_rare")
   reventeLegendaire Int       @default(0) @map("revente_legendaire")
+  /// Le fond de la collection VOLT CLUB, choisi par le club (15/12/2026) ;
+  /// null : fond noir.
+  fondCollectionUrl String?   @map("fond_collection_url")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
@@ -2536,6 +2539,8 @@ model VoltDefi {
   saison    String
   nom       String
   ordre     Int      @default(0)
+  /// L'image du bloc du défi, choisie par le club (15/12/2026) ; null : dégradé orange.
+  imageUrl  String?  @map("image_url")
   createdAt DateTime @default(now()) @map("created_at")
 
   venue   Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
