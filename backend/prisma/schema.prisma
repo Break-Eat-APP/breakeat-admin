@@ -2260,6 +2260,14 @@ model SuiviCommandeFlaix {
   /// back-office) : déduit des lignes Flaix, taux par taux (`montants-commande-flaix.ts`).
   /// Null si une ligne n'a pas de taux, ou pour un suivi créé avant cette colonne.
   totalHtCentimes   Int?      @map("total_ht_centimes")
+  /// « Prête en avance » (15/12/2026) : l'heure promise à la commande (liste Flaix).
+  retraitPrevu      DateTime? @map("retrait_prevu")
+  /// La dernière heure affichée par Flaix AVANT « prête » (suivi, `pickup_str`).
+  retraitAffiche    DateTime? @map("retrait_affiche")
+  /// Quand notre serveur a vu « prête ».
+  preteLe           DateTime? @map("prete_le")
+  /// L'avance calculée à « prête », en minutes ; null = rien à dire.
+  avanceMinutes     Int?      @map("avance_minutes")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 

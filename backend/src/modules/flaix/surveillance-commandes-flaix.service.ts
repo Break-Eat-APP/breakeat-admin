@@ -21,6 +21,13 @@ import {
   rangEtat,
   type CommandeFlaix,
 } from './commandes-client-flaix.service';
+import {
+  avanceEnMinutes,
+  heureAfficheeVersDate,
+  heureParis,
+  lireDateFlaix,
+  texteAnnoncePrete,
+} from './avance-commande-flaix';
 import { entierEnv, traiterEnParallele } from './limiteur';
 import { etatLiveActivity, statutWidget, type EtatLiveActivityFlaix } from './etat-widget-flaix';
 import { centimesDepuisTtc } from '../rewards/regles-rewards';
@@ -120,6 +127,12 @@ interface Suivi {
   etat: string;
   preteAnnoncee: boolean;
   essaisAnnonce: number;
+  lieuFlaix?: string | null;
+  /** « Prête en avance » (15/12/2026) : voir `avance-commande-flaix.ts`. */
+  retraitPrevu?: Date | null;
+  retraitAffiche?: Date | null;
+  preteLe?: Date | null;
+  avanceMinutes?: number | null;
 }
 
 @Injectable()
@@ -171,6 +184,7 @@ export class SurveillanceCommandesFlaixService {
         evenementFlaix: c.evenementId ?? null,
         totalTtcCentimes: centimesDepuisTtc(c.totalTtc),
         totalHtCentimes: centimesHtDepuisLignes(c.lignes),
+        retraitPrevu: lireDateFlaix(c.retraitPrevu),
       })),
       // Déjà suivie (par ce client) : rien à faire. Un jeton est unique chez Flaix.
       skipDuplicates: true,
@@ -405,6 +419,9 @@ export class SurveillanceCommandesFlaixService {
       // Notable : récupérée, pas encore notée (26/11/2026).
       notable: s.remiseLe !== null && !s.note,
       note: s.note?.stars ?? null,
+      // « Prête en avance » (15/12/2026) : le badge du ticket.
+      preteLe: s.preteLe?.toISOString() ?? null,
+      avanceMinutes: s.avanceMinutes ?? null,
     }));
   }
 
@@ -699,6 +716,14 @@ export class SurveillanceCommandesFlaixService {
 
       let preteAnnoncee = s.preteAnnoncee;
       let essaisAnnonce = s.essaisAnnonce;
+      // « PRÊTE EN AVANCE » (15/12/2026) : la dernière heure que Flaix
+      // affichait AVANT « prête » — à « prête », Flaix pourrait la remplacer
+      // par l'heure du moment, et l'avance disparaîtrait.
+      const autour = s.retraitPrevu ?? maintenant;
+      let retraitAffiche = s.retraitAffiche ?? null;
+      if (!prete) retraitAffiche = heureAfficheeVersDate(lu.retraitAffiche, autour) ?? retraitAffiche;
+      let preteLe = s.preteLe ?? null;
+      let avanceMinutes = s.avanceMinutes ?? null;
       // « PRÊTE » PAR ERREUR, PUIS REMISE EN PRÉPARATION (audit Codex du
       // 30/11/2026) : l'annonce était consommée pour de bon — rythme lent, et
       // aucune notification quand la commande était VRAIMENT prête. Un retour
@@ -708,12 +733,26 @@ export class SurveillanceCommandesFlaixService {
       if (!prete && !fini && preteAnnoncee && (rangEtat(etat) === 0 || rangEtat(etat) === 1)) {
         preteAnnoncee = false;
         essaisAnnonce = 0;
+        // L'avance se recalculera au VRAI passage à « prête ».
+        preteLe = null;
+        avanceMinutes = null;
         this.logger.log(
           `Commande Flaix n° ${s.numero} : « prête » retirée dans Flaix (${s.etat} → ${etat}), annonce rouverte`,
         );
       }
       if (prete && !preteAnnoncee) {
-        const issue = await this.annoncer(s);
+        // Seulement quand on VOIT le passage à « prête » (une commande déjà
+        // prête à son premier suivi n'est pas annoncée) ; une fois : les
+        // nouveaux essais d'envoi gardent la même avance.
+        if (!preteLe) {
+          preteLe = maintenant;
+          avanceMinutes = avanceEnMinutes({
+            retraitPrevu: s.retraitPrevu ?? null,
+            retraitAffiche: retraitAffiche ?? heureAfficheeVersDate(lu.retraitAffiche, autour),
+            preteLe,
+          });
+        }
+        const issue = await this.annoncer({ ...s, retraitAffiche, avanceMinutes });
         if (issue === 'echec') {
           essaisAnnonce += 1;
           if (essaisAnnonce >= MAX_ESSAIS_ENVOI) {
@@ -736,6 +775,9 @@ export class SurveillanceCommandesFlaixService {
           etat,
           preteAnnoncee,
           essaisAnnonce,
+          retraitAffiche,
+          preteLe,
+          avanceMinutes,
           termine: fini,
           ...(widget === 'COLLECTED' ? { remiseLe: maintenant } : {}),
           prochaineLecture: new Date(maintenant.getTime() + rythme),
@@ -876,12 +918,11 @@ export class SurveillanceCommandesFlaixService {
         );
         return 'personne';
       }
-      const titre = 'Ta commande est prête';
-      const corps =
-        (s.numero ? `Commande n° ${s.numero} — ` : '') +
-        (s.pointDeRetrait
-          ? `à récupérer au point de retrait ${s.pointDeRetrait}.`
-          : 'à récupérer au point de retrait.');
+      const { titre, corps } = texteAnnoncePrete({
+        numero: s.numero,
+        pointDeRetrait: s.pointDeRetrait,
+        avanceMinutes: s.avanceMinutes ?? null,
+      });
       const canaux = (await this.pushTokens.canauxCommandes?.(jetons)) ?? new Set<string>();
       const resultat = await this.expoPush.send(
         jetons.map((to) => ({
@@ -896,7 +937,13 @@ export class SurveillanceCommandesFlaixService {
       );
       if (resultat.invalidTokens.length > 0)
         await this.pushTokens.purgeInvalid(resultat.invalidTokens);
-      this.logger.log(`Commande Flaix ${s.numero} prête : ${resultat.sent} appareil(s) prévenu(s)`);
+      // CE QUI EST PARTI, LIEU PAR LIEU (15/12/2026, demande de Rémi) : le point
+      // de retrait tel que Flaix l'écrit, le lieu, et l'avance avec ses heures.
+      this.logger.log(
+        `Commande Flaix ${s.numero} prête : ${resultat.sent} appareil(s) prévenu(s) — lieu ${s.lieuFlaix ?? 'inconnu'}, point de retrait « ${s.pointDeRetrait ?? 'non donné'} », ${
+          s.avanceMinutes ? `${s.avanceMinutes} min d’avance` : 'sans avance annoncée'
+        } (prévu ${heureParis(s.retraitPrevu ?? null)}, affiché ${heureParis(s.retraitAffiche ?? null)})`,
+      );
       // `send` ne lève jamais : zéro appareil atteint, c'est un échec à retenter.
       return resultat.sent > 0 ? 'envoyee' : 'echec';
     } catch (e: unknown) {

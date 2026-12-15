@@ -72,7 +72,28 @@ export class FlaixController {
     // Un incident de surveillance ne doit pas priver le client de sa liste.
     await this.surveillance.surveiller(user.sub, reponse.commandes).catch(() => undefined);
     // Une COPIE : la liste lue chez Flaix est en cache, partagée.
-    return { ...reponse, commandes: await this.avecImagesDuLieu(reponse.commandes).catch(() => reponse.commandes) };
+    const avecImages = await this.avecImagesDuLieu(reponse.commandes).catch(() => reponse.commandes);
+    return { ...reponse, commandes: await this.avecAvance(user.sub, avecImages).catch(() => avecImages) };
+  }
+
+  /**
+   * « PRÊTE EN AVANCE » SUR LE TICKET (15/12/2026) : l'avance est calculée par
+   * la surveillance à « prête » et gardée dans le suivi — de CE client
+   * seulement. Une copie de chaque commande concernée, jamais le cache.
+   */
+  private async avecAvance(userId: string, commandes: CommandeFlaix[]): Promise<CommandeFlaix[]> {
+    const ids = commandes.map((c) => c.id).filter(Boolean);
+    if (ids.length === 0) return commandes;
+    const suivis = await this.prisma.suiviCommandeFlaix.findMany({
+      where: { userId, jeton: { in: ids }, avanceMinutes: { not: null } },
+      select: { jeton: true, preteLe: true, avanceMinutes: true },
+    });
+    if (suivis.length === 0) return commandes;
+    const parJeton = new Map(suivis.map((x) => [x.jeton, x]));
+    return commandes.map((c) => {
+      const x = parJeton.get(c.id);
+      return x ? { ...c, preteLe: x.preteLe?.toISOString() ?? null, avanceMinutes: x.avanceMinutes } : c;
+    });
   }
 
   /**

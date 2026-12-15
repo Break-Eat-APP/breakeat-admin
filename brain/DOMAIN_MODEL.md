@@ -406,6 +406,11 @@ customer's app asked to follow.
 
 - Key: `jeton`, the Flaix public token. It is an access right: never logged,
   never returned to another customer.
+- « Ready early » (15/12/2026, 1.7.167, ADR-0028): `retraitPrevu` (pickup
+  time promised at order, Flaix list), `retraitAffiche` (last time shown by
+  Flaix BEFORE ready), `preteLe` (when our server saw ready), `avanceMinutes`
+  (lead computed once at ready; null = nothing to say, under 3 min, late or
+  no time). All nullable.
 - Fields:
   - `userId`, `numero` (shown at the counter), `pointDeRetrait`,
     `passeeLe` ;

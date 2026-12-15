@@ -44,7 +44,7 @@ import { EVT_COMMANDES_A_RECHARGER } from '@lib/hooks/use-deep-links';
 import { useCartStore } from '@store/cart.store';
 import { useSuiviStore } from '@store/suivi.store';
 import { JAUNE_FOND, JAUNE_TEXTE } from '@lib/suivi-commande';
-import { avecEtatEnDirect, statutCommandeFlaix } from '@lib/etat-commande-flaix';
+import { avanceAMontrer, avecEtatEnDirect, statutCommandeFlaix } from '@lib/etat-commande-flaix';
 import {
   ONGLET_PAR_DEFAUT,
   commandesDeLOnglet,
@@ -577,7 +577,7 @@ interface ContenuTicket {
   /** Remise au client : le talon est arraché. */
   recuperee: boolean;
   /** Le retrait, seulement en cours : « Retrait à » 13:30, « Retrait » dès que prête. */
-  retrait: { prefixe: string; valeur: string } | null;
+  retrait: { prefixe: string; valeur: string; barree?: string } | null;
   /** Les étoiles données ; `null` si pas encore notée. */
   note: number | null;
   /** Bandeaux d'information (produit manquant, remboursement). */
@@ -668,11 +668,19 @@ function TicketFlaix({
 }) {
   const cfg = uiFlaix(c);
   const heure = c.retraitAffiche ?? (c.retraitPrevu ? formatTime(c.retraitPrevu) : null);
+  // « Prête en avance » (Rémi, 15/12/2026) : « Prête à 20:37 · 20:45 » barré.
+  const avance = avanceAMontrer(c);
   const retrait = !c.enCours
     ? null
-    : heure
-      ? { prefixe: 'Retrait à', valeur: heure }
-      : { prefixe: 'Retrait', valeur: 'dès que possible' };
+    : avance
+      ? {
+          prefixe: 'Prête à',
+          valeur: formatTime(avance.preteLe.toISOString()),
+          barree: formatTime(avance.annoncee.toISOString()),
+        }
+      : heure
+        ? { prefixe: 'Retrait à', valeur: heure }
+        : { prefixe: 'Retrait', valeur: 'dès que possible' };
 
   return (
     <Ticket
@@ -686,7 +694,10 @@ function TicketFlaix({
         recuperee: !c.enCours && ETATS_FLAIX_RECUPERES.has(c.etat ?? ''),
         retrait,
         note: null,
-        accessibilityLabel: `Commande ${c.numero} — ${cfg.label}. Toucher pour voir le détail.`,
+        bandeaux: avance ? <PastilleAvance minutes={avance.minutes} /> : undefined,
+        accessibilityLabel: `Commande ${c.numero} — ${cfg.label}${
+          avance ? `, ${avance.minutes} minutes en avance` : ''
+        }. Toucher pour voir le détail.`,
       }}
       gestes={{
         onOuvrir: () => onOuvrir(c),
@@ -694,6 +705,19 @@ function TicketFlaix({
         onRecu: c.lienRecu ? () => void ouvrirLienFlaix(c.lienRecu) : undefined,
       }}
     />
+  );
+}
+
+/**
+ * « ⚡ 8 min d'avance » (Rémi, 15/12/2026) : sous le fil d'une commande Flaix
+ * prête AVANT l'heure annoncée. La buvette mise en avant, jamais le retard.
+ */
+function PastilleAvance({ minutes }: { minutes: number }) {
+  return (
+    <View style={styles.pastilleAvance}>
+      <Ionicons name="flash" size={13} color={THEME.orange} />
+      <Text style={styles.pastilleAvanceTexte}>{minutes} min d’avance</Text>
+    </View>
   );
 }
 
@@ -734,6 +758,12 @@ function CorpsTicket({ contenu, barre }: { contenu: ContenuTicket; barre?: boole
           {contenu.retrait ? (
             <Text style={[styles.retrait, styles.retraitEnLigne]} numberOfLines={1}>
               {contenu.retrait.prefixe} <Text style={styles.retraitHeure}>{contenu.retrait.valeur}</Text>
+              {contenu.retrait.barree ? (
+                <>
+                  {' · '}
+                  <Text style={styles.retraitBarre}>{contenu.retrait.barree}</Text>
+                </>
+              ) : null}
             </Text>
           ) : (
             <View />
@@ -1134,6 +1164,20 @@ const styles = StyleSheet.create({
   retrait: { color: THEME.inkSoft, fontSize: 13, fontFamily: HEAD.medium },
   retraitHeure: { color: THEME.ink, fontFamily: HEAD.bold },
   retraitEnLigne: { flexShrink: 1 },
+  retraitBarre: { color: GRIS_TEXTE, textDecorationLine: 'line-through' },
+  pastilleAvance: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+    paddingVertical: 4,
+    paddingLeft: 8,
+    paddingRight: 10,
+    borderRadius: THEME.radius.pill,
+    backgroundColor: 'rgba(22, 163, 74, 0.10)',
+  },
+  pastilleAvanceTexte: { color: '#15803D', fontSize: 12.5, fontFamily: HEAD.bold },
 
   liens: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 2 },
   // 26 de haut, 44 au doigt avec le `hitSlop` de 9 : moins de blanc sous le fil (Rémi, 04/12).

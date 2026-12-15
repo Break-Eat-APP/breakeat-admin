@@ -1169,6 +1169,9 @@ export interface SuiviFlaix {
   /** Récupérée et pas encore notée : « Noter ma commande » (26/11/2026). */
   notable?: boolean;
   note?: number | null;
+  /** « Prête en avance » (15/12/2026). */
+  preteLe?: string | null;
+  avanceMinutes?: number | null;
 }
 export const apiGetMesSuivisFlaix = () => req<SuiviFlaix[]>('/flaix/mes-suivis');
 
@@ -1237,6 +1240,9 @@ export interface CommandeFlaix {
   /** La photo du lieu BreakEat et le logo du club (26/11/2026), s'ils sont connus. */
   lieuPhotoUrl?: string | null;
   lieuLogoUrl?: string | null;
+  /** « Prête en avance » (15/12/2026) : vue prête à cette heure, avec cette avance. */
+  preteLe?: string | null;
+  avanceMinutes?: number | null;
 }
 
 export const apiGetMesCommandesFlaix = () =>

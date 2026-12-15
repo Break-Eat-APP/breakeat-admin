@@ -38,15 +38,51 @@ export function statutCommandeFlaix(c: {
  * qu'en rouvrant l'écran.
  */
 export function avecEtatEnDirect<
-  C extends { etat: string | null; prete: boolean; enCours: boolean; etatDetail: string | null },
->(c: C, direct: { etat: string; status: string } | undefined): C {
-  if (!direct || direct.etat === c.etat) return c;
+  C extends {
+    etat: string | null;
+    prete: boolean;
+    enCours: boolean;
+    etatDetail: string | null;
+    preteLe?: string | null;
+    avanceMinutes?: number | null;
+  },
+>(
+  c: C,
+  direct: { etat: string; status: string; preteLe?: string | null; avanceMinutes?: number | null } | undefined,
+): C {
+  // « Prête en avance » (15/12/2026) : l'avance arrive par le suivi en direct,
+  // souvent avant que la liste Flaix ne soit relue.
+  const avance =
+    direct && direct.avanceMinutes != null && c.avanceMinutes == null
+      ? { avanceMinutes: direct.avanceMinutes, preteLe: direct.preteLe ?? null }
+      : null;
+  if (!direct || direct.etat === c.etat) return avance ? { ...c, ...avance } : c;
   return {
     ...c,
+    ...(avance ?? {}),
     etat: direct.etat,
     prete: direct.etat === 'ready',
     enCours: !['PICKED_UP', 'CANCELLED'].includes(direct.status),
     // La phrase lue chez Flaix décrivait l'état d'avant : on ne la garde pas.
     etatDetail: null,
   };
+}
+
+/**
+ * « PRÊTE EN AVANCE » SUR LE TICKET (15/12/2026) : l'avance à montrer, ou
+ * null. Seulement pendant que la commande est PRÊTE et en cours : une fois
+ * récupérée, le ticket arraché reste sobre. Le serveur ne la donne qu'à partir
+ * de 3 min ; on le revérifie ici, et jamais d'heure sans l'heure « prête ».
+ */
+export function avanceAMontrer(c: {
+  prete: boolean;
+  enCours: boolean;
+  preteLe?: string | null;
+  avanceMinutes?: number | null;
+}): { minutes: number; preteLe: Date; annoncee: Date } | null {
+  if (!c.prete || !c.enCours || !c.preteLe || c.avanceMinutes == null || c.avanceMinutes < 3) return null;
+  const preteLe = new Date(c.preteLe);
+  if (Number.isNaN(preteLe.getTime())) return null;
+  // L'heure barrée : celle d'où l'avance a été comptée, cohérente avec le badge.
+  return { minutes: c.avanceMinutes, preteLe, annoncee: new Date(preteLe.getTime() + c.avanceMinutes * 60_000) };
 }

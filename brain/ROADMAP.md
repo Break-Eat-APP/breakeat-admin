@@ -619,6 +619,7 @@ l'app.
 | 1.7.144 | 2026-12-06 | Console : Rewards en tête de Configuration (mis en avant) ; « Mon lieu » perd l'ancienne case fidélité et la carte Branding |
 | 1.7.145 | 2026-12-06 | Rewards étape 2 : paliers et produits (console), frise et « Utiliser » (app), QR code tournant, « Remettre » / « Refuser » (app opérateur) ; mouvement DÉPENSE |
 | 1.7.146 | 2026-12-06 | Un événement terminé dans Flaix (sorti du flux après son début) se ferme dans BreakEat ; la fiche importée renvoie à « Terminer » (BUG-2026-087) |
+| 1.7.167 | 2026-12-15 | « Ta commande est prête, N min en avance » : notification (serveur) et pastille du ticket (app, mise à jour à distance à venir), ADR-0028 |
 | 1.7.166 | 2026-12-14 | Les commandes BreakEat (`Order`) des lieux d'essai ne comptent plus non plus : `perimetreCa` + `common/helpers/lieux-d-essai.ts` |
 | 1.7.165 | 2026-12-14 | Lieux d'essai écartés de tous les comptes Flaix : Stade Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin (`LIEUX_D_ESSAI`) |
 | 1.7.164 | 2026-12-14 | Les commandes Flaix remises depuis le 01/12/2026 comptent dans « Mes clients », le tableau de bord du club, la page d'un match et le CA du back-office (une seule règle, `flaix/ventes-flaix.ts` ; BUG-2026-092, ADR-0026 révisée) |

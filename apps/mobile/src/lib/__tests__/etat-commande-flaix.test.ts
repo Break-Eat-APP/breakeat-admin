@@ -1,4 +1,4 @@
-import { avecEtatEnDirect, statutCommandeFlaix } from '../etat-commande-flaix';
+import { avanceAMontrer, avecEtatEnDirect, statutCommandeFlaix } from '../etat-commande-flaix';
 
 const c = (etat: string | null, prete = false, enCours = true) => ({ etat, prete, enCours });
 
@@ -37,5 +37,33 @@ describe('avecEtatEnDirect — l’état tenu par notre serveur passe devant la 
   it('sans état en direct, ou le même, la commande reste telle quelle', () => {
     expect(avecEtatEnDirect(lue, undefined)).toBe(lue);
     expect(avecEtatEnDirect(lue, { etat: 'queued', status: 'PAID' })).toBe(lue);
+  });
+});
+
+describe('« prête en avance » sur le ticket (Rémi, 15/12/2026)', () => {
+  const prete = { etat: 'ready', prete: true, enCours: true, etatDetail: null };
+
+  it('montre l’avance d’une commande prête, et l’heure d’où elle est comptée', () => {
+    const a = avanceAMontrer({ ...prete, preteLe: '2026-12-19T19:37:00.000Z', avanceMinutes: 8 });
+    expect(a?.minutes).toBe(8);
+    expect(a?.annoncee.toISOString()).toBe('2026-12-19T19:45:00.000Z');
+  });
+
+  it('rien sans avance, sous 3 min, sans heure « prête », ou une fois récupérée', () => {
+    expect(avanceAMontrer({ ...prete })).toBeNull();
+    expect(avanceAMontrer({ ...prete, preteLe: '2026-12-19T19:37:00.000Z', avanceMinutes: 2 })).toBeNull();
+    expect(avanceAMontrer({ ...prete, preteLe: null, avanceMinutes: 8 })).toBeNull();
+    expect(avanceAMontrer({ ...prete, enCours: false, preteLe: '2026-12-19T19:37:00.000Z', avanceMinutes: 8 })).toBeNull();
+    expect(avanceAMontrer({ ...prete, prete: false, preteLe: '2026-12-19T19:37:00.000Z', avanceMinutes: 8 })).toBeNull();
+  });
+
+  it('l’avance arrive par le suivi en direct, même quand l’état n’a pas changé', () => {
+    const c = avecEtatEnDirect(prete, {
+      etat: 'ready',
+      status: 'READY',
+      preteLe: '2026-12-19T19:37:00.000Z',
+      avanceMinutes: 8,
+    });
+    expect(c).toMatchObject({ avanceMinutes: 8, preteLe: '2026-12-19T19:37:00.000Z' });
   });
 });

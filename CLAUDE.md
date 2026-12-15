@@ -127,7 +127,9 @@ Trois moments distincts : le lien du match (le club), **l'ouverture de la
 commande** (donnée par **Flaix**, match par match, `Event.ordersOpenAt` importé du
 flux — décision de Rémi du 25/11/2026 ; à défaut, l'heure du lieu
 `Venue.ordersOpenAt`), les créneaux de retrait
-(**Flaix** — ne jamais les afficher, ils changent sans qu'on l'apprenne).
+(**Flaix** — ne jamais en inventer ni en afficher un de BreakEat, ils changent
+sans qu'on l'apprenne ; l'heure que Flaix annonce lui-même au client se montre
+telle quelle, et une commande prête AVANT cette heure le dit — ADR-0028).
 
 ---
 

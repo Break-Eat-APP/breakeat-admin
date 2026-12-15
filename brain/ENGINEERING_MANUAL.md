@@ -9849,5 +9849,9 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     leçon d'ADR-0026 (« demander d'abord s'il y a des commandes d'essai »)
     valait aussi pour les écrans du club. Les lieux d'essai vivent dans UNE
     règle (`lieux-d-essai.ts`), lue par les deux sources de commandes.
+91. **Un message qui ne peut pas mentir** (1.7.167, ADR-0028) : « prête N min
+    en avance » se calcule pour que chaque approximation joue CONTRE l'avance
+    (heure de référence la plus tôt, arrondi en dessous, détection après le
+    clic). Une donnée illisible donne « rien à dire », jamais un faux chiffre.
 
 ---

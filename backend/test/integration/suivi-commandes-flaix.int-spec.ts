@@ -50,6 +50,10 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
   const s = url ? monterServices(url) : (null as never);
   let etats: Record<string, string | null>;
   let envois: number;
+  /** Les notifications parties (« prête en avance », 15/12/2026). */
+  let messages: { title: string; body: string }[];
+  /** L'heure affichée par Flaix (`pickup_str`), par jeton. */
+  let affiches: Record<string, string | null>;
   let reussite: boolean;
   let apns: { token: string; event: string; status: string }[];
   let apnsEnPanne: boolean;
@@ -57,14 +61,17 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
   let jetonsEnPanne: Set<string>;
 
   const lireEtat = async (jeton: string) =>
-    etats[jeton] == null ? null : { etat: etats[jeton] as string, libelle: null, detail: null, retraitAffiche: null };
+    etats[jeton] == null
+      ? null
+      : { etat: etats[jeton] as string, libelle: null, detail: null, retraitAffiche: affiches[jeton] ?? null };
   const service = () =>
     new SurveillanceCommandesFlaixService(
       s.prisma,
       { lireEtat } as never,
       {
-        send: async (msgs: unknown[]) => {
+        send: async (msgs: { title: string; body: string }[]) => {
           envois += msgs.length;
+          messages.push(...msgs.map((m) => ({ title: m.title, body: m.body })));
           return { sent: reussite ? msgs.length : 0, invalidTokens: [] };
         },
       } as never,
@@ -84,6 +91,8 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
   beforeEach(async () => {
     etats = {};
     envois = 0;
+    messages = [];
+    affiches = {};
     reussite = true;
     apns = [];
     apnsEnPanne = false;
@@ -164,6 +173,51 @@ decrire('suivi des commandes Flaix (base réelle)', () => {
     await svc.surveiller(userId, [ancienne, future, horlogeEnAvance], T0);
     const jetons = (await s.prisma.suiviCommandeFlaix.findMany({ where: { userId } })).map((x) => x.jeton);
     expect(jetons).toEqual([horlogeEnAvance.id]);
+  });
+
+  it('« prête en avance » : trois lieux, chacun son point de retrait et son avance (Rémi, 15/12/2026)', async () => {
+    const svc = service();
+    const iso = (ms: number) => plus(ms).toISOString();
+    // Dôme : promise dans 20 min, prête tout de suite → 20 min d'avance.
+    const dome = commande({ numero: '1042', lieu: 'Le Dôme', pointDeRetrait: 'Tribune Nord', retraitPrevu: iso(20 * 60_000) });
+    // Arena : promise dans 2 min → sous le seuil, message habituel.
+    const arena = commande({ numero: '2001', lieu: 'Arena', pointDeRetrait: 'Buvette L', retraitPrevu: iso(2 * 60_000) });
+    // Spartiates : sans heure promise, sans point de retrait → message habituel.
+    const sparte = commande({ numero: '87', lieu: 'Patinoire', pointDeRetrait: null });
+    await svc.surveiller(userId, [dome, arena, sparte]);
+    for (const c of [dome, arena, sparte]) etats[c.id] = 'ready';
+    await svc.tourner(T0);
+
+    const pour = (numero: string) => messages.find((m) => m.body.includes(`n° ${numero} `));
+    expect(pour('1042')).toEqual({
+      title: 'Ta commande est prête, 20 min en avance ⚡',
+      body: 'La buvette a été plus rapide que prévu. Commande n° 1042 — à récupérer au point de retrait Tribune Nord.',
+    });
+    expect(pour('2001')).toEqual({
+      title: 'Ta commande est prête',
+      body: 'Commande n° 2001 — à récupérer au point de retrait Buvette L.',
+    });
+    expect(pour('87')).toEqual({ title: 'Ta commande est prête', body: 'Commande n° 87 — à récupérer au point de retrait.' });
+    // Gardée pour le ticket : l'heure vue « prête » et l'avance.
+    expect(await suivi(dome.id)).toMatchObject({ preteLe: T0, avanceMinutes: 20 });
+    expect((await suivi(arena.id)).avanceMinutes).toBeNull();
+  });
+
+  it('« prête en avance » : une heure REPOUSSÉE par Flaix avant « prête » ne gonfle pas l’avance', async () => {
+    const svc = service();
+    // Promise dans 10 min ; Flaix affiche ensuite une heure 30 min plus tard.
+    const c = commande({ retraitPrevu: plus(10 * 60_000).toISOString() });
+    await svc.surveiller(userId, [c]);
+    etats[c.id] = 'preparing';
+    const heure = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+    affiches[c.id] = heure.format(plus(40 * 60_000));
+    await svc.tourner(T0);
+    etats[c.id] = 'ready';
+    affiches[c.id] = heure.format(plus(60_000)); // à « prête », Flaix peut afficher l'heure du moment
+    await svc.tourner(plus(60_000));
+    // Référence = la plus tôt (promise, 10 min) ; vue prête 1 min après T0 → 9 min.
+    expect(messages[0].title).toBe('Ta commande est prête, 9 min en avance ⚡');
+    expect((await suivi(c.id)).avanceMinutes).toBe(9);
   });
 
   it('« prête » par erreur, remise en préparation, puis vraiment prête : prévenu deux fois (audit Codex du 30/11/2026)', async () => {

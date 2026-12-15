@@ -97,6 +97,12 @@ export interface CommandeFlaix {
   enCours: boolean;
   lienSuivi: string | null;
   lienRecu: string | null;
+  /**
+   * « Prête en avance » (15/12/2026) : quand notre serveur l'a vue prête, et
+   * l'avance sur l'heure annoncée. Ajoutés par le contrôleur, depuis le suivi.
+   */
+  preteLe?: string | null;
+  avanceMinutes?: number | null;
 }
 
 export interface ReponseCommandesFlaix {

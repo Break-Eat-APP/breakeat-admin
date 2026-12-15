@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.167] — 2026-12-15 — « Ta commande est prête, 8 min en avance » (ADR-0028)
+
+- **Pourquoi** : Rémi, le 15/12 : quand l'opérateur Flaix va plus vite que l'heure annoncée, un message qui « met en avant la solution et fait plaisir aux clients ». Maquette validée (« mettre la buvette en avant et l'équipe, c'est bien »), puis vrai rendu montré avant le push.
+- **Règle métier ajoutée** (ADR-0028) : une commande Flaix prête **au moins 3 min** avant l'heure annoncée le dit — notification « Ta commande est prête, N min en avance ⚡ » + « La buvette a été plus rapide que prévu. » ; ticket « Prête à 20:37 · ~~20:45~~ » et pastille « ⚡ N min d'avance ». Référence = la plus tôt entre l'heure promise (`retraitPrevu`) et la dernière heure affichée par Flaix AVANT « prête » ; arrondi en dessous ; jamais de mot sur le retard. L'opérateur dit toujours « prête » à la main.
+- **Serveur** (`+ flaix/avance-commande-flaix.ts` : `lireDateFlaix`, `heureAfficheeVersDate` (jour le plus proche, minuit et heure d'été compris), `avanceEnMinutes`, `texteAnnoncePrete` ; `~ surveillance-commandes-flaix.service.ts` : heures retenues, avance calculée une fois au passage à « prête », journal par lieu et point de retrait ; `~ flaix.controller.ts` : `avecAvance` ; `mesSuivis` rend `preteLe` et `avanceMinutes`). Sans numéro de commande, le corps commence désormais par « À récupérer » (majuscule).
+- **Migration** `20261215_avance_commande_flaix` : quatre colonnes nullables sur `suivis_commandes_flaix` (`retrait_prevu`, `retrait_affiche`, `prete_le`, `avance_minutes`), aucune clé, rien de réécrit.
+- **App** (`~ lib/etat-commande-flaix.ts` : `avanceAMontrer`, l'avance portée par le suivi en direct ; `~ order-history.screen.tsx` : heure barrée, `PastilleAvance` ; `~ lib/api/mobile-api.ts`) — **demande une mise à jour à distance** (pas encore publiée).
+- **Tests** : serveur **1486 / 118 suites** (+ `avance-commande-flaix.spec.ts`) ; intégration **279 / 37** (trois lieux, chacun son point de retrait et son avance ; une heure repoussée ne gonfle pas l'avance) ; app **380 / 49** ; typage, lint. Vrai rendu de l'app vérifié en local.
+- **Déploiement** : serveur par `main` (la notification part dès que Railway sert ce commit) ; app par mise à jour à distance, sur accord.
+
 ## [1.7.166] — 2026-12-14 — Les commandes BreakEat des lieux d'essai ne comptent plus non plus
 
 - **Pourquoi** : Rémi, après la 1.7.165 (qui n'écartait que les commandes Flaix) : « Oui, écarte-les » — les commandes payées dans BreakEat (`Order`, d'avant Flaix) au Stade Marie-Marvingt, au Mans FC et au Stade Marcel-Michelin sont aussi des essais (la plus ancienne, au Mans le 10/08/2026, est toujours « en préparation »).
