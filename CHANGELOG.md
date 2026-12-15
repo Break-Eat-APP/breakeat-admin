@@ -11,7 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Règle métier** : aucune (Éclairs, paliers, blasons, missions et cartes inchangés).
 - **App** (`~ screens/rewards-lieu.screen.tsx` : le solde, la frise et « Plus que … » posés sur la page, sans bloc — chiffres foncés, éclair jaune, rail `THEME.border` et avance orange ; le bloc orange ne reste que pour inviter à se connecter ; nouvelle section « Les défis » sous « Mes cartes de collection », blocs d'image `DefiVolt` ; une carte touchée dans une mission ouvre VOLT CLUB sur elle ; `~ screens/volt-club.screen.tsx` : les défis en sont retirés, l'écran est l'album ; paramètre `carteId` ouvert une fois ; `~ navigation/root-navigator.tsx` : le type de la route). **Demande une mise à jour à distance.**
 - **Tests** : app **380 / 49** ; typage et lint. **Vu en local** (build web, faux serveur) : « Mon VOLT » sans bloc orange, la section « Les défis », un défi ouvert, la carte touchée ouverte en grand dans VOLT CLUB, l'album seul. **Non vu** : iPhone et Android.
-- **Déploiement** : l'app web par `main` (Vercel) ; les téléphones par une mise à jour à distance, à demander. Rien côté serveur ni console.
+- **Déploiement** : l'app web par `main` (`f892927`, CI verte) ; **app publiée à distance le 15/12** (accord de Rémi, « Published! » ×4, `EAS_NO_VCS=1`) : 1.1.6 `1c159f0e`, 1.1.5 `d3f00bfc`, `1.1.4 · ios` `389ed4d7`, `1.1.3 · android` `c4524a4d`. Rien côté serveur ni console (Railway reste sur `483cd10`).
 
 ## [1.7.168] — 2026-12-15 — Rewards : les blasons sur la frise, les images du club sur la collection et les défis (ADR-0029)
 
