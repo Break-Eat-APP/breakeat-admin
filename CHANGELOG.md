@@ -13,7 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Migration** `20261215_avance_commande_flaix` : quatre colonnes nullables sur `suivis_commandes_flaix` (`retrait_prevu`, `retrait_affiche`, `prete_le`, `avance_minutes`), aucune clé, rien de réécrit.
 - **App** (`~ lib/etat-commande-flaix.ts` : `avanceAMontrer`, l'avance portée par le suivi en direct ; `~ order-history.screen.tsx` : heure barrée, `PastilleAvance` ; `~ lib/api/mobile-api.ts`) — **demande une mise à jour à distance** (pas encore publiée).
 - **Tests** : serveur **1486 / 118 suites** (+ `avance-commande-flaix.spec.ts`) ; intégration **279 / 37** (trois lieux, chacun son point de retrait et son avance ; une heure repoussée ne gonfle pas l'avance) ; app **380 / 49** ; typage, lint. Vrai rendu de l'app vérifié en local.
-- **Déploiement** : serveur par `main` (la notification part dès que Railway sert ce commit) ; app par mise à jour à distance, sur accord.
+- **Déploiement** : serveur par `main` — Railway sert `efd86ba` (`/health`), migration appliquée, CI verte (15/12). **App publiée à distance le 15/12** (accord de Rémi, « Published! » ×4) : 1.1.6 `4bd5bb57`, 1.1.5 `1e7d927f`, `1.1.4 · ios` `482e99aa`, `1.1.3 · android` `e386a5bc`. Publiée avec `EAS_NO_VCS=1` : les fichiers personnels non suivis à la racine (`Bracket Game/`, zip, vidéo) faisaient refuser la publication (`requireCommit`), alors que le code suivi était celui du commit poussé.
 
 ## [1.7.166] — 2026-12-14 — Les commandes BreakEat des lieux d'essai ne comptent plus non plus
 

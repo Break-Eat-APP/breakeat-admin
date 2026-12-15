@@ -33,6 +33,12 @@ sports en préparation).
 - Le vrai essai : une commande au Stade Marcel-Michelin (lieu d'essai), passée
   « prête » en avance par l'opérateur, et la notification sur le téléphone.
 
+## Déploiement
+- Serveur : Railway sert `efd86ba` (`/health`), migration appliquée, CI verte.
+- App : publiée à distance le 15/12 sur accord de Rémi, « Published! » ×4 —
+  1.1.6 `4bd5bb57`, 1.1.5 `1e7d927f`, `1.1.4 · ios` `482e99aa`, `1.1.3 · android` `e386a5bc`. Premier essai refusé : `requireCommit` et les fichiers personnels
+  non suivis de Rémi à la racine ; republiée avec `EAS_NO_VCS=1`, le code
+  suivi étant celui du commit poussé.
+
 ## Suite
-- Mise à jour à distance de l'app pour le badge (accord de Rémi).
 - Lire le journal Railway au premier match pour voir les heures réelles.

@@ -9853,5 +9853,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     en avance » se calcule pour que chaque approximation joue CONTRE l'avance
     (heure de référence la plus tôt, arrondi en dessous, détection après le
     clic). Une donnée illisible donne « rien à dire », jamais un faux chiffre.
+92. **Ne pas déplacer les fichiers de quelqu'un pour passer une garde** (15/12) :
+    `requireCommit` refusait la publication à cause des fichiers personnels de
+    Rémi. La garde veut « le code publié = un commit » : vérifié (`git status`
+    sans modification suivie, HEAD poussé), on la lève pour UNE commande
+    (`EAS_NO_VCS=1`) plutôt que de toucher à ses fichiers.
 
 ---
