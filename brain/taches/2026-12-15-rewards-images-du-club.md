@@ -4,7 +4,7 @@
 - **Agent / développeur :** Claude (Claude Code), pour Rémi
 - **Commit(s) :** voir `CHANGELOG.md` [1.7.168]
 - **Bug / décision liés :** ADR-0029 (et ADR-0027, ADR-0023)
-- **Statut :** TERMINÉ côté code ; mise à jour à distance de l'app sur accord
+- **Statut :** TERMINÉ — en ligne (Railway `483cd10`, CI verte) ; app publiée à distance le 15/12 sur accord de Rémi
 
 ## Demande
 Rémi, cinq points sur Rewards : retirer « Mes blasons » (ils sont sur la barre
@@ -41,4 +41,7 @@ et de la console (`next dev`, faux serveur) : captures montrées à Rémi.
   chemin « adresse » est vérifié, le dépôt réutilise celui de la photo du lieu.
 
 ## Déploiement
+Commit `483cd10` sur `main` : Railway le sert (`/health`), migration
+`20261215b_images_volt_club` appliquée, CI verte. Mise à jour à distance publiée
+le 15/12 (accord de Rémi) : 1.1.6 `f1fc590c`, 1.1.5 `af736bda`, `1.1.4 · ios` `7cf2a10c`, `1.1.3 · android` `af906dea`.
 Voir `CHANGELOG.md` [1.7.168].
