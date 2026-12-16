@@ -5,6 +5,9 @@ import { Gift, Zap } from 'lucide-react';
 import { BRAND, BreakEatLogo } from '@break-eat/brand';
 import { LoginForm } from '@/components/LoginForm';
 import { SESSION_EXPIREE, lireCarteVolt, messageDErreur, type CarteVolt } from '@/lib/api/orders-client';
+import { COMPTOIR_RETIRE, jetonComptoir, type ScanCarte } from '@/lib/api/comptoir-client';
+import { CarteComptoir } from '@/components/comptoir/CarteComptoir';
+import { PasAutorise } from '@/components/comptoir/PasAutorise';
 
 /**
  * VOLT — LA CARTE MEMBRE SCANNÉE AU COMPTOIR (06/12/2026, décision de Rémi).
@@ -12,9 +15,22 @@ import { SESSION_EXPIREE, lireCarteVolt, messageDErreur, type CarteVolt } from '
  * Le client montre sa carte VOLT ; l'appareil photo de l'opératrice ouvre
  * cette page (`/c?code=…`), ou elle tape les 9 caractères. Elle voit le
  * prénom, les Éclairs et ce que le client peut prendre dans SES lieux.
- * LECTURE SEULE : une carte peut être photographiée et prêtée, la dépense
- * passe toujours par « Utiliser » et son QR code tournant (page `/r`).
+ * LECTURE SEULE pour l'opératrice connectée.
+ *
+ * 16/12/2026 (Rémi, ADR-0030) : sur un TÉLÉPHONE DU COMPTOIR (autorisé par le
+ * club, sans compte), la même adresse ouvre `CarteComptoir` : un toucher sur
+ * « Remettre » décompte les Éclairs. Le QR de la carte porte désormais une
+ * preuve qui change toutes les 30 secondes (t, s) : une capture ne sert pas.
+ * Sur tout autre téléphone (celui du client) : « Montre ce code à la buvette ».
  */
+
+function lireScan(): ScanCarte {
+  if (typeof window === 'undefined') return { code: '' };
+  const q = new URLSearchParams(window.location.search);
+  const t = Number(q.get('t'));
+  const s = q.get('s');
+  return { code: q.get('code') ?? '', ...(s && Number.isInteger(t) && t > 0 ? { t, s } : {}) };
+}
 
 function lireCode(): string {
   if (typeof window === 'undefined') return '';
@@ -145,16 +161,26 @@ function Carte({ token }: { token: string }) {
 export default function PageCarteVolt() {
   const [token, setToken] = useState<string | null>(null);
   const [verifie, setVerifie] = useState(false);
+  const [scan, setScan] = useState<ScanCarte | null>(null);
+  const [connexion, setConnexion] = useState(false);
 
   useEffect(() => {
     setToken(localStorage.getItem('operator_token'));
+    setScan(jetonComptoir() ? lireScan() : null);
     setVerifie(true);
     const expiree = () => setToken(null);
+    const retire = () => setScan(null);
     window.addEventListener(SESSION_EXPIREE, expiree);
-    return () => window.removeEventListener(SESSION_EXPIREE, expiree);
+    window.addEventListener(COMPTOIR_RETIRE, retire);
+    return () => {
+      window.removeEventListener(SESSION_EXPIREE, expiree);
+      window.removeEventListener(COMPTOIR_RETIRE, retire);
+    };
   }, []);
 
   if (!verifie) return null;
-  if (!token) return <LoginForm onLogin={setToken} />;
-  return <Carte token={token} />;
+  if (scan) return <CarteComptoir scan={scan} />;
+  if (token) return <Carte token={token} />;
+  if (connexion) return <LoginForm onLogin={setToken} />;
+  return <PasAutorise seConnecter={() => setConnexion(true)} />;
 }

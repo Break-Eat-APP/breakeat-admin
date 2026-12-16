@@ -58,7 +58,7 @@ Monorepo **pnpm** (workspaces) + **Turborepo**.
 | `apps/mobile/` | L'app client (BreakEat) | Expo SDK 57, React Native 0.86, React 19.2, Zustand, TanStack Query, Sentry | **EAS** (builds iOS/Android, mises à jour à distance) ; version web sur Vercel |
 | `apps/admin/` | Le tableau de bord du **lieu** (responsable ; le super admin y entre partout) | Next.js 15, React 19, TanStack Query | Vercel (intégration Git) |
 | `apps/backoffice/` | Le **super admin** : créer les lieux et les accès, superviser | Next.js 15 | Vercel |
-| `apps/operator/` | L'écran du **comptoir** (lieux sans Flaix) | Next.js 15, Socket.IO | Vercel |
+| `apps/operator/` | L'écran du **comptoir** (lieux sans Flaix) ; depuis le 16/12/2026 (ADR-0030), aussi le **téléphone du comptoir** des buvettes Flaix (`/comptoir`, `/c`, `/r` : sans compte, un jeton donné par la console) | Next.js 15, Socket.IO | Vercel |
 | `packages/brand/` | Les jetons de marque (orange, typographies) partagés | TypeScript | — |
 | `.github/workflows/` | CI, sauvegarde de nuit, mise à jour à distance, aperçu mobile | GitHub Actions | — |
 
@@ -79,7 +79,7 @@ L'**entrée réelle** de l'app mobile est `apps/mobile/App.expo.tsx`
 | Flaix | `flaix` : **commandes du client** lues chez Flaix (`commandes-client-flaix.service.ts`) ; **suivi en base**, « prête » (avec son avance depuis 1.7.167, `avance-commande-flaix.ts`, ADR-0028), Live Activity et « Note ta commande » (`surveillance-commandes-flaix.service.ts`) ; **import du flux des matchs** (`import-matchs-flaix.service.ts`, `flux-matchs-flaix.ts`, réglage par lieu dans `flux-matchs-flaix.controller.ts`) ; rapports. Le « cœur décisionnel » (rush, décisions) reste un stub sans appelant, voir REPRISE |
 | Blasons | `blasons` : bibliothèque des blasons des clubs adverses (29/11), appliquée à l'import, à la création et aux matchs à venir |
 | Favoris | `favorites` : copie serveur des lieux suivis, pour le ciblage des campagnes ([ADR-0013](DECISIONS/ADR-0013-campagnes-vers-ceux-qui-suivent-le-lieu.md)) |
-| Club | `rewards` (Éclairs par lieu, sur les commandes Flaix remises — 05/12/2026, ADR-0021), `loyalty` (fidélité de la phase 20, paiement BreakEat), `stats`, `frequentation` (visites de l'app), `clients`, `documents` (contenu en base), `courriel`, `app-settings`, `feature-flags`, `version-app` (version minimale de l'app, 07/12/2026, ADR-0025) |
+| Club | `rewards` (Éclairs par lieu, sur les commandes Flaix remises — 05/12/2026, ADR-0021 ; téléphones du comptoir, routes `rewards/comptoir/*` à l'en-tête `X-Comptoir` — 16/12/2026, ADR-0030), `loyalty` (fidélité de la phase 20, paiement BreakEat), `stats`, `frequentation` (visites de l'app), `clients`, `documents` (contenu en base), `courriel`, `app-settings`, `feature-flags`, `version-app` (version minimale de l'app, 07/12/2026, ADR-0025) |
 
 ---
 

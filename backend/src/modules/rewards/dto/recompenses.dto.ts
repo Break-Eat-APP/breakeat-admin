@@ -103,3 +103,56 @@ export class RefuserRecompenseDto {
   @MaxLength(200)
   motif?: string;
 }
+
+// ── Le téléphone du comptoir (16/12/2026) ──────────────────────────────
+
+/** Le téléphone scanne le QR « comptoir » et se donne un nom. */
+export class AppairerComptoirDto {
+  @IsString()
+  @MinLength(20)
+  @MaxLength(100)
+  code!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  nom!: string;
+}
+
+/** La carte VOLT scannée (code, t, s) ou tapée (code seul : lecture). */
+export class LireCarteComptoirDto {
+  @IsString()
+  @MaxLength(16)
+  code!: string;
+
+  @IsOptional()
+  @IsInt()
+  t?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  s?: string;
+}
+
+/** Un toucher sur un produit après le scan de la carte. */
+export class DecompterCarteDto {
+  @IsString()
+  @MaxLength(16)
+  code!: string;
+
+  @IsInt()
+  t!: number;
+
+  @IsString()
+  @MaxLength(64)
+  s!: string;
+
+  @IsUUID()
+  produitId!: string;
+
+  /** Tirée par la page à chaque scan : un double appui ne débite qu'une fois. */
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{16,64}$/)
+  cle!: string;
+}

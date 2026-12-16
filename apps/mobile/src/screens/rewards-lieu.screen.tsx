@@ -50,7 +50,8 @@ const FLOTTE = {
  *
  * VOLT (06/12/2026, Rémi) : le programme s'appelle VOLT ; la CARTE VOLT (QR +
  * code à 9 caractères) est en tête, elle identifie le client au comptoir et
- * ne dépense rien ; l'éclair 3D de « Mes commandes » remplace les icônes ;
+ * ne dépense rien (16/12/2026, ADR-0030 : le téléphone du comptoir qui la
+ * SCANNE décompte, son QR tourne toutes les 30 s) ; l'éclair 3D de « Mes commandes » remplace les icônes ;
  * le blason de chaque palier est sur son cran de la frise (« Mes blasons »
  * retiré le 15/12/2026), gagné pour toujours.
  *
@@ -74,7 +75,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   const [erreur, setErreur] = useState(false);
   const [envoi, setEnvoi] = useState<string | null>(null);
   const [maintenant, setMaintenant] = useState(() => Date.now());
-  const [carte, setCarte] = useState<{ qr: string; codeAffiche: string } | null>(null);
+  const [carte, setCarte] = useState<{ qr: string; codeAffiche: string; qrChangeLe: string | null } | null>(null);
   const [club, setClub] = useState<VoltClub | null>(null);
   const [aReveler, setAReveler] = useState(0);
   const [onglet, setOnglet] = useState<Onglet>('carte');
@@ -86,7 +87,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
       // La carte VOLT : son absence ne bloque pas l'écran (lue à part, sans alerte).
       if (useAuthStore.getState().token) {
         apiMaCarteVolt()
-          .then((c) => setCarte({ qr: c.qr, codeAffiche: c.codeAffiche }))
+          .then((c) => setCarte({ qr: c.qr, codeAffiche: c.codeAffiche, qrChangeLe: c.qrChangeLe ?? null }))
           .catch((e: unknown) => console.warn('Carte VOLT illisible:', e));
         // VOLT CLUB (08/12) : l'entrée ne se montre que si le club a des
         // cartes. Cette lecture peut donner des cartes : elles sont notées
@@ -114,6 +115,26 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
     useCallback(() => {
       void charger();
     }, [charger, connecte]),
+  );
+
+  // LE QR DE LA CARTE TOURNE (16/12/2026, ADR-0030) : il est redemandé quand
+  // il change (toutes les 30 s), tant que l'écran est ouvert. Le solde est
+  // relu en même temps : le téléphone du comptoir a pu décompter.
+  const qrChangeLe = carte?.qrChangeLe ?? null;
+  useFocusEffect(
+    useCallback(() => {
+      if (!qrChangeLe) return undefined;
+      const attente = Math.max(1000, new Date(qrChangeLe).getTime() - Date.now() + 300);
+      const t = setTimeout(() => {
+        apiMaCarteVolt()
+          .then((c) => setCarte({ qr: c.qr, codeAffiche: c.codeAffiche, qrChangeLe: c.qrChangeLe ?? null }))
+          .catch((e: unknown) => console.warn('Carte VOLT illisible:', e));
+        apiRewardsDuLieu(venueId)
+          .then(setDonnees)
+          .catch(() => undefined);
+      }, attente);
+      return () => clearTimeout(t);
+    }, [qrChangeLe, venueId]),
   );
 
   useEffect(() => {
@@ -210,7 +231,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                       </Pressable>
                     </View>
                     <CarteVolt qr={carte.qr} codeAffiche={carte.codeAffiche} />
-                    <Text style={styles.carteAide}>Montre ta carte au comptoir : l’équipe voit tes Éclairs et ce que tu peux prendre.</Text>
+                    <Text style={styles.carteAide}>Montre ta carte au comptoir et dis ce que tu veux : l’équipe la scanne et décompte tes Éclairs.</Text>
                   </View>
                 ) : null}
 

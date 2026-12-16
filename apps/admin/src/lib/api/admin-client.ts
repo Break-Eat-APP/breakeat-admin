@@ -1409,6 +1409,34 @@ export async function apiReglerProgrammeRewards(
   return req<ProgrammeRewards>('PUT', `/organizations/${orgId}/venues/${venueId}/rewards`, data);
 }
 
+// ── Les téléphones du comptoir (16/12/2026, ADR-0030) ───────────────────
+
+/** Les téléphones des buvettes autorisés à valider les Éclairs, sans compte. */
+export interface ComptoirsRewards {
+  comptoirs: { id: string; nom: string; autoriseLe: string; dernierUsageLe: string | null }[];
+  /** Le QR « comptoir » vaut jusqu'à cette heure ; null : aucun n'est affiché. */
+  appairageExpireLe: string | null;
+}
+
+const comptoirs = (orgId: string, venueId: string) => `/organizations/${orgId}/venues/${venueId}/rewards/comptoirs`;
+
+export async function apiComptoirs(orgId: string, venueId: string): Promise<ComptoirsRewards> {
+  return req<ComptoirsRewards>('GET', comptoirs(orgId, venueId));
+}
+
+/** Un QR « comptoir » neuf, valable 30 minutes ; l'ancien ne vaut plus rien. Son adresse n'est rendue qu'ici. */
+export async function apiOuvrirAppairage(orgId: string, venueId: string): Promise<{ url: string; expireLe: string }> {
+  return req<{ url: string; expireLe: string }>('POST', `${comptoirs(orgId, venueId)}/appairage`, {});
+}
+
+export async function apiFermerAppairage(orgId: string, venueId: string): Promise<ComptoirsRewards> {
+  return req<ComptoirsRewards>('DELETE', `${comptoirs(orgId, venueId)}/appairage`);
+}
+
+export async function apiRetirerComptoir(orgId: string, venueId: string, comptoirId: string): Promise<ComptoirsRewards> {
+  return req<ComptoirsRewards>('DELETE', `${comptoirs(orgId, venueId)}/${comptoirId}`);
+}
+
 /** Un palier Rewards (06/12/2026, ADR-0021 point 4 bis) : le client y dépense ses Éclairs. */
 export interface PalierRewards {
   id?: string;

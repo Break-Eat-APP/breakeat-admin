@@ -282,6 +282,8 @@ model User {
   avatarsDebloques String[]     @default([]) @map("avatars_debloques")
   /// La carte membre VOLT (06/12/2026) : 9 caractères, posé à la première lecture.
   codeMembre       String?      @unique @map("code_membre")
+  /// La clé du QR tournant de la carte VOLT (16/12/2026) : ne quitte jamais le serveur.
+  carteSecret      String?      @map("carte_secret")
   globalRole       GlobalRole   @default(CUSTOMER) @map("global_role")
   isActive         Boolean      @default(true) @map("is_active")
   createdAt        DateTime     @default(now()) @map("created_at")
@@ -603,6 +605,7 @@ model Venue {
   rewardsProgramme     RewardsProgramme?
   rewardsPortefeuilles RewardsPortefeuille[]
   rewardsUtilisations  RewardsUtilisation[]
+  rewardsComptoirs     RewardsComptoir[]
   rewardsBlasons       RewardsBlason[]
   voltCartes           VoltCarte[]
   voltDefis            VoltDefi[]
@@ -2379,6 +2382,10 @@ model RewardsProgramme {
   /// Le fond de la collection VOLT CLUB, choisi par le club (15/12/2026) ;
   /// null : fond noir.
   fondCollectionUrl String?   @map("fond_collection_url")
+  /// Le QR « comptoir » (16/12/2026) : l'empreinte de son code, valable jusqu'à
+  /// `appairageExpireLe` ; il autorise les téléphones des buvettes.
+  appairageHash     String?   @map("appairage_hash")
+  appairageExpireLe DateTime? @map("appairage_expire_le")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
@@ -2607,34 +2614,58 @@ model RewardsProduit {
 /// ANNULEE (par le client) : les Éclairs reviennent. Le produit et le palier
 /// sont recopiés : le club peut changer ses paliers ensuite.
 model RewardsUtilisation {
-  id             String    @id @default(uuid())
-  portefeuilleId String    @map("portefeuille_id")
-  venueId        String    @map("venue_id")
-  palierId       String?   @map("palier_id")
-  produitId      String?   @map("produit_id")
-  produitNom     String    @map("produit_nom")
-  palierNom      String    @map("palier_nom")
-  eclairs        Int
-  etat           String    @default("ACTIVE")
+  id                  String    @id @default(uuid())
+  portefeuilleId      String    @map("portefeuille_id")
+  venueId             String    @map("venue_id")
+  palierId            String?   @map("palier_id")
+  produitId           String?   @map("produit_id")
+  produitNom          String    @map("produit_nom")
+  palierNom           String    @map("palier_nom")
+  eclairs             Int
+  etat                String    @default("ACTIVE")
   /// La clé du QR code tournant (HMAC) : ne quitte jamais le serveur.
-  secret         String
+  secret              String
   /// Le code de secours que l'opératrice peut taper.
-  codeCourt      String    @map("code_court")
-  expireLe       DateTime  @map("expire_le")
-  remiseLe       DateTime? @map("remise_le")
-  remiseParId    String?   @map("remise_par_id")
-  motif          String?
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  codeCourt           String    @map("code_court")
+  expireLe            DateTime  @map("expire_le")
+  remiseLe            DateTime? @map("remise_le")
+  remiseParId         String?   @map("remise_par_id")
+  /// Remise par un téléphone du comptoir (16/12/2026), sans compte.
+  remiseParComptoirId String?   @map("remise_par_comptoir_id")
+  /// La clé d'un toucher au comptoir : un double appui ne débite qu'une fois.
+  cleComptoir         String?   @unique @map("cle_comptoir")
+  motif               String?
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  portefeuille RewardsPortefeuille @relation(fields: [portefeuilleId], references: [id], onDelete: Cascade)
-  venue        Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
-  palier       RewardsPalier?      @relation(fields: [palierId], references: [id], onDelete: SetNull)
-  produit      RewardsProduit?     @relation(fields: [produitId], references: [id], onDelete: SetNull)
-  remisePar    User?               @relation("RewardsRemisesFaites", fields: [remiseParId], references: [id], onDelete: SetNull)
-  mouvement    RewardsMouvement?
+  portefeuille      RewardsPortefeuille @relation(fields: [portefeuilleId], references: [id], onDelete: Cascade)
+  venue             Venue               @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  palier            RewardsPalier?      @relation(fields: [palierId], references: [id], onDelete: SetNull)
+  produit           RewardsProduit?     @relation(fields: [produitId], references: [id], onDelete: SetNull)
+  remisePar         User?               @relation("RewardsRemisesFaites", fields: [remiseParId], references: [id], onDelete: SetNull)
+  remiseParComptoir RewardsComptoir?    @relation(fields: [remiseParComptoirId], references: [id], onDelete: SetNull)
+  mouvement         RewardsMouvement?
 
   @@index([portefeuilleId, etat])
   @@index([venueId, codeCourt])
   @@map("rewards_utilisations")
+}
+
+/// UN TÉLÉPHONE DU COMPTOIR (16/12/2026) : autorisé une fois par le club, il
+/// valide les Éclairs d'un lieu sans compte. Seule l'empreinte du jeton est
+/// gardée ; retiré, il ne peut plus rien (sa ligne reste pour l'historique).
+model RewardsComptoir {
+  id             String    @id @default(uuid())
+  venueId        String    @map("venue_id")
+  nom            String
+  jetonHash      String    @unique @map("jeton_hash")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  dernierUsageLe DateTime? @map("dernier_usage_le")
+  retireLe       DateTime? @map("retire_le")
+
+  venue   Venue                @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  remises RewardsUtilisation[]
+
+  @@index([venueId])
+  @@map("rewards_comptoirs")
 }

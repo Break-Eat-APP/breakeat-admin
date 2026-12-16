@@ -107,7 +107,9 @@ decrire('VOLT : blasons et carte membre (base réelle)', () => {
     const carte = await recompenses.maCarte(clientId);
     expect(carte.code).toMatch(/^[A-HJ-KM-NP-Z2-9]{9}$/);
     expect(carte.codeAffiche).toBe(carte.code.match(/.{3}/g)!.join(' '));
-    expect(carte.qr).toMatch(/\/c\?code=[A-Z2-9]{9}$/);
+    // Depuis le 16/12/2026 : le QR tourne (t, s) ; le code seul ne décompte rien.
+    expect(carte.qr).toMatch(/\/c\?code=[A-Z2-9]{9}&t=\d+&s=[\w-]+$/);
+    expect(carte.qrChangeLe).toBeTruthy();
     expect((await recompenses.maCarte(clientId)).code).toBe(carte.code);
 
     const operatriceId = await utilisateur('op');

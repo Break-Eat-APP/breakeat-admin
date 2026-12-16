@@ -34,8 +34,9 @@ export function InfosVoltScreen() {
 
         <Section icone="card-outline" titre="Ta carte VOLT">
           Elle est en haut de l’écran VOLT de chaque lieu, avec ton QR code et ton code à 9 caractères. Montre-la au
-          comptoir : l’équipe voit ton prénom, tes Éclairs et ce que tu peux prendre. Ta carte ne sert pas à dépenser :
-          personne ne peut utiliser tes Éclairs avec une photo de ta carte.
+          comptoir et dis ce que tu veux : l’équipe scanne ta carte et décompte tes Éclairs quand elle te remet ton
+          produit. Ton QR code change toutes les 30 secondes : personne ne peut utiliser tes Éclairs avec une photo de
+          ta carte.
         </Section>
 
         <Section icone="flash-outline" titre="Gagne des Éclairs">
@@ -50,9 +51,9 @@ export function InfosVoltScreen() {
         </Section>
 
         <Section icone="gift-outline" titre="Dépense quand tu veux">
-          Choisis un produit et touche « Utiliser » : tes Éclairs sont mis de côté 15 minutes et un QR code s’affiche.
-          Montre-le à la buvette ; ils ne sont dépensés que quand on te remet ton produit. Pas remis à temps ? Tes
-          Éclairs te reviennent. Tu peux aussi les garder pour un palier plus haut.
+          Le plus simple : montre ta carte VOLT au comptoir. Tu peux aussi choisir ton produit avant, avec « Utiliser » :
+          tes Éclairs sont mis de côté 15 minutes et un QR code s’affiche, à montrer à la buvette. Dans les deux cas, ils
+          ne sont dépensés que quand on te remet ton produit. Tu peux aussi les garder pour un palier plus haut.
         </Section>
 
         <View style={[styles.section, shadowCard]}>

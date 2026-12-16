@@ -225,16 +225,31 @@ export class RecompensesService {
 
   /**
    * La carte du client : un code de 9 caractères, posé à la première lecture,
-   * et l'adresse que l'appareil photo de l'opératrice ouvre. Le code identifie
-   * le client ; il ne permet PAS de dépenser (décision de Rémi du 06/12 : la
-   * dépense reste « Utiliser » et son QR code tournant).
+   * et l'adresse que l'appareil photo ouvre.
+   *
+   * 16/12/2026 (Rémi) : un TÉLÉPHONE DU COMPTOIR qui scanne la carte peut
+   * décompter les Éclairs d'un toucher. Le QR porte donc une preuve qui change
+   * toutes les 30 secondes (clé propre au client, `carteSecret`) : une capture
+   * d'écran ou une carte prêtée ne sert pas. Le code tapé à la main, lui, ne
+   * fait que lire.
    */
-  async maCarte(userId: string) {
+  async maCarte(userId: string, maintenant: Date = new Date()) {
     for (let essai = 0; essai < 5; essai++) {
-      const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { codeMembre: true } });
+      const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { codeMembre: true, carteSecret: true } });
       if (!u) throw new NotFoundException('Compte introuvable');
-      if (u.codeMembre) {
-        return { code: u.codeMembre, codeAffiche: codeMembreAffiche(u.codeMembre), qr: adresseCarte(baseOperateur(), u.codeMembre) };
+      if (u.codeMembre && !u.carteSecret) {
+        await this.prisma.user.updateMany({ where: { id: userId, carteSecret: null }, data: { carteSecret: nouveauSecret() } });
+        continue;
+      }
+      if (u.codeMembre && u.carteSecret) {
+        const preuve = preuveQr(u.carteSecret, u.codeMembre, maintenant.getTime());
+        return {
+          code: u.codeMembre,
+          codeAffiche: codeMembreAffiche(u.codeMembre),
+          qr: adresseCarte(baseOperateur(), u.codeMembre, preuve),
+          /** Quand le QR change : l'app redemande la carte à ce moment-là. */
+          qrChangeLe: new Date((fenetreDe(maintenant.getTime()) + 1) * FENETRE_QR_MS).toISOString(),
+        };
       }
       try {
         await this.prisma.user.updateMany({ where: { id: userId, codeMembre: null }, data: { codeMembre: nouveauCodeMembre() } });
@@ -439,7 +454,7 @@ export class RecompensesService {
 
   // ── Ce que fait l'opératrice ─────────────────────────────────────────
 
-  private async lirePourOperateur(id: string) {
+  async lirePourOperateur(id: string) {
     return this.prisma.rewardsUtilisation.findUnique({
       where: { id },
       include: {
@@ -449,7 +464,7 @@ export class RecompensesService {
     });
   }
 
-  private vueOperateur(u: NonNullable<Awaited<ReturnType<RecompensesService['lirePourOperateur']>>>, maintenant: Date) {
+  vueOperateur(u: NonNullable<Awaited<ReturnType<RecompensesService['lirePourOperateur']>>>, maintenant: Date) {
     const expiree = u.etat === 'ACTIVE' && u.expireLe <= maintenant;
     return {
       id: u.id,
@@ -523,11 +538,23 @@ export class RecompensesService {
     const lue = await this.lirePourOperateur(id);
     if (!lue) throw new NotFoundException('Récompense introuvable');
     await this.exigerComptoir(userId, lue.venue.organizationId);
+    return this.remettreLue(lue, { remiseParId: userId }, maintenant);
+  }
 
+  /**
+   * Le cœur de « Remettre », pour l'opératrice connectée comme pour le
+   * téléphone du comptoir (16/12/2026) : les droits sont vérifiés AVANT.
+   */
+  async remettreLue(
+    lue: NonNullable<Awaited<ReturnType<RecompensesService['lirePourOperateur']>>>,
+    par: { remiseParId: string } | { remiseParComptoirId: string },
+    maintenant: Date = new Date(),
+  ) {
+    const id = lue.id;
     const debitee = await this.prisma.$transaction(async (tx) => {
       const pris = await tx.rewardsUtilisation.updateMany({
         where: { id, etat: 'ACTIVE', expireLe: { gt: maintenant } },
-        data: { etat: 'REMISE', remiseLe: maintenant, remiseParId: userId },
+        data: { etat: 'REMISE', remiseLe: maintenant, ...par },
       });
       if (pris.count !== 1) return false;
       const debit = await tx.rewardsPortefeuille.updateMany({
@@ -572,9 +599,19 @@ export class RecompensesService {
     const lue = await this.lirePourOperateur(id);
     if (!lue) throw new NotFoundException('Récompense introuvable');
     await this.exigerComptoir(userId, lue.venue.organizationId);
+    return this.refuserLue(id, { remiseParId: userId }, motif, maintenant);
+  }
+
+  /** Le cœur de « Refuser » (droits vérifiés AVANT), partagé avec le comptoir. */
+  async refuserLue(
+    id: string,
+    par: { remiseParId: string } | { remiseParComptoirId: string },
+    motif: string | undefined,
+    maintenant: Date = new Date(),
+  ) {
     const r = await this.prisma.rewardsUtilisation.updateMany({
       where: { id, etat: 'ACTIVE' },
-      data: { etat: 'REFUSEE', motif: motif?.trim() || null, remiseParId: userId },
+      data: { etat: 'REFUSEE', motif: motif?.trim() || null, ...par },
     });
     const apres = await this.lirePourOperateur(id);
     if (!apres) throw new NotFoundException('Récompense introuvable');

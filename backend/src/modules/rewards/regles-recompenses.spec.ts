@@ -1,5 +1,11 @@
 import {
+  DUREE_APPAIRAGE_MS,
+  FENETRES_DEBIT_CARTE,
   FENETRE_QR_MS,
+  adresseAppairage,
+  empreinte,
+  nomComptoir,
+  nouveauJeton,
   PALIERS_PROPOSES,
   adresseQr,
   eclairsDisponibles,
@@ -104,5 +110,42 @@ describe('VOLT : blasons et carte membre (06/12/2026)', () => {
     expect(codeMembreValide('JCWDZUT4')).toBeNull();
     expect(codeMembreValide('JCWDZUT4O')).toBeNull(); // le O n'existe pas dans l'alphabet
     expect(adresseCarte('https://op.test/', 'JCWDZUT4N')).toBe('https://op.test/c?code=JCWDZUT4N');
+  });
+});
+
+describe('VOLT : le téléphone du comptoir (16/12/2026)', () => {
+  it('la carte porte une preuve tournante ; le toucher accepte 5 minutes, la lecture 2', () => {
+    const secret = nouveauSecret();
+    const t0 = 1_800_000_000_000;
+    const preuve = preuveQr(secret, 'JCWDZUT4N', t0);
+    expect(adresseCarte('https://op.test', 'JCWDZUT4N', preuve)).toBe(
+      `https://op.test/c?code=JCWDZUT4N&t=${preuve.fenetre}&s=${encodeURIComponent(preuve.signature)}`,
+    );
+    const apres = (min: number) => t0 + min * 60_000;
+    expect(verifierPreuve(secret, 'JCWDZUT4N', preuve.fenetre, preuve.signature, apres(1.5))).toBe(true);
+    expect(verifierPreuve(secret, 'JCWDZUT4N', preuve.fenetre, preuve.signature, apres(3))).toBe(false);
+    expect(verifierPreuve(secret, 'JCWDZUT4N', preuve.fenetre, preuve.signature, apres(4.5), FENETRES_DEBIT_CARTE)).toBe(true);
+    expect(verifierPreuve(secret, 'JCWDZUT4N', preuve.fenetre, preuve.signature, apres(6), FENETRES_DEBIT_CARTE)).toBe(false);
+    // La preuve d'une carte ne vaut pas pour une autre.
+    expect(verifierPreuve(secret, 'ABCDEFGHJ', preuve.fenetre, preuve.signature, apres(1))).toBe(false);
+  });
+
+  it('jeton : au hasard, jamais gardé tel quel ; le QR comptoir ouvre /comptoir', () => {
+    const a = nouveauJeton();
+    expect(a).toMatch(/^[\w-]{43}$/);
+    expect(nouveauJeton()).not.toBe(a);
+    expect(empreinte(a)).toMatch(/^[0-9a-f]{64}$/);
+    expect(empreinte(a)).toBe(empreinte(a));
+    expect(empreinte(a)).not.toContain(a);
+    expect(adresseAppairage('https://op.test/', 'abc_-1')).toBe('https://op.test/comptoir?c=abc_-1');
+    expect(DUREE_APPAIRAGE_MS).toBe(30 * 60_000);
+  });
+
+  it('le nom du téléphone : 1 à 40 caractères, espaces resserrés', () => {
+    expect(nomComptoir('  Buvette   Nord ')).toBe('Buvette Nord');
+    expect(nomComptoir('')).toBeNull();
+    expect(nomComptoir('   ')).toBeNull();
+    expect(nomComptoir('x'.repeat(41))).toBeNull();
+    expect(nomComptoir(42)).toBeNull();
   });
 });

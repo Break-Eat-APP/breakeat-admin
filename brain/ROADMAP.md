@@ -623,6 +623,7 @@ l'app.
 | 1.7.168 | 2026-12-15 | Rewards : blasons sur la frise, fond de collection et images des défis choisis par le club, éclairs jaunes, ADR-0029 |
 | 1.7.169 | 2026-12-15 | « Mon VOLT » : le solde et la frise sans bloc orange (un seul : la carte) ; « Les défis » dans leur propre section ; VOLT CLUB = l'album |
 | 1.7.170 | 2026-12-16 | « Mon VOLT » en trois onglets (Ma carte, Collection, Défis), récompenses sous les Éclairs ; éclair du calendrier contre le bord droit, plus gros |
+| 1.7.171 | 2026-12-16 | Le téléphone du comptoir : autorisé depuis la console (QR de 30 min, sans compte), il scanne la carte VOLT et décompte d'un toucher ; QR de la carte tournant (30 s), code tapé en lecture seule, ADR-0030 |
 | 1.7.166 | 2026-12-14 | Les commandes BreakEat (`Order`) des lieux d'essai ne comptent plus non plus : `perimetreCa` + `common/helpers/lieux-d-essai.ts` |
 | 1.7.165 | 2026-12-14 | Lieux d'essai écartés de tous les comptes Flaix : Stade Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin (`LIEUX_D_ESSAI`) |
 | 1.7.164 | 2026-12-14 | Les commandes Flaix remises depuis le 01/12/2026 comptent dans « Mes clients », le tableau de bord du club, la page d'un match et le CA du back-office (une seule règle, `flaix/ventes-flaix.ts` ; BUG-2026-092, ADR-0026 révisée) |

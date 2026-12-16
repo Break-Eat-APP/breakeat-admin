@@ -9863,5 +9863,13 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     permettre. L'information va là où l'on voit sa progression. Côté
     technique : un fond d'image sur un bloc ombré porte l'arrondi LUI-MÊME —
     `overflow: hidden` sur le parent couperait l'ombre sur iOS.
+94. **Un accès sans compte se donne par un QR court et se reprend d'un clic**
+    (1.7.171, ADR-0030) : les buvettes Flaix n'ont pas de compte BreakEat.
+    Le club autorise un téléphone par un QR de 30 min ; le serveur ne garde
+    que des empreintes (code du QR, jeton du téléphone). Ce qui dépense
+    exige une preuve qui change (QR de la carte toutes les 30 s) : une photo
+    ne suffit pas. Un double toucher se règle par une clé unique vérifiée
+    SOUS le verrou du portefeuille — vérifiée avant, deux appels simultanés
+    passaient tous les deux (vu au test d'intégration).
 
 ---

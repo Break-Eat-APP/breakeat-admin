@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'crypto';
 
 /**
  * REWARDS, ÉTAPE 2 — LES RÈGLES PURES DES RÉCOMPENSES (06/12/2026, ADR-0021
@@ -14,6 +14,15 @@ export const FENETRE_QR_MS = 30_000;
  * de se connecter (≈ 2 minutes). Jamais une fenêtre future.
  */
 export const FENETRES_ACCEPTEES = 4;
+/**
+ * Le toucher qui décompte depuis la carte (16/12/2026) : la carte a été lue
+ * fraîche (FENETRES_ACCEPTEES), le serveur du comptoir a pu attendre que le
+ * client choisisse. Cinq minutes, pas plus : une capture ne sert pas.
+ */
+export const FENETRES_DEBIT_CARTE = 10;
+/** Le QR « comptoir » montré dans la console autorise des téléphones 30 minutes. */
+export const DUREE_APPAIRAGE_MS = 30 * 60_000;
+export const NOM_COMPTOIR_MAX = 40;
 
 /** Sans 0, O, 1, I ni L : un code dit ou tapé sans confusion. */
 const ALPHABET_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -64,9 +73,10 @@ export function verifierPreuve(
   fenetre: number,
   sig: string,
   instant: number,
+  fenetres: number = FENETRES_ACCEPTEES,
 ): boolean {
   const actuelle = fenetreDe(instant);
-  if (!Number.isInteger(fenetre) || fenetre > actuelle || fenetre < actuelle - FENETRES_ACCEPTEES) return false;
+  if (!Number.isInteger(fenetre) || fenetre > actuelle || fenetre < actuelle - fenetres) return false;
   const attendue = Buffer.from(signature(secret, utilisationId, fenetre));
   const recue = Buffer.from(sig);
   return attendue.length === recue.length && timingSafeEqual(attendue, recue);
@@ -172,7 +182,36 @@ export function codeMembreValide(saisie: string): string | null {
   return code.length === LONGUEUR_CODE_MEMBRE && [...code].every((c) => ALPHABET_CODE.includes(c)) ? code : null;
 }
 
-/** L'adresse que l'appareil photo de l'opératrice ouvre en scannant la carte. */
-export function adresseCarte(baseOperateur: string, code: string): string {
-  return `${baseOperateur.replace(/\/+$/, '')}/c?code=${encodeURIComponent(code)}`;
+/**
+ * L'adresse que l'appareil photo ouvre en scannant la carte. Depuis le
+ * 16/12/2026 elle porte une preuve qui change toutes les 30 secondes (t, s) :
+ * c'est elle qui permet au téléphone du comptoir de décompter.
+ */
+export function adresseCarte(baseOperateur: string, code: string, preuve?: { fenetre: number; signature: string }): string {
+  const base = `${baseOperateur.replace(/\/+$/, '')}/c?code=${encodeURIComponent(code)}`;
+  return preuve ? `${base}&t=${preuve.fenetre}&s=${encodeURIComponent(preuve.signature)}` : base;
+}
+
+// ── Le téléphone du comptoir (16/12/2026) ──────────────────────────────
+
+/** Un jeton (ou un code d'appairage) : 32 octets au hasard. */
+export function nouveauJeton(): string {
+  return randomBytes(32).toString('base64url');
+}
+
+/** Ce que la base garde d'un jeton : son empreinte, jamais le jeton. */
+export function empreinte(jeton: string): string {
+  return createHash('sha256').update(jeton).digest('hex');
+}
+
+/** L'adresse du QR « comptoir » que la console montre. */
+export function adresseAppairage(baseOperateur: string, code: string): string {
+  return `${baseOperateur.replace(/\/+$/, '')}/comptoir?c=${encodeURIComponent(code)}`;
+}
+
+/** Le nom d'un téléphone du comptoir (« Buvette Nord ») : 1 à 40 caractères. */
+export function nomComptoir(saisie: unknown): string | null {
+  if (typeof saisie !== 'string') return null;
+  const nom = saisie.replace(/\s+/g, ' ').trim();
+  return nom.length >= 1 && nom.length <= NOM_COMPTOIR_MAX ? nom : null;
 }

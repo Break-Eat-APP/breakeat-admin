@@ -542,6 +542,17 @@ deletion.
   unique index). Holds the QR `secret` (never leaves the server) and a 6-char
   `codeCourt`. A `DEPENSE` can be blocked if the balance fell since (an
   `ANNULATION`): the operator then refuses.
+  Since 16/12/2026 (1.7.171, ADR-0030) a counter phone that scans the VOLT
+  card writes a `REMISE` directly (no `ACTIVE` step): `remiseParComptoirId`
+  (the phone) instead of `remiseParId`, and `cleComptoir` (unique: one
+  deduction per tap, even tapped twice).
+- `RewardsComptoir` (`rewards_comptoirs`, 16/12/2026, ADR-0030): a counter
+  phone of a venue, authorised from the console without an account. `nom`,
+  `jetonHash` (SHA-256 of the token kept in the phone's browser; the token
+  itself is never stored), `dernierUsageLe`, `retireLe` (removed by the club).
+  The pairing QR lives on `RewardsProgramme.appairageHash` /
+  `appairageExpireLe` (30 min). `User.carteSecret`: the per-customer secret
+  of the rotating card QR (30 s windows), erased with the account.
 
 ### RefreshToken — rotation with a 60 s grace (04/12/2026, ADR-0020)
 

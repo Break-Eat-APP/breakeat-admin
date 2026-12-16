@@ -5,7 +5,7 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
-**16/12/2026** : « Mon VOLT » en trois onglets — Ma carte (récompenses sous les Éclairs), Collection, Défis ; éclair du calendrier contre le bord droit (1.7.170) — app publiée à distance ×4.
+**16/12/2026** : le téléphone du comptoir — la buvette, autorisée une fois depuis la console sans compte BreakEat, scanne la carte VOLT et décompte les Éclairs d'un toucher ; QR de la carte tournant (1.7.171, ADR-0030) — mise à jour à distance de l'app à demander. — « Mon VOLT » en trois onglets — Ma carte (récompenses sous les Éclairs), Collection, Défis ; éclair du calendrier contre le bord droit (1.7.170) — app publiée à distance ×4.
 
 **15/12/2026** : « Mon VOLT » à un seul bloc orange, « Les défis » en section à part (1.7.169) — app publiée à distance ×4. — Rewards revu — blasons sur la frise, fond de collection et défis en blocs d'image choisis par le club (1.7.168, ADR-0029) — en ligne, app publiée à distance ×4. — « Ta commande est prête, N min en avance » (1.7.167, ADR-0028) — serveur en ligne, app publiée à distance ×4 le 15/12. — **14/12/2026** : chiffres Flaix par lieu mis de côté dans REPRISE (seule l'Arena d'Aix remonte ; toutes les commandes passent par BreakEat ; Rémi apportera ses chiffres de l'ancien back-office et de Flaix) ; commandes BreakEat des lieux d'essai écartées aussi (1.7.166). — Lieux d'essai (Stade Marie-Marvingt, Le Mans FC, Stade Marcel-Michelin) écartés de tous les comptes Flaix (1.7.165). — Les commandes Flaix remises depuis le 01/12/2026 comptent dans « Mes clients », le tableau de bord du club, la page d'un match et le CA du back-office (1.7.164 ; avant : tout à 0 au Dôme, à l'Arena d'Aix, chez les Spartiates).
 

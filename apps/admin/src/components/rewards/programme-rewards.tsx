@@ -12,6 +12,7 @@ import { BRAND } from '@/lib/brand';
 import { Bouton, Carte, Grille, Kpi, TitreCarte } from '@/components/ui';
 import { EditeurPaliers } from '@/components/editeur-paliers';
 import { Bandeau } from '@/components/rewards/bandeau';
+import { TelephonesComptoir } from '@/components/rewards/telephones-comptoir';
 
 /**
  * REWARDS — LE PLAN DU LIEU (05/12/2026, ADR-0021) : la section « Rewards » du
@@ -172,6 +173,8 @@ export function ProgrammeRewards() {
 
       {orgId && venueId ? <EditeurPaliers orgId={orgId} venueId={venueId} bareme={programme?.eclairsParEuro ?? 10} /> : null}
 
+      {orgId && venueId ? <TelephonesComptoir orgId={orgId} venueId={venueId} /> : null}
+
       <Carte plat>
         <TitreCarte titre="Comment ça marche" />
         <ul style={{ margin: 0, paddingLeft: 18, color: BRAND.inkSoft, fontSize: 13.5, lineHeight: 1.7 }}>
@@ -183,10 +186,15 @@ export function ProgrammeRewards() {
           <li>Les commandes récupérées avant l’ouverture du programme, ou pendant qu’il est fermé, ne rapportent rien.</li>
           <li>Les Éclairs se comptent par saison (1<sup>er</sup> juillet → 30 juin) : ils repartent de zéro chaque saison.</li>
           <li>
-            Pour prendre un produit, le client touche <b>Utiliser</b> : les Éclairs du palier sont mis de côté
-            15 minutes et un QR code s’affiche. Ton opératrice le scanne avec l’app opérateur (ou tape le code à
-            6 caractères) puis touche <b>Remettre</b> : c’est seulement là que les Éclairs sont dépensés. Si elle
-            refuse, ou si le QR code expire, ils reviennent au client.
+            Au comptoir, le client montre sa <b>carte VOLT</b> et dit ce qu’il veut. Le téléphone de ta buvette
+            (autorisé ci-dessus) la scanne avec l’appareil photo, et ton équipe touche <b>Remettre</b> sous le
+            produit donné : ses Éclairs sont décomptés. Le QR de la carte change toutes les 30 secondes : une
+            photo de la carte ne sert à rien.
+          </li>
+          <li>
+            Le client peut aussi choisir avant, avec <b>Utiliser</b> : les Éclairs du palier sont mis de côté
+            15 minutes et un QR code s’affiche, que ton équipe scanne de la même façon. Refusé ou expiré, il
+            récupère ses Éclairs.
           </li>
         </ul>
       </Carte>

@@ -1428,8 +1428,13 @@ export interface MesRewards {
   }[];
 }
 
-/** La carte VOLT du client (06/12/2026) : son code et l'adresse de son QR code. */
-export const apiMaCarteVolt = () => req<{ code: string; codeAffiche: string; qr: string }>('/rewards/ma-carte');
+/**
+ * La carte VOLT du client (06/12/2026) : son code et l'adresse de son QR code.
+ * Depuis le 16/12/2026 le QR change toutes les 30 secondes (`qrChangeLe`) : le
+ * téléphone du comptoir peut décompter en le scannant, une capture ne sert pas.
+ */
+export const apiMaCarteVolt = () =>
+  req<{ code: string; codeAffiche: string; qr: string; qrChangeLe?: string | null }>('/rewards/ma-carte');
 
 /** La version de la build est-elle encore prise en charge ? Public (07/12/2026, ADR-0025). */
 export const apiVersionApp = (plateforme: string, version: string) =>

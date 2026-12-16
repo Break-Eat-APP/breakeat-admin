@@ -12,6 +12,9 @@ import {
   remettreRecompense,
   type RecompenseComptoir,
 } from '@/lib/api/orders-client';
+import { COMPTOIR_RETIRE, jetonComptoir } from '@/lib/api/comptoir-client';
+import { RecompenseComptoir as EcranRecompenseComptoir, type SaisieRecompense } from '@/components/comptoir/RecompenseComptoir';
+import { PasAutorise } from '@/components/comptoir/PasAutorise';
 
 /**
  * REWARDS — REMETTRE UNE RÉCOMPENSE AU COMPTOIR (06/12/2026, ADR-0021 point 4 bis).
@@ -22,6 +25,10 @@ import {
  * « Remettre » débite les Éclairs (une seule fois, même appuyé deux fois) ;
  * « Refuser » les rend au client. Le serveur vérifie qu'elle est bien au
  * comptoir DU club du lieu.
+ *
+ * 16/12/2026 (ADR-0030) : sur un TÉLÉPHONE DU COMPTOIR (sans compte), la même
+ * adresse ouvre `RecompenseComptoir` ; sur tout autre téléphone, « Montre ce
+ * code à la buvette » (l'opératrice BreakEat peut encore se connecter).
  */
 
 type Etat = RecompenseComptoir['etat'];
@@ -273,16 +280,28 @@ const boutonSecondaire: React.CSSProperties = {
 export default function PageRecompense() {
   const [token, setToken] = useState<string | null>(null);
   const [verifie, setVerifie] = useState(false);
+  const [saisie, setSaisie] = useState<SaisieRecompense | null>(null);
+  const [comptoir, setComptoir] = useState(false);
+  const [connexion, setConnexion] = useState(false);
 
   useEffect(() => {
     setToken(localStorage.getItem('operator_token'));
+    setComptoir(!!jetonComptoir());
+    setSaisie(lireAdresse());
     setVerifie(true);
     const expiree = () => setToken(null);
+    const retire = () => setComptoir(false);
     window.addEventListener(SESSION_EXPIREE, expiree);
-    return () => window.removeEventListener(SESSION_EXPIREE, expiree);
+    window.addEventListener(COMPTOIR_RETIRE, retire);
+    return () => {
+      window.removeEventListener(SESSION_EXPIREE, expiree);
+      window.removeEventListener(COMPTOIR_RETIRE, retire);
+    };
   }, []);
 
   if (!verifie) return null;
-  if (!token) return <LoginForm onLogin={setToken} />;
-  return <Recompense token={token} />;
+  if (comptoir && saisie) return <EcranRecompenseComptoir saisie={saisie} />;
+  if (token) return <Recompense token={token} />;
+  if (connexion) return <LoginForm onLogin={setToken} />;
+  return <PasAutorise seConnecter={() => setConnexion(true)} />;
 }
