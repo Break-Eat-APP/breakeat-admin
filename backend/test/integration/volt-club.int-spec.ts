@@ -159,6 +159,20 @@ decrire('VOLT CLUB : cartes et défis (base réelle)', () => {
     expect(apres.defis[0].gagnes).toBe(2);
     expect(apres.cartes.filter((c) => c.nouvelle).map((c) => c.id)).toEqual([cartes[3], cartes[4]]);
 
+    // AUDIT CODEX DU 16/12 : une commande du niveau 1 défaite dans Flaix après
+    // coup. La mission retombe, mais une carte gagnée reste gagnée (comme un
+    // blason, ADR-0023 et ADR-0027) : on ne reprend rien de l'album.
+    const credits = await s.prisma.rewardsCreditCommande.findMany({
+      where: { portefeuille: { userId: clientId, venueId: venue.id }, etat: 'CREDITEE', suivi: { evenementFlaix: m1.flaixEventId } },
+      take: 1,
+    });
+    await s.prisma.rewardsCreditCommande.update({ where: { jeton: credits[0].jeton }, data: { etat: 'ANNULEE' } });
+    const defaite = await volt.maCollection(clientId, venue.id);
+    expect(defaite.defis[0].niveaux[0]).toMatchObject({ valeur: 2, gagne: false });
+    expect(defaite.cartes.filter((c) => c.gagnee).map((c) => c.id)).toEqual([cartes[0], cartes[1], cartes[2], cartes[3], cartes[4]]);
+    expect(await s.prisma.voltCarteGagnee.count({ where: { userId: clientId } })).toBe(5);
+    await s.prisma.rewardsCreditCommande.update({ where: { jeton: credits[0].jeton }, data: { etat: 'CREDITEE' } });
+
     // Le club refait ses défis sans la carte 1 : le client la garde.
     await volt.reglerDefis(org.id, venue.id, adminId, [
       { nom: 'Nouveau défi', niveaux: [{ brique: 'COMMANDES_SAISON', seuil: 50, carteIds: [cartes[1]] }] },

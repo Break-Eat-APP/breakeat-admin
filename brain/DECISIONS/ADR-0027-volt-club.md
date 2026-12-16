@@ -39,3 +39,9 @@ comme référence : on en reprend les idées, pas l'habillage.
 - Une carte gagnée ne se supprime plus (archivée) ; le club doit avoir les
   droits sur les photos.
 - Les commandes d'essai comptent comme pour les Éclairs.
+
+## Précision du 16/12/2026 — une carte gagnée le reste (audit Codex, 1.7.172)
+Une commande défaite dans Flaix après coup fait retomber la mission (elle ne
+compte plus), mais **une carte déjà gagnée reste dans l'album**, comme un
+blason (ADR-0023) : on ne reprend rien de la collection. Testé
+(`volt-club.int-spec.ts`).

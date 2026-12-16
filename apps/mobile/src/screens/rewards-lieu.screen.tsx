@@ -147,6 +147,8 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   const paliers = donnees?.paliers ?? [];
   const solde = donnees?.eclairs ?? null;
   const disponible = donnees?.disponible ?? solde ?? 0;
+  // Une dette (remise défaite dans Flaix après une dépense) se rattrape avant tout palier.
+  const aRattraper = donnees?.aRattraper ?? 0;
   const enCours =
     donnees?.enCours && donnees.enCours.etat === 'ACTIVE' && new Date(donnees.enCours.expireLe).getTime() > maintenant
       ? donnees.enCours
@@ -253,6 +255,12 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                           {venueName ? `${venueName} · ` : ''}saison {donnees?.saison}
                         </Text>
                       )}
+                      {aRattraper > 0 ? (
+                        <Text style={styles.soldeRattraper}>
+                          Une commande a été annulée dans Flaix après que tu as utilisé ses Éclairs : tes{' '}
+                          {formaterEclairs(aRattraper)} prochains Éclairs la compensent.
+                        </Text>
+                      ) : null}
                       {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} blasons={blasons} /> : null}
                       {prochain ? (
                         <Text style={styles.soldeProchain}>
@@ -307,7 +315,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
                               {p.nom}
                             </Text>
                             {!atteint && connecte ? (
-                              <Text style={styles.palierManque}>encore {formaterEclairs(p.eclairs - disponible)}</Text>
+                              <Text style={styles.palierManque}>encore {formaterEclairs(p.eclairs - disponible + aRattraper)}</Text>
                             ) : null}
                           </View>
                           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.produits}>
@@ -625,6 +633,7 @@ const styles = StyleSheet.create({
   solde: { alignItems: 'center', paddingTop: 4 },
   soldeTotal: { color: THEME.ink, fontSize: 48, fontFamily: HEAD.extrabold, letterSpacing: -1.5 },
   soldeUnite: { color: THEME.ink, fontSize: 15, fontFamily: HEAD.bold, marginTop: -4 },
+  soldeRattraper: { color: THEME.inkSoft, fontSize: 12.5, lineHeight: 17, fontFamily: HEAD.medium, marginTop: 8, textAlign: 'center' },
   soldeSous: { color: THEME.inkSoft, fontSize: 12.5, fontFamily: HEAD.medium, marginTop: 6 },
   soldeProchain: { color: THEME.ink, fontSize: 13.5, fontFamily: HEAD.bold, marginTop: 4, textAlign: 'center' },
   heroInvite: { color: '#fff', fontSize: 17, fontFamily: HEAD.bold, textAlign: 'center', marginTop: 6 },

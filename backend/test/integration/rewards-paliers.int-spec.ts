@@ -143,6 +143,51 @@ decrire('Rewards : dépenser ses Éclairs aux paliers (base réelle)', () => {
     expect(await recompenses.refuser(operatriceId, u.id, undefined)).toMatchObject({ etat: 'REFUSEE' });
   });
 
+  it('une remise défaite dans Flaix APRÈS la dépense : la dette est gardée, dite au client, et rattrapée (audit Codex du 16/12)', async () => {
+    const { venue, clientId, operatriceId, portefeuille, produit } = await preparer(0);
+    const lieuFlaix = unique('lf');
+    await s.prisma.venue.update({ where: { id: venue.id }, data: { flaixVenueId: lieuFlaix, flaixEnabled: true } });
+    const suivre = async (totalTtcCentimes: number) => {
+      const jeton = unique('jeton').replace(/[^A-Za-z0-9_-]/g, '');
+      await s.prisma.suiviCommandeFlaix.create({
+        data: { jeton, userId: clientId, numero: '2512', passeeLe: new Date(), etat: 'delivered', termine: true, remiseLe: new Date(), lieuFlaix, totalTtcCentimes },
+      });
+      return jeton;
+    };
+
+    // 25,99 € à 10 Éclairs par euro : 259 Éclairs, un seul crédit même balayé deux fois.
+    const jeton = await suivre(2599);
+    await Promise.all([rewards.balayer(), rewards.balayer()]);
+    expect(await solde(portefeuille.id)).toBe(259);
+
+    // Il dépense 200 Éclairs : l'opératrice remet.
+    const u = await recompenses.utiliser(clientId, venue.id, produit(200).id);
+    await recompenses.remettre(operatriceId, u.id);
+    expect(await solde(portefeuille.id)).toBe(59);
+
+    // La buvette défait la remise dans Flaix : les 259 Éclairs sont repris, le solde passe sous zéro.
+    await s.prisma.suiviCommandeFlaix.update({ where: { jeton }, data: { remiseLe: null, termine: false } });
+    await rewards.balayer();
+    await rewards.balayer();
+    expect(await solde(portefeuille.id)).toBe(-200);
+
+    // Le client voit 0 disponible, la dette en clair, et « Plus que … » qui la compte.
+    const vue = await recompenses.vueLieu(clientId, venue.id);
+    expect(vue).toMatchObject({ eclairs: -200, aRattraper: 200, disponible: 0, prochain: { eclairs: 200, manque: 400 } });
+    expect(vue.mouvements[0]).toMatchObject({ type: 'ANNULATION', eclairs: -259, motif: 'Remise annulée dans Flaix' });
+    // Rien ne se dépense tant que la dette court.
+    await expect(recompenses.utiliser(clientId, venue.id, produit(200).id)).rejects.toThrow();
+
+    // Ses commandes suivantes la compensent d'abord.
+    await suivre(1500);
+    await rewards.balayer();
+    expect(await solde(portefeuille.id)).toBe(-50);
+    expect(await recompenses.vueLieu(clientId, venue.id)).toMatchObject({ aRattraper: 50, disponible: 0 });
+    await suivre(1000);
+    await rewards.balayer();
+    expect(await recompenses.vueLieu(clientId, venue.id)).toMatchObject({ eclairs: 50, aRattraper: 0, disponible: 50 });
+  });
+
   it('seule une opératrice DU club remet ; le client ne remet pas lui-même', async () => {
     const { venue, clientId, portefeuille, produit } = await preparer(300);
     const u = await recompenses.utiliser(clientId, venue.id, produit(200).id);

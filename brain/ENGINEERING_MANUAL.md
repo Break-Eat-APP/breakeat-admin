@@ -9871,5 +9871,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     ne suffit pas. Un double toucher se règle par une clé unique vérifiée
     SOUS le verrou du portefeuille — vérifiée avant, deux appels simultanés
     passaient tous les deux (vu au test d'intégration).
+95. **Un nombre qui peut devenir négatif se lit partout où il s'affiche**
+    (1.7.172, audit Codex) : la dette après une remise défaite était voulue
+    au serveur, mais cinq écrans lisaient le solde brut ou supposaient
+    « solde − disponible = mis de côté ». Avant d'afficher un solde,
+    chercher tous ses lecteurs (`grep`), et dire la dette en mots.
 
 ---

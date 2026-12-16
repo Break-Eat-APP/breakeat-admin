@@ -316,10 +316,16 @@ export class RewardsService {
       where: { userId_venueId_saison: { userId, venueId, saison } },
       include: { mouvements: { orderBy: { createdAt: 'desc' }, take: HISTORIQUE } },
     });
+    const eclairs = portefeuille?.eclairs ?? 0;
     return {
       programme,
       saison,
-      eclairs: portefeuille?.eclairs ?? 0,
+      eclairs,
+      // AUDIT CODEX DU 16/12/2026 : une remise défaite dans Flaix APRÈS que le
+      // client a dépensé ses Éclairs laisse un solde négatif (dette gardée :
+      // ses prochains Éclairs la compensent, ADR-0021 révisée). L'app le dit au
+      // lieu d'afficher un 0 muet.
+      aRattraper: Math.max(0, -eclairs),
       mouvements: (portefeuille?.mouvements ?? []).map((m) => ({
         id: m.id,
         type: m.type,

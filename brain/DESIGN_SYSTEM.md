@@ -257,7 +257,7 @@ BreakEat and Flaix orders).
   balance and the frise sit on the page with no block (Rémi: one big orange
   block only, the VOLT card): figures in `THEME.ink` (48 ExtraBold), yellow
   éclair, rail `THEME.border` with an orange fill, step labels `ink` /
-  `grey`; the orange block remains only for « Connecte-toi ». The counter phone pages (`apps/operator` `/comptoir`, `/c`, 16/12/2026, 1.7.171) use the same language: white rounded cards, one orange primary button, product tiles in their tier colour with a white « Remettre » pill, a green check for « remis », a pale red notice with a padlock for a read-only card. Since 1.7.170
+  `grey`; the orange block remains only for « Connecte-toi ». A debt (a Flaix remise undone after spending, 1.7.172) never shows as a negative figure: the balance reads 0 and one centred `inkSoft` line under it explains « tes 200 prochains Éclairs la compensent ». The counter phone pages (`apps/operator` `/comptoir`, `/c`, 16/12/2026, 1.7.171) use the same language: white rounded cards, one orange primary button, product tiles in their tier colour with a white « Remettre » pill, a green check for « remis », a pale red notice with a padlock for a read-only card. Since 1.7.170
   (16/12/2026) « Mon VOLT » has three fixed tabs under the header (pill
   segmented control: white surface, 1 px border, active tab orange with
   white text; count badge `grey`, « new cards » badge `ink`): « Ma carte »

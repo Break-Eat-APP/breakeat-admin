@@ -5,6 +5,16 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.172] — 2026-12-16 — Audit Codex VOLT / Rewards : une dette dite en clair, jamais un solde négatif à l'écran (BUG-2026-093)
+
+- **Pourquoi** : Rémi a demandé de vérifier l'audit Codex du 16/12 (`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`), de corriger et de tester. Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md`.
+- **Constaté** : une remise défaite dans Flaix après une dépense fait passer le solde sous zéro (−200). Le serveur le fait exprès (la remise est reprise), mais l'écran ne le disait pas : la pastille du calendrier montrait « -200 », « Mon VOLT » un 0 muet, « Plus que … » et « encore … » oubliaient la dette, la carte du comptoir (1.7.171) aurait montré « -200 mis de côté », la revente « Ton solde : -150 ».
+- **Règle** (écrite, pas changée — ADR-0021 révisée, ADR-0027 précisée) : la dette est gardée et compensée par les gains suivants ; rien ne se dépense tant qu'elle court ; une carte VOLT gagnée reste gagnée. Les lieux d'essai gagnent des Éclairs (voulu : c'est là qu'on essaie).
+- **Serveur** (`~ rewards.service.ts` : `monLieu` rend `aRattraper` ; `~ recompenses.service.ts` : `prochain.manque` compte la dette).
+- **App** (`~ rewards-lieu.screen.tsx` : la phrase sous le solde, « encore … » avec la dette ; `~ saison.screen.tsx`, `~ volt-club.screen.tsx` : jamais sous zéro ; `~ lib/api/mobile-api.ts`). **Demande une mise à jour à distance.**
+- **Opérateur** (`~ components/comptoir/CarteComptoir.tsx` : « mis de côté » lu sur la récompense en cours ; la dette dite à la buvette).
+- **Tests** : intégration **285 / 37** (+ la dette de bout en bout dans `rewards-paliers.int-spec.ts` : 259 crédités une fois, 200 dépensés, remise défaite → −200, `disponible 0` et `aRattraper 200`, « Utiliser » refusé, −50 puis 50 ; + la carte gardée dans `volt-club.int-spec.ts`) ; serveur **1490 / 118** ; app **380 / 49** ; opérateur **36 / 3** ; typage et lint. **Vu en local** (aperçu web, faux serveur) : « Mon VOLT » avec une dette de 200, le calendrier à 0.
+
 ## [1.7.171] — 2026-12-16 — Le téléphone du comptoir : la carte VOLT scannée décompte les Éclairs (ADR-0030)
 
 - **Pourquoi** : Rémi, le 16/12 : le QR de la carte ouvrait l'app opérateur BreakEat, qui demande une connexion, alors que ses équipes travaillent dans Flaix. Il voulait « un lien qui ouvre une fenêtre pour valider les points du client », « juste une touche ». Proposition du téléphone du comptoir, puis « Oui, code-la avec le scan de la carte » ; captures (console, téléphone, carte scannée, code tapé, téléphone non autorisé) montrées, puis « Oui, pousse ».

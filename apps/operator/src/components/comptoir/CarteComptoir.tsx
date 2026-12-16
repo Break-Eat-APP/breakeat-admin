@@ -128,9 +128,15 @@ export function CarteComptoir({ scan }: { scan: ScanCarte }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 20, fontWeight: 800, color: BRAND.orangeDark }}>
               <Zap size={20} fill={BRAND.orange} color={BRAND.orange} /> {eclairs(lue.disponible)} Éclairs disponibles
             </div>
-            {lue.eclairs !== lue.disponible ? (
+            {lue.enCours ? (
               <div style={{ fontSize: 13, color: BRAND.grey }}>
-                {eclairs(lue.eclairs - lue.disponible)} mis de côté pour sa récompense en cours
+                {eclairs(lue.enCours.eclairs)} mis de côté pour sa récompense en cours
+              </div>
+            ) : null}
+            {lue.eclairs < 0 ? (
+              // Audit Codex du 16/12/2026 : une remise défaite dans Flaix après une dépense.
+              <div style={{ fontSize: 13, color: BRAND.grey }}>
+                Une commande annulée dans Flaix : {eclairs(-lue.eclairs)} Éclairs à rattraper avant de pouvoir en utiliser.
               </div>
             ) : null}
           </section>

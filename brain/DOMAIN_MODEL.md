@@ -477,6 +477,10 @@ deletion.
   (null = closed). Re-opening keeps the opening date.
 - `RewardsPortefeuille` (`rewards_portefeuilles`): one per customer × venue ×
   season (`saison` « 2026-2027 », July → June, Paris time); `eclairs` = balance.
+  It CAN be negative (16/12/2026, ADR-0021 revised): a remise undone in Flaix
+  after the Éclairs were spent is taken back anyway — a debt that later gains
+  pay first. Available is never negative; the customer reads it as
+  `aRattraper`, never as « -200 ».
 - `RewardsMouvement` (`rewards_mouvements`): immutable ledger — `GAIN`,
   `ANNULATION`, `CORRECTION` (signed Éclairs, balance after, order number,
   TTC amount, reason).

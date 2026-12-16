@@ -133,7 +133,9 @@ export function SaisonScreen({ route, navigation }: Props) {
       let actif = true;
       apiRewardsDuLieu(venueId)
         .then((r) => {
-          if (actif) setRewards(r.programme.ouvert ? { eclairs: r.eclairs } : null);
+          // Jamais sous zéro à l'écran (audit Codex du 16/12/2026) : une remise défaite
+          // après une dépense laisse une dette, que « Mon VOLT » explique.
+          if (actif) setRewards(r.programme.ouvert ? { eclairs: r.eclairs === null ? null : Math.max(0, r.eclairs) } : null);
         })
         .catch(() => undefined);
       return () => {

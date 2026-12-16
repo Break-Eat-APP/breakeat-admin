@@ -1400,6 +1400,11 @@ export interface RewardsDuLieu {
   /** Null pour un visiteur non connecté. */
   saison: string | null;
   eclairs: number | null;
+  /**
+   * (16/12/2026) Une commande annulée dans Flaix après une dépense : ses
+   * Éclairs sont à rattraper sur les prochains gains. Absent d'un serveur plus ancien.
+   */
+  aRattraper?: number;
   mouvements: MouvementRewards[];
   /** Étape 2 (06/12) — absents d'un serveur plus ancien : lire avec `?? `. */
   paliers?: PalierRewardsLieu[];

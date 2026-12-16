@@ -110,7 +110,7 @@ export function VoltClubScreen() {
             setOuverte(null);
             showAlert(
               'Carte revendue',
-              `+${formaterEclairs(r.eclairs)} Éclairs. Ton solde : ${formaterEclairs(r.solde)}.`,
+              `+${formaterEclairs(r.eclairs)} Éclairs. Ton solde : ${formaterEclairs(Math.max(0, r.solde))}.`,
             );
             return charger();
           })

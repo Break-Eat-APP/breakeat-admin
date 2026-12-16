@@ -122,3 +122,13 @@ Les messages de Rémi, le 05/12, fixent la V1 :
 - **Une application de scan dédiée** : l'appareil photo du téléphone suffit.
 - **Un catalogue où l'on dépense ses Éclairs** (et l'hybride) : remplacé par le
   chemin ; pourra s'ajouter plus tard.
+
+## Révision du 16/12/2026 — une remise défaite après une dépense laisse une dette (audit Codex, 1.7.172)
+Une remise défaite dans Flaix reprend ses Éclairs **même déjà dépensés** :
+le solde peut passer sous zéro. C'est une **dette** : les gains suivants la
+compensent d'abord, et rien ne se dépense tant qu'elle court (le disponible
+n'est jamais négatif). Écarté : un plancher à 0, qui rendrait gratuite une
+remise faite par erreur ou défaite exprès (le produit, lui, a été remis).
+Le client la voit dite en clair (« tes 200 prochains Éclairs la
+compensent »), jamais comme un solde ordinaire ; « Plus que … » la compte.
+Le comportement du serveur n'a pas changé : il est écrit, testé et montré.

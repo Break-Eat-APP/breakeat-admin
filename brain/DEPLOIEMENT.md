@@ -190,6 +190,7 @@ Au 26/11/2026 :
   **1.1.5 (build 49)** a été envoyée par Rémi le 27/11.
 - **Android** : la 1.1.3 (code 7) est sur Play. La **1.1.5 (code 9)** a été
   envoyée par Rémi le 27/11.
+- Audit Codex VOLT / Rewards (1.7.172, 16/12/2026) : serveur, opérateur par `main` ; aucune migration, aucune variable. L'app demande une mise à jour à distance, à publier avec la 1.7.171.
 - Téléphone du comptoir (1.7.171, 16/12/2026, ADR-0030) : serveur par `main` (migration additive `20261216_comptoirs_volt` : une table, cinq colonnes nullables, rien de réécrit) ; console et opérateur (`/comptoir`, `/c`, `/r`) par Vercel ; l'adresse du QR comptoir vient de `OPERATOR_WEB_URL` (déjà documentée), aucune nouvelle variable. L'app demande une **mise à jour à distance** (QR de la carte qui tourne) : sans elle, le QR reste fixe, lisible au comptoir sans décompte. Le serveur part d'abord.
 - Carte VOLT restylée, écran vide de « Mes commandes » (1.7.154, 07/12/2026) : app seule, aucune dépendance, aucun module natif — mise à jour à distance possible, **pas encore publiée** (accord de Rémi).
 - Fête des Éclairs, mot VOLT, sac (1.7.153, 07/12/2026) : app seule ; une nouvelle dépendance JavaScript (`@expo-google-fonts/anton`, police) — aucun module natif, donc mise à jour à distance sans build, publiée le 07/12 (1.1.6 `5b452b5c`, 1.1.5 `6885fb88`, `1.1.4 · ios` `405cf271`, `1.1.3 · android` `49786001`). Serveur inchangé.

@@ -155,7 +155,8 @@ export class RecompensesService {
     });
     const misDeCote = enCours?.eclairs ?? 0;
     const disponible = Math.max(0, base.eclairs - misDeCote);
-    const suivant = prochainPalier(paliers, disponible);
+    // « Plus que … » compte la dette d'une remise défaite (audit Codex du 16/12).
+    const suivant = prochainPalier(paliers, base.eclairs - misDeCote);
     const { gagnesSaison, blasons } = await this.blasonsDuLieu(userId, venueId, base.saison, paliers);
     return {
       ...base,
