@@ -11,7 +11,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Règle métier** : aucune (Éclairs, paliers, récompenses, missions et cartes inchangés).
 - **App** (`~ screens/rewards-lieu.screen.tsx` : composant `Onglets` fixe sous l'en-tête — « Ma carte » (carte VOLT, Éclairs et frise, récompense en cours, « Tes récompenses », historique), « Collection » (entrée VOLT CLUB ou texte d'attente), « Défis » (les blocs `DefiVolt`, ou « n'a pas encore lancé de défi ») ; pastille du nombre de défis et des cartes à découvrir ; le défilement repart en haut à chaque onglet ; sans compte, pas d'onglets ; `~ screens/saison.screen.tsx` : pastille des Éclairs `marginLeft: 'auto'`, éclair 26, chiffres 19). **Demande une mise à jour à distance.**
 - **Tests** : app **380 / 49** ; typage et lint. **Vu en local** (build web, faux serveur) : l'éclair du calendrier, les trois onglets, les récompenses sous la frise. **Non vu** : iPhone et Android.
-- **Déploiement** : l'app web par `main`. Rien côté serveur ni console. Mise à jour à distance : pas encore publiée (accord de Rémi à demander).
+- **Déploiement** : l'app web par `main` (`be47b71`, CI verte) ; **app publiée à distance le 16/12** (accord de Rémi, « Published! » ×4, `EAS_NO_VCS=1`) : 1.1.6 `52e298b6`, 1.1.5 `45e64032`, `1.1.4 · ios` `47847475`, `1.1.3 · android` `5ecd71ff`. Rien côté serveur ni console.
 
 ## [1.7.169] — 2026-12-15 — « Mon VOLT » : un seul bloc orange, les défis dans leur propre section
 
