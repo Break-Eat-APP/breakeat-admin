@@ -21,14 +21,7 @@ import {
   type RewardsDuLieu,
   type VoltClub,
 } from '@lib/api/mobile-api';
-import {
-  avancementFrise,
-  eclairsSignes,
-  formaterEclairs,
-  iconeProduit,
-  libelleMouvement,
-  tempsRestant,
-} from '@lib/rewards';
+import { avancementFrise, eclairsSignes, formaterEclairs, iconeProduit, libelleMouvement, tempsRestant } from '@lib/rewards';
 import { compteAlbum, libelleAlbum, noterNouvelles, restaurerNouvelles } from '@lib/volt-club';
 import { confirmAction, showAlert } from '@lib/alert';
 import { messageServeur } from '@lib/message-serveur';
@@ -66,6 +59,11 @@ const FLOTTE = {
  * sans bloc ; le bloc orange ne reste que pour inviter à se connecter. Les
  * défis du club ont leur propre section, « Les défis », sous les cartes de
  * collection.
+ *
+ * 16/12/2026 (Rémi, « tout réuni sur une même page, c'est pas terrible ») :
+ * trois onglets fixes en haut. « Ma carte » : la carte VOLT, les Éclairs et
+ * la frise, les récompenses juste dessous, puis l'historique. « Collection » :
+ * l'album VOLT CLUB. « Défis » : les défis du club, autant qu'il en lance.
  */
 export function RewardsLieuScreen({ route, navigation }: Props) {
   const { venueId, venueName } = route.params;
@@ -79,6 +77,7 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
   const [carte, setCarte] = useState<{ qr: string; codeAffiche: string } | null>(null);
   const [club, setClub] = useState<VoltClub | null>(null);
   const [aReveler, setAReveler] = useState(0);
+  const [onglet, setOnglet] = useState<Onglet>('carte');
 
   const charger = useCallback(async () => {
     try {
@@ -188,198 +187,290 @@ export function RewardsLieuScreen({ route, navigation }: Props) {
           </Text>
         </View>
       ) : (
-        <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: espaceBas + 16 }]}
-          refreshControl={<RefreshControl refreshing={false} onRefresh={() => void charger()} tintColor={THEME.orange} />}
-        >
-          {/* La carte VOLT, en tête (Rémi, 06/12/2026) */}
-          {connecte && carte ? (
-            <View style={styles.section}>
-              <View style={styles.sectionLigne}>
-                <Text style={styles.sectionTitre}>Ma carte</Text>
-                <Pressable onPress={() => navigation.navigate('InfosVolt')} accessibilityRole="link" hitSlop={8}>
-                  <Text style={styles.lien}>Plus d’infos ›</Text>
-                </Pressable>
-              </View>
-              <CarteVolt qr={carte.qr} codeAffiche={carte.codeAffiche} />
-              <Text style={styles.carteAide}>Montre ta carte au comptoir : l’équipe voit tes Éclairs et ce que tu peux prendre.</Text>
-            </View>
-          ) : null}
-
-          {/* Le solde et la frise : posés sur la page, sans bloc orange (15/12/2026) */}
-          <View style={connecte && solde !== null ? styles.solde : [styles.hero, shadowCard]}>
-            {connecte && solde !== null ? (
+        <>
+          {/* LES ONGLETS (Rémi, 16/12/2026 : « que ce soit catégorisé et qu'on
+              n'ait pas à scroller jusqu'en bas pour voir les récompenses ») :
+              fixes sous l'en-tête. Seulement pour un client connecté : sans
+              compte, il n'y a ni collection ni défis à montrer. */}
+          {connecte ? <Onglets actif={onglet} onChange={setOnglet} aReveler={aReveler} defis={club?.defis.length ?? 0} /> : null}
+          <ScrollView
+            key={onglet}
+            contentContainerStyle={[styles.scroll, { paddingBottom: espaceBas + 16 }]}
+            refreshControl={<RefreshControl refreshing={false} onRefresh={() => void charger()} tintColor={THEME.orange} />}
+          >
+            {!connecte || onglet === 'carte' ? (
               <>
-                <View style={styles.heroLigne}>
-                  <Eclair taille={42} teinte="jaune" />
-                  <Text style={styles.soldeTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
-                    {formaterEclairs(disponible)}
-                  </Text>
-                </View>
-                <Text style={styles.soldeUnite}>Éclairs disponibles</Text>
-                {(donnees?.misDeCote ?? 0) > 0 ? (
-                  <Text style={styles.soldeSous}>+ {formaterEclairs(donnees?.misDeCote ?? 0)} mis de côté pour ta récompense</Text>
-                ) : (
-                  <Text style={styles.soldeSous}>
-                    {venueName ? `${venueName} · ` : ''}saison {donnees?.saison}
-                  </Text>
-                )}
-                {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} blasons={blasons} /> : null}
-                {prochain ? (
-                  <Text style={styles.soldeProchain}>
-                    Plus que {formaterEclairs(prochain.manque)} Éclairs pour « {prochain.nom} »
-                  </Text>
-                ) : paliers.length > 0 ? (
-                  <Text style={styles.soldeProchain}>Tous les paliers sont à ta portée !</Text>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <Eclair taille={46} teinte="jaune" />
-                <Text style={styles.heroInvite}>Connecte-toi pour gagner des Éclairs et les dépenser ici</Text>
-                <Pressable style={styles.boutonBlanc} onPress={() => navigation.navigate('Login', undefined)} accessibilityRole="button">
-                  <Text style={styles.boutonBlancTexte}>Me connecter</Text>
-                </Pressable>
-              </>
-            )}
-          </View>
-
-          {/* MES CARTES DE COLLECTION (VOLT CLUB) — une section à part entière
-              (Rémi, 08/12/2026 : « où se trouvent mes cartes de collection ? ») :
-              titrée comme « Ma carte », toujours là pour un
-              client connecté. Le club n'a pas encore de cartes : on le dit, au
-              lieu de ne rien montrer. */}
-          {connecte && club ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitre}>Mes cartes de collection</Text>
-              {club.cartes.length > 0 ? (
-                <EntreeVoltClub club={club} aReveler={aReveler} onPress={() => navigation.navigate('VoltClub', { venueId, venueName })} />
-              ) : (
-                <View style={[styles.clubVide, shadowCard]}>
-                  <Ionicons name="albums-outline" size={26} color={THEME.inkSoft} />
-                  <Text style={styles.clubVideTexte}>
-                    {venueName ? `${venueName} n’a pas encore créé ses cartes de joueurs.` : 'Ce club n’a pas encore créé ses cartes de joueurs.'}{' '}
-                    Elles arriveront ici : tu les gagneras en relevant les défis du club.
-                  </Text>
-                </View>
-              )}
-            </View>
-          ) : null}
-
-          {/* LES DÉFIS (Rémi, 15/12/2026 : « une nouvelle section que pour les
-              défis ») : les blocs d'image du club, l'un après l'autre ; toucher
-              un bloc montre ses missions. Une carte touchée s'ouvre en grand
-              dans VOLT CLUB (revente, mission qui la débloque). */}
-          {connecte && club && club.defis.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitre}>Les défis</Text>
-              <Text style={styles.carteAide}>Touche un défi pour voir ses missions. Réussis-les dans l’ordre : chacune débloque ses cartes.</Text>
-              {club.defis.map((d) => (
-                <DefiVolt
-                  key={d.id}
-                  defi={d}
-                  cartes={club.cartes}
-                  onCarte={(c) => navigation.navigate('VoltClub', { venueId, venueName, carteId: c.id })}
-                />
-              ))}
-            </View>
-          ) : null}
-
-          {/* La récompense en cours */}
-          {enCours ? (
-            <Pressable style={[styles.enCours, shadowCard]} onPress={() => ouvrirRecompense(enCours.id)} accessibilityRole="button">
-              <Ionicons name="qr-code" size={30} color={THEME.orange} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.enCoursTitre}>{enCours.produitNom} t’attend</Text>
-                <Text style={styles.enCoursSous}>Montre le QR code à la buvette · encore {tempsRestant(enCours.expireLe, maintenant)}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={THEME.grey} />
-            </Pressable>
-          ) : null}
-
-          {/* Les paliers */}
-          {paliers.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitre}>Tes récompenses</Text>
-              {paliers.map((p) => {
-                const atteint = connecte && disponible >= p.eclairs;
-                const couleur = p.couleur ?? THEME.orange;
-                return (
-                  <View key={p.id} style={styles.palier}>
-                    <View style={styles.palierTete}>
-                      {atteint ? <Eclair taille={20} teinte="jaune" /> : <Ionicons name="lock-closed" size={18} color={THEME.grey} />}
-                      <Text style={styles.palierSeuil}>{formaterEclairs(p.eclairs)}</Text>
-                      <Text style={styles.palierNom} numberOfLines={1}>
-                        {p.nom}
-                      </Text>
-                      {!atteint && connecte ? (
-                        <Text style={styles.palierManque}>encore {formaterEclairs(p.eclairs - disponible)}</Text>
-                      ) : null}
+                {/* La carte VOLT, en tête (Rémi, 06/12/2026) */}
+                {connecte && carte ? (
+                  <View style={styles.section}>
+                    <View style={styles.sectionLigne}>
+                      <Text style={styles.sectionTitre}>Ma carte</Text>
+                      <Pressable onPress={() => navigation.navigate('InfosVolt')} accessibilityRole="link" hitSlop={8}>
+                        <Text style={styles.lien}>Plus d’infos ›</Text>
+                      </Pressable>
                     </View>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.produits}>
-                      {p.produits.map((pr) => (
-                        <View key={pr.id} style={[styles.produit, { backgroundColor: couleur }, !atteint && styles.produitVerrouille]}>
-                          <View style={styles.produitVisuel}>
-                            {pr.imageUrl ? (
-                              <Image source={{ uri: pr.imageUrl }} style={styles.produitImage} resizeMode="contain" />
-                            ) : (
-                              <Ionicons name={iconeProduit(pr.nom)} size={52} color="#fff" style={FLOTTE} />
-                            )}
-                          </View>
-                          <Text style={styles.produitNom} numberOfLines={2}>
-                            {pr.nom}
-                          </Text>
-                          <Pressable
-                            style={[styles.utiliser, !atteint && styles.utiliserInactif]}
-                            disabled={(!atteint && connecte) || envoi !== null}
-                            onPress={() => utiliser(p, pr)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Utiliser ${p.eclairs} Éclairs pour ${pr.nom}`}
-                          >
-                            {envoi === pr.id ? (
-                              <ActivityIndicator size="small" color={couleur} />
-                            ) : (
-                              <Text style={[styles.utiliserTexte, { color: atteint ? couleur : THEME.grey }]}>
-                                {!connecte ? 'Me connecter' : !atteint ? 'Verrouillé' : enCours ? '1 à la fois' : 'Utiliser'}
-                              </Text>
-                            )}
-                          </Pressable>
-                        </View>
-                      ))}
-                    </ScrollView>
+                    <CarteVolt qr={carte.qr} codeAffiche={carte.codeAffiche} />
+                    <Text style={styles.carteAide}>Montre ta carte au comptoir : l’équipe voit tes Éclairs et ce que tu peux prendre.</Text>
                   </View>
-                );
-              })}
-            </View>
-          ) : null}
+                ) : null}
 
-          {/* « MES BLASONS » RETIRÉ (Rémi, 15/12/2026 : « à quoi servent-ils si on
+                {/* Le solde et la frise : posés sur la page, sans bloc orange (15/12/2026) */}
+                <View style={connecte && solde !== null ? styles.solde : [styles.hero, shadowCard]}>
+                  {connecte && solde !== null ? (
+                    <>
+                      <View style={styles.heroLigne}>
+                        <Eclair taille={42} teinte="jaune" />
+                        <Text style={styles.soldeTotal} accessibilityLabel={`${disponible} Éclairs disponibles`}>
+                          {formaterEclairs(disponible)}
+                        </Text>
+                      </View>
+                      <Text style={styles.soldeUnite}>Éclairs disponibles</Text>
+                      {(donnees?.misDeCote ?? 0) > 0 ? (
+                        <Text style={styles.soldeSous}>+ {formaterEclairs(donnees?.misDeCote ?? 0)} mis de côté pour ta récompense</Text>
+                      ) : (
+                        <Text style={styles.soldeSous}>
+                          {venueName ? `${venueName} · ` : ''}saison {donnees?.saison}
+                        </Text>
+                      )}
+                      {paliers.length > 0 ? <Frise paliers={paliers} disponible={disponible} blasons={blasons} /> : null}
+                      {prochain ? (
+                        <Text style={styles.soldeProchain}>
+                          Plus que {formaterEclairs(prochain.manque)} Éclairs pour « {prochain.nom} »
+                        </Text>
+                      ) : paliers.length > 0 ? (
+                        <Text style={styles.soldeProchain}>Tous les paliers sont à ta portée !</Text>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <Eclair taille={46} teinte="jaune" />
+                      <Text style={styles.heroInvite}>Connecte-toi pour gagner des Éclairs et les dépenser ici</Text>
+                      <Pressable
+                        style={styles.boutonBlanc}
+                        onPress={() => navigation.navigate('Login', undefined)}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.boutonBlancTexte}>Me connecter</Text>
+                      </Pressable>
+                    </>
+                  )}
+                </View>
+
+                {/* La récompense en cours */}
+                {enCours ? (
+                  <Pressable style={[styles.enCours, shadowCard]} onPress={() => ouvrirRecompense(enCours.id)} accessibilityRole="button">
+                    <Ionicons name="qr-code" size={30} color={THEME.orange} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.enCoursTitre}>{enCours.produitNom} t’attend</Text>
+                      <Text style={styles.enCoursSous}>
+                        Montre le QR code à la buvette · encore {tempsRestant(enCours.expireLe, maintenant)}
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={THEME.grey} />
+                  </Pressable>
+                ) : null}
+
+                {/* Les paliers */}
+                {paliers.length > 0 ? (
+                  <View style={styles.section}>
+                    <Text style={styles.sectionTitre}>Tes récompenses</Text>
+                    {paliers.map((p) => {
+                      const atteint = connecte && disponible >= p.eclairs;
+                      const couleur = p.couleur ?? THEME.orange;
+                      return (
+                        <View key={p.id} style={styles.palier}>
+                          <View style={styles.palierTete}>
+                            {atteint ? <Eclair taille={20} teinte="jaune" /> : <Ionicons name="lock-closed" size={18} color={THEME.grey} />}
+                            <Text style={styles.palierSeuil}>{formaterEclairs(p.eclairs)}</Text>
+                            <Text style={styles.palierNom} numberOfLines={1}>
+                              {p.nom}
+                            </Text>
+                            {!atteint && connecte ? (
+                              <Text style={styles.palierManque}>encore {formaterEclairs(p.eclairs - disponible)}</Text>
+                            ) : null}
+                          </View>
+                          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.produits}>
+                            {p.produits.map((pr) => (
+                              <View
+                                key={pr.id}
+                                style={[styles.produit, { backgroundColor: couleur }, !atteint && styles.produitVerrouille]}
+                              >
+                                <View style={styles.produitVisuel}>
+                                  {pr.imageUrl ? (
+                                    <Image source={{ uri: pr.imageUrl }} style={styles.produitImage} resizeMode="contain" />
+                                  ) : (
+                                    <Ionicons name={iconeProduit(pr.nom)} size={52} color="#fff" style={FLOTTE} />
+                                  )}
+                                </View>
+                                <Text style={styles.produitNom} numberOfLines={2}>
+                                  {pr.nom}
+                                </Text>
+                                <Pressable
+                                  style={[styles.utiliser, !atteint && styles.utiliserInactif]}
+                                  disabled={(!atteint && connecte) || envoi !== null}
+                                  onPress={() => utiliser(p, pr)}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Utiliser ${p.eclairs} Éclairs pour ${pr.nom}`}
+                                >
+                                  {envoi === pr.id ? (
+                                    <ActivityIndicator size="small" color={couleur} />
+                                  ) : (
+                                    <Text style={[styles.utiliserTexte, { color: atteint ? couleur : THEME.grey }]}>
+                                      {!connecte ? 'Me connecter' : !atteint ? 'Verrouillé' : enCours ? '1 à la fois' : 'Utiliser'}
+                                    </Text>
+                                  )}
+                                </Pressable>
+                              </View>
+                            ))}
+                          </ScrollView>
+                        </View>
+                      );
+                    })}
+                  </View>
+                ) : null}
+
+                {/* « MES BLASONS » RETIRÉ (Rémi, 15/12/2026 : « à quoi servent-ils si on
               ne peut pas les utiliser ? ») : chaque blason est désormais sur
               SON cran de la frise, en haut — gagné en couleur, à gagner en
               pointillés. Une seule place, là où l'on voit sa progression. */}
 
-          {/* « Comment ça marche » : retiré de cet écran le 07/12/2026 (Rémi) ; les
+                {/* « Comment ça marche » : retiré de cet écran le 07/12/2026 (Rémi) ; les
               règles sont dans « VOLT, comment ça marche », ouvert par « Plus
               d'infos › » et depuis le profil. */}
 
-          {connecte && donnees && donnees.mouvements.length > 0 ? (
-            <View style={styles.carte}>
-              <Text style={styles.carteTitre}>Ton historique</Text>
-              {donnees.mouvements.map((m) => (
-                <View key={m.id} style={styles.mouvement}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.mouvementLibelle}>{libelleMouvement(m)}</Text>
-                    <Text style={styles.mouvementDate}>
-                      {new Date(m.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
-                    </Text>
+                {connecte && donnees && donnees.mouvements.length > 0 ? (
+                  <View style={styles.carte}>
+                    <Text style={styles.carteTitre}>Ton historique</Text>
+                    {donnees.mouvements.map((m) => (
+                      <View key={m.id} style={styles.mouvement}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.mouvementLibelle}>{libelleMouvement(m)}</Text>
+                          <Text style={styles.mouvementDate}>
+                            {new Date(m.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
+                          </Text>
+                        </View>
+                        <Text style={[styles.mouvementEclairs, m.eclairs < 0 && styles.mouvementNegatif]}>{eclairsSignes(m.eclairs)}</Text>
+                      </View>
+                    ))}
                   </View>
-                  <Text style={[styles.mouvementEclairs, m.eclairs < 0 && styles.mouvementNegatif]}>{eclairsSignes(m.eclairs)}</Text>
+                ) : null}
+              </>
+            ) : null}
+
+            {/* MES CARTES DE COLLECTION (VOLT CLUB, 08/12/2026), onglet à part
+              depuis le 16/12/2026. Le club n'a pas encore de cartes : on le
+              dit, au lieu de ne rien montrer. */}
+            {connecte && onglet === 'collection' ? (
+              !club ? (
+                <ActivityIndicator color={THEME.orange} style={styles.attente} />
+              ) : (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitre}>Mes cartes de collection</Text>
+                  {club.cartes.length > 0 ? (
+                    <>
+                      <EntreeVoltClub
+                        club={club}
+                        aReveler={aReveler}
+                        onPress={() => navigation.navigate('VoltClub', { venueId, venueName })}
+                      />
+                      <Text style={styles.carteAide}>
+                        Touche l’album pour voir toutes tes cartes, découvrir les nouvelles et les revendre au club.
+                      </Text>
+                    </>
+                  ) : (
+                    <View style={[styles.clubVide, shadowCard]}>
+                      <Ionicons name="albums-outline" size={26} color={THEME.inkSoft} />
+                      <Text style={styles.clubVideTexte}>
+                        {venueName
+                          ? `${venueName} n’a pas encore créé ses cartes de joueurs.`
+                          : 'Ce club n’a pas encore créé ses cartes de joueurs.'}{' '}
+                        Elles arriveront ici : tu les gagneras en relevant les défis du club.
+                      </Text>
+                    </View>
+                  )}
                 </View>
-              ))}
-            </View>
-          ) : null}
-        </ScrollView>
+              )
+            ) : null}
+
+            {/* LES DÉFIS (15/12/2026), onglet à part depuis le 16/12/2026 : un
+              club peut en lancer plusieurs. Toucher un bloc montre ses
+              missions ; une carte touchée s'ouvre en grand dans VOLT CLUB. */}
+            {connecte && onglet === 'defis' ? (
+              !club ? (
+                <ActivityIndicator color={THEME.orange} style={styles.attente} />
+              ) : (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitre}>Les défis</Text>
+                  {club.defis.length > 0 ? (
+                    <>
+                      <Text style={styles.carteAide}>
+                        Touche un défi pour voir ses missions. Réussis-les dans l’ordre : chacune débloque ses cartes.
+                      </Text>
+                      {club.defis.map((d) => (
+                        <DefiVolt
+                          key={d.id}
+                          defi={d}
+                          cartes={club.cartes}
+                          onCarte={(c) => navigation.navigate('VoltClub', { venueId, venueName, carteId: c.id })}
+                        />
+                      ))}
+                    </>
+                  ) : (
+                    <View style={[styles.clubVide, shadowCard]}>
+                      <Ionicons name="trophy-outline" size={26} color={THEME.inkSoft} />
+                      <Text style={styles.clubVideTexte}>
+                        {venueName ? `${venueName} n’a pas encore lancé de défi.` : 'Ce club n’a pas encore lancé de défi.'} Ils arriveront
+                        ici.
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )
+            ) : null}
+          </ScrollView>
+        </>
       )}
+    </View>
+  );
+}
+
+type Onglet = 'carte' | 'collection' | 'defis';
+
+/**
+ * LES ONGLETS DE MON VOLT (16/12/2026) : « Ma carte » (la carte, les Éclairs,
+ * les récompenses), « Collection », « Défis ». La pastille de « Collection »
+ * dit qu'une carte attend d'être découverte ; celle de « Défis », combien le
+ * club en a lancé.
+ */
+function Onglets({ actif, onChange, aReveler, defis }: { actif: Onglet; onChange: (o: Onglet) => void; aReveler: number; defis: number }) {
+  const items: { id: Onglet; libelle: string; pastille: number; alerte: boolean }[] = [
+    { id: 'carte', libelle: 'Ma carte', pastille: 0, alerte: false },
+    { id: 'collection', libelle: 'Collection', pastille: aReveler, alerte: true },
+    { id: 'defis', libelle: 'Défis', pastille: defis, alerte: false },
+  ];
+  return (
+    <View style={styles.onglets} accessibilityRole="tablist">
+      {items.map((it) => {
+        const choisi = it.id === actif;
+        return (
+          <Pressable
+            key={it.id}
+            style={[styles.onglet, choisi && styles.ongletActif]}
+            onPress={() => onChange(it.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: choisi }}
+          >
+            <Text style={[styles.ongletTexte, choisi && styles.ongletTexteActif]} numberOfLines={1}>
+              {it.libelle}
+            </Text>
+            {it.pastille > 0 ? (
+              <View style={[styles.ongletPastille, it.alerte ? styles.ongletPastilleAlerte : choisi ? styles.ongletPastilleBlanche : null]}>
+                <Text style={[styles.ongletPastilleTexte, !it.alerte && choisi && { color: THEME.orangeDark }]}>{it.pastille}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -405,10 +496,7 @@ function EntreeVoltClub({ club, aReveler, onPress }: { club: VoltClub; aReveler:
         {montrees.map((c, i) => (
           <View
             key={c.id}
-            style={[
-              styles.clubCarte,
-              { left: i * 22, transform: [{ rotate: `${(i - 1) * 8}deg` }], zIndex: i === 1 ? 2 : 1 },
-            ]}
+            style={[styles.clubCarte, { left: i * 22, transform: [{ rotate: `${(i - 1) * 8}deg` }], zIndex: i === 1 ? 2 : 1 }]}
           >
             <CarteJoueur carte={{ ...c, nouvelle: false }} largeur={46} />
           </View>
@@ -423,9 +511,7 @@ function EntreeVoltClub({ club, aReveler, onPress }: { club: VoltClub; aReveler:
         </Text>
         {aReveler > 0 ? (
           <View style={styles.clubPastille}>
-            <Text style={styles.clubPastilleTexte}>
-              {aReveler > 1 ? `${aReveler} nouvelles cartes` : 'Nouvelle carte'}
-            </Text>
+            <Text style={styles.clubPastilleTexte}>{aReveler > 1 ? `${aReveler} nouvelles cartes` : 'Nouvelle carte'}</Text>
           </View>
         ) : null}
       </View>
@@ -483,6 +569,35 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 32 },
   vide: { color: THEME.inkSoft, fontSize: 14.5, textAlign: 'center', fontFamily: HEAD.medium, lineHeight: 21 },
   scroll: { padding: 16, gap: 16 },
+  attente: { marginTop: 32 },
+
+  onglets: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginTop: 6,
+    marginBottom: 2,
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: THEME.surface,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  onglet: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 9, borderRadius: 999 },
+  ongletActif: { backgroundColor: THEME.orange },
+  ongletTexte: { color: THEME.inkSoft, fontSize: 14, fontFamily: HEAD.bold },
+  ongletTexteActif: { color: '#fff' },
+  ongletPastille: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    backgroundColor: THEME.grey,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ongletPastilleAlerte: { backgroundColor: THEME.ink },
+  ongletPastilleBlanche: { backgroundColor: '#fff' },
+  ongletPastilleTexte: { color: '#fff', fontSize: 11, fontFamily: HEAD.extrabold },
 
   hero: { backgroundColor: THEME.orange, borderRadius: 24, paddingTop: 22, paddingBottom: 18, paddingHorizontal: 20, alignItems: 'center' },
   heroLigne: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -515,7 +630,14 @@ const styles = StyleSheet.create({
   clubCarte: { position: 'absolute', top: 2 },
   clubTitre: { color: '#fff', fontSize: 17, fontFamily: HEAD.extrabold, letterSpacing: 1 },
   clubSous: { color: 'rgba(255,255,255,0.78)', fontSize: 13, fontFamily: HEAD.semibold, marginTop: 2 },
-  clubPastille: { alignSelf: 'flex-start', backgroundColor: THEME.orange, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, marginTop: 6 },
+  clubPastille: {
+    alignSelf: 'flex-start',
+    backgroundColor: THEME.orange,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    marginTop: 6,
+  },
   clubVide: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, padding: 16 },
   clubVideTexte: { flex: 1, color: THEME.inkSoft, fontSize: 13, lineHeight: 19, fontFamily: HEAD.medium },
   clubPastilleTexte: { color: '#fff', fontSize: 11.5, fontFamily: HEAD.extrabold },

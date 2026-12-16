@@ -257,7 +257,13 @@ BreakEat and Flaix orders).
   balance and the frise sit on the page with no block (Rémi: one big orange
   block only, the VOLT card): figures in `THEME.ink` (48 ExtraBold), yellow
   éclair, rail `THEME.border` with an orange fill, step labels `ink` /
-  `grey`; the orange block remains only for « Connecte-toi ». Info page: orange hero,
+  `grey`; the orange block remains only for « Connecte-toi ». Since 1.7.170
+  (16/12/2026) « Mon VOLT » has three fixed tabs under the header (pill
+  segmented control: white surface, 1 px border, active tab orange with
+  white text; count badge `grey`, « new cards » badge `ink`): « Ma carte »
+  (card, balance, frise, rewards right below), « Collection », « Défis ».
+  Calendar header: the éclair pill sits against the right edge
+  (`marginLeft: 'auto'`), éclair 26, figures 19 ExtraBold white. Info page: orange hero,
   then white shadowed sections with an orange outline icon. Profile menu
   entries all carry an outline icon.
 - **VOLT CLUB in the app** (08/12/2026, 1.7.161, `apps/mobile/src/components/volt-club/`): the same player card as the console (3:4, gradient frame per rarity drawn with `react-native-svg`); **locked** = photo faded to 16 % in the dark, a padlock in the middle, card at 78 % opacity; **sold** = 45 %; under 50 px wide (the entry's fan) the name band is dropped. The VOLT CLUB screen and entry are **dark** (`THEME.ink`) so the card colours stand out; missions: a numbered circle (orange = current, green check = done, grey padlock = later), an orange 8 px gauge with « 2 / 3 matchs ». **Reveal**: near-black veil, the card turns from edge-on to face (`rotateY` −90° → 0, overshoot), 14 rays in the rarity colours turn slowly behind it; still if « Reduce motion ».

@@ -5,6 +5,14 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.170] — 2026-12-16 — « Mon VOLT » en trois onglets ; l'éclair du calendrier contre le bord droit
+
+- **Pourquoi** : Rémi, le 16/12 : « tout réuni sur une même page, c'est pas terrible » ; il fallait descendre sous la collection et les défis pour voir les récompenses, et un club pourra lancer plusieurs défis — « ça peut être un peu long à scroller ». Il voulait les récompenses sous les Éclairs, et « ma carte, mes cartes de collection, les défis » en menu en haut. Sur le calendrier, l'éclair et son nombre « plus décalés vers la droite … sur le bord » et « un peu plus gros ». Captures de l'app en local montrées, puis « Oui, pousse ».
+- **Règle métier** : aucune (Éclairs, paliers, récompenses, missions et cartes inchangés).
+- **App** (`~ screens/rewards-lieu.screen.tsx` : composant `Onglets` fixe sous l'en-tête — « Ma carte » (carte VOLT, Éclairs et frise, récompense en cours, « Tes récompenses », historique), « Collection » (entrée VOLT CLUB ou texte d'attente), « Défis » (les blocs `DefiVolt`, ou « n'a pas encore lancé de défi ») ; pastille du nombre de défis et des cartes à découvrir ; le défilement repart en haut à chaque onglet ; sans compte, pas d'onglets ; `~ screens/saison.screen.tsx` : pastille des Éclairs `marginLeft: 'auto'`, éclair 26, chiffres 19). **Demande une mise à jour à distance.**
+- **Tests** : app **380 / 49** ; typage et lint. **Vu en local** (build web, faux serveur) : l'éclair du calendrier, les trois onglets, les récompenses sous la frise. **Non vu** : iPhone et Android.
+- **Déploiement** : l'app web par `main`. Rien côté serveur ni console. Mise à jour à distance : pas encore publiée (accord de Rémi à demander).
+
 ## [1.7.169] — 2026-12-15 — « Mon VOLT » : un seul bloc orange, les défis dans leur propre section
 
 - **Pourquoi** : Rémi, le 15/12, après la 1.7.168 : en haut de « Mon VOLT », « 2 gros blocs orange », la carte au QR code et le solde avec la frise — « ça évite d'avoir de double » ; et les défis étaient rangés avec les cartes à collectionner : « une nouvelle section que pour les défis ». Captures de l'app en local montrées, puis « Oui, pousse ».
