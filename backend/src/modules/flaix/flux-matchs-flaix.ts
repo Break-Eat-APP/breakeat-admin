@@ -31,6 +31,11 @@ import { extraireCompetition } from '../events/competition';
  *  · Un événement importé qui disparaît du flux APRÈS son début a été TERMINÉ
  *    dans Flaix (06/12/2026) : sa fin est ramenée à maintenant
  *    (`deciderDisparus`). S'il revient dans le flux, la fin de Flaix reprend.
+ *  · L'HEURE DE FIN CHANGÉE DANS FLAIX, même avancée à une heure déjà passée
+ *    (17/12/2026) : le flux est lu avec `inclureTermines=1`, sinon Flaix
+ *    retire l'événement dès sa fin passée et BreakEat ne voit jamais la
+ *    nouvelle heure. Le 13/12, « jukuk » au Dôme, avancé à 13 h–14 h dans
+ *    Flaix, est resté ouvert dans l'app jusqu'à 20 h 32.
  *  · Un événement terminé ou annulé chez nous n'est plus modifié.
  *  · Flaix ne donne pas d'adversaire, d'affiche ? On garde ce que le club a mis.
  *  · Le lien de commande garde les ÉTIQUETTES d'identité (`[#mail]`…) : sans
@@ -283,6 +288,14 @@ export function deciderImport(
     courant = f;
     let ev = parCle.get(f.cle);
     let adopte = false;
+
+    // Le flux remonte aussi les événements TERMINÉS (17/12/2026, `inclureTermines`) :
+    // un terminé qu'on ne connaît pas ne se crée pas, et n'adopte surtout pas
+    // un événement saisi à la main qui tomberait à la même heure.
+    if (!ev && f.fin.getTime() <= maintenant.getTime()) {
+      decisions.push({ type: 'ignorer', cle: f.cle, raison: 'déjà terminé' });
+      continue;
+    }
 
     if (!ev) {
       const libres = existants.filter(

@@ -192,7 +192,10 @@ Required for:
   - imported fields are locked;
   - an imported event that has started and left the feed (ended in Flaix)
     gets its end brought to now, also on a 304, and gets it back if it
-    returns to the feed (06/12, 1.7.146).
+    returns to the feed (06/12, 1.7.146);
+  - an end moved earlier in Flaix, already past when read, is taken (the
+    feed is read with `inclureTermines=1`), and a venue with a match that
+    day is read every minute, the others every 5 minutes (17/12, 1.7.173).
 
 ## Rules learnt in November 2026
 

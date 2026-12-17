@@ -208,6 +208,46 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     expect(ev.endAt.toISOString()).toBe('2026-11-25T22:00:00.000Z');
   });
 
+  it('reprend une heure de fin avancée dans Flaix à une heure déjà passée, et relit chaque minute le jour du match (17/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);
+
+    // 22 h 35 : la fin était 23 h, Flaix l'a avancée à 22 h 30. Le flux lu avec
+    // `inclureTermines` le garde, statut « termine ».
+    const a22h35 = new Date('2026-11-25T22:35:00+01:00');
+    const termine = flux('termine');
+    termine.evenements[0].fin = '2026-11-25T22:30:00+01:00';
+    const adresses: string[] = [];
+    const lecture = jest.spyOn(global, 'fetch').mockImplementation(async (adresse) => {
+      adresses.push(String(adresse));
+      return new Response(JSON.stringify(termine), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    try {
+      await imp.importerTout(a22h35, (id) => id === o.venue.id);
+    } finally {
+      lecture.mockRestore();
+    }
+    expect(adresses).toEqual([expect.stringMatching(/\/stade-test\/evenements\?inclureTermines=1$/)]);
+    const [ev] = await importes(o.venue.id);
+    expect(ev.endAt.toISOString()).toBe('2026-11-25T21:30:00.000Z');
+
+    // Le jour du match, le lieu est relu à chaque passage ; la veille au matin,
+    // pas avant cinq minutes.
+    const lireLeJourJ = await imp.lieuxALire(new Date('2026-11-25T21:00:00+01:00'));
+    expect(lireLeJourJ(o.venue.id)).toBe(true);
+    const calme = new Date('2026-11-20T10:00:00+01:00');
+    const vide = jest.spyOn(global, 'fetch').mockImplementation(async () => new Response(null, { status: 304 }));
+    try {
+      await imp.importerTout(calme, (id) => id === o.venue.id);
+    } finally {
+      vide.mockRestore();
+    }
+    expect((await imp.lieuxALire(new Date(calme.getTime() + 60_000)))(o.venue.id)).toBe(false);
+    expect((await imp.lieuxALire(new Date(calme.getTime() + 5 * 60_000)))(o.venue.id)).toBe(true);
+  });
+
   it('en mode journal, lit sans rien écrire', async () => {
     const o = await lieuFlaix();
     const b = await service('journal').importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);

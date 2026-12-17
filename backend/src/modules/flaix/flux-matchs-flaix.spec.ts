@@ -279,6 +279,32 @@ describe('flux des matchs Flaix — terminés dans Flaix (06/12/2026)', () => {
   }
 });
 
+describe('flux des matchs Flaix — heure de fin avancée dans Flaix (17/12/2026)', () => {
+  // Le match devait finir à 23 h ; à 22 h 35, Flaix le finit à 22 h 30. Lu
+  // avec `inclureTermines`, il reste dans le flux, statut « termine ».
+  const A_22H35 = new Date('2026-11-25T22:35:00+01:00');
+  const termine = () => {
+    const brut = structuredClone(REPONSE);
+    brut.evenements[0].fin = '2026-11-25T22:30:00+01:00';
+    brut.evenements[0].statut = 'termine';
+    return lu(brut).evenements;
+  };
+
+  it('reprend la nouvelle heure de fin, même déjà passée', () => {
+    const f = termine()[0];
+    const ev = existant({ flaixEventId: '108', posterUrl: f.affiche, flaixOrderUrl: f.lien });
+    const [d] = deciderImport(termine(), [ev], A_22H35);
+    expect(d).toMatchObject({ type: 'modifier', data: { endAt: new Date('2026-11-25T22:30:00+01:00') } });
+  });
+
+  it('un terminé inconnu n’est ni créé, ni adopté à la place d’un événement saisi à la main', () => {
+    expect(deciderImport(termine(), [], A_22H35)).toEqual([{ type: 'ignorer', cle: '108', raison: 'déjà terminé' }]);
+    expect(deciderImport(termine(), [existant()], A_22H35)).toEqual([
+      { type: 'ignorer', cle: '108', raison: 'déjà terminé' },
+    ]);
+  });
+});
+
 describe('flux des matchs Flaix — le lien que le club colle (25/11/2026)', () => {
   it('reconnaît le nom court, la page événements et l’adresse du flux', () => {
     expect(nomCourtDuLieu('guillaume-stadium')).toBe('guillaume-stadium');

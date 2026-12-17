@@ -9877,4 +9877,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     « solde − disponible = mis de côté ». Avant d'afficher un solde,
     chercher tous ses lecteurs (`grep`), et dire la dette en mots.
 
+96. **Un flux qui retire ce qui est fini cache aussi la dernière correction**
+    (1.7.173) : Flaix sort un événement de sa liste dès sa fin passée ; une
+    fin avancée à une heure déjà passée n'arrivait donc jamais. Avant de
+    suivre un flux tiers, lire SES filtres (ici `inclureTermines`) et
+    comparer ses données réelles aux nôtres, lieu par lieu.
+
 ---

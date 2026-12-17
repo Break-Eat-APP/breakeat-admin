@@ -167,7 +167,10 @@ Exemple de réponse :
 - Adresse **sans mot de passe**, en **lecture seule**. Elle ne doit contenir
   **aucune donnée client** (ni nom, ni commande) : seulement le calendrier
   public.
-- BreakEat l'interrogera **toutes les 5 à 10 minutes** par lieu, pour une
+- BreakEat l'interrogera **toutes les 5 à 10 minutes** par lieu (en pratique
+  depuis le 17/12/2026 : chaque minute le jour du match, 5 min sinon, avec
+  `inclureTermines=1` — Flaix retire sinon un événement dès sa fin passée,
+  et une fin avancée n'arrive jamais), pour une
   cinquantaine de lieux : une réponse **rapide** (moins d'une seconde), mise en
   cache côté Flaix si besoin. Un en-tête `ETag` ou `Last-Modified` est un plus.
 - Réponse `200` avec une liste vide s'il n'y a aucun match ; `404` seulement si

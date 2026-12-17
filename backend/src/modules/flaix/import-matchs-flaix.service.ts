@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Interval } from '@nestjs/schedule';
-import { VenueStatus } from '@prisma/client';
+import { EventStatus, VenueStatus } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { rattacherLesPointsDeRetrait } from '../../common/helpers/rattachement-buvettes';
 import { requireOrgAccess, MANAGE_ROLES } from '../../common/helpers/require-org-access';
@@ -26,7 +26,7 @@ import { trouverBlason } from '../events/blasons';
  * Le club colle le lien de son calendrier Flaix dans « Événements &
  * configuration », voit l'APERÇU (ce qui serait créé, relié, mis à jour), puis
  * ACTIVE la synchronisation de ce lieu (`Venue.flaixFluxActif`). Ensuite, toutes
- * les 10 minutes, les événements se créent, se mettent à jour et s'annulent
+ * les 10 minutes (chaque minute le jour du match depuis le 17/12/2026), les événements se créent, se mettent à jour et s'annulent
  * seuls. Les règles vivent dans `flux-matchs-flaix.ts` ; ici, on lit et on écrit.
  *
  * `FLAIX_FLUX_IMPORT` reste un interrupteur GÉNÉRAL de secours : `arret` coupe
@@ -40,7 +40,19 @@ import { trouverBlason } from '../events/blasons';
 // TOUTES LES 5 MINUTES (28/11/2026, Rémi) : une commande fermée dans Flaix doit
 // se voir vite dans l'app. Le cahier des charges prévoyait 5 à 10 min ; l'ETag
 // évite de relire un flux qui n'a pas changé.
-const INTERVALLE_MS = 5 * 60_000;
+//
+// CHAQUE MINUTE LE JOUR DU MATCH (17/12/2026, Rémi) : une heure de fin avancée
+// dans Flaix (22 h 30 → 22 h) doit fermer la commande à l'heure, pas jusqu'à
+// cinq minutes plus tard. Un lieu qui a un événement dans la journée (de
+// `AVANT_DEBUT_MS` avant son début à `APRES_FIN_MS` après sa fin) est relu à
+// chaque minute ; les autres, toutes les 5 minutes. Flaix sert ce flux avec
+// `Cache-Control: max-age=60` et un ETag : une lecture par minute est prévue.
+const INTERVALLE_MS = 60_000;
+const INTERVALLE_CALME_MS = 5 * 60_000;
+/** La commande ouvre le matin du match (08:00) : un match à 22 h est suivi dès 06 h. */
+const AVANT_DEBUT_MS = 16 * 3600_000;
+/** Après la fin : une fin repoussée dans Flaix rouvre la commande à temps. */
+const APRES_FIN_MS = 60 * 60_000;
 const DELAI_REPONSE_MS = 10_000;
 
 export type ModeImport = 'actif' | 'journal' | 'arret';
@@ -85,6 +97,8 @@ export class ImportMatchsFlaixService {
    * peut avoir commencé depuis — `deciderDisparus` le repasse avec cette liste.
    */
   private readonly clesLues = new Map<string, string[]>();
+  /** Quand chaque lieu a été lu pour la dernière fois (17/12/2026). */
+  private readonly dernierPassage = new Map<string, number>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -108,7 +122,8 @@ export class ImportMatchsFlaixService {
     if (this.mode === 'arret' || this.enCours) return;
     this.enCours = true;
     try {
-      await this.importerTout(new Date());
+      const maintenant = new Date();
+      await this.importerTout(maintenant, await this.lieuxALire(maintenant));
     } catch (e: unknown) {
       this.logger.error(`Import du flux Flaix : ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -116,8 +131,32 @@ export class ImportMatchsFlaixService {
     }
   }
 
-  /** Tous les lieux dont la synchronisation est active, l'un après l'autre. */
-  async importerTout(maintenant: Date): Promise<BilanLieu[]> {
+  /**
+   * Les lieux à relire à ce passage (17/12/2026) : chaque minute un lieu qui a
+   * un événement dans la journée, toutes les 5 minutes les autres.
+   */
+  async lieuxALire(maintenant: Date): Promise<(venueId: string) => boolean> {
+    const t = maintenant.getTime();
+    const duJour = await this.prisma.event.findMany({
+      where: {
+        isPermanentContainer: false,
+        status: { notIn: [EventStatus.ENDED, EventStatus.CANCELLED] },
+        startAt: { lte: new Date(t + AVANT_DEBUT_MS) },
+        endAt: { gte: new Date(t - APRES_FIN_MS) },
+        venue: { flaixFluxActif: true },
+      },
+      select: { venueId: true },
+      distinct: ['venueId'],
+    });
+    const serres = new Set(duJour.map((e) => e.venueId));
+    return (venueId) => serres.has(venueId) || t - (this.dernierPassage.get(venueId) ?? 0) >= INTERVALLE_CALME_MS;
+  }
+
+  /**
+   * Les lieux dont la synchronisation est active, l'un après l'autre — tous,
+   * ou ceux que `aLire` retient.
+   */
+  async importerTout(maintenant: Date, aLire: (venueId: string) => boolean = () => true): Promise<BilanLieu[]> {
     const lieux = await this.prisma.venue.findMany({
       where: {
         flaixEnabled: true,
@@ -129,6 +168,8 @@ export class ImportMatchsFlaixService {
     });
     const bilans: BilanLieu[] = [];
     for (const v of lieux) {
+      if (!aLire(v.id)) continue;
+      this.dernierPassage.set(v.id, maintenant.getTime());
       const lieu = (v.flaixVenueId ?? '').trim();
       if (!NOM_COURT_LIEU.test(lieu)) {
         bilans.push({ venueId: v.id, lieu, crees: 0, modifies: 0, erreur: 'identifiant Flaix invalide' });
@@ -155,7 +196,11 @@ export class ImportMatchsFlaixService {
    * (seulement avec `avecEtag` : l'aperçu relit toujours tout).
    */
   private async lire(lieu: string, avecEtag: boolean): Promise<unknown> {
-    const adresse = `${this.base}/${encodeURIComponent(lieu)}/evenements`;
+    // La synchronisation lit AUSSI les terminés (17/12/2026) : sans eux, un
+    // événement dont l'heure de fin est avancée à une heure passée sort du flux
+    // avant que BreakEat ait vu la nouvelle heure. L'aperçu, lui, n'en a que
+    // faire : il ne montre que ce qui viendra.
+    const adresse = `${this.base}/${encodeURIComponent(lieu)}/evenements${avecEtag ? '?inclureTermines=1' : ''}`;
     const etag = avecEtag ? this.etags.get(lieu) : undefined;
     const res = await fetch(adresse, {
       headers: { Accept: 'application/json', ...(etag ? { 'If-None-Match': etag } : {}) },
@@ -266,6 +311,7 @@ export class ImportMatchsFlaixService {
   ): Promise<BilanLieu> {
     const ecrire = this.mode === 'actif';
     const bilan: BilanLieu = { venueId, lieu, crees: 0, modifies: 0 };
+    let rate = false;
 
     for (const d of decisions) {
       if (d.type === 'ignorer') continue;
@@ -285,12 +331,16 @@ export class ImportMatchsFlaixService {
           bilan.modifies += 1;
         }
       } catch (e: unknown) {
-        // Un événement raté n'arrête pas les autres ; il sera repris au passage suivant.
+        // Un événement raté n'arrête pas les autres ; il sera repris au passage
+        // suivant — à condition d'oublier l'ETag, sinon Flaix répondrait
+        // « inchangé » (304) et l'écriture ne serait jamais retentée (17/12/2026).
+        rate = true;
         this.logger.error(
           `Flux Flaix « ${lieu} », événement ${d.cle} non écrit : ${e instanceof Error ? e.message : String(e)}`,
         );
       }
     }
+    if (rate) this.etags.delete(lieu);
     return bilan;
   }
 

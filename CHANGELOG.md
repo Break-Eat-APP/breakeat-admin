@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.173] — 2026-12-17 — Une heure de fin avancée dans Flaix ferme la commande à l'heure (BUG-2026-094)
+
+- **Pourquoi** : Rémi, le 17/12 : « j'avais mis un événement qui ferme à 22h30 et je veux que ça ferme à 22h, l'application ne le prend pas en compte, elle garde l'événement ouvert » ; il demande que BreakEat revérifie l'heure de fermeture des événements en cours.
+- **Constaté** (flux réel de Flaix et sa copie de code du 14/12, comparés à BreakEat) : Flaix retire un événement de son flux dès que sa fin est passée. Une fin avancée à une heure DÉJÀ passée (ou dépassée avant la lecture suivante) n'était donc jamais vue : BreakEat ne voyait qu'un événement « disparu », fermé seulement s'il avait commencé selon SES heures, et jusqu'à 5 min plus tard. Au Dôme, « jukuk » (13/12), avancé à 13 h–14 h dans Flaix, est resté ouvert dans BreakEat jusqu'à 20 h 32 ; « Feu Chatterton » (10/12) a fermé 5 min après l'heure dite. Les autres lieux (Spartiates, Arena d'Aix) avaient leurs heures de fin à jour : une fin changée dans l'avenir passait déjà.
+- **Règle métier** : inchangée (la fin de Flaix fait foi) ; la synchronisation suit Flaix de plus près.
+- **Serveur** (`~ flaix/import-matchs-flaix.service.ts` : le flux est lu avec `inclureTermines=1` — un événement fini garde sa ligne et sa vraie fin ; un lieu qui a un événement dans la journée (de 16 h avant son début à 1 h après sa fin) est relu **chaque minute**, les autres toutes les 5 min (`lieuxALire`) ; un événement dont l'écriture rate fait oublier l'ETag, pour être vraiment repris au passage suivant ; `~ flaix/flux-matchs-flaix.ts` : un terminé inconnu n'est ni créé ni adopté à la place d'un événement saisi à la main). L'aperçu du club ne montre toujours que ce qui vient.
+- **Tests** : unitaires flaix **144 / 12** (+ 2 : fin avancée déjà passée reprise ; un terminé inconnu ni créé ni adopté) ; serveur **1492 / 118** ; intégration **286 / 37** (+ `import-matchs-flaix.int-spec.ts` : fin 23 h avancée à 22 h 30, lue à 22 h 35 avec `inclureTermines=1` → la commande ferme à 22 h 30 ; relu chaque minute le jour du match, pas avant 5 min la veille) ; `pnpm run typecheck`, lint. Adresse `?inclureTermines=1` essayée sur le vrai flux Flaix (200, ETag).
+- **Reste** : un événement ARCHIVÉ dans Flaix avant son début sort toujours du flux sans laisser de trace ; BreakEat ne le ferme pas (annulé ou oublié ? règle du 06/12) — à demander à Flaix : envoyer `statut: annule` plutôt que de le retirer (cahier des charges).
+- **Déploiement** : serveur seul (Railway), aucune migration, aucune variable ; rien dans l'app ni la console.
+
+---
+
 ## [1.7.172] — 2026-12-16 — Audit Codex VOLT / Rewards : une dette dite en clair, jamais un solde négatif à l'écran (BUG-2026-093)
 
 - **Pourquoi** : Rémi a demandé de vérifier l'audit Codex du 16/12 (`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`), de corriger et de tester. Réponse point par point : `brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md`.
