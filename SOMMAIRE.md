@@ -123,8 +123,9 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 83 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
-| [`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`](brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md) | Le dernier audit Codex (02 → 16/12 : Éclairs, VOLT CLUB, QR, ventes Flaix ; la dette après une remise défaite), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md) (1.7.172, BUG-2026-093) |
+| [`brain/audits/`](brain/audits/) | 85 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`](brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md) | L'audit Codex du 16/12 (Éclairs, VOLT CLUB, QR, ventes Flaix ; la dette après une remise défaite), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md) (1.7.172, BUG-2026-093) |
+| [`brain/audits/AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md`](brain/audits/AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md) | Le dernier audit Codex (17/12 : le parcours client rejoué — gagner, scanner, dépenser ; aucun bug), et [sa réponse](brain/audits/REPONSE_AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md) |
 | [`brain/audits/AUDIT_VOLT_CLUB_REWARDS_QR_2026-12-08.md`](brain/audits/AUDIT_VOLT_CLUB_REWARDS_QR_2026-12-08.md) | Le dernier audit Codex (VOLT CLUB, Éclairs, défis, QR — 08/12, étape 3 de l'app), et [sa réponse](brain/audits/REPONSE_AUDIT_VOLT_CLUB_REWARDS_QR_2026-12-08.md) (les deux P2 corrigés en 1.7.161) |
 | [`brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md`](brain/audits/AUTO_AUDIT_CLAUDE_DEVELOPPEMENTS_2026-11-29_30.md) | Le dernier auto-audit (29-30/11) : livraisons, tests, limites, points pour Codex |
 | [`brain/audits/TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md`](brain/audits/TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md) | Le dernier test Codex (réseau de stade, 1.7.126 : aucun défaut, commande récupérable après reconnexion), et [sa réponse](brain/audits/REPONSE_TEST_RESEAU_STADE_COMMANDE_FLAIX_1_7_126_2026-12-04.md) |
