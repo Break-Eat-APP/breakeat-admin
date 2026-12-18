@@ -5,6 +5,19 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.174] — 2026-12-18 — « Fermé dans Flaix » en rouge ; la fraîcheur de la synchronisation Flaix dite au club
+
+- **Pourquoi** : audit Codex du 17/12 au soir (`brain/audits/AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md`, aucun bug) : la fermeture demandée en rouge s'affichait en gris (console) et en orange (app) ; le club ne voyait ni la dernière lecture de Flaix ni ses erreurs. Rémi : « Les deux » ; captures (console, app) montrées, puis « Oui, pousse ».
+- **Règle métier** : aucune. Couleur : le rouge dit désormais aussi « commande arrêtée avant la fin du match » ; « Terminé » reste gris (fin normale).
+- **Serveur** (`~ flaix/import-matchs-flaix.service.ts` : chaque lecture du flux note sa réussite — 200 ou 304 — ou son erreur, dans le lieu ; `messageErreurFlux` dit l'erreur en français sans détail technique ; `GET …/flux-flaix` rend `luLe`, `erreur`, `erreurLe`). Un échec de cette écriture n'arrête pas la synchronisation.
+- **Migration** `20261218_fraicheur_flux_flaix` (additive) : `venues.flaix_flux_lu_le`, `flaix_flux_erreur`, `flaix_flux_erreur_le` (facultatives).
+- **Console** (`~ lib/statut-evenement.ts` : « Fermé dans Flaix » au ton `arrete`, rouge ; `+ lib/fraicheur-flux.ts` (pur, testé) : « Flaix lu il y a 4 min », encadré rouge si la dernière lecture a échoué ou date de plus de 15 min, erreur rattrapée rappelée en gris un jour ; `~ components/calendrier-flaix.tsx` : la ligne sous chaque calendrier, relue chaque minute ; textes « chaque minute le jour d'un match, toutes les 5 min sinon » ; `~ lib/api/admin-client.ts`).
+- **App** (`~ screens/saison.screen.tsx` : « Commande fermée » en rouge — tuile et carte du match, fond rose pâle ; le `danger` de `@break-eat/brand`). **Demande une mise à jour à distance.**
+- **Tests** : serveur **1495 / 119** (+ `import-matchs-flaix.service.spec.ts` : délai, injoignable, message borné) ; intégration **287 / 37** (+ la lecture réussie puis l'erreur notées et rendues au club) ; console **76** dans `src/lib` (+ `fraicheur-flux.spec.ts`, 6 ; « Fermé dans Flaix » en `arrete`) ; app **380 / 49** ; typage et lint des trois ; `pnpm db:verifier`. **Vu en local** (faux serveur) : la console (un lieu lu il y a 4 min, un lieu en erreur, « Fermé dans Flaix » rouge) et l'app (« Commande fermée » rouge). **Non vu** : iPhone et Android.
+- **Note** : `suivi-commandes-flaix.int-spec.ts` échoue quand la base de test est RÉUTILISÉE (jetons de notification aux valeurs fixes) ; sur une base neuve, tout passe. Préexistant, sans lien avec ce changement.
+
+---
+
 ## [1.7.173] — 2026-12-17 — Une heure de fin avancée dans Flaix ferme la commande à l'heure (BUG-2026-094)
 
 - **Pourquoi** : Rémi, le 17/12 : « j'avais mis un événement qui ferme à 22h30 et je veux que ça ferme à 22h, l'application ne le prend pas en compte, elle garde l'événement ouvert » ; il demande que BreakEat revérifie l'heure de fermeture des événements en cours.

@@ -83,6 +83,24 @@ export interface LigneApercu {
 export interface ReglageFluxLieu {
   lieu: string | null;
   actif: boolean;
+  /** La dernière lecture réussie du flux (18/12/2026). */
+  luLe?: string | null;
+  /** La dernière erreur de lecture, et quand. */
+  erreur?: string | null;
+  erreurLe?: string | null;
+}
+
+/**
+ * L'ERREUR DE LECTURE, DITE AU CLUB (18/12/2026). Elle est gardée en base et
+ * montrée dans la console : en français, sans détail technique. Rien de
+ * secret là-dedans (le flux est public, sans clé).
+ */
+export function messageErreurFlux(e: unknown): string {
+  const nom = e instanceof Error ? e.name : '';
+  const texte = e instanceof Error ? e.message : String(e);
+  if (nom === 'TimeoutError' || nom === 'AbortError') return 'Flaix n’a pas répondu à temps (10 s).';
+  if (/fetch failed|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ECONNRESET/i.test(texte)) return 'Flaix est injoignable.';
+  return texte.slice(0, 300);
 }
 
 @Injectable()
@@ -173,22 +191,42 @@ export class ImportMatchsFlaixService {
       const lieu = (v.flaixVenueId ?? '').trim();
       if (!NOM_COURT_LIEU.test(lieu)) {
         bilans.push({ venueId: v.id, lieu, crees: 0, modifies: 0, erreur: 'identifiant Flaix invalide' });
+        await this.noterLecture(v.id, maintenant, 'identifiant Flaix invalide');
         continue;
       }
       try {
         const json = await this.lire(lieu, true);
+        await this.noterLecture(v.id, maintenant, null);
         if (json === null) {
           bilans.push(await this.terminerLesDisparus(v.id, v.organizationId, lieu, maintenant));
           continue;
         }
         bilans.push(await this.importerLieu(v.id, v.organizationId, lieu, json, maintenant));
       } catch (e: unknown) {
-        const erreur = e instanceof Error ? e.message : String(e);
-        this.logger.warn(`Flux Flaix « ${lieu} » : ${erreur}`);
+        const erreur = messageErreurFlux(e);
+        this.logger.warn(`Flux Flaix « ${lieu} » : ${e instanceof Error ? e.message : String(e)}`);
         bilans.push({ venueId: v.id, lieu, crees: 0, modifies: 0, erreur });
+        await this.noterLecture(v.id, maintenant, erreur);
       }
     }
     return bilans;
+  }
+
+  /**
+   * LA FRAÎCHEUR, NOTÉE À CHAQUE LECTURE (18/12/2026) : réussie (200 ou 304),
+   * ou l'erreur. Un échec d'écriture ici n'arrête pas la synchronisation.
+   */
+  private async noterLecture(venueId: string, maintenant: Date, erreur: string | null): Promise<void> {
+    try {
+      await this.prisma.venue.update({
+        where: { id: venueId },
+        data: erreur
+          ? { flaixFluxErreur: erreur, flaixFluxErreurLe: maintenant }
+          : { flaixFluxLuLe: maintenant },
+      });
+    } catch (e: unknown) {
+      this.logger.warn(`Fraîcheur du flux Flaix non notée (${venueId}) : ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   /**
@@ -350,7 +388,16 @@ export class ImportMatchsFlaixService {
     await requireOrgAccess(this.prisma, userId, orgId, MANAGE_ROLES);
     const venue = await this.prisma.venue.findFirst({
       where: { id: venueId, organizationId: orgId },
-      select: { id: true, organizationId: true, flaixEnabled: true, flaixVenueId: true, flaixFluxActif: true },
+      select: {
+        id: true,
+        organizationId: true,
+        flaixEnabled: true,
+        flaixVenueId: true,
+        flaixFluxActif: true,
+        flaixFluxLuLe: true,
+        flaixFluxErreur: true,
+        flaixFluxErreurLe: true,
+      },
     });
     // Un lieu d'un autre club est traité comme inexistant.
     if (!venue) throw new NotFoundException('Lieu introuvable.');
@@ -359,7 +406,13 @@ export class ImportMatchsFlaixService {
 
   async reglage(userId: string, orgId: string, venueId: string): Promise<ReglageFluxLieu> {
     const v = await this.lieuDuClub(userId, orgId, venueId);
-    return { lieu: v.flaixVenueId, actif: v.flaixFluxActif };
+    return {
+      lieu: v.flaixVenueId,
+      actif: v.flaixFluxActif,
+      luLe: v.flaixFluxLuLe?.toISOString() ?? null,
+      erreur: v.flaixFluxErreur,
+      erreurLe: v.flaixFluxErreurLe?.toISOString() ?? null,
+    };
   }
 
   private nomCourtOuErreur(lien: string): string {
@@ -452,6 +505,7 @@ export class ImportMatchsFlaixService {
     this.etags.delete(lieu);
     try {
       const json = await this.lire(lieu, true);
+      await this.noterLecture(venueId, maintenant, null);
       const bilan =
         json === null
           ? { venueId, lieu, crees: 0, modifies: 0 }
@@ -459,7 +513,8 @@ export class ImportMatchsFlaixService {
       return { lieu, actif: true, bilan };
     } catch (e: unknown) {
       // Le réglage est enregistré ; la synchronisation reprendra au passage suivant.
-      const erreur = e instanceof Error ? e.message : String(e);
+      const erreur = messageErreurFlux(e);
+      await this.noterLecture(venueId, maintenant, erreur);
       return { lieu, actif: true, bilan: { venueId, lieu, crees: 0, modifies: 0, erreur } };
     }
   }

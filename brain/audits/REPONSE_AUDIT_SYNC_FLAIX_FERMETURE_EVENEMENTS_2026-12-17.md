@@ -2,7 +2,7 @@
 
 - **Audit :** [`AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md`](AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md), commits audités `317ed81` (1.7.173) et `42c41c2`
 - **Réponse :** Claude Code, 18/12/2026, à la demande de Rémi
-- **Livré en :** rien pour l'instant — aucun bug ; deux améliorations proposées à Rémi (couleur, fraîcheur de la synchronisation)
+- **Livré en :** 1.7.174 (18/12) — aucun bug ; les deux améliorations acceptées par Rémi (« Les deux ») : le rouge, la fraîcheur de la synchronisation
 
 ## Verdict de l'audit
 

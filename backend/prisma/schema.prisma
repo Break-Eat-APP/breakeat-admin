@@ -552,6 +552,12 @@ model Venue {
   /// nom court du lieu dans ce flux). Activée par le club depuis
   /// « Événements & configuration », après avoir vu l'aperçu.
   flaixFluxActif         Boolean            @default(false) @map("flaix_flux_actif")
+  /// LA FRAÎCHEUR DE CETTE SYNCHRONISATION (18/12/2026, audit Codex) : la
+  /// dernière lecture réussie du flux (200 ou « inchangé »), et la dernière
+  /// erreur avec sa date. Montrées au club dans « Événements & configuration ».
+  flaixFluxLuLe          DateTime?          @map("flaix_flux_lu_le")
+  flaixFluxErreur        String?            @map("flaix_flux_erreur")
+  flaixFluxErreurLe      DateTime?          @map("flaix_flux_erreur_le")
   /// L'HEURE À LAQUELLE LE LIEN DE COMMANDE DEVIENT ACCESSIBLE, le jour de
   /// l'événement. Format « HH:MM », dans le fuseau du lieu (`timezone`).
   ///

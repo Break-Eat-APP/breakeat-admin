@@ -195,7 +195,11 @@ Required for:
     returns to the feed (06/12, 1.7.146);
   - an end moved earlier in Flaix, already past when read, is taken (the
     feed is read with `inclureTermines=1`), and a venue with a match that
-    day is read every minute, the others every 5 minutes (17/12, 1.7.173).
+    day is read every minute, the others every 5 minutes (17/12, 1.7.173);
+  - each read notes its success or its error on the venue, returned to the
+    club (18/12, 1.7.174).
+- `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database
+  (fixed push tokens): recreate the database before concluding (18/12).
 
 ## Rules learnt in November 2026
 

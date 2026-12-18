@@ -74,6 +74,12 @@ During rush, the UI must:
 
 ## Dashboard Status Language
 
+**Red = the order is stopped before the event ends** (Rémi, 18/12/2026):
+cancelled, suspended, link missing, « Click & Collect indisponible », and
+since 1.7.174 « Fermé dans Flaix » (console) / « Commande fermée » (app,
+`danger` #c2251f on #fdecea). **Grey = the normal end** (« Terminé »).
+Orange stays « something is coming » (« La commande ouvre à 08:00 »).
+
 Use consistent labels:
 
 - New

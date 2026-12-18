@@ -528,7 +528,13 @@ export function SaisonScreen({ route, navigation }: Props) {
           attirait l'œil vers la seule ligne de l'écran où il n'y a
           rien à faire.
         */
-        <View style={[styles.attente, selection.passe && styles.attenteFinie]}>
+        <View
+          style={[
+            styles.attente,
+            selection.passe && styles.attenteFinie,
+            !selection.passe && selection.indisponible === 'fermee' && styles.attenteFermee,
+          ]}
+        >
           <Ionicons
             name={
               selection.passe
@@ -538,10 +544,20 @@ export function SaisonScreen({ route, navigation }: Props) {
                   : 'time-outline'
             }
             size={15}
-            color={selection.passe ? THEME.inkSoft : THEME.orangeDark}
+            color={
+              selection.passe
+                ? THEME.inkSoft
+                : selection.indisponible === 'fermee'
+                  ? ROUGE_FERME
+                  : THEME.orangeDark
+            }
           />
           <Text
-            style={[styles.attenteTexte, selection.passe && styles.attenteTexteFini]}
+            style={[
+              styles.attenteTexte,
+              selection.passe && styles.attenteTexteFini,
+              !selection.passe && selection.indisponible === 'fermee' && styles.attenteTexteFermee,
+            ]}
           >
             {phraseAttente(selection, lieu)}
           </Text>
@@ -890,7 +906,14 @@ function TuileMatch({
           {match.competition ?? ' '}
         </Text>
       ) : null}
-      <Text style={[styles.tuileJour, match.ouvert && styles.tuileJourOuvert]} numberOfLines={1}>
+      <Text
+        style={[
+          styles.tuileJour,
+          match.ouvert && styles.tuileJourOuvert,
+          !match.ouvert && !match.passe && match.indisponible === 'fermee' && styles.tuileJourFerme,
+        ]}
+        numberOfLines={1}
+      >
         {sousTitre}
       </Text>
     </Pressable>
@@ -912,6 +935,14 @@ const TAILLE_VIGNETTE_CARTE = 44;
 
 /** Le vert de « commande ouverte » — celui de « Prête » dans Mes commandes. */
 const VERT_OUVERT = '#16a34a';
+/**
+ * LE ROUGE DE « COMMANDE FERMÉE » (Rémi, 18/12/2026) : la commande a été fermée
+ * (dans Flaix) alors que le match n'est pas fini. L'orange disait « ça va
+ * venir » — faux ici. Le `danger` de `@break-eat/brand`. Un match TERMINÉ
+ * reste gris : c'est la fin normale, pas un arrêt.
+ */
+const ROUGE_FERME = '#c2251f';
+const ROUGE_FERME_FOND = '#fdecea';
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.bg },
@@ -1025,6 +1056,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   tuileJourOuvert: { color: VERT_OUVERT, fontFamily: FONT.bold },
+  tuileJourFerme: { color: ROUGE_FERME, fontFamily: FONT.bold },
 
 
   carte: {
@@ -1079,6 +1111,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   attenteTexteFini: { color: THEME.inkSoft },
+  attenteFermee: { backgroundColor: ROUGE_FERME_FOND },
+  attenteTexteFermee: { color: ROUGE_FERME, fontFamily: FONT.bold },
 
   note: {
     color: THEME.grey,

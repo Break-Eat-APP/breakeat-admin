@@ -70,6 +70,10 @@ Required fields:
 - `flaixEnabled`: Flaix sells and decides for this venue.
 - `flaixFluxActif` (25/11/2026, false by default): the match feed is
   imported for this venue. It is switched on in the admin, venue by venue.
+- `flaixFluxLuLe`, `flaixFluxErreur`, `flaixFluxErreurLe` (18/12/2026,
+  1.7.174): the last successful read of the feed (200 or 304), the last
+  read error (in French, no technical detail) and its time. Shown to the
+  club under its Flaix calendar.
 - The Flaix short name of the venue (its id on the Flaix side) is what the
   feed URL is built from.
 

@@ -618,6 +618,10 @@ export interface LigneApercuFlaix {
 export interface ReglageFluxFlaix {
   lieu: string | null;
   actif: boolean;
+  /** La dernière lecture réussie de Flaix, la dernière erreur et sa date (18/12/2026). */
+  luLe?: string | null;
+  erreur?: string | null;
+  erreurLe?: string | null;
   bilan?: { crees: number; modifies: number; erreur?: string };
 }
 

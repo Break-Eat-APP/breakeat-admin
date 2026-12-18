@@ -37,9 +37,11 @@ describe('etatCommandeFlaix — ce que vit un match Flaix (27/11/2026)', () => {
     expect(etatCommandeFlaix(ev({ clickCollectIndisponible: true }), null, maintenant).libelle).toBe(
       'Click & Collect indisponible',
     );
-    expect(etatCommandeFlaix(ev({ flaixCommandeFermeeLe: maintenant.toISOString() }), null, maintenant).libelle).toBe(
-      'Fermé dans Flaix',
-    );
+    expect(etatCommandeFlaix(ev({ flaixCommandeFermeeLe: maintenant.toISOString() }), null, maintenant)).toMatchObject({
+      libelle: 'Fermé dans Flaix',
+      // En rouge depuis le 18/12/2026 ; « Terminé » reste gris.
+      ton: 'arrete',
+    });
   });
 
   it('sans lien Flaix : rien ne peut ouvrir, et on le dit', () => {

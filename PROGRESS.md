@@ -5,6 +5,8 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
+**18/12/2026** : « Fermé dans Flaix » en rouge ; la console dit quand Flaix a été lu et sa dernière erreur (1.7.174, audit Codex) — mise à jour à distance de l'app à demander pour le rouge.
+
 **17/12/2026** : une heure de fin avancée dans Flaix ferme la commande à l'heure, même déjà passée — flux lu avec les terminés, relu chaque minute le jour du match (1.7.173, BUG-2026-094). — Audit Codex du parcours client VOLT : aucun bug.
 
 **16/12/2026** : audit Codex VOLT / Rewards vérifié — une remise défaite après une dépense laisse une dette, désormais dite en clair, jamais un solde négatif à l'écran (1.7.172, BUG-2026-093). — Le téléphone du comptoir — la buvette, autorisée une fois depuis la console sans compte BreakEat, scanne la carte VOLT et décompte les Éclairs d'un toucher ; QR de la carte tournant (1.7.171, ADR-0030) — en ligne ; app publiée à distance ×4 le 17/12 avec la 1.7.172. — « Mon VOLT » en trois onglets — Ma carte (récompenses sous les Éclairs), Collection, Défis ; éclair du calendrier contre le bord droit (1.7.170) — app publiée à distance ×4.

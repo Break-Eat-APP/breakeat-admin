@@ -248,6 +248,41 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     expect((await imp.lieuxALire(new Date(calme.getTime() + 5 * 60_000)))(o.venue.id)).toBe(true);
   });
 
+  it('note la dernière lecture réussie et la dernière erreur, montrées au club (18/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    const seul = (id: string) => id === o.venue.id;
+    const lu = new Date('2026-11-24T17:00:00+01:00');
+    const enPanne = new Date('2026-11-24T17:01:00+01:00');
+
+    let lecture = jest.spyOn(global, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify(flux()), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+    try {
+      await imp.importerTout(lu, seul);
+    } finally {
+      lecture.mockRestore();
+    }
+    lecture = jest.spyOn(global, 'fetch').mockImplementation(async () => {
+      throw new TypeError('fetch failed');
+    });
+    try {
+      const [b] = await imp.importerTout(enPanne, seul);
+      expect(b.erreur).toBe('Flaix est injoignable.');
+    } finally {
+      lecture.mockRestore();
+    }
+
+    const r = await imp.reglage(sa, o.org.id, o.venue.id);
+    expect(r).toMatchObject({
+      actif: true,
+      luLe: lu.toISOString(),
+      erreur: 'Flaix est injoignable.',
+      erreurLe: enPanne.toISOString(),
+    });
+  });
+
   it('en mode journal, lit sans rien écrire', async () => {
     const o = await lieuFlaix();
     const b = await service('journal').importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);

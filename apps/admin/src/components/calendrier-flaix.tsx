@@ -8,13 +8,15 @@ import {
   type LigneApercuFlaix,
 } from '@/lib/api/admin-client';
 import { BRAND } from '@/lib/brand';
+import { etatFraicheur, type FraicheurFlux } from '@/lib/fraicheur-flux';
 
 /**
  * LE CALENDRIER FLAIX D'UN LIEU (25/11/2026).
  *
  * Le club colle le lien de sa page événements Flaix, VOIT ce que la
  * synchronisation ferait (créer, relier un match saisi à la main, mettre à
- * jour), puis l'active. Ensuite, toutes les 5 minutes, ses événements suivent
+ * jour), puis l'active. Ensuite, chaque minute le jour d'un match et toutes les
+ * 5 minutes sinon (17/12/2026), ses événements suivent
  * Flaix tout seuls — plus de double saisie. Le nom, les horaires, le lien de
  * commande et l'heure d'ouverture se modifient alors dans Flaix ; le reste
  * (visibilité, points de retrait, blason) reste réglable ici. ADR-0018.
@@ -50,6 +52,8 @@ export function CalendrierFlaix({
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState('');
+  const [fraicheur, setFraicheur] = useState<FraicheurFlux>({ actif: false });
+  const [, setTic] = useState(0);
 
   useEffect(() => {
     void apiReglageFluxFlaix(orgId, venueId)
@@ -57,9 +61,26 @@ export function CalendrierFlaix({
         setActif(r.actif);
         setLieu(r.lieu);
         if (r.lieu) setLien(r.lieu);
+        setFraicheur(r);
       })
       .catch(() => undefined);
   }, [orgId, venueId]);
+
+  // LA FRAÎCHEUR SE RELIT CHAQUE MINUTE (18/12/2026) tant que la page est
+  // ouverte et la synchronisation active : « il y a 2 min » doit bouger, et
+  // une panne de Flaix doit se voir sans recharger la page.
+  useEffect(() => {
+    if (!actif) return;
+    const id = setInterval(() => {
+      setTic((t) => t + 1);
+      void apiReglageFluxFlaix(orgId, venueId)
+        .then(setFraicheur)
+        .catch(() => undefined);
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [actif, orgId, venueId]);
+
+  const etat = etatFraicheur({ ...fraicheur, actif });
 
   const voir = async () => {
     setEnvoi(true);
@@ -80,7 +101,7 @@ export function CalendrierFlaix({
   const regler = async (activer: boolean) => {
     if (activer && !confirm(
       `Activer la synchronisation du calendrier Flaix pour « ${venueName} » ?\n\n` +
-        'Les événements de Flaix seront créés ou reliés maintenant, puis suivis toutes les 5 minutes. ' +
+        'Les événements de Flaix seront créés ou reliés maintenant, puis suivis chaque minute le jour d’un match, toutes les 5 minutes sinon. ' +
         'Leur nom, leurs horaires et leur lien de commande se modifieront ensuite dans Flaix.',
     )) return;
     setEnvoi(true);
@@ -90,10 +111,13 @@ export function CalendrierFlaix({
       const r = await apiReglerFluxFlaix(orgId, venueId, { lien: lien || null, actif: activer });
       setActif(r.actif);
       setLieu(r.lieu);
+      void apiReglageFluxFlaix(orgId, venueId)
+        .then(setFraicheur)
+        .catch(() => undefined);
       if (r.bilan?.erreur) {
-        setErreur(`Réglage enregistré, mais Flaix n’a pas répondu (${r.bilan.erreur}). Nouvel essai dans 5 minutes.`);
+        setErreur(`Réglage enregistré, mais Flaix n’a pas répondu (${r.bilan.erreur}). Nouvel essai dans 5 minutes au plus.`);
       } else if (activer && r.bilan) {
-        setMessage(`Synchronisé : ${r.bilan.crees} créé(s), ${r.bilan.modifies} mis à jour. Suivi toutes les 5 minutes.`);
+        setMessage(`Synchronisé : ${r.bilan.crees} créé(s), ${r.bilan.modifies} mis à jour. Suivi chaque minute le jour d’un match, toutes les 5 minutes sinon.`);
       } else {
         setMessage('Synchronisation coupée. Les événements déjà importés restent en place.');
       }
@@ -129,10 +153,27 @@ export function CalendrierFlaix({
         </h2>
         {actif ? (
           <span style={{ background: '#d1fae5', color: '#065f46', borderRadius: 999, padding: '2px 10px', fontSize: 11.5, fontWeight: 700 }}>
-            Synchronisé toutes les 5 min{lieu ? ` · ${lieu}` : ''}
+            Synchronisé{lieu ? ` · ${lieu}` : ''}
           </span>
         ) : null}
       </div>
+      {etat ? (
+        <div
+          style={{
+            margin: '8px 0 12px',
+            padding: etat.ton === 'ok' ? 0 : '9px 12px',
+            borderRadius: 8,
+            background: etat.ton === 'ok' ? 'transparent' : '#fee2e2',
+            color: etat.ton === 'ok' ? BRAND.inkSoft : '#991b1b',
+            fontSize: 12.5,
+            fontWeight: etat.ton === 'ok' ? 500 : 600,
+            lineHeight: 1.5,
+          }}
+        >
+          {etat.texte} Lu chaque minute le jour d’un match, toutes les 5 min sinon.
+          {etat.note ? <div style={{ color: BRAND.grey, fontWeight: 400, marginTop: 2 }}>{etat.note}</div> : null}
+        </div>
+      ) : null}
       <p style={{ fontSize: 12.5, color: BRAND.grey, margin: '0 0 14px', lineHeight: 1.5 }}>
         Colle le lien de ta page événements Flaix. Tu vois d’abord ce qui sera importé ; rien ne change avant que tu
         actives la synchronisation.
