@@ -198,6 +198,8 @@ Required for:
     day is read every minute, the others every 5 minutes (17/12, 1.7.173);
   - each read notes its success or its error on the venue, returned to the
     club (18/12, 1.7.174).
+- The Flaix order link is refused without a session or without the account
+  e-mail (unit tests of `public-venues.controller.spec.ts`, 18/12, 1.7.175).
 - `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database
   (fixed push tokens): recreate the database before concluding (18/12).
 

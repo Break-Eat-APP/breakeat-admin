@@ -1,6 +1,6 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EventStatus, EventVisibility } from '@prisma/client';
-import { PublicVenuesController } from './public-venues.controller';
+import { MESSAGE_CONNEXION_POUR_COMMANDER, PublicVenuesController } from './public-venues.controller';
 import type { PrismaService } from '../../database/prisma.service';
 
 // ─── Prisma mock ─────────────────────────────────────────────────
@@ -811,9 +811,14 @@ describe('la destination de commande d’un match', () => {
       flaixEnabled: true,
     });
     (prisma.event.findFirst as jest.Mock).mockResolvedValue(match());
+    // Un client connecté, avec son e-mail : sans compte, on ne commande plus
+    // (18/12/2026). Les cas sans session sont écrits à part.
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(PROFIL);
   });
 
-  const demander = (u?: unknown) =>
+  const CLIENT = { sub: 'client' };
+  const PROFIL = { firstName: 'Jo', lastName: 'Client', email: 'client@exemple.fr', phone: null, displayName: 'Jo Client' };
+  const demander = (u: unknown = CLIENT) =>
     makeController().destinationDeCommande(LIEU, MATCH, u as never);
 
   // L'IDENTITÉ EST MISE ICI, AU MOMENT DE COMMANDER (01/12/2026) : la liste de
@@ -844,8 +849,12 @@ describe('la destination de commande d’un match', () => {
   });
 
   it('rend l’adresse du match quand sa commande est ouverte', async () => {
-    // Complétée (28/11/2026) : elle attend désormais toujours une identité.
-    await expect(demander()).resolves.toEqual({ url: `${LIEN}?topbar=0`, attendIdentite: true });
+    // Complétée (28/11/2026) : elle attend désormais toujours une identité,
+    // et part avec l'e-mail du compte (18/12/2026).
+    const r = await demander();
+    expect(r.attendIdentite).toBe(true);
+    expect(r.url.startsWith(`${LIEN}?topbar=0`)).toBe(true);
+    expect(r.url).toContain('mail=client%40exemple.fr');
   });
 
   /**
@@ -895,7 +904,7 @@ describe('la destination de commande d’un match', () => {
     (prisma.event.findFirst as jest.Mock).mockResolvedValue(
       match({ visibility: EventVisibility.PRIVATE }),
     );
-    await expect(demander()).rejects.toThrow(NotFoundException);
+    await expect(demander(null)).rejects.toThrow(NotFoundException);
   });
 
   it('laisse passer un match privé à un membre du groupe', async () => {
@@ -903,12 +912,9 @@ describe('la destination de commande d’un match', () => {
       match({ visibility: EventVisibility.PRIVATE }),
     );
     (prisma.groupMember.count as jest.Mock).mockResolvedValue(1);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
 
-    await expect(demander({ sub: 'membre' })).resolves.toEqual({
-      url: `${LIEN}?topbar=0`,
-      attendIdentite: true,
-    });
+    const r = await demander({ sub: 'membre' });
+    expect(r.url).toContain('mail=client%40exemple.fr');
   });
 
   it('REFUSE un lieu qui ne passe pas par Flaix', async () => {
@@ -945,7 +951,7 @@ describe('la destination de commande d’un match', () => {
     (prisma.event.findFirst as jest.Mock).mockResolvedValue(
       match({ flaixOrderUrl: `${LIEN}?firstname=[#firstname]` }),
     );
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ firstName: 'Remi' });
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ firstName: 'Remi', email: 'remi@exemple.fr' });
 
     const r = await demander({ sub: 'client' });
     expect(prisma.user.findUnique).toHaveBeenCalled();
@@ -964,18 +970,25 @@ describe('la destination de commande d’un match', () => {
    * la premiere ne lui arrivait meme pas. Le bouton est accessible depuis
    * l'ecran public : le cas n'etait pas theorique.
    */
-  it('RETIRE les etiquettes pour un visiteur SANS session', async () => {
+  /**
+   * PAS DE COMMANDE SANS COMPTE (Rémi, 18/12/2026). Le 16/12, deux commandes
+   * payées sans e-mail sont restées invisibles dans l'app, et la cliente a
+   * repayé. Un visiteur sans session ne reçoit plus d'adresse du tout.
+   */
+  it('REFUSE un visiteur SANS session, avec la raison (18/12/2026)', async () => {
     (prisma.event.findFirst as jest.Mock).mockResolvedValue(
       match({ flaixOrderUrl: `${LIEN}?firstname=[#firstname]&phone=[#Votre portable]` }),
     );
 
-    const r = await demander();
+    await expect(demander(null)).rejects.toThrow(UnauthorizedException);
+    await expect(demander(null)).rejects.toThrow(MESSAGE_CONNEXION_POUR_COMMANDER);
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+  });
 
-    expect(r.url).not.toContain('[#');
-    expect(r.attendIdentite).toBe(true);
-    // L'adresse NUE, pas une adresse a trous : Flaix lui demandera ses
-    // coordonnees, ce qui est le repli correct. Seul topbar=0 reste (28/11).
-    expect(r.url).toBe(`${LIEN}?topbar=0`);
+  it('REFUSE un compte dont l’e-mail ne peut pas partir dans le lien (18/12/2026)', async () => {
+    // Le compte a disparu entre-temps : personne pour remplir `mail`.
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    await expect(demander()).rejects.toThrow(UnauthorizedException);
   });
 
   /**
@@ -988,6 +1001,7 @@ describe('la destination de commande d’un match', () => {
     );
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({
       firstName: 'Remi',
+      email: 'remi@exemple.fr',
       phone: null,
     });
 

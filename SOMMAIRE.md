@@ -111,7 +111,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0030 (téléphone du comptoir : la carte scannée décompte, 16/12 ; Rewards : images du club, blasons sur la frise, 15/12 ; « prête en avance », 15/12 ; VOLT CLUB, cartes et défis des clubs, 08/12 ; ventes Flaix dans le CA, 08/12 ; version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0031 (pas de commande Flaix sans compte, 18/12 ; téléphone du comptoir : la carte scannée décompte, 16/12 ; Rewards : images du club, blasons sur la frise, 15/12 ; « prête en avance », 15/12 ; VOLT CLUB, cartes et défis des clubs, 08/12 ; ventes Flaix dans le CA, 08/12 ; version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
 
 ## 9 bis. Projets à l'étude
 

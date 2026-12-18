@@ -190,6 +190,7 @@ Au 26/11/2026 :
   **1.1.5 (build 49)** a été envoyée par Rémi le 27/11.
 - **Android** : la 1.1.3 (code 7) est sur Play. La **1.1.5 (code 9)** a été
   envoyée par Rémi le 27/11.
+- Pas de commande Flaix sans compte (1.7.175, 18/12/2026) : serveur par `main`, aucune migration ni variable ; l'app (le message « Connecte-toi pour commander ») par mise à jour à distance. Vérifier : `/health` → `commit`, puis les journaux « Lien de commande Flaix » : plus aucun « SANS SESSION » suivi d'un lien.
 - Fraîcheur de la synchronisation Flaix et rouge de « fermé » (1.7.174, 18/12/2026) : serveur et console par `main` ; migration additive `20261218_fraicheur_flux_flaix` (trois colonnes facultatives) appliquée par Railway au démarrage ; aucune variable. L'app (le rouge) demande une mise à jour à distance. Vérifier : CI verte, `/health` → `commit`, puis « Événements & configuration » montre « Flaix lu il y a … ».
 - Heure de fin Flaix suivie de près (1.7.173, 17/12/2026, BUG-2026-094) : serveur seul par `main` ; aucune migration, aucune variable. Le flux Flaix est désormais lu chaque minute pour un lieu qui a un match dans la journée. Vérifier : CI verte, `/health` → `commit` = `origin/main`, puis dans le journal Railway les lignes « Flux Flaix « … » : mise à jour … endAt » quand une fin est changée dans Flaix.
 - Audit Codex VOLT / Rewards (1.7.172, 16/12/2026) : serveur, opérateur par `main` ; aucune migration, aucune variable. App publiée à distance le 17/12 avec la 1.7.171 (identifiants plus bas).

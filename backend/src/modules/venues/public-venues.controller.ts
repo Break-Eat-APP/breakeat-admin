@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Query,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
@@ -27,6 +28,10 @@ import { modeDeCommande } from '../../common/helpers/mode-de-commande';
 import { personnaliserLien, porteDesEtiquettes } from '../../common/helpers/personnaliser-lien';
 import { completerLienFlaix } from '../../common/helpers/completer-lien-flaix';
 import { champsRemplisDuLien, empreinteEmail, mailDansLeLien } from '../../common/helpers/empreinte-email';
+
+/** Ce que le client lit quand il veut commander sans être connecté (18/12/2026). */
+export const MESSAGE_CONNEXION_POUR_COMMANDER =
+  'Connecte-toi pour commander : ta commande s’affichera dans l’app et tu la suivras jusqu’au retrait.';
 
 /**
  * CE QU'UN LIEU PUBLIC LAISSE LIRE — une seule fois, pour les deux routes.
@@ -813,6 +818,21 @@ export class PublicVenuesController {
     }
 
     /**
+     * PAS DE COMMANDE SANS COMPTE (Rémi, 18/12/2026).
+     *
+     * Le 16/12, une cliente a payé trois fois la même commande chez Flaix :
+     * les deux premières sont parties SANS e-mail, l'app ne les a jamais
+     * vues, et la cliente, sans confirmation, a recommencé. BreakEat ne
+     * retrouve une commande Flaix que par l'e-mail du compte, glissé dans le
+     * lien : un visiteur sans session commandait donc à l'aveugle, sans
+     * « Mes commandes » ni Live Activity. L'app demande désormais la
+     * connexion avant d'ouvrir la page ; le serveur le vérifie aussi.
+     */
+    if (!user?.sub) {
+      throw new UnauthorizedException(MESSAGE_CONNEXION_POUR_COMMANDER);
+    }
+
+    /**
      * L'ADRESSE ATTEND-ELLE UNE IDENTITÉ ?
      *
      * Lu sur le lien BRUT, avant toute substitution — après, les étiquettes
@@ -849,7 +869,7 @@ export class PublicVenuesController {
      */
     let url = lienComplet;
     if (attendIdentite) {
-      const client = user?.sub
+      const client = user.sub
         ? await this.prisma.user.findUnique({
             where: { id: user.sub },
             select: {
@@ -872,6 +892,14 @@ export class PublicVenuesController {
       );
     } else {
       this.logger.warn(`Lien de commande Flaix (${evenement.name}) SANS étiquettes d'identité : Flaix demandera l'e-mail au client`);
+    }
+
+    // JAMAIS DE LIEN SANS E-MAIL (18/12/2026) : sans lui, la commande payée
+    // chez Flaix ne remonterait pas dans l'app. Mieux vaut un refus clair
+    // qu'un paiement que personne ne suit.
+    if (!mailDansLeLien(url)) {
+      this.logger.error(`Lien de commande Flaix (${evenement.name}) REFUSÉ : l'e-mail du compte n'a pas pu y être mis`);
+      throw new UnauthorizedException(MESSAGE_CONNEXION_POUR_COMMANDER);
     }
 
     return { url, attendIdentite };

@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.175] — 2026-12-18 — Pas de commande Flaix sans compte : chaque commande remonte dans l'app
+
+- **Pourquoi** : le 16/12, une cliente a payé trois fois la même commande chez Flaix (n° 1111, 1112, 1115). Les journaux Railway montrent deux ouvertures du lien de commande **sans session** (20:51, 20:54), juste avant 1111 et 1112 : le lien partait sans l'e-mail du compte ; ces deux commandes payées n'ont jamais remonté dans l'app, et la cliente, sans confirmation, a recommencé (BUG-2026-095). Rémi : « Ça ne doit plus arriver. »
+- **Règle métier (CHANGÉE, ADR-0031)** : on ne commande plus chez Flaix sans être connecté. L'e-mail était déjà obligatoire à l'inscription (e-mail, Apple, Google) ; c'est la commande sans session qui est fermée.
+- **Serveur** (`~ venues/public-venues.controller.ts`) : la route du lien de commande rend **401** sans session, et 401 si l'e-mail du compte n'a pas pu être mis dans le lien (`MESSAGE_CONNEXION_POUR_COMMANDER`, journal d'erreur).
+- **App** (`~ screens/saison.screen.tsx`) : sans session, « Commander » affiche « Connecte-toi pour commander — Ta commande s'affichera dans l'app et tu la suivras jusqu'au retrait » (« Me connecter » / « Plus tard ») ; un 401 du serveur mène au même message. **Demande une mise à jour à distance.**
+- **Tests** : serveur **1496 / 119** (+ sans session refusé, sans e-mail refusé ; les tests de la route passent désormais par un client connecté) ; app **380 / 49** ; typage et lint. **Vu en local** (faux serveur) : session perdue → « Commander » → le message → « Me connecter » → l'écran de connexion. **Non lancé** : intégration (aucun test n'appelle cette route ; leur typage est vérifié). **Non vu** : la fenêtre native sur iPhone et Android.
+- **Reste hors de portée** : une commande passée directement sur le site Flaix, ou un e-mail effacé à la main dans son formulaire — à traiter chez Flaix (ADR-0031).
+
+---
+
 ## [1.7.174] — 2026-12-18 — « Fermé dans Flaix » en rouge ; la fraîcheur de la synchronisation Flaix dite au club
 
 - **Pourquoi** : audit Codex du 17/12 au soir (`brain/audits/AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md`, aucun bug) : la fermeture demandée en rouge s'affichait en gris (console) et en orange (app) ; le club ne voyait ni la dernière lecture de Flaix ni ses erreurs. Rémi : « Les deux » ; captures (console, app) montrées, puis « Oui, pousse ».

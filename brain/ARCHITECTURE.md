@@ -124,7 +124,9 @@ Le client touche le lieu → écran **Saison** (calendrier des matchs) →
 « Commander » → le **serveur** choisit le lien Flaix du match selon l'heure
 (`common/helpers/fenetre-commande.ts`) → page Flaix dans l'app, identité du
 client glissée par étiquettes (`[#firstname]`, `[#mail]`…)
-([ADR-0003](DECISIONS/ADR-0003-lien-de-commande-par-evenement.md)).
+([ADR-0003](DECISIONS/ADR-0003-lien-de-commande-par-evenement.md)). **Sans session, ou sans e-mail
+dans le lien, pas de lien : 401** (18/12/2026, [ADR-0031](DECISIONS/ADR-0031-pas-de-commande-sans-compte.md)) —
+l'e-mail est ce qui relie la commande Flaix au compte.
 
 **Depuis le 21-26/11, la commande Flaix remonte chez BreakEat. Pas de webhook :
 on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)).

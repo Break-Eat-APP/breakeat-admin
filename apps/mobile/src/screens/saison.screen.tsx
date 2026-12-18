@@ -22,6 +22,7 @@ import {
   apiGetPublicVenue,
   apiMonProfil,
   apiRewardsDuLieu,
+  ApiError,
   type EvenementDeSaison,
   type MonProfil,
   type PublicVenue,
@@ -31,7 +32,7 @@ import { chargerFiche, ficheGardee } from '@lib/lieu-en-memoire';
 import { useAuthStore } from '@store/auth.store';
 import { useGardeCompte } from '@lib/garde-compte';
 import { ecrireFicheSurTelephone, lireFicheSurTelephone } from '@lib/fiches-sur-telephone';
-import { showAlert } from '@lib/alert';
+import { confirmAction, showAlert } from '@lib/alert';
 import { formaterEclairs } from '@lib/rewards';
 import { ouvertALaCommande, quandOuvre } from '@lib/ouverture-lieu';
 import {
@@ -128,6 +129,7 @@ export function SaisonScreen({ route, navigation }: Props) {
   // relue à chaque retour, une commande a pu être remise entre-temps.
   const [rewards, setRewards] = useState<{ eclairs: number | null } | null>(null);
   const connecteRewards = useAuthStore((s) => !!s.token);
+  const connecte = connecteRewards;
   useFocusEffect(
     useCallback(() => {
       let actif = true;
@@ -360,8 +362,26 @@ export function SaisonScreen({ route, navigation }: Props) {
       return;
     }
 
+    // PAS DE COMMANDE SANS COMPTE (Rémi, 18/12/2026). Le 16/12, deux commandes
+    // passées sans être connectée sont parties chez Flaix sans e-mail : l'app
+    // ne les a jamais vues, et la cliente, sans confirmation, a payé trois fois.
+    // Le serveur refuse aussi (401) : ce garde évite seulement un aller-retour.
+    if (!connecte) {
+      demanderConnexion();
+      return;
+    }
+
     void ouvrirFlaixPour(selection.id);
   };
+
+  /** « Connecte-toi pour commander » — puis l'écran de connexion. */
+  const demanderConnexion = () =>
+    confirmAction(
+      'Connecte-toi pour commander',
+      'Ta commande s’affichera dans l’app et tu la suivras jusqu’au retrait.',
+      () => navigation.navigate('Login', undefined),
+      { confirmLabel: 'Me connecter', cancelLabel: 'Plus tard' },
+    );
 
   /**
    * LA DESTINATION EST CELLE DU MATCH CHOISI — demandée au serveur.
@@ -410,6 +430,11 @@ export function SaisonScreen({ route, navigation }: Props) {
 
       ouvrirFlaix(destination.url);
     } catch (e: unknown) {
+      // Session perdue entre-temps : le serveur ne donne plus de lien sans compte.
+      if (e instanceof ApiError && e.status === 401) {
+        demanderConnexion();
+        return;
+      }
       console.warn('apiDestinationDeCommande a échoué:', e);
       showAlert(
         'Commande indisponible',
