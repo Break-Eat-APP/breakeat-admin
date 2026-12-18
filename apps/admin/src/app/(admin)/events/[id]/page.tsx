@@ -698,7 +698,7 @@ export default function EventDetailPage() {
               )}
             </strong>
             Cet événement vient du <strong>calendrier Flaix</strong> : son nom, ses horaires, son lien de commande
-            et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit dans les 5 minutes.
+            et l&apos;heure d&apos;ouverture se modifient dans Flaix, et BreakEat suit en une minute le jour du match, en 5 minutes au plus les autres jours.
             {event.ordersOpenAt
               ? ` La commande ouvre le ${new Date(event.ordersOpenAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
               : ''}{' '}

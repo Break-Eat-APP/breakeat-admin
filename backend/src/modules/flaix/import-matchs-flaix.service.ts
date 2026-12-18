@@ -26,7 +26,7 @@ import { trouverBlason } from '../events/blasons';
  * Le club colle le lien de son calendrier Flaix dans « Événements &
  * configuration », voit l'APERÇU (ce qui serait créé, relié, mis à jour), puis
  * ACTIVE la synchronisation de ce lieu (`Venue.flaixFluxActif`). Ensuite, toutes
- * les 10 minutes (chaque minute le jour du match depuis le 17/12/2026), les événements se créent, se mettent à jour et s'annulent
+ * les 5 minutes (chaque minute le jour du match depuis le 17/12/2026), les événements se créent, se mettent à jour et s'annulent
  * seuls. Les règles vivent dans `flux-matchs-flaix.ts` ; ici, on lit et on écrit.
  *
  * `FLAIX_FLUX_IMPORT` reste un interrupteur GÉNÉRAL de secours : `arret` coupe

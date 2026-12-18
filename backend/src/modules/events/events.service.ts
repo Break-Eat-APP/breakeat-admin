@@ -78,7 +78,7 @@ export type EventWithSuppliers = Event & {
 /** Ce que le club lit quand il touche un champ que Flaix gère. */
 export const GERE_DANS_FLAIX =
   'Cet événement vient du calendrier Flaix : son nom, ses horaires et son lien de commande ' +
-  'se modifient dans Flaix, et BreakEat suit dans les 10 minutes.';
+  'se modifient dans Flaix, et BreakEat suit en une minute le jour du match, en 5 minutes au plus les autres jours.';
 
 const FIN_AVANT_DEBUT =
   'La fin de l’événement doit être après son début. Vérifie l’heure de fin — ' +
@@ -234,7 +234,7 @@ export class EventsService {
     this.guardFinalized(existing);
 
     // UN ÉVÉNEMENT IMPORTÉ DE FLAIX (25/11/2026) : son nom et ses horaires
-    // viennent de Flaix, et l'import les réécrirait dans les 10 minutes. Le
+    // viennent de Flaix, et l'import les réécrirait à la lecture suivante (une à cinq minutes). Le
     // refuser ici, avec la raison, vaut mieux qu'une modification qui
     // disparaît sans prévenir.
     if (existing.flaixEventId && (dto.name !== undefined || dto.startAt !== undefined || dto.endAt !== undefined)) {
