@@ -12,6 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Serveur** (`~ venues/public-venues.controller.ts`) : la route du lien de commande rend **401** sans session, et 401 si l'e-mail du compte n'a pas pu être mis dans le lien (`MESSAGE_CONNEXION_POUR_COMMANDER`, journal d'erreur).
 - **App** (`~ screens/saison.screen.tsx`) : sans session, « Commander » affiche « Connecte-toi pour commander — Ta commande s'affichera dans l'app et tu la suivras jusqu'au retrait » (« Me connecter » / « Plus tard ») ; un 401 du serveur mène au même message. **Demande une mise à jour à distance.**
 - **Tests** : serveur **1496 / 119** (+ sans session refusé, sans e-mail refusé ; les tests de la route passent désormais par un client connecté) ; app **380 / 49** ; typage et lint. **Vu en local** (faux serveur) : session perdue → « Commander » → le message → « Me connecter » → l'écran de connexion. **Non lancé** : intégration (aucun test n'appelle cette route ; leur typage est vérifié). **Non vu** : la fenêtre native sur iPhone et Android.
+- **Déploiement** : serveur par `main` — Railway sert `cf83fb3` (`/health`), CI verte (18/12). **App publiée à distance le 18/12** (accord de Rémi, « Oui, pousse et publie », « Published! » ×4, `EAS_NO_VCS=1`) : 1.1.6 `366b1582`, 1.1.5 `07515013`, `1.1.4 · ios` `886f2815`, `1.1.3 · android` `292bd1a9`.
 - **Reste hors de portée** : une commande passée directement sur le site Flaix, ou un e-mail effacé à la main dans son formulaire — à traiter chez Flaix (ADR-0031).
 
 ---
