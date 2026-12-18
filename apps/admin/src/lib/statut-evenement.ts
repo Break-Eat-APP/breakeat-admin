@@ -96,10 +96,10 @@ export function etatCommandeFlaix(
   }
   // EN ROUGE (Rémi, 18/12/2026) : le match n'est pas fini et la commande est
   // arrêtée — ce n'est pas la fin normale (« Terminé », gris). L'app le dit en
-  // rouge aussi.
+  // rouge aussi. Le même mot que l'app, sans nommer Flaix (Rémi, 18/12).
   if (ev.flaixCommandeFermeeLe) {
     return {
-      libelle: 'Fermé dans Flaix',
+      libelle: 'Commande fermée',
       detail: 'La commande a été fermée dans les réglages de Flaix : l’app affiche « Commande fermée », en rouge.',
       ton: 'arrete',
     };
