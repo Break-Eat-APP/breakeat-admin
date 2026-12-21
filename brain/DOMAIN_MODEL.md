@@ -71,8 +71,9 @@ Required fields:
 - `flaixFluxActif` (25/11/2026, false by default): the match feed is
   imported for this venue. It is switched on in the admin, venue by venue.
 - `flaixFluxLuLe`, `flaixFluxErreur`, `flaixFluxErreurLe` (18/12/2026,
-  1.7.174): the last successful read of the feed (200 or 304), the last
-  read error (in French, no technical detail) and its time. Shown to the
+  1.7.174): the last time the feed was read (200 or 304) AND fully saved
+  (since 1.7.177), the last error — reading or saving, in French, no
+  technical detail — and its time. Shown to the
   club under its Flaix calendar.
 - The Flaix short name of the venue (its id on the Flaix side) is what the
   feed URL is built from.

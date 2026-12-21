@@ -30,7 +30,17 @@ describe('fraîcheur de la synchronisation Flaix (18/12/2026)', () => {
       MAINTENANT,
     );
     expect(e).toMatchObject({ ton: 'erreur', texte: expect.stringContaining('Flaix est injoignable.') });
-    expect(e?.texte).toContain('Dernière lecture réussie il y a 3 min');
+    expect(e?.texte).toContain('Dernière synchronisation complète il y a 3 min');
+  });
+
+  it('Flaix lu mais un événement non enregistré : en erreur, sans dire que Flaix n’a pas été lu (21/12/2026)', () => {
+    const e = etatFraicheur(
+      { actif: true, luLe: avant(3), erreur: '1 événement n’a pas pu être enregistré.', erreurLe: avant(1) },
+      MAINTENANT,
+    );
+    expect(e?.ton).toBe('erreur');
+    expect(e?.texte).toContain('1 événement n’a pas pu être enregistré. Dernière synchronisation complète');
+    expect(e?.texte).not.toContain('pas pu être lu');
   });
 
   it('une erreur rattrapée depuis : ok, l’erreur dite en petit pendant un jour', () => {

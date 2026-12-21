@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.177] — 2026-12-21 — Un événement Flaix non enregistré se voit dans la console
+
+- **Pourquoi** : audit Codex « sécurité, fonctionnement et charge » du 21/12, vérifié dans le code (BUG-2026-098). La console notait « Flaix lu il y a N min » dès la lecture, AVANT l'enregistrement : un match qui ne s'écrivait pas en base laissait la ligne au vert. Trouvé en corrigeant : une réponse lue mais jamais importée (illisible, base en panne) gardait son ETag ; Flaix répondait « inchangé » au passage suivant, et elle passait pour à jour. Rémi : « Oui, corrige-le ».
+- **Règle métier** : aucune. Aucune migration, aucune variable.
+- **Serveur** (`~ flaix/import-matchs-flaix.service.ts`) : la fraîcheur se note après l'enregistrement ; un ou plusieurs événements ratés sont dits (« 1 événement n'a pas pu être enregistré. ») ; l'ETag est oublié après tout échec, donc le flux entier est relu au passage suivant ; une panne de notre base ne montre plus le texte technique de Prisma au club.
+- **Console** (`~ lib/fraicheur-flux.ts`, `~ components/calendrier-flaix.tsx`) : l'encadré rouge dit « Synchronisation Flaix incomplète à HH:MM : … Dernière synchronisation complète il y a N min » au lieu de « Flaix n'a pas pu être lu ».
+- **Tests** : serveur **1498 / 119**, intégration **289 / 37** sur une base neuve, console **77 / 10**, typage et lint. Les deux nouveaux tests d'intégration échouent sur l'ancien code.
+- **Déploiement** : serveur et console par `main` ; ni build, ni mise à jour à distance de l'app. Déploiement à vérifier.
+
+---
+
 ## [1.7.176] — 2026-12-21 — Le temps réel protégé de trois failles de déni de service (Socket.IO)
 
 - **Pourquoi** : audit Codex du 21/12 (réponse : `brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md`) : `engine.io` 6.6.11, qui porte les connexions temps réel, a deux failles « élevées » — un message d'ouverture mal formé, ou une mémoire épuisée, peut faire tomber le serveur. `ws`, en dessous, en a une troisième (BUG-2026-096). Rémi : « Oui, corrige ».

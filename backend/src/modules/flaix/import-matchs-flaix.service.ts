@@ -99,8 +99,17 @@ export function messageErreurFlux(e: unknown): string {
   const nom = e instanceof Error ? e.name : '';
   const texte = e instanceof Error ? e.message : String(e);
   if (nom === 'TimeoutError' || nom === 'AbortError') return 'Flaix n’a pas répondu à temps (10 s).';
+  // Une panne de NOTRE base : le texte de Prisma est technique, il reste au journal.
+  if (nom.startsWith('PrismaClient')) return 'BreakEat n’a pas pu enregistrer le calendrier.';
   if (/fetch failed|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ECONNRESET/i.test(texte)) return 'Flaix est injoignable.';
   return texte.slice(0, 300);
+}
+
+/** Des événements lus chez Flaix mais non écrits chez nous (21/12/2026). */
+export function messageEvenementsNonEcrits(n: number): string {
+  return n === 1
+    ? '1 événement n’a pas pu être enregistré.'
+    : `${n} événements n’ont pas pu être enregistrés.`;
 }
 
 @Injectable()
@@ -194,27 +203,45 @@ export class ImportMatchsFlaixService {
         await this.noterLecture(v.id, maintenant, 'identifiant Flaix invalide');
         continue;
       }
-      try {
-        const json = await this.lire(lieu, true);
-        await this.noterLecture(v.id, maintenant, null);
-        if (json === null) {
-          bilans.push(await this.terminerLesDisparus(v.id, v.organizationId, lieu, maintenant));
-          continue;
-        }
-        bilans.push(await this.importerLieu(v.id, v.organizationId, lieu, json, maintenant));
-      } catch (e: unknown) {
-        const erreur = messageErreurFlux(e);
-        this.logger.warn(`Flux Flaix « ${lieu} » : ${e instanceof Error ? e.message : String(e)}`);
-        bilans.push({ venueId: v.id, lieu, crees: 0, modifies: 0, erreur });
-        await this.noterLecture(v.id, maintenant, erreur);
-      }
+      bilans.push(await this.synchroniserLieu(v.id, v.organizationId, lieu, maintenant));
     }
     return bilans;
   }
 
   /**
-   * LA FRAÎCHEUR, NOTÉE À CHAQUE LECTURE (18/12/2026) : réussie (200 ou 304),
-   * ou l'erreur. Un échec d'écriture ici n'arrête pas la synchronisation.
+   * Lit le flux d'un lieu, l'écrit chez nous, PUIS note la fraîcheur. Notée
+   * avant l'écriture (jusqu'au 21/12/2026), elle disait « Flaix lu » alors
+   * qu'un événement n'avait pas été enregistré. Ne lève jamais : l'erreur est
+   * dans le bilan.
+   */
+  private async synchroniserLieu(
+    venueId: string,
+    organizationId: string,
+    lieu: string,
+    maintenant: Date,
+  ): Promise<BilanLieu> {
+    let bilan: BilanLieu;
+    try {
+      const json = await this.lire(lieu, true);
+      bilan =
+        json === null
+          ? await this.terminerLesDisparus(venueId, organizationId, lieu, maintenant)
+          : await this.importerLieu(venueId, organizationId, lieu, json, maintenant);
+    } catch (e: unknown) {
+      // Sans oublier l'ETag, Flaix répondrait « inchangé » au passage suivant :
+      // une réponse lue mais jamais importée passerait pour à jour.
+      this.etags.delete(lieu);
+      this.logger.warn(`Flux Flaix « ${lieu} » : ${e instanceof Error ? e.message : String(e)}`);
+      bilan = { venueId, lieu, crees: 0, modifies: 0, erreur: messageErreurFlux(e) };
+    }
+    await this.noterLecture(venueId, maintenant, bilan.erreur ?? null);
+    return bilan;
+  }
+
+  /**
+   * LA FRAÎCHEUR, NOTÉE À CHAQUE PASSAGE (18/12/2026) : tout lu et enregistré
+   * (200 ou 304), ou l'erreur. Un échec d'écriture ici n'arrête pas la
+   * synchronisation.
    */
   private async noterLecture(venueId: string, maintenant: Date, erreur: string | null): Promise<void> {
     try {
@@ -349,7 +376,7 @@ export class ImportMatchsFlaixService {
   ): Promise<BilanLieu> {
     const ecrire = this.mode === 'actif';
     const bilan: BilanLieu = { venueId, lieu, crees: 0, modifies: 0 };
-    let rate = false;
+    let rates = 0;
 
     for (const d of decisions) {
       if (d.type === 'ignorer') continue;
@@ -372,13 +399,16 @@ export class ImportMatchsFlaixService {
         // Un événement raté n'arrête pas les autres ; il sera repris au passage
         // suivant — à condition d'oublier l'ETag, sinon Flaix répondrait
         // « inchangé » (304) et l'écriture ne serait jamais retentée (17/12/2026).
-        rate = true;
+        rates += 1;
         this.logger.error(
           `Flux Flaix « ${lieu} », événement ${d.cle} non écrit : ${e instanceof Error ? e.message : String(e)}`,
         );
       }
     }
-    if (rate) this.etags.delete(lieu);
+    if (rates > 0) {
+      this.etags.delete(lieu);
+      bilan.erreur = messageEvenementsNonEcrits(rates);
+    }
     return bilan;
   }
 
@@ -503,20 +533,9 @@ export class ImportMatchsFlaixService {
 
     if (!params.actif || !lieu) return { lieu, actif: params.actif };
     this.etags.delete(lieu);
-    try {
-      const json = await this.lire(lieu, true);
-      await this.noterLecture(venueId, maintenant, null);
-      const bilan =
-        json === null
-          ? { venueId, lieu, crees: 0, modifies: 0 }
-          : await this.importerLieu(venueId, v.organizationId, lieu, json, maintenant);
-      return { lieu, actif: true, bilan };
-    } catch (e: unknown) {
-      // Le réglage est enregistré ; la synchronisation reprendra au passage suivant.
-      const erreur = messageErreurFlux(e);
-      await this.noterLecture(venueId, maintenant, erreur);
-      return { lieu, actif: true, bilan: { venueId, lieu, crees: 0, modifies: 0, erreur } };
-    }
+    // En cas d'échec, le réglage reste enregistré et la synchronisation
+    // reprendra au passage suivant.
+    return { lieu, actif: true, bilan: await this.synchroniserLieu(venueId, v.organizationId, lieu, maintenant) };
   }
 
   private journaliser(lieu: string, d: Exclude<Decision, { type: 'ignorer' }>, ecrit: boolean): void {

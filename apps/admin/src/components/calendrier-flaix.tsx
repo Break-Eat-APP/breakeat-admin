@@ -115,7 +115,7 @@ export function CalendrierFlaix({
         .then(setFraicheur)
         .catch(() => undefined);
       if (r.bilan?.erreur) {
-        setErreur(`Réglage enregistré, mais Flaix n’a pas répondu (${r.bilan.erreur}). Nouvel essai dans 5 minutes au plus.`);
+        setErreur(`Réglage enregistré, mais la synchronisation est incomplète : ${r.bilan.erreur.replace(/\.$/, '')}. Nouvel essai dans 5 minutes au plus.`);
       } else if (activer && r.bilan) {
         setMessage(`Synchronisé : ${r.bilan.crees} créé(s), ${r.bilan.modifies} mis à jour. Suivi chaque minute le jour d’un match, toutes les 5 minutes sinon.`);
       } else {

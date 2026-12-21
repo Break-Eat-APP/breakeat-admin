@@ -625,6 +625,7 @@ l'app.
 | 1.7.170 | 2026-12-16 | « Mon VOLT » en trois onglets (Ma carte, Collection, Défis), récompenses sous les Éclairs ; éclair du calendrier contre le bord droit, plus gros |
 | 1.7.175 | 2026-12-18 | Pas de commande Flaix sans compte : le lien de commande exige une session et l'e-mail du compte (triple paiement du 16/12, ADR-0031) |
 | 1.7.176 | 2026-12-21 | Temps réel : `engine.io` 6.6.13 et `ws` 8.23.4, trois dénis de service fermés (audit Codex, BUG-2026-096) |
+| 1.7.177 | 2026-12-21 | Synchronisation Flaix : un événement non enregistré se voit dans la console, et une réponse jamais importée est relue (audit Codex, BUG-2026-098) |
 | 1.7.174 | 2026-12-18 | « Fermé dans Flaix » en rouge (console et app) ; la fraîcheur de la synchronisation Flaix — dernière lecture, dernière erreur — dite au club (audit Codex) |
 | 1.7.173 | 2026-12-17 | Une heure de fin avancée dans Flaix (même déjà passée) ferme la commande à l'heure : flux lu avec les terminés, relu chaque minute le jour du match (BUG-2026-094) |
 | 1.7.172 | 2026-12-16 | Audit Codex VOLT / Rewards : dette après une remise défaite dite en clair (app, comptoir), jamais de solde négatif à l'écran ; carte gagnée gardée (BUG-2026-093) |

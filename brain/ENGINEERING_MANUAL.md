@@ -8752,6 +8752,9 @@ lui »).
 1. `tourner()` (`@Interval`, 10 min) importe chaque lieu dont `flaixFluxActif`
    est vrai.
 2. `lire()` respecte l'ETag de Flaix : sans changement, rien n'est relu.
+   Depuis la 1.7.177, `synchroniserLieu` oublie l'ETag après TOUT échec (sinon
+   une réponse lue mais jamais importée passerait pour « inchangée ») et note
+   la fraîcheur APRÈS l'écriture, pas après la lecture (BUG-2026-098).
 3. `lireFluxMatchs` valide le JSON. Un événement mal formé est écarté, sans
    faire tomber le flux.
 4. `deciderImport` compare chaque événement du flux à ceux du lieu et décide :

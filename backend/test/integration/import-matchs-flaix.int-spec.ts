@@ -283,6 +283,63 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     });
   });
 
+  it('un événement non enregistré n’est pas dit « lu », et se rattrape au passage suivant (21/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    const seul = (id: string) => id === o.venue.id;
+    const rate = new Date('2026-11-24T17:00:00+01:00');
+    const repris = new Date('2026-11-24T17:01:00+01:00');
+    // Comme Flaix : « inchangé » (304) si on lui présente l'ETag déjà donné.
+    const lecture = jest.spyOn(global, 'fetch').mockImplementation(async (_u, init) =>
+      (init?.headers as Record<string, string>)['If-None-Match'] === '"v1"'
+        ? new Response(null, { status: 304 })
+        : new Response(JSON.stringify(flux()), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json', ETag: '"v1"' },
+          }),
+    );
+    const ecriture = jest.spyOn(s.prisma, '$transaction').mockRejectedValueOnce(new Error('base occupée'));
+    try {
+      const [b1] = await imp.importerTout(rate, seul);
+      expect(b1).toMatchObject({ crees: 0, erreur: '1 événement n’a pas pu être enregistré.' });
+      expect(await imp.reglage(sa, o.org.id, o.venue.id)).toMatchObject({
+        luLe: null,
+        erreur: '1 événement n’a pas pu être enregistré.',
+        erreurLe: rate.toISOString(),
+      });
+
+      const [b2] = await imp.importerTout(repris, seul);
+      expect(b2).toMatchObject({ crees: 1 });
+      expect(b2.erreur).toBeUndefined();
+      expect((await imp.reglage(sa, o.org.id, o.venue.id)).luLe).toBe(repris.toISOString());
+    } finally {
+      ecriture.mockRestore();
+      lecture.mockRestore();
+    }
+  });
+
+  it('une réponse illisible n’est pas prise pour « inchangé » au passage suivant (21/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    const seul = (id: string) => id === o.venue.id;
+    const lecture = jest.spyOn(global, 'fetch').mockImplementation(async (_u, init) =>
+      (init?.headers as Record<string, string>)['If-None-Match']
+        ? new Response(null, { status: 304 })
+        : new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json', ETag: '"v1"' } }),
+    );
+    try {
+      for (const t of ['2026-11-24T17:00:00+01:00', '2026-11-24T17:01:00+01:00']) {
+        const [b] = await imp.importerTout(new Date(t), seul);
+        expect(b.erreur).toContain('illisible');
+      }
+      expect((await imp.reglage(sa, o.org.id, o.venue.id)).luLe).toBeNull();
+    } finally {
+      lecture.mockRestore();
+    }
+  });
+
   it('en mode journal, lit sans rien écrire', async () => {
     const o = await lieuFlaix();
     const b = await service('journal').importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);

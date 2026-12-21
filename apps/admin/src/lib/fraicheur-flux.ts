@@ -7,10 +7,11 @@
  * connu (voulu : une panne de Flaix n'arrête rien) — mais le club doit le
  * savoir : ses horaires peuvent alors être anciens.
  *
- *  · `ok`      : lu il y a moins de `RETARD_MS` ;
+ *  · `ok`      : lu ET enregistré il y a moins de `RETARD_MS` ;
  *  · `retard`  : rien de lu depuis plus longtemps (ou jamais) ;
- *  · `erreur`  : la dernière tentative a échoué (erreur plus récente que la
- *    dernière lecture réussie).
+ *  · `erreur`  : la dernière tentative a échoué, à la lecture ou à
+ *    l'enregistrement d'un événement (21/12/2026) — erreur plus récente que la
+ *    dernière synchronisation complète.
  */
 
 /** Trois tours « calmes » de 5 minutes sans nouvelles : quelque chose cloche. */
@@ -53,14 +54,13 @@ export function etatFraicheur(f: FraicheurFlux, maintenant: Date = new Date()): 
   if (!f.actif) return null;
   const lu = f.luLe ? new Date(f.luLe) : null;
   const err = f.erreurLe ? new Date(f.erreurLe) : null;
-  const echecRecent = Boolean(f.erreur && err && (!lu || err.getTime() > lu.getTime()));
 
-  if (echecRecent && err) {
+  if (f.erreur && err && (!lu || err.getTime() > lu.getTime())) {
     return {
       ton: 'erreur',
-      texte: `Flaix n’a pas pu être lu ${jourEtHeure(err, maintenant)} : ${f.erreur}${
-        lu ? ` Dernière lecture réussie ${ilYA(lu, maintenant)}.` : ''
-      } Les horaires affichés sont ceux de la dernière lecture.`,
+      texte: `Synchronisation Flaix incomplète ${jourEtHeure(err, maintenant)} : ${f.erreur.replace(/\.$/, '')}.${
+        lu ? ` Dernière synchronisation complète ${ilYA(lu, maintenant)}.` : ''
+      } Les horaires affichés peuvent être anciens.`,
       note: null,
     };
   }
