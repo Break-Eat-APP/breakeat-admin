@@ -12,7 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Serveur** (`~ flaix/flux-matchs-flaix.ts`, `~ flaix/import-matchs-flaix.service.ts`) : `lireFluxMatchs` rend `malRemplis`, avec tous leurs identifiants. Tant qu'un événement pas encore fini est mal rempli, le flux est relu en entier à chaque passage.
 - **Console** : l'encadré rouge dit « 1 événement est mal rempli dans Flaix (« nom »). Vérifie son nom et son heure de début. » Aucun fichier de la console ne change.
 - **Tests** : serveur **1500 / 119**, intégration **291 / 37** sur une base neuve, typage et lint. Un match en cours sans nom, sans début, puis sans identifiant reste ouvert ; corrigé, tout redevient normal ; vraiment sorti du flux, il se ferme.
-- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app. Déploiement à vérifier.
+- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app. Railway sert `c120978` (`/health`), CI verte (21/12).
 
 ---
 

@@ -26,7 +26,7 @@ _Dernière mise à jour : 2026-12-21 (un match mal rempli dans Flaix ne ferme pl
 
 ## 🟢 ÉTAT AU 07/12/2026 — LIRE D'ABORD
 
-> **🟢 UN MATCH EN COURS MAL REMPLI DANS FLAIX NE FERME PLUS LA COMMANDE (1.7.179, 21/12/2026, BUG-2026-099)** : écarté de l'import (sans nom ou sans début), il passait pour terminé. Désormais, tout événement que Flaix cite encore reste ouvert jusqu'à sa fin prévue, et la console dit « 1 événement est mal rempli dans Flaix ». Serveur seulement ; déploiement à vérifier (`/health`).
+> **🟢 UN MATCH EN COURS MAL REMPLI DANS FLAIX NE FERME PLUS LA COMMANDE (1.7.179, 21/12/2026, BUG-2026-099)** : écarté de l'import (sans nom ou sans début), il passait pour terminé. Désormais, tout événement que Flaix cite encore reste ouvert jusqu'à sa fin prévue, et la console dit « 1 événement est mal rempli dans Flaix ». **En ligne** : Railway `c120978`, CI verte. Aucune mise à jour de l'app.
 >
 > **🟢 SYNCHRONISATION FLAIX : UN ÉVÉNEMENT NON ENREGISTRÉ SE VOIT (1.7.177, 21/12/2026, BUG-2026-098)** : la fraîcheur est notée APRÈS l'écriture, et l'ETag oublié après tout échec. **En ligne** : Railway `b360864`, CI verte, console Vercel. Aucune mise à jour de l'app.
 >
