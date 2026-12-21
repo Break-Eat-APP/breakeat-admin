@@ -9886,4 +9886,9 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     suivre un flux tiers, lire SES filtres (ici `inclureTermines`) et
     comparer ses données réelles aux nôtres, lieu par lieu.
 
+97. **Une alerte qu'on n'a jamais vue rouge n'est pas une alerte** (1.7.178) :
+    l'audit des dépendances est resté vert plus d'un mois, parce qu'une option
+    de `pnpm audit` (`--ignore`) change la commande en « enregistrer une
+    exception », code 0. En posant un contrôle, le voir échouer une fois.
+
 ---

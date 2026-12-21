@@ -37,6 +37,9 @@ leur code reçue le 14/12**, en lecture seule : leur production peut différer.
 
 ## Alertes de dépendances restantes
 
+> **Traité le jour même en 1.7.178** (« Oui, répare », Rémi) : les trois paquets
+> sont montés et l'alerte sonne de nouveau. Ce qui suit est l'état avant.
+
 Après la correction, `pnpm audit --prod` signale encore `cross-spawn` (une
 critique, deux élevées, Windows seulement), `minimatch` 11 et `ws` 7.5.11.
 **Aucune ne passe par le serveur** : les chemins listés partent tous de
@@ -44,7 +47,7 @@ critique, deux élevées, Windows seulement), `minimatch` 11 et `ws` 7.5.11.
 poste de développement et pendant les builds. Elles ne sont pas traitées ici :
 toucher à la chaîne de build de l'app est une tâche à part.
 
-**Trouvé en vérifiant (BUG-2026-097, ouvert)** : le workflow « Audit des
+**Trouvé en vérifiant (BUG-2026-097)** : le workflow « Audit des
 dependances » est resté VERT malgré ces alertes. Son étape bloquante passe
 `--ignore <avis>` à `pnpm audit` ; avec pnpm 11, cette option enregistre les
 exceptions et rend toujours 0, sans rien contrôler. Même commande sans

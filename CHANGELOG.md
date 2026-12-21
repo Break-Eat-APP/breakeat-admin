@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.178] — 2026-12-21 — L'alerte des dépendances sonne de nouveau ; l'outillage Expo sans faille élevée
+
+- **Pourquoi** : en vérifiant la 1.7.176, le workflow « Audit des dependances » est resté vert malgré une faille critique et quatre élevées (BUG-2026-097). Rémi : « Oui, répare ».
+- **Cause** : son étape bloquante passait `--ignore <avis>` à `pnpm audit`. Avec pnpm 11, cette option ENREGISTRE des exceptions et rend toujours 0 : rien n'était contrôlé.
+- **Alerte** (`~ .github/workflows/audit-dependances.yml`) : plus aucun `--ignore` ; la seule liste des risques acceptés est `auditConfig.ignoreGhsas` de `pnpm-workspace.yaml`, inchangée (4 avis, réexamen au plus tard le 01/03/2027).
+- **Dépendances** (`~ pnpm-workspace.yaml`, `~ pnpm-lock.yaml`) : `cross-spawn` 7.1.2, `minimatch` 11.0.19, `ws` 7.5.16, chacune dans sa version majeure. Outillage Expo (poste de développement et builds) : rien dans l'app livrée ni sur le serveur. **Ni build, ni mise à jour à distance.**
+- **Vérifié** : la commande du workflow rend 1 avant la montée des versions et 0 après. Configuration Expo native identique avant et après (dont l'extension Live Activity) ; export iOS, Android et web ; `pnpm install --frozen-lockfile` ; typage, lint et build de tout le dépôt ; tests : serveur **1498 / 119**, app **380 / 49**, console **77 / 10**, back-office **44 / 6**, opérateur **36 / 3**. Intégration non relancée (aucun paquet du serveur ne change).
+- **Non fait** : aucune build EAS lancée avec ces versions — la prochaine build iOS / Android sera la première.
+- **Déploiement** : poussé le 21/12, vérification en cours.
+
+---
+
 ## [1.7.177] — 2026-12-21 — Un événement Flaix non enregistré se voit dans la console
 
 - **Pourquoi** : audit Codex « sécurité, fonctionnement et charge » du 21/12, vérifié dans le code (BUG-2026-098). La console notait « Flaix lu il y a N min » dès la lecture, AVANT l'enregistrement : un match qui ne s'écrivait pas en base laissait la ligne au vert. Trouvé en corrigeant : une réponse lue mais jamais importée (illisible, base en panne) gardait son ETag ; Flaix répondait « inchangé » au passage suivant, et elle passait pour à jour. Rémi : « Oui, corrige-le ».
@@ -22,7 +34,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Règle métier** : aucune. **Aucun code applicatif changé**, aucune migration, aucune variable.
 - **Dépendances** (`~ pnpm-workspace.yaml`, `~ pnpm-lock.yaml`) : les `overrides` bornées montent `engine.io` à **6.6.13** et `ws` 8 à **8.23.4**. Rien d'autre ne bouge dans le verrouillage ; l'outillage Expo suit pour `ws` 8 (poste de développement et builds seulement) : **ni build, ni mise à jour à distance**.
 - **Tests** : serveur **1496 / 119**, typage, lint, build ; intégration **287 / 37** sur une base neuve, dont le temps réel entre deux instances sur un vrai Redis (`temps-reel-multi-instances.int-spec.ts`) ; app **380 / 49** ; opérateur **36 / 3** ; `pnpm install --frozen-lockfile`. Un premier passage d'intégration a échoué (2 tests de `fidelite-reservation`), **à l'identique sur la version d'avant** : l'adresse de test disait `localhost`, alors que le conteneur n'écoute que sur `127.0.0.1` (l'essai en IPv6 mange le délai d'une transaction). Noté dans `brain/TESTING_STRATEGY.md`
-- **Vérifié** : `pnpm audit --prod` ne signale plus rien d'élevé qui passe par le serveur. **Restent** `cross-spawn` (Windows), `minimatch` 11 et `ws` 7, tous par l'outillage Expo de l'app : le workflow « Audit des dependances » les laisse pourtant passer au vert — son contrôle est inopérant (BUG-2026-097, ouvert).
+- **Vérifié** : `pnpm audit --prod` ne signale plus rien d'élevé qui passe par le serveur. **Restent** `cross-spawn` (Windows), `minimatch` 11 et `ws` 7, tous par l'outillage Expo de l'app : le workflow « Audit des dependances » les laisse pourtant passer au vert — son contrôle est inopérant (BUG-2026-097, corrigé en 1.7.178).
 - **Non fait** : aucun test de charge ; aucune attaque rejouée contre l'ancienne ou la nouvelle version.
 - **Déploiement** : serveur par `main` — Railway sert `68d6c6f` (`/health`), CI verte, la connexion Socket.IO de production répond (21/12).
 
