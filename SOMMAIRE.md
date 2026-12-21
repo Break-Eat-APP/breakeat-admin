@@ -123,7 +123,8 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 87 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 89 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md`](brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md) | Notre réponse au dernier audit Codex (21/12 : sécurité et charge ; Socket.IO corrigé en 1.7.176). L'audit lui-même reste hors de Git : il détaille des points non corrigés du code de Flaix |
 | [`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`](brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md) | L'audit Codex du 16/12 (Éclairs, VOLT CLUB, QR, ventes Flaix ; la dette après une remise défaite), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md) (1.7.172, BUG-2026-093) |
 | [`brain/audits/AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md`](brain/audits/AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md) | L'audit Codex du 17/12 au matin (le parcours client rejoué — gagner, scanner, dépenser ; aucun bug), et [sa réponse](brain/audits/REPONSE_AUDIT_CLIENT_REWARDS_QR_ACHAT_ECLAIRS_2026-12-17.md) |
 | [`brain/audits/AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md`](brain/audits/AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md) | Le dernier audit Codex (17/12 au soir : la synchronisation des événements Flaix et leur fermeture, 1.7.173 ; aucun bug), et [sa réponse](brain/audits/REPONSE_AUDIT_SYNC_FLAIX_FERMETURE_EVENEMENTS_2026-12-17.md) |

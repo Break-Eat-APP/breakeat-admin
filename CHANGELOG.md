@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.176] — 2026-12-21 — Le temps réel protégé de trois failles de déni de service (Socket.IO)
+
+- **Pourquoi** : audit Codex du 21/12 (réponse : `brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md`) : `engine.io` 6.6.11, qui porte les connexions temps réel, a deux failles « élevées » — un message d'ouverture mal formé, ou une mémoire épuisée, peut faire tomber le serveur. `ws`, en dessous, en a une troisième (BUG-2026-096). Rémi : « Oui, corrige ».
+- **Règle métier** : aucune. **Aucun code applicatif changé**, aucune migration, aucune variable.
+- **Dépendances** (`~ pnpm-workspace.yaml`, `~ pnpm-lock.yaml`) : les `overrides` bornées montent `engine.io` à **6.6.13** et `ws` 8 à **8.23.4**. Rien d'autre ne bouge dans le verrouillage ; l'outillage Expo suit pour `ws` 8 (poste de développement et builds seulement) : **ni build, ni mise à jour à distance**.
+- **Tests** : serveur **1496 / 119**, typage, lint, build ; intégration **287 / 37** sur une base neuve, dont le temps réel entre deux instances sur un vrai Redis (`temps-reel-multi-instances.int-spec.ts`) ; app **380 / 49** ; opérateur **36 / 3** ; `pnpm install --frozen-lockfile`. Un premier passage d'intégration a échoué (2 tests de `fidelite-reservation`), **à l'identique sur la version d'avant** : l'adresse de test disait `localhost`, alors que le conteneur n'écoute que sur `127.0.0.1` (l'essai en IPv6 mange le délai d'une transaction). Noté dans `brain/TESTING_STRATEGY.md`
+- **Vérifié** : `pnpm audit --prod` ne signale plus rien d'élevé qui passe par le serveur. **Restent** `cross-spawn` (Windows), `minimatch` 11 et `ws` 7, tous par l'outillage Expo de l'app : le workflow « Audit des dependances » passera au rouge tant qu'ils ne sont pas traités (il ne bloque rien).
+- **Non fait** : aucun test de charge ; aucune attaque rejouée contre l'ancienne ou la nouvelle version.
+- **Déploiement** : serveur par `main` (poussé le 21/12, déploiement à vérifier).
+
+---
+
 ## [1.7.175] — 2026-12-18 — Pas de commande Flaix sans compte : chaque commande remonte dans l'app
 
 - **Pourquoi** : le 16/12, une cliente a payé trois fois la même commande chez Flaix (n° 1111, 1112, 1115). Les journaux Railway montrent deux ouvertures du lien de commande **sans session** (20:51, 20:54), juste avant 1111 et 1112 : le lien partait sans l'e-mail du compte ; ces deux commandes payées n'ont jamais remonté dans l'app, et la cliente, sans confirmation, a recommencé (BUG-2026-095). Rémi : « Ça ne doit plus arriver. »

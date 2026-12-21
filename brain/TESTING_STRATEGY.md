@@ -202,6 +202,10 @@ Required for:
   e-mail (unit tests of `public-venues.controller.spec.ts`, 18/12, 1.7.175).
 - `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database
   (fixed push tokens): recreate the database before concluding (18/12).
+- Local integration URLs must say `127.0.0.1`, not `localhost`, when the
+  container only listens on `127.0.0.1`: the IPv6 attempt eats the 2 s Prisma
+  allows to start a transaction, and two concurrent-payment tests fail
+  (`fidelite-reservation`, 21/12).
 
 ## Rules learnt in November 2026
 

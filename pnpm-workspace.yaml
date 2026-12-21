@@ -63,8 +63,10 @@ overrides:
   'multer@>=1.0.0 <2.2.0': '^2.2.0'
   # Les trois suivantes visent la couche WebSocket — celle qui porte le temps
   # reel un soir de match, quand une interruption se voit tout de suite.
-  'ws@>=8.0.0 <8.21.0': '^8.21.0'
-  'engine.io@>=6.6.0 <6.6.10': '^6.6.10'
+  # Montees le 21/12/2026 (audit Codex) : engine.io 6.6.11 et ws < 8.23
+  # avaient trois denis de service (upgrade mal forme, memoire epuisee).
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
+  'engine.io@>=6.6.0 <6.6.13': '^6.6.13'
   'socket.io-parser@>=4.0.0 <4.2.7': '^4.2.7'
   # Expansion exponentielle sur des accolades consecutives.
   'brace-expansion@>=2.0.0 <2.1.2': '^2.1.2'

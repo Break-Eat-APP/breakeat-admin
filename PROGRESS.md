@@ -5,6 +5,8 @@
 > les pièges dans [`REPRISE.md`](REPRISE.md). Ce fichier se met à jour à
 > chaque livraison notable.
 
+**21/12/2026** : le temps réel est protégé de trois failles de déni de service (`engine.io`, `ws` — 1.7.176, audit Codex) ; la charge « grands groupes » reste à mesurer sur une recette.
+
 **18/12/2026** : plus de commande Flaix sans compte — chaque commande passée depuis l'app porte l'e-mail du compte et remonte dans « Mes commandes » (1.7.175, ADR-0031, après un triple paiement le 16/12).
 
 **18/12/2026** : « Fermé dans Flaix » en rouge ; la console dit quand Flaix a été lu et sa dernière erreur (1.7.174, audit Codex) — app publiée à distance le 18/12.
