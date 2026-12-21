@@ -11,9 +11,9 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Règle métier** : aucune. **Aucun code applicatif changé**, aucune migration, aucune variable.
 - **Dépendances** (`~ pnpm-workspace.yaml`, `~ pnpm-lock.yaml`) : les `overrides` bornées montent `engine.io` à **6.6.13** et `ws` 8 à **8.23.4**. Rien d'autre ne bouge dans le verrouillage ; l'outillage Expo suit pour `ws` 8 (poste de développement et builds seulement) : **ni build, ni mise à jour à distance**.
 - **Tests** : serveur **1496 / 119**, typage, lint, build ; intégration **287 / 37** sur une base neuve, dont le temps réel entre deux instances sur un vrai Redis (`temps-reel-multi-instances.int-spec.ts`) ; app **380 / 49** ; opérateur **36 / 3** ; `pnpm install --frozen-lockfile`. Un premier passage d'intégration a échoué (2 tests de `fidelite-reservation`), **à l'identique sur la version d'avant** : l'adresse de test disait `localhost`, alors que le conteneur n'écoute que sur `127.0.0.1` (l'essai en IPv6 mange le délai d'une transaction). Noté dans `brain/TESTING_STRATEGY.md`
-- **Vérifié** : `pnpm audit --prod` ne signale plus rien d'élevé qui passe par le serveur. **Restent** `cross-spawn` (Windows), `minimatch` 11 et `ws` 7, tous par l'outillage Expo de l'app : le workflow « Audit des dependances » passera au rouge tant qu'ils ne sont pas traités (il ne bloque rien).
+- **Vérifié** : `pnpm audit --prod` ne signale plus rien d'élevé qui passe par le serveur. **Restent** `cross-spawn` (Windows), `minimatch` 11 et `ws` 7, tous par l'outillage Expo de l'app : le workflow « Audit des dependances » les laisse pourtant passer au vert — son contrôle est inopérant (BUG-2026-097, ouvert).
 - **Non fait** : aucun test de charge ; aucune attaque rejouée contre l'ancienne ou la nouvelle version.
-- **Déploiement** : serveur par `main` (poussé le 21/12, déploiement à vérifier).
+- **Déploiement** : serveur par `main` — Railway sert `68d6c6f` (`/health`), CI verte, la connexion Socket.IO de production répond (21/12).
 
 ---
 

@@ -42,10 +42,14 @@ critique, deux élevées, Windows seulement), `minimatch` 11 et `ws` 7.5.11.
 **Aucune ne passe par le serveur** : les chemins listés partent tous de
 `apps/mobile`, par l'outillage Expo (`@expo/cli`, Metro), qui tourne sur le
 poste de développement et pendant les builds. Elles ne sont pas traitées ici :
-toucher à la chaîne de build de l'app est une tâche à part. Conséquence : le
-workflow « Audit des dependances », vert le 21/12 à 13:52 UTC, **passera au
-rouge** au prochain passage. C'est une alerte, il ne bloque ni la CI ni le
-déploiement.
+toucher à la chaîne de build de l'app est une tâche à part.
+
+**Trouvé en vérifiant (BUG-2026-097, ouvert)** : le workflow « Audit des
+dependances » est resté VERT malgré ces alertes. Son étape bloquante passe
+`--ignore <avis>` à `pnpm audit` ; avec pnpm 11, cette option enregistre les
+exceptions et rend toujours 0, sans rien contrôler. Même commande sans
+`--ignore` : code 1. Les exceptions vivent déjà dans `pnpm-workspace.yaml`
+(`auditConfig.ignoreGhsas`) : il suffit de retirer ces options.
 
 ## Charge
 
