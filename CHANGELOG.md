@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.179] — 2026-12-21 — Un match en cours mal rempli dans Flaix ne ferme plus la commande
+
+- **Pourquoi** : trouvé en relisant la vérification Codex du 21/12 (« événements ignorés, seulement journalisés »), reproduit sur le poste (BUG-2026-099). Un match en cours que Flaix envoie sans nom ou sans heure de début était écarté de l'import, puis pris pour un match **terminé** dans Flaix : sa fin était ramenée à maintenant, la commande se fermait. Aucun cas recherché ni constaté en production. Rémi : « Oui, corrige ».
+- **Règle métier (précisée)** : un événement que Flaix **cite encore**, même mal rempli, n'est jamais fermé par la synchronisation ; son heure de fin prévue le ferme toujours. Un événement vraiment sorti du flux se ferme comme avant (06/12). Si une entrée du flux n'a **aucun** identifiant, aucun événement n'est fermé à ce passage : il pourrait être n'importe lequel.
+- **Serveur** (`~ flaix/flux-matchs-flaix.ts`, `~ flaix/import-matchs-flaix.service.ts`) : `lireFluxMatchs` rend `malRemplis`, avec tous leurs identifiants. Tant qu'un événement pas encore fini est mal rempli, le flux est relu en entier à chaque passage.
+- **Console** : l'encadré rouge dit « 1 événement est mal rempli dans Flaix (« nom »). Vérifie son nom et son heure de début. » Aucun fichier de la console ne change.
+- **Tests** : serveur **1500 / 119**, intégration **291 / 37** sur une base neuve, typage et lint. Un match en cours sans nom, sans début, puis sans identifiant reste ouvert ; corrigé, tout redevient normal ; vraiment sorti du flux, il se ferme.
+- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app. Déploiement à vérifier.
+
+---
+
 ## [1.7.178] — 2026-12-21 — L'alerte des dépendances sonne de nouveau ; l'outillage Expo sans faille élevée
 
 - **Pourquoi** : en vérifiant la 1.7.176, le workflow « Audit des dependances » est resté vert malgré une faille critique et quatre élevées (BUG-2026-097). Rémi : « Oui, répare ».

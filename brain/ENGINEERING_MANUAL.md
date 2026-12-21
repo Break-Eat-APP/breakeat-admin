@@ -9722,7 +9722,10 @@ QR code porte `/r?u=&t=&s=` (HMAC du secret de la récompense sur la fenêtre de
 fin d'un événement importé, commencé, absent du flux ; le service
 l'applique à chaque passage et, sur un 304, avec la liste du dernier flux lu
 (`clesLues`). Le statut ne change pas : remis dans le flux, l'événement
-retrouve sa fin. **Tests** : `flux-matchs-flaix.spec.ts` (5 cas),
+retrouve sa fin. **Attention** (1.7.179, BUG-2026-099) : un événement écarté
+de l'import parce qu'il est mal rempli est toujours CITÉ par Flaix ; ses
+identifiants (`malRemplis`) comptent parmi les présents, sinon la commande se
+ferme en plein match. **Tests** : `flux-matchs-flaix.spec.ts` (5 cas),
 `import-matchs-flaix.int-spec.ts` (304 compris). **Débogage** : Railway,
 « Flux Flaix « <lieu> » : mise à jour de <événement> (<clé>) — endAt » ; et le
 flux lui-même, public : `https://flaix.bo.synertic.net/api/public/lieux/<lieu>/evenements`.

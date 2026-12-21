@@ -197,7 +197,11 @@ Required for:
     feed is read with `inclureTermines=1`), and a venue with a match that
     day is read every minute, the others every 5 minutes (17/12, 1.7.173);
   - each read notes its success or its error on the venue, returned to the
-    club (18/12, 1.7.174).
+    club (18/12, 1.7.174); an event that could not be saved, or an unreadable
+    answer, is not noted as a success and is read again in full (21/12,
+    1.7.177);
+  - a running match Flaix still lists without a name, a start or an id is
+    never closed, and the club is told until it is fixed (21/12, 1.7.179).
 - The Flaix order link is refused without a session or without the account
   e-mail (unit tests of `public-venues.controller.spec.ts`, 18/12, 1.7.175).
 - `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database

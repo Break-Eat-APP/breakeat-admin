@@ -247,6 +247,24 @@ describe('flux des matchs Flaix — terminés dans Flaix (06/12/2026)', () => {
     expect(deciderDisparus(['108'], [importe()], PENDANT)).toEqual([]);
   });
 
+  it('un événement mal rempli reste cité, avec tous ses identifiants (21/12/2026)', () => {
+    const flux = lu({
+      evenements: [
+        { idInterne: 108, id: 'u2', nom: ' ', debut: '2026-11-25T20:30:00+01:00', fin: '2026-11-25T23:00:00+01:00' },
+        { id: 'sans-debut', nom: 'Gap vs Rouen' },
+        { nom: 'Sans identifiant' },
+        null,
+      ],
+    });
+    expect(flux.evenements).toEqual([]);
+    expect(flux.malRemplis).toEqual([
+      { cles: ['108', 'u2'], nom: null, fin: new Date('2026-11-25T23:00:00+01:00') },
+      { cles: ['sans-debut'], nom: 'Gap vs Rouen', fin: null },
+      { cles: [], nom: 'Sans identifiant', fin: null },
+      { cles: [], nom: null, fin: null },
+    ]);
+  });
+
   it('ne touche pas un absent qui n’a pas commencé : annulé ou oublié, on ne sait pas', () => {
     expect(deciderDisparus([], [importe()], MAINTENANT)).toEqual([]);
   });

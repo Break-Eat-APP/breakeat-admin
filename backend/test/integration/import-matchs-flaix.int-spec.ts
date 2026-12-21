@@ -340,6 +340,63 @@ decrire('import du flux des matchs Flaix (base réelle)', () => {
     }
   });
 
+  it('un match en cours mal rempli dans Flaix reste ouvert, et la console le dit jusqu’à correction (21/12/2026)', async () => {
+    const o = await lieuFlaix();
+    await s.prisma.venue.update({ where: { id: o.venue.id }, data: { flaixFluxActif: true } });
+    const imp = service('actif');
+    const seul = (id: string) => id === o.venue.id;
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);
+
+    const [match] = flux().evenements;
+    const FIN = '2026-11-25T22:00:00.000Z';
+    let recu: { evenements: unknown[] } = { evenements: [{ ...match, nom: '' }] };
+    // Comme Flaix : « inchangé » (304) si on lui présente l'ETag déjà donné.
+    const lecture = jest.spyOn(global, 'fetch').mockImplementation(async (_u, init) =>
+      (init?.headers as Record<string, string>)['If-None-Match']
+        ? new Response(null, { status: 304 })
+        : new Response(JSON.stringify(recu), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json', ETag: '"v1"' },
+          }),
+    );
+    try {
+      // Sans nom, sans début, puis sans aucun identifiant : jamais fermé.
+      const cas = [{ ...match, nom: '' }, { ...match, debut: null }, { ...match, id: null, idInterne: null }];
+      for (const [i, evenement] of cas.entries()) {
+        recu = { evenements: [evenement] };
+        const [b] = await imp.importerTout(new Date(`2026-11-25T21:3${i}:00+01:00`), seul);
+        expect(b.erreur).toContain('1 événement est mal rempli dans Flaix');
+        const [ev] = await importes(o.venue.id);
+        expect(ev.endAt.toISOString()).toBe(FIN);
+      }
+      expect((await imp.reglage(sa, o.org.id, o.venue.id)).luLe).toBeNull();
+
+      // Corrigé dans Flaix : tout redevient normal.
+      recu = flux();
+      const corrige = new Date('2026-11-25T21:35:00+01:00');
+      const [b] = await imp.importerTout(corrige, seul);
+      expect(b.erreur).toBeUndefined();
+      expect((await imp.reglage(sa, o.org.id, o.venue.id)).luLe).toBe(corrige.toISOString());
+    } finally {
+      lecture.mockRestore();
+    }
+
+    // Vraiment sorti du flux : fermé, comme avant.
+    const sorti = new Date('2026-11-25T21:40:00+01:00');
+    await imp.importerLieu(o.venue.id, o.org.id, 'stade-test', { evenements: [] }, sorti);
+    expect((await importes(o.venue.id))[0].endAt.getTime()).toBe(sorti.getTime());
+  });
+
+  it('un événement mal rempli mais déjà fini ne met pas la console au rouge (21/12/2026)', async () => {
+    const o = await lieuFlaix();
+    const [match] = flux().evenements;
+    const apres = new Date('2026-11-26T10:00:00+01:00');
+    const b = await service('actif').importerLieu(
+      o.venue.id, o.org.id, 'stade-test', { evenements: [{ ...match, nom: '' }] }, apres,
+    );
+    expect(b.erreur).toBeUndefined();
+  });
+
   it('en mode journal, lit sans rien écrire', async () => {
     const o = await lieuFlaix();
     const b = await service('journal').importerLieu(o.venue.id, o.org.id, 'stade-test', flux(), MAINTENANT);

@@ -10,6 +10,7 @@ import {
   deciderDisparus,
   deciderImport,
   lireFluxMatchs,
+  type EvenementMalRempli,
   nomCourtDuLieu,
   NOM_COURT_LIEU,
   type ActionApercu,
@@ -103,6 +104,18 @@ export function messageErreurFlux(e: unknown): string {
   if (nom.startsWith('PrismaClient')) return 'BreakEat n’a pas pu enregistrer le calendrier.';
   if (/fetch failed|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ECONNRESET/i.test(texte)) return 'Flaix est injoignable.';
   return texte.slice(0, 300);
+}
+
+/**
+ * Des événements que Flaix cite sans nom ou sans heure de début (21/12/2026) :
+ * le club les complète dans Flaix. Nommés quand on connaît leur nom.
+ */
+export function messageEvenementsMalRemplis(malRemplis: EvenementMalRempli[]): string {
+  const noms = malRemplis.flatMap((m) => (m.nom ? [`« ${m.nom} »`] : []));
+  const lesquels = noms.length > 0 ? ` (${noms.slice(0, 3).join(', ')})` : '';
+  return malRemplis.length === 1
+    ? `1 événement est mal rempli dans Flaix${lesquels}. Vérifie son nom et son heure de début.`
+    : `${malRemplis.length} événements sont mal remplis dans Flaix${lesquels}. Vérifie leur nom et leur heure de début.`;
 }
 
 /** Des événements lus chez Flaix mais non écrits chez nous (21/12/2026). */
@@ -340,14 +353,29 @@ export class ImportMatchsFlaixService {
     for (const raison of flux.ecartes) this.logger.warn(`Flux Flaix « ${lieu} », écarté — ${raison}`);
 
     const existants = await this.evenementsDuLieu(venueId);
-    const cles = flux.evenements.map((f) => f.cle);
-    this.clesLues.set(lieu, cles);
+    // Un événement mal rempli est toujours CITÉ par Flaix : écarté de l'import,
+    // il ne doit pas passer pour terminé, sinon la commande se ferme en plein
+    // match (21/12/2026). Déjà fini, il n'intéresse plus personne.
+    const malRemplis = flux.malRemplis.filter((m) => !m.fin || m.fin > maintenant);
+    const cles = [...flux.evenements.map((f) => f.cle), ...flux.malRemplis.flatMap((m) => m.cles)];
+    // Sans aucun identifiant, il peut être n'importe lequel : on ne ferme rien
+    // à ce passage. L'heure de fin prévue, elle, ferme toujours.
+    const tousReconnus = malRemplis.every((m) => m.cles.length > 0);
+    if (tousReconnus) this.clesLues.set(lieu, cles);
+    else this.clesLues.delete(lieu);
     const decisions = [
       ...deciderImport(flux.evenements, existants, maintenant, await this.optionsBlasons(venueId)),
       // Ceux que Flaix a terminés : sortis du flux après leur début (06/12/2026).
-      ...deciderDisparus(cles, existants, maintenant),
+      ...(tousReconnus ? deciderDisparus(cles, existants, maintenant) : []),
     ];
-    return this.appliquer(venueId, organizationId, lieu, decisions);
+    const bilan = await this.appliquer(venueId, organizationId, lieu, decisions);
+    if (malRemplis.length > 0) {
+      // Tant que ce n'est pas complété, relire en entier : sur un « inchangé »
+      // (304), la console dirait à tort que c'est rattrapé.
+      this.etags.delete(lieu);
+      bilan.erreur = [bilan.erreur, messageEvenementsMalRemplis(malRemplis)].filter(Boolean).join(' ');
+    }
+    return bilan;
   }
 
   /**

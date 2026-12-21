@@ -31,6 +31,8 @@ import { extraireCompetition } from '../events/competition';
  *  · Un événement importé qui disparaît du flux APRÈS son début a été TERMINÉ
  *    dans Flaix (06/12/2026) : sa fin est ramenée à maintenant
  *    (`deciderDisparus`). S'il revient dans le flux, la fin de Flaix reprend.
+ *    Un événement que Flaix cite encore, même mal rempli (sans nom ou sans
+ *    début), n'a PAS disparu : on ne le ferme pas (21/12/2026).
  *  · L'HEURE DE FIN CHANGÉE DANS FLAIX, même avancée à une heure déjà passée
  *    (17/12/2026) : le flux est lu avec `inclureTermines=1`, sinon Flaix
  *    retire l'événement dès sa fin passée et BreakEat ne voit jamais la
@@ -77,9 +79,19 @@ export interface EvenementFlux {
   domicile: string | null;
 }
 
+/** Un événement que Flaix cite sans nom, sans début ou sans identifiant : pas importé. */
+export interface EvenementMalRempli {
+  /** Tous ses identifiants connus ; vide si Flaix n'en donne aucun. */
+  cles: string[];
+  nom: string | null;
+  fin: Date | null;
+}
+
 export interface FluxLu {
   lieu: string;
   evenements: EvenementFlux[];
+  /** Cités par Flaix mais pas importés (21/12/2026) : à ne pas prendre pour des disparus. */
+  malRemplis: EvenementMalRempli[];
   /** Les événements écartés, et pourquoi (pour les journaux). */
   ecartes: string[];
 }
@@ -113,9 +125,14 @@ export function lireFluxMatchs(json: unknown): FluxLu | null {
   const lieuId = texte(lieu?.id) ?? '';
 
   const evenements: EvenementFlux[] = [];
+  const malRemplis: EvenementMalRempli[] = [];
   const ecartes: string[] = [];
   for (const brut of racine.evenements as unknown[]) {
-    if (!brut || typeof brut !== 'object') continue;
+    if (!brut || typeof brut !== 'object') {
+      malRemplis.push({ cles: [], nom: null, fin: null });
+      ecartes.push('? : entrée illisible');
+      continue;
+    }
     const e = brut as Record<string, unknown>;
     const cle =
       typeof e.idInterne === 'number' && Number.isFinite(e.idInterne)
@@ -125,6 +142,11 @@ export function lireFluxMatchs(json: unknown): FluxLu | null {
     const debut = date(e.debut);
     if (!cle || !nom || !debut) {
       ecartes.push(`${cle ?? '?'} : identifiant, nom ou début manquant`);
+      // Les deux identifiants : l'un des deux peut être celui qui manque.
+      const cles = [e.idInterne, e.id].flatMap((v) =>
+        typeof v === 'number' && Number.isFinite(v) ? [String(v)] : (texte(v) ?? []),
+      );
+      malRemplis.push({ cles, nom, fin: date(e.fin) });
       continue;
     }
     let fin = date(e.fin);
@@ -166,7 +188,7 @@ export function lireFluxMatchs(json: unknown): FluxLu | null {
       domicile: texte(e.equipeDomicile),
     });
   }
-  return { lieu: lieuId, evenements, ecartes };
+  return { lieu: lieuId, evenements, malRemplis, ecartes };
 }
 
 /** Le lien nu : origine et chemin, sans requête ni fragment (étiquettes). */
@@ -408,7 +430,8 @@ export function deciderImport(
  * Le statut ne change pas, exprès : si Flaix le remet dans la liste,
  * `deciderImport` remet sa fin, et la commande rouvre.
  *
- * `cles` : les identifiants Flaix du flux lu (`EvenementFlux.cle`). À n'appeler
+ * `cles` : TOUS les identifiants Flaix cités par le flux lu, ceux des
+ * événements mal remplis compris (21/12/2026). À n'appeler
  * qu'avec un flux LU EN ENTIER : une liste vide dit « tout est terminé ».
  */
 export function deciderDisparus(
