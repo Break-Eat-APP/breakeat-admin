@@ -12,7 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Serveur** (`~ flaix/import-matchs-flaix.service.ts`) : la fraîcheur se note après l'enregistrement ; un ou plusieurs événements ratés sont dits (« 1 événement n'a pas pu être enregistré. ») ; l'ETag est oublié après tout échec, donc le flux entier est relu au passage suivant ; une panne de notre base ne montre plus le texte technique de Prisma au club.
 - **Console** (`~ lib/fraicheur-flux.ts`, `~ components/calendrier-flaix.tsx`) : l'encadré rouge dit « Synchronisation Flaix incomplète à HH:MM : … Dernière synchronisation complète il y a N min » au lieu de « Flaix n'a pas pu être lu ».
 - **Tests** : serveur **1498 / 119**, intégration **289 / 37** sur une base neuve, console **77 / 10**, typage et lint. Les deux nouveaux tests d'intégration échouent sur l'ancien code.
-- **Déploiement** : serveur et console par `main` ; ni build, ni mise à jour à distance de l'app. Déploiement à vérifier.
+- **Déploiement** : serveur et console par `main` ; ni build, ni mise à jour à distance de l'app. Railway sert `b360864` (`/health`), CI verte, console déployée par Vercel (21/12).
 
 ---
 
