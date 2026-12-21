@@ -13,7 +13,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Dépendances** (`~ pnpm-workspace.yaml`, `~ pnpm-lock.yaml`) : `cross-spawn` 7.1.2, `minimatch` 11.0.19, `ws` 7.5.16, chacune dans sa version majeure. Outillage Expo (poste de développement et builds) : rien dans l'app livrée ni sur le serveur. **Ni build, ni mise à jour à distance.**
 - **Vérifié** : la commande du workflow rend 1 avant la montée des versions et 0 après. Configuration Expo native identique avant et après (dont l'extension Live Activity) ; export iOS, Android et web ; `pnpm install --frozen-lockfile` ; typage, lint et build de tout le dépôt ; tests : serveur **1498 / 119**, app **380 / 49**, console **77 / 10**, back-office **44 / 6**, opérateur **36 / 3**. Intégration non relancée (aucun paquet du serveur ne change).
 - **Non fait** : aucune build EAS lancée avec ces versions — la prochaine build iOS / Android sera la première.
-- **Déploiement** : poussé le 21/12, vérification en cours.
+- **Déploiement** : `main` — Railway sert `8bd4be1` (`/health`), CI verte, « Audit des dependances » vert cette fois après un vrai contrôle (21/12).
 
 ---
 
