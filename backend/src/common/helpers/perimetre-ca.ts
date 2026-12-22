@@ -1,4 +1,5 @@
 import { OrderStatus, PaymentStatus, type Prisma } from '@prisma/client';
+import type { EssaiLieu } from './lieux-d-essai';
 
 /**
  * LES COMMANDES QUI COMPTENT DANS LE CHIFFRE D'AFFAIRES : payées, non annulées.
@@ -28,16 +29,31 @@ import { OrderStatus, PaymentStatus, type Prisma } from '@prisma/client';
  */
 export function perimetreCa(
   en: Omit<Prisma.OrderWhereInput, 'paymentStatus' | 'status' | 'AND'> = {},
-  lieuxDEssai: string[] = [],
+  lieuxDEssai: readonly EssaiLieu[] = [],
 ): Prisma.OrderWhereInput {
   return {
     paymentStatus: PaymentStatus.SUCCEEDED,
     status: { not: OrderStatus.CANCELLED },
     ...en,
-    // Les commandes des LIEUX D'ESSAI ne comptent jamais (Rémi, 14/12/2026) :
-    // l'appelant les lit avec `idsLieuxDEssai` (`lieux-d-essai.ts`). Sous
-    // `AND` pour ne jamais écraser le `venueId` qu'un appelant filtre.
-    ...(lieuxDEssai.length > 0 ? { AND: [{ venueId: { notIn: lieuxDEssai } }] } : {}),
+    // Les commandes des LIEUX D'ESSAI ne comptent pas (Rémi, 14/12 puis
+    // 22/12/2026) : toutes, ou celles d'avant `jusquAu` si le lieu est passé
+    // en réel. L'appelant les lit avec `essaisDesLieux` (`lieux-d-essai.ts`).
+    // Sous `AND` pour ne jamais écraser le `venueId` ni la période qu'un
+    // appelant filtre. `venueId` et `createdAt` ne sont jamais NULL : le NOT
+    // n'écarte que ce qu'il vise.
+    ...(lieuxDEssai.length > 0
+      ? {
+          AND: [
+            {
+              NOT: {
+                OR: lieuxDEssai.map((e) =>
+                  e.jusquAu ? { venueId: e.venueId, createdAt: { lt: e.jusquAu } } : { venueId: e.venueId },
+                ),
+              },
+            },
+          ],
+        }
+      : {}),
   };
 }
 
@@ -50,4 +66,5 @@ export function perimetreCa(
  * seule le jour où la règle change.
  */
 export const PERIMETRE_CA_SQL = `o.payment_status::text = 'SUCCEEDED' AND o.status::text <> 'CANCELLED'`;
-// + les lieux d'essai : `AND NOT (o.venue_id = ANY(<idsLieuxDEssai>::uuid[]))` (stats, `lignesParEvenement`).
+// + les lieux d'essai, lus dans la table `venues` (`lieu_d_essai`, `essai_jusqu_au`) :
+// voir `lignesParEvenement` dans `stats.service.ts`.

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
-import { idsLieuxDEssai } from '../../common/helpers/lieux-d-essai';
+import { essaisDesLieux } from '../../common/helpers/lieux-d-essai';
 import { ventesFlaixDuClub, type VenteFlaix } from '../flaix/ventes-flaix';
 import { requireOrgAccess } from '../../common/helpers/require-org-access';
 import { OrgRole } from '../../common/enums/role.enum';
@@ -62,7 +62,7 @@ export class ClientsService {
             },
           }
         : {}),
-    }, await idsLieuxDEssai(this.prisma));
+    }, await essaisDesLieux(this.prisma));
   }
 
   /** Les clients du club, du plus dépensier au moins dépensier. */

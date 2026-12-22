@@ -68,7 +68,12 @@ describe('ClientsService', () => {
         ]),
       },
       order: { groupBy },
-      venue: { findMany: jest.fn().mockResolvedValue([{ id: LIEU, name: 'Vélodrome' }]) },
+      // Aucun lieu d'essai (`lieuDEssai: true`) dans ce club.
+      venue: {
+        findMany: jest.fn(({ where }: { where?: { lieuDEssai?: boolean } }) =>
+          Promise.resolve(where?.lieuDEssai ? [] : [{ id: LIEU, name: 'Vélodrome' }]),
+        ),
+      },
       // Les repères Flaix du club : aucun ici (voir `flaix/ventes-flaix.spec.ts`).
       event: { findMany: jest.fn().mockResolvedValue([]) },
       orderItem: {
@@ -166,8 +171,11 @@ describe('ClientsService', () => {
           : [{ id: 'ev-1', flaixEventId: 'F-1', venueId: LIEU, organizationId: ORG }],
       ),
     );
-    p.venue.findMany.mockImplementation(({ where }: { where: { organizationId?: string; flaixVenueId?: unknown } }) =>
-      Promise.resolve(where.organizationId || where.flaixVenueId ? [] : [{ id: LIEU, name: 'Vélodrome' }]),
+    p.venue.findMany.mockImplementation(
+      ({ where }: { where: { organizationId?: string; flaixVenueId?: unknown; lieuDEssai?: boolean } }) =>
+        Promise.resolve(
+          where.organizationId || where.flaixVenueId || where.lieuDEssai ? [] : [{ id: LIEU, name: 'Vélodrome' }],
+        ),
     );
     const suivi = (userId: string, ttc: number) => ({
       userId,

@@ -9912,5 +9912,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     lieu) ; l'état vit sur la page. Et une réponse d'audit se relit contre
     ce que l'ÉCRAN demande, pas contre le plafond de la route (ré-audit du
     22/12 : 100 et 500, pas 500 et 1 000).
+102. **Un état métier ne s'écrit pas dans le code par un NOM** (1.7.184,
+    ADR-0033) : la liste de noms des lieux d'essai a raté un lieu, et ne
+    savait pas dire « essai jusqu'au 27/12 ». Un réglage en base, avec sa
+    date, se pose par celui qui sait (le super admin) et se défait. Et un
+    repère partagé tranche toujours dans le même sens (le plus prudent).
 
 ---

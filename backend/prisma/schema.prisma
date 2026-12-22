@@ -547,6 +547,13 @@ model Venue {
   /// côté Flaix (utilisé par les appels API Flaix, à brancher au contrat Flaix).
   flaixEnabled           Boolean            @default(false) @map("flaix_enabled")
   flaixVenueId           String?            @map("flaix_venue_id")
+  /// LIEU D'ESSAI (22/12/2026, Rémi) : ce qui s'y commande ne compte dans
+  /// aucun chiffre (CA, commandes, clients, fréquentation, BreakEat comme
+  /// Flaix). Avec `essaiJusquAu`, seules les commandes passées AVANT cette
+  /// date sont écartées : le jour où le lieu passe en réel, ses commandes de
+  /// test restent dehors. Réglé par le super admin (back-office) seulement.
+  lieuDEssai             Boolean            @default(false) @map("lieu_d_essai")
+  essaiJusquAu           DateTime?          @map("essai_jusqu_au")
   /// LA SYNCHRONISATION DU CALENDRIER FLAIX, LIEU PAR LIEU (25/11/2026).
   /// Vraie : toutes les 10 minutes, les événements de ce lieu sont créés, mis
   /// à jour et annulés depuis le flux des matchs Flaix (`flaixVenueId` = le

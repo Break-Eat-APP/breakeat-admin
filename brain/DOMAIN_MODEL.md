@@ -488,9 +488,11 @@ deletion.
   `ETATS_FLAIX_SANS_VENTE`, placed since 01/12/2026 (or `VENTES_FLAIX_DEPUIS`).
   It belongs to a club through `Event.flaixEventId` (imported match), else
   `Venue.flaixVenueId` when only one venue carries it; ambiguous → no club.
-  Never from a TEST venue (1.7.165: `LIEUX_D_ESSAI`, matched by name;
-  since 1.7.166 BreakEat `Order`s of test venues are excluded from
-  `perimetreCa` too — `common/helpers/lieux-d-essai.ts`).
+  Never from a TEST venue: since 1.7.184 (ADR-0033) `Venue.lieuDEssai`,
+  set by the super admin; with `Venue.essaiJusquAu`, only orders placed
+  BEFORE that date are excluded (the venue "went live" then). Applies to
+  BreakEat `Order`s (`perimetreCa`) and Flaix sales alike —
+  `common/helpers/lieux-d-essai.ts`. (1.7.165–1.7.183: a list of names.)
   Counted in the back-office revenue, the club's customers and audience, and
   a separate `flaix` block of the club and match statistics.
 - `RewardsProgramme` (`rewards_programmes`): one per venue (`venueId` unique) —

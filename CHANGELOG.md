@@ -5,6 +5,17 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.184] — 2026-12-22 — Les lieux d'essai, un réglage avec une date (ADR-0033, BUG-2026-102)
+
+- **Pourquoi** : Rémi, « depuis quand, quels lieux » : « Les Tigres de miami », un essai, comptait dans le chiffre d'affaires (son nom n'était pas dans la liste écrite dans le code) ; et Le Mans FC passera bientôt en réel — retirer son nom aurait fait compter d'un coup toutes ses commandes de test.
+- **Serveur** : `Venue.lieuDEssai` + `Venue.essaiJusquAu` (migration additive `20261222_lieux_d_essai`, qui marque les lieux de l'ancienne liste **et les Tigres**). Toutes les commandes d'un lieu d'essai sont écartées, ou seulement celles d'avant la date s'il est passé en réel — chiffre d'affaires, commandes, clients, fréquentation, BreakEat (`perimetreCa`, SQL de la TVA) comme Flaix (`reperesDEssai`, `horsEssais`). Un repère Flaix partagé : la date la plus prudente gagne (audit du 22/12). Routes super admin : `GET /backoffice/organizations/:id/lieux-essai`, `PATCH /backoffice/venues/:id/essai`.
+- **Back-office** : page d'un club, carte « Lieu réel ou lieu d'essai » — passer en réel maintenant ou à une date, revenir en essai, « ce n'était pas un lieu d'essai ». Rien n'est effacé. Captures montrées à Rémi (22/12).
+- **Chiffres** : les commandes de test des Tigres sortent du chiffre d'affaires. Les cinq vrais lieux ne bougent pas (vérifié sur base d'essai).
+- **Tests** : serveur **1 519 / 122** ; intégration **299 / 38** sur base vierge (dont « passé en réel » : la même commande sort puis entre, SQL de la TVA compris) ; migrations rejouées (`pnpm db:verifier`) ; back-office test, typage, lint.
+- **Aussi** : la mise à jour des téléphones groupée publiée (« En préparation » sur le ticket, 1.7.182). Audit chirurgical du 22/12 rangé avec sa réponse.
+
+---
+
 ## [1.7.183] — 2026-12-22 — L'aperçu WhatsApp du lien d'un bon
 
 - **Pourquoi** : sur le vrai essai de Rémi (commande 1003, 22/12), le cadre au-dessus du lien ne disait que « BreakEat » et l'adresse. « Oui fait ça ».

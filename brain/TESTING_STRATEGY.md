@@ -202,6 +202,12 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Test venues with a go-live date (22/12, 1.7.184, ADR-0033):
+  `lieux-d-essai.spec.ts`, `perimetre-ca.spec.ts`, `ventes-flaix.spec.ts`
+  (date per marker, shared marker → most cautious date in any order),
+  `backoffice.service.spec.ts`; integration `frequentation.int-spec.ts`:
+  the same order is out then in when the date moves (overview, VAT SQL,
+  customers). Back-office `lib/lieu-d-essai.spec.ts` (Paris time).
 - Link preview of a voucher (22/12, 1.7.183, `apercu-bon.test.ts`, app):
   number, venue and pickup point, never the state; HTML-escaped tags; the
   page's own scripts kept.

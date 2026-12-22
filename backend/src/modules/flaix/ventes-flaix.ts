@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { PrismaService } from '../../database/prisma.service';
 import { ETATS_FLAIX_SANS_VENTE } from './montants-commande-flaix';
-import { lireLieuxDEssai } from '../../common/helpers/lieux-d-essai';
+import { estUnEssai, lireLieuxDEssai } from '../../common/helpers/lieux-d-essai';
 
 /**
  * LES VENTES FLAIX QUI COMPTENT (14/12/2026, Rémi).
@@ -49,41 +49,77 @@ export function perimetreVentesFlaix(
 
 // Les lieux d'essai (Rémi, 14/12/2026) : la règle vit dans `common/helpers/lieux-d-essai.ts`,
 // partagée avec les commandes BreakEat (`perimetreCa`).
-export { LIEUX_D_ESSAI, estLieuDEssai } from '../../common/helpers/lieux-d-essai';
 
 /** Les repères Flaix des lieux d'essai : leurs lieux, leurs matchs, chez nous et chez Flaix. */
+/**
+ * Les repères Flaix des lieux d'essai, chacun avec sa date (`jusquAu`) :
+ * une commande passée APRÈS la date d'un lieu passé en réel compte.
+ */
 export interface ReperesDEssai {
-  venueIds: Set<string>;
-  lieuxFlaix: Set<string>;
-  evenementsFlaix: Set<string>;
+  venueIds: Map<string, Date | null>;
+  lieuxFlaix: Map<string, Date | null>;
+  evenementsFlaix: Map<string, Date | null>;
+}
+
+/**
+ * Un repère Flaix partagé par deux lieux d'essai aux dates différentes (audit
+ * du 22/12) : la date la PLUS PRUDENTE l'emporte, quel que soit l'ordre de
+ * lecture — « encore à l'essai » (null) avant toute date, sinon la plus tardive.
+ * Mieux vaut écarter une vraie vente de trop que compter un test.
+ */
+export function noterRepere(m: Map<string, Date | null>, cle: string, jusquAu: Date | null): void {
+  if (!m.has(cle)) {
+    m.set(cle, jusquAu);
+    return;
+  }
+  const deja = m.get(cle) ?? null;
+  if (deja === null || jusquAu === null) m.set(cle, null);
+  else if (jusquAu.getTime() > deja.getTime()) m.set(cle, jusquAu);
 }
 
 export async function reperesDEssai(prisma: PrismaService): Promise<ReperesDEssai> {
   const lieux = await lireLieuxDEssai(prisma);
-  const venueIds = new Set(lieux.map((l) => l.id));
-  const lieuxFlaix = new Set(lieux.map((l) => l.flaixVenueId).filter((x): x is string => !!x));
-  const evenementsFlaix = new Set<string>();
+  const venueIds = new Map(lieux.map((l) => [l.venueId, l.jusquAu] as const));
+  const lieuxFlaix = new Map<string, Date | null>();
+  for (const l of lieux) if (l.flaixVenueId) noterRepere(lieuxFlaix, l.flaixVenueId, l.jusquAu);
+  const evenementsFlaix = new Map<string, Date | null>();
   if (venueIds.size > 0) {
     const matchs = await prisma.event.findMany({
-      where: { venueId: { in: [...venueIds] }, flaixEventId: { not: null } },
-      select: { flaixEventId: true },
+      where: { venueId: { in: [...venueIds.keys()] }, flaixEventId: { not: null } },
+      select: { flaixEventId: true, venueId: true },
     });
-    for (const m of matchs) if (m.flaixEventId) evenementsFlaix.add(m.flaixEventId);
+    for (const m of matchs) if (m.flaixEventId) noterRepere(evenementsFlaix, m.flaixEventId, venueIds.get(m.venueId) ?? null);
   }
   return { venueIds, lieuxFlaix, evenementsFlaix };
 }
 
+/** Une commande Flaix (repères et date) tombe-t-elle dans un lieu d'essai ? */
+export function commandeDEssai(
+  e: ReperesDEssai,
+  s: { evenementFlaix: string | null; lieuFlaix: string | null; passeeLe: Date },
+  venueId?: string | null,
+): boolean {
+  const vise = (m: Map<string, Date | null>, cle: string | null | undefined) =>
+    !!cle && m.has(cle) && estUnEssai({ jusquAu: m.get(cle) ?? null }, s.passeeLe);
+  return vise(e.evenementsFlaix, s.evenementFlaix) || vise(e.lieuxFlaix, s.lieuFlaix) || vise(e.venueIds, venueId);
+}
+
 /**
  * La même exclusion en filtre Prisma (le CA du back-office, qui agrège sans
- * rattacher). `notIn` seul écarterait aussi les lignes à repère NULL : d'où le OR.
+ * rattacher). Un repère seul (`<> X`) écarterait aussi les lignes à repère
+ * NULL : d'où le OR, qui garde aussi les commandes passées depuis la date.
  */
 export function horsEssais(e: ReperesDEssai): Prisma.SuiviCommandeFlaixWhereInput {
   const et: Prisma.SuiviCommandeFlaixWhereInput[] = [];
-  if (e.evenementsFlaix.size > 0) {
-    et.push({ OR: [{ evenementFlaix: null }, { evenementFlaix: { notIn: [...e.evenementsFlaix] } }] });
+  for (const [cle, jusquAu] of e.evenementsFlaix) {
+    et.push({
+      OR: [{ evenementFlaix: null }, { evenementFlaix: { not: cle } }, ...(jusquAu ? [{ passeeLe: { gte: jusquAu } }] : [])],
+    });
   }
-  if (e.lieuxFlaix.size > 0) {
-    et.push({ OR: [{ lieuFlaix: null }, { lieuFlaix: { notIn: [...e.lieuxFlaix] } }] });
+  for (const [cle, jusquAu] of e.lieuxFlaix) {
+    et.push({
+      OR: [{ lieuFlaix: null }, { lieuFlaix: { not: cle } }, ...(jusquAu ? [{ passeeLe: { gte: jusquAu } }] : [])],
+    });
   }
   return et.length > 0 ? { AND: et } : {};
 }
@@ -233,12 +269,12 @@ export async function ventesFlaixDuClub(
 
   const ventes: VenteFlaix[] = [];
   for (const s of suivis) {
-    // Un repère d'essai, quel qu'il soit, écarte la commande (Rémi, 14/12).
-    if (s.evenementFlaix && essais.evenementsFlaix.has(s.evenementFlaix)) continue;
-    if (s.lieuFlaix && essais.lieuxFlaix.has(s.lieuFlaix)) continue;
+    // Un repère d'essai, quel qu'il soit, écarte la commande (Rémi, 14/12) —
+    // si elle est d'avant la date du lieu passé en réel (22/12).
+    if (commandeDEssai(essais, s)) continue;
     const r = rattacher(s);
     if (!r || r.organizationId !== orgId) continue;
-    if (essais.venueIds.has(r.venueId)) continue;
+    if (commandeDEssai(essais, { evenementFlaix: null, lieuFlaix: null, passeeLe: s.passeeLe }, r.venueId)) continue;
     if (filtre.venueId && r.venueId !== filtre.venueId) continue;
     if (filtre.eventId && r.eventId !== filtre.eventId) continue;
     ventes.push({

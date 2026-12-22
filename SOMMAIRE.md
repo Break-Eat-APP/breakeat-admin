@@ -111,7 +111,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0032 (envoyer le bon à un proche : lien public sans donnée personnelle, 22/12 ; pas de commande Flaix sans compte, 18/12 ; téléphone du comptoir : la carte scannée décompte, 16/12 ; Rewards : images du club, blasons sur la frise, 15/12 ; « prête en avance », 15/12 ; VOLT CLUB, cartes et défis des clubs, 08/12 ; ventes Flaix dans le CA, 08/12 ; version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
+| [`brain/DECISIONS/`](brain/DECISIONS/README.md) | Les fiches de décision ADR-0001 → ADR-0033 (lieux d'essai : un réglage avec une date de passage en réel, 22/12 ; envoyer le bon à un proche : lien public sans donnée personnelle, 22/12 ; pas de commande Flaix sans compte, 18/12 ; téléphone du comptoir : la carte scannée décompte, 16/12 ; Rewards : images du club, blasons sur la frise, 15/12 ; « prête en avance », 15/12 ; VOLT CLUB, cartes et défis des clubs, 08/12 ; ventes Flaix dans le CA, 08/12 ; version minimale de l'app, 07/12 ; fête des Éclairs, 07/12 ; VOLT : carte et blasons, 06/12 ; avatars par exploits, 06/12 ; … dépôt d'images, 30/11 ; grâce du jeton de renouvellement, 04/12 ; Rewards V1 : total TTC Flaix, plan par lieu, 05/12) (Flaix encaisse, l'opérateur dit « prête », version d'app = runtime, publication manuelle des stores…) |
 
 ## 9 bis. Projets à l'étude
 
@@ -123,7 +123,7 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 96 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 98 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
 | [`brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md) | Notre réponse à l'audit Codex du CA et des avis (22/12) — ré-audit favorable à côté (`REAUDIT_CA_AVIS_1_7_182_…`), limites des listes corrigées (100 / 500) : avis rangés par la règle des ventes, moyenne complète, Comptabilité qui dit ce qu'elle compte (1.7.182) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md`](brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md) | Notre réponse à l'audit Codex de la fenêtre « Mets à jour BreakEat » (22/12) : aucun défaut, personne n'est bloqué (huit cas vérifiés en production) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md) | Notre réponse à l'audit du bon partagé (22/12, Claude) : « réessaie » quand Flaix est muet, page jamais en cache, codes masqués dans le journal (1.7.181) ; l'audit est à côté |

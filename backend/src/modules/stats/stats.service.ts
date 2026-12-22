@@ -11,7 +11,7 @@ import {
   type BilanVentesFlaix,
 } from '../flaix/ventes-flaix';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
-import { idsLieuxDEssai } from '../../common/helpers/lieux-d-essai';
+import { essaisDesLieux } from '../../common/helpers/lieux-d-essai';
 import {
   requireOrgAccess,
   MANAGE_ROLES,
@@ -457,7 +457,7 @@ export class StatsService {
 
     const debutFlaix = debutVentesFlaix();
     // Les lieux d'essai ne comptent jamais (Rémi, 14/12/2026).
-    const essais = await idsLieuxDEssai(this.prisma);
+    const essais = await essaisDesLieux(this.prisma);
     const [agg, events, perEvent, ventesFlaix] = await Promise.all([
       this.prisma.order.aggregate({
         where: perimetreCa({ organizationId: orgId }, essais),
@@ -509,7 +509,7 @@ export class StatsService {
     // requete : le HT de chaque evenement depend de ce qu'il a vendu. Un match
     // ou la biere domine n'a pas le meme HT qu'un match sans buvette alcool, et
     // une moyenne appliquee a tous effacerait justement cet ecart.
-    const lignesParEvenement = await this.lignesParEvenement(orgId, essais);
+    const lignesParEvenement = await this.lignesParEvenement(orgId);
     const ventilationOrg = ventilerSurTotal(
       [...lignesParEvenement.values()].flat(),
       caTtcCents,
@@ -575,7 +575,7 @@ export class StatsService {
         organizationId: orgId,
         createdAt: { gte: from, lte: to },
       },
-      await idsLieuxDEssai(this.prisma),
+      await essaisDesLieux(this.prisma),
     );
 
     const [orders, topItems] = await Promise.all([
@@ -724,7 +724,7 @@ export class StatsService {
     if (!event) throw new NotFoundException('Event not found');
 
     await requireOrgAccess(this.prisma, userId, event.organizationId, MANAGE_ROLES);
-    const essais = await idsLieuxDEssai(this.prisma);
+    const essais = await essaisDesLieux(this.prisma);
 
     const debutFlaix = debutVentesFlaix();
     const [agg, byStatus, topItems, ventesFlaix] = await Promise.all([
@@ -813,7 +813,7 @@ export class StatsService {
    * et la page Comptabilite tombe en erreur. Le cast porte sur le PARAMETRE et
    * non sur la colonne, pour que l'index reste utilisable.
    */
-  private async lignesParEvenement(orgId: string, lieuxDEssai: string[] = []): Promise<Map<string, LigneTva[]>> {
+  private async lignesParEvenement(orgId: string): Promise<Map<string, LigneTva[]>> {
     const rows = await this.prisma.$queryRaw<
       Array<{ eventId: string; vatRateBps: number; ttc: bigint | number }>
     >`
@@ -825,7 +825,9 @@ export class StatsService {
        WHERE o.organization_id = ${orgId}::uuid
          AND o.payment_status::text = 'SUCCEEDED'
          AND o.status::text <> 'CANCELLED'
-         AND NOT (o.venue_id = ANY(${lieuxDEssai}::uuid[]))
+         AND NOT EXISTS (SELECT 1 FROM venues ve
+                          WHERE ve.id = o.venue_id AND ve.lieu_d_essai
+                            AND (ve.essai_jusqu_au IS NULL OR o.created_at < ve.essai_jusqu_au))
        GROUP BY 1, 2
        -- Meme perimetre que perimetreCa, ecrit en SQL faute de pouvoir
        -- exprimer cette somme par taux de TVA en Prisma. Voir PERIMETRE_CA_SQL,

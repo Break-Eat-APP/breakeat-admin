@@ -1,29 +1,30 @@
-import { estLieuDEssai, idsLieuxDEssai, lireLieuxDEssai } from './lieux-d-essai';
+import { essaisDesLieux, estUnEssai, lireLieuxDEssai } from './lieux-d-essai';
 
-describe('les lieux d’essai (Rémi, 14/12/2026)', () => {
-  it('les trois lieux, quelle que soit l’écriture', () => {
-    for (const nom of ['Stade Marie-Marvingt', 'stade marie marvingt', 'LE MANS FC', 'Stade Marcel‑Michelin']) {
-      expect(estLieuDEssai(nom)).toBe(true);
-    }
-    for (const nom of ['Le Dôme de Marseille', 'Antarès — Le Mans Sarthe Basket', 'Patinoire des Spartiates']) {
-      expect(estLieuDEssai(nom)).toBe(false);
-    }
-  });
-
-  it('cherche large en base, puis ne garde que les vrais lieux d’essai', async () => {
+describe('les lieux d’essai, réglés au back-office (Rémi, 22/12/2026)', () => {
+  it('lit les lieux marqués « essai », avec leur date', async () => {
+    const reel = new Date('2026-12-23T00:00:00+01:00');
     const findMany = jest.fn().mockResolvedValue([
-      { id: 'v1', name: 'Stade Marie-Marvingt', flaixVenueId: 'F1' },
-      { id: 'v2', name: 'Le Mans Sarthe Basket', flaixVenueId: null },
-      { id: 'v3', name: 'Le Mans FC', flaixVenueId: null },
+      { id: 'v1', flaixVenueId: 'F1', essaiJusquAu: null },
+      { id: 'v3', flaixVenueId: null, essaiJusquAu: reel },
     ]);
     const prisma = { venue: { findMany } } as never;
     expect(await lireLieuxDEssai(prisma)).toEqual([
-      { id: 'v1', flaixVenueId: 'F1' },
-      { id: 'v3', flaixVenueId: null },
+      { venueId: 'v1', flaixVenueId: 'F1', jusquAu: null },
+      { venueId: 'v3', flaixVenueId: null, jusquAu: reel },
     ]);
-    expect(await idsLieuxDEssai(prisma)).toEqual(['v1', 'v3']);
-    expect(findMany.mock.calls[0][0].where.OR).toEqual(
-      expect.arrayContaining([{ name: { contains: 'marvingt', mode: 'insensitive' } }]),
-    );
+    expect(await essaisDesLieux(prisma)).toEqual([
+      { venueId: 'v1', jusquAu: null },
+      { venueId: 'v3', jusquAu: reel },
+    ]);
+    // Plus aucun nom écrit dans le code : le réglage seul décide.
+    expect(findMany.mock.calls[0][0].where).toEqual({ lieuDEssai: true });
+  });
+
+  it('sans date, tout est essai ; avec une date, seulement ce qui la précède', () => {
+    const reel = new Date('2026-12-23T00:00:00+01:00');
+    expect(estUnEssai({ jusquAu: null }, new Date('2030-01-01'))).toBe(true);
+    expect(estUnEssai({ jusquAu: reel }, new Date('2026-12-22T23:59:00+01:00'))).toBe(true);
+    expect(estUnEssai({ jusquAu: reel }, reel)).toBe(false);
+    expect(estUnEssai({ jusquAu: reel }, new Date('2026-12-24'))).toBe(false);
   });
 });

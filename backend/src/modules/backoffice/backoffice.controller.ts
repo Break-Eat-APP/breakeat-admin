@@ -19,6 +19,7 @@ import { ScheduleNotificationDto } from './dto/schedule-notification.dto';
 import { ResetOrgDataDto } from './dto/reset-org-data.dto';
 import { PurgeDemoDto } from './dto/purge-demo.dto';
 import { SupprimerOrgDto } from './dto/supprimer-org.dto';
+import { LieuDEssaiDto } from './dto/lieu-d-essai.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -99,6 +100,25 @@ export class BackofficeController {
   @HttpCode(HttpStatus.OK)
   deleteOrganization(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SupprimerOrgDto) {
     return this.backoffice.deleteOrganization(id, dto.confirmation);
+  }
+
+  /**
+   * GET /organizations/:id/lieux-essai — le réglage « lieu d'essai » des lieux
+   * du club (22/12/2026). Lu ici et non sur la route des lieux du club : le
+   * réglage appartient au super admin seul.
+   */
+  @Get('organizations/:id/lieux-essai')
+  lieuxDEssai(@Param('id', ParseUUIDPipe) id: string) {
+    return this.backoffice.lieuxDEssaiDuClub(id);
+  }
+
+  /**
+   * PATCH /venues/:id/essai — marquer un lieu d'essai, ou le dire passé en
+   * réel à une date : ses commandes d'avant restent hors de tous les chiffres.
+   */
+  @Patch('venues/:id/essai')
+  reglerLieuDEssai(@Param('id', ParseUUIDPipe) id: string, @Body() dto: LieuDEssaiDto) {
+    return this.backoffice.reglerLieuDEssai(id, dto);
   }
 
   /**

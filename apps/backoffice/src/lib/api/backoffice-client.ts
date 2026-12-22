@@ -846,6 +846,26 @@ export interface ResetOrgDataResult {
  * serveur refuse sinon. Le lieu (GPS, mots-clés), les accès et les groupes
  * survivent — sans eux, plus personne ne pourrait se reconnecter ensuite.
  */
+/** Le réglage « lieu d'essai » d'un lieu (22/12/2026). */
+export interface LieuDEssai {
+  venueId: string;
+  nom: string;
+  lieuDEssai: boolean;
+  /** Passé en réel à cette date (ISO) ; null = encore à l'essai (ou réel). */
+  essaiJusquAu: string | null;
+}
+
+export async function apiLieuxDEssai(orgId: string): Promise<LieuDEssai[]> {
+  return req<LieuDEssai[]>('GET', `/backoffice/organizations/${orgId}/lieux-essai`);
+}
+
+export async function apiReglerLieuDEssai(
+  venueId: string,
+  reglage: { lieuDEssai: boolean; essaiJusquAu: string | null },
+): Promise<LieuDEssai> {
+  return req<LieuDEssai>('PATCH', `/backoffice/venues/${venueId}/essai`, reglage);
+}
+
 export async function apiResetOrgData(
   id: string,
   confirmation: string,

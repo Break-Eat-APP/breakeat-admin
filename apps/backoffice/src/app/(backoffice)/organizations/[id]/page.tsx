@@ -19,6 +19,7 @@ import {
   type Venue,
 } from '@/lib/api/backoffice-client';
 import { StatusBadge } from '@/components/status-badge';
+import { LieuDEssaiCarte } from '@/components/lieu-d-essai';
 import { lienTableauDeBord, motDePasseProvisoire, TABLEAU_DE_BORD_URL } from '@/lib/acces-lieu';
 
 export default function OrganizationDetailPage({
@@ -201,6 +202,8 @@ export default function OrganizationDetailPage({
               Programmer ce lieu →
             </a>
           </section>
+
+          <LieuDEssaiCarte orgId={data.id} />
 
           {/* Accès responsable — délivré uniquement ici */}
           <section style={{ ...card, marginTop: 20 }}>

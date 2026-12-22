@@ -185,6 +185,12 @@ BreakEat and Flaix orders).
   the ticket with its stub and number; « Où la récupérer »; « Dans le sac »
   (quantities in `orangeDark`, never a price); the app invitation. Closed:
   « Ce lien n'est plus valable », with nothing about the order.
+- **« Lieu réel ou lieu d'essai »** (back-office, club page, 1.7.184):
+  a pill per venue — orange « Lieu d'essai — aucune de ses commandes ne
+  compte », green « Passé en réel le … — les commandes d'avant ne comptent
+  pas » ; primary « Passer en réel maintenant », secondary « … à une date »,
+  a discreet underlined link for the rare « Ce n'était pas un lieu d'essai »
+  (with a confirmation). Dates in Paris time, « 27/12/2026 à 18:00 ».
 - **The link preview** (WhatsApp, iMessage, 1.7.183): « Commande n° X à
   récupérer », venue — pickup point, and the app icon as a **200 × 200
   thumbnail** (`assets/apercu-lien.png`): from 300 px up, WhatsApp shows it

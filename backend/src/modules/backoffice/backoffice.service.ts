@@ -101,7 +101,10 @@ export class BackofficeService {
   async getGlobalKpis(): Promise<GlobalKpis> {
     // Les lieux d'essai de Rémi (14/12) ne comptent jamais.
     const essais = await reperesDEssai(this.prisma);
-    const caBreakEat = perimetreCa({}, [...essais.venueIds]);
+    const caBreakEat = perimetreCa(
+      {},
+      [...essais.venueIds].map(([venueId, jusquAu]) => ({ venueId, jusquAu })),
+    );
     const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: caBreakEat,
@@ -573,6 +576,54 @@ export class BackofficeService {
     await this.prisma.organization.delete({ where: { id } });
     this.logger.warn(`[backoffice] Organisation « ${org.name} » (${id}) SUPPRIMÉE`);
     return { deleted: true };
+  }
+
+  // ─── Lieux d'essai (22/12/2026) ───────────────────────────────
+
+  /** Le réglage « lieu d'essai » de chaque lieu du club. */
+  async lieuxDEssaiDuClub(organizationId: string) {
+    const lieux = await this.prisma.venue.findMany({
+      where: { organizationId },
+      select: { id: true, name: true, lieuDEssai: true, essaiJusquAu: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    return lieux.map((l) => ({
+      venueId: l.id,
+      nom: l.name,
+      lieuDEssai: l.lieuDEssai,
+      essaiJusquAu: l.essaiJusquAu?.toISOString() ?? null,
+    }));
+  }
+
+  /**
+   * Marque un lieu d'essai, le dit passé en réel à une date, ou le rend réel
+   * depuis toujours. Tous les chiffres (CA, commandes, clients, fréquentation,
+   * BreakEat comme Flaix) lisent ce réglage à chaque calcul : rien n'est
+   * effacé, tout se défait.
+   */
+  async reglerLieuDEssai(venueId: string, dto: { lieuDEssai: boolean; essaiJusquAu?: string | null }) {
+    const lieu = await this.prisma.venue.findUnique({ where: { id: venueId }, select: { id: true, name: true } });
+    if (!lieu) throw new NotFoundException('Lieu introuvable.');
+    const jusquAu = dto.lieuDEssai && dto.essaiJusquAu ? new Date(dto.essaiJusquAu) : null;
+    const maj = await this.prisma.venue.update({
+      where: { id: venueId },
+      data: { lieuDEssai: dto.lieuDEssai, essaiJusquAu: jusquAu },
+      select: { id: true, name: true, lieuDEssai: true, essaiJusquAu: true },
+    });
+    this.logger.warn(
+      `[backoffice] Lieu « ${lieu.name} » (${venueId}) : ` +
+        (!dto.lieuDEssai
+          ? 'lieu réel — toutes ses commandes comptent'
+          : jusquAu
+            ? `passé en réel le ${jusquAu.toISOString()} — les commandes d'avant restent hors des chiffres`
+            : 'lieu d’essai — aucune commande ne compte'),
+    );
+    return {
+      venueId: maj.id,
+      nom: maj.name,
+      lieuDEssai: maj.lieuDEssai,
+      essaiJusquAu: maj.essaiJusquAu?.toISOString() ?? null,
+    };
   }
 
   // ─── Notifications programmées (SUPER_ADMIN cross-tenant) ─────

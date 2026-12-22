@@ -119,9 +119,10 @@ describe('FrequentationService — lire l’audience', () => {
       },
       suiviCommandeFlaix: { findMany: jest.fn().mockResolvedValue(suivisFlaix) },
       venue: {
-        findMany: jest
-          .fn()
-          .mockResolvedValue([{ id: LIEU, name: 'Vélodrome', timezone: 'Europe/Paris' }]),
+        // Aucun lieu d'essai (`lieuDEssai: true`) dans ce club.
+        findMany: jest.fn(({ where }: { where?: { lieuDEssai?: boolean } }) =>
+          Promise.resolve(where?.lieuDEssai ? [] : [{ id: LIEU, name: 'Vélodrome', timezone: 'Europe/Paris' }]),
+        ),
       },
       // La toute première ouverture de chaque appareil : une requête SQL, dont
       // le VRAI comportement est vérifié sur base réelle

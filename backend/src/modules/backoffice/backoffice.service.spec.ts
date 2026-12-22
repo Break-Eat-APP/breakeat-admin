@@ -820,4 +820,36 @@ describe('BackofficeService', () => {
       );
     });
   });
+
+  describe('lieux d’essai (Rémi, 22/12/2026)', () => {
+    const lieu = { id: 'v-mans', name: 'Le Mans FC' };
+    function brancher() {
+      const update = jest.fn(({ data }: { data: { lieuDEssai: boolean; essaiJusquAu: Date | null } }) =>
+        Promise.resolve({ ...lieu, ...data }),
+      );
+      (prisma.venue as unknown as Record<string, jest.Mock>).findUnique = jest.fn().mockResolvedValue(lieu);
+      (prisma.venue as unknown as Record<string, jest.Mock>).update = update;
+      return update;
+    }
+
+    it('passé en réel : garde la date, les commandes d’avant restent dehors', async () => {
+      const update = brancher();
+      const r = await service.reglerLieuDEssai('v-mans', { lieuDEssai: true, essaiJusquAu: '2026-12-23T00:00:00+01:00' });
+      expect(update.mock.calls[0][0].data).toEqual({ lieuDEssai: true, essaiJusquAu: new Date('2026-12-23T00:00:00+01:00') });
+      expect(r).toEqual({ venueId: 'v-mans', nom: 'Le Mans FC', lieuDEssai: true, essaiJusquAu: '2026-12-22T23:00:00.000Z' });
+    });
+
+    it('un vrai lieu n’a pas de date d’essai', async () => {
+      const update = brancher();
+      await service.reglerLieuDEssai('v-mans', { lieuDEssai: false, essaiJusquAu: '2026-12-23T00:00:00+01:00' });
+      expect(update.mock.calls[0][0].data).toEqual({ lieuDEssai: false, essaiJusquAu: null });
+    });
+
+    it('un lieu inconnu : 404, rien n’est écrit', async () => {
+      const update = brancher();
+      (prisma.venue as unknown as Record<string, jest.Mock>).findUnique.mockResolvedValue(null);
+      await expect(service.reglerLieuDEssai('x', { lieuDEssai: true })).rejects.toBeInstanceOf(NotFoundException);
+      expect(update).not.toHaveBeenCalled();
+    });
+  });
 });

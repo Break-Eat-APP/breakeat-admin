@@ -227,7 +227,8 @@ decrire('fréquentation et fichier client (base réelle)', () => {
     await creerCommande(s.prisma, reel.id, club);
     // Le même club, un second lieu : un lieu d'essai.
     const mans = await s.prisma.venue.create({
-      data: { organizationId: club.org.id, name: `Le Mans FC ${unique('m')}`, address: 'x', operatingMode: 'PERMANENT' },
+      // Marqué au back-office (22/12) : le nom ne décide plus rien.
+      data: { organizationId: club.org.id, name: `Annexe ${unique('m')}`, address: 'x', operatingMode: 'PERMANENT', lieuDEssai: true },
     });
     await creerCommande(s.prisma, testeur.id, { ...club, venue: mans });
 
@@ -238,6 +239,34 @@ decrire('fréquentation et fichier client (base réelle)', () => {
     expect(stats.revenue.caTtcCents).toBe(700);
     const audience = await frequentation.pourOrganisation(club.org.id, sa);
     expect(audience.clientsAyantCommande).toBe(1);
+  });
+
+  it('un lieu passé en réel : ses tests restent dehors, les commandes d’après comptent (Rémi, 22/12/2026)', async () => {
+    const club = await creerOrganisationComplete(s.prisma, unique('reel'), sa);
+    const client = await s.prisma.user.create({
+      data: { email: `${unique('c')}@test.fr`, passwordHash: 'x', displayName: 'Client' },
+    });
+    // Le lieu du club passe en réel dans une heure : la commande passée
+    // maintenant est encore un test.
+    await s.prisma.venue.update({
+      where: { id: club.venue.id },
+      data: { lieuDEssai: true, essaiJusquAu: new Date(Date.now() + 3_600_000) },
+    });
+    await creerCommande(s.prisma, client.id, club);
+    const stats = new StatsService(s.prisma);
+    expect((await stats.getOrgOverview(club.org.id, sa)).ordersCount).toBe(0);
+    expect(await clients.lister(club.org.id, sa)).toEqual([]);
+
+    // Passé en réel il y a une heure : la même commande compte, partout —
+    // la requête SQL de la TVA comprise.
+    await s.prisma.venue.update({
+      where: { id: club.venue.id },
+      data: { essaiJusquAu: new Date(Date.now() - 3_600_000) },
+    });
+    const apres = await stats.getOrgOverview(club.org.id, sa);
+    expect(apres.ordersCount).toBe(1);
+    expect(apres.revenue.caTtcCents).toBe(700);
+    expect(await clients.lister(club.org.id, sa)).toHaveLength(1);
   });
 
   it('la fiche d’un client ne montre QUE les commandes passées chez ce club', async () => {

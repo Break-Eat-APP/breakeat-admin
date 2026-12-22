@@ -27,10 +27,17 @@ describe('perimetreCa — ce qui compte dans le chiffre d’affaires', () => {
     expect(where.venueId).toBe('lieu-1');
   });
 
-  it('écarte les lieux d’essai sans écraser le lieu filtré (Rémi, 14/12/2026)', () => {
-    const where = perimetreCa({ venueId: 'lieu-1' }, ['mans', 'marvingt']);
+  it('écarte les lieux d’essai sans écraser le lieu filtré (Rémi, 14/12 puis 22/12/2026)', () => {
+    const reel = new Date('2026-12-23T00:00:00+01:00');
+    const where = perimetreCa({ venueId: 'lieu-1' }, [
+      { venueId: 'mans', jusquAu: reel },
+      { venueId: 'marvingt', jusquAu: null },
+    ]);
     expect(where.venueId).toBe('lieu-1');
-    expect(where.AND).toEqual([{ venueId: { notIn: ['mans', 'marvingt'] } }]);
+    // Le Mans passé en réel : seules ses commandes d'avant la date sont écartées.
+    expect(where.AND).toEqual([
+      { NOT: { OR: [{ venueId: 'mans', createdAt: { lt: reel } }, { venueId: 'marvingt' }] } },
+    ]);
     // Sans lieu d'essai en base : la règle d'avant, à l'identique.
     expect(perimetreCa({}, [])).not.toHaveProperty('AND');
   });
