@@ -52,3 +52,6 @@ Flaix, en « vous ».
 - **Audit du 22/12 (1.7.181)** : la page n'est jamais gardée en cache
   (`private, no-store`) ; Flaix muet au moment de créer le lien = « réessaie »
   (503), pas « introuvable » ; un lien déjà donné se rend sans appeler Flaix.
+- **Aperçu dans la messagerie (1.7.183)** : numéro, lieu, point de retrait et
+  icône ; jamais l'état (l'aperçu est gardé en mémoire et resterait figé).
+- Validé en vrai par Rémi le 22/12 (commande 1003, WhatsApp).

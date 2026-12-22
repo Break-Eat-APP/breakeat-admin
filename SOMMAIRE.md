@@ -123,8 +123,8 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 95 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
-| [`brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md) | Notre réponse à l'audit Codex du CA et des avis (22/12) : avis rangés par la règle des ventes, moyenne complète, Comptabilité qui dit ce qu'elle compte (1.7.182) ; l'audit est à côté |
+| [`brain/audits/`](brain/audits/) | 96 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md) | Notre réponse à l'audit Codex du CA et des avis (22/12) — ré-audit favorable à côté (`REAUDIT_CA_AVIS_1_7_182_…`), limites des listes corrigées (100 / 500) : avis rangés par la règle des ventes, moyenne complète, Comptabilité qui dit ce qu'elle compte (1.7.182) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md`](brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md) | Notre réponse à l'audit Codex de la fenêtre « Mets à jour BreakEat » (22/12) : aucun défaut, personne n'est bloqué (huit cas vérifiés en production) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md) | Notre réponse à l'audit du bon partagé (22/12, Claude) : « réessaie » quand Flaix est muet, page jamais en cache, codes masqués dans le journal (1.7.181) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md`](brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md) | Notre réponse au dernier audit Codex (21/12 : sécurité et charge ; Socket.IO corrigé en 1.7.176). L'audit lui-même reste hors de Git : il détaille des points non corrigés du code de Flaix |

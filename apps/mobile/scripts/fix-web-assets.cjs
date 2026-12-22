@@ -59,4 +59,8 @@ function walk(dir) {
   }
 }
 walk(dist);
+
+// L'image de l'aperçu d'un lien (WhatsApp, iMessage…), à une adresse FIXE :
+// `api/apercu-bon.js` la cite (22/12/2026). L'icône de l'app, 1024 × 1024.
+fs.copyFileSync(path.join(__dirname, '..', 'assets', 'icone-app.png'), path.join(dist, 'apercu.png'));
 console.log(`fix-web-assets: ${moved} asset(s) déplacé(s) vers /vendor, ${patched} fichier(s) réécrit(s). Prêt pour hébergement statique.`);

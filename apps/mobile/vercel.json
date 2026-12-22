@@ -3,12 +3,30 @@
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build:web",
   "outputDirectory": "dist",
-  "regions": ["cdg1"],
+  "regions": [
+    "cdg1"
+  ],
   "build": {
     "env": {
       "APP_ENV": "production",
       "EXPO_PUBLIC_API_URL": "https://breakeat-admin-production.up.railway.app/api/v1"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/bon/:code",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Applebot|Googlebot|bingbot|Viber|Snapchat|Pinterest|redditbot|Embedly).*"
+        }
+      ],
+      "destination": "/api/apercu-bon?code=:code"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

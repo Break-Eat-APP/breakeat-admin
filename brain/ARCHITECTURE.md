@@ -133,7 +133,9 @@ demande un lien au serveur (`POST /orders/:id/bon` ou `/flaix/commandes/:jeton/b
 qui crée un `BonPartage` ; le partage du téléphone envoie le message. Le lien ouvre
 `/bon/<code>` dans l'app web, sans compte ; la page lit `GET /public/bons/:code`
 toutes les 15 s — l'état d'une commande Flaix y vient du suivi en base, jamais d'un
-appel à Flaix.
+appel à Flaix. L'aperçu du lien dans une messagerie (1.7.183) : les robots d'aperçu
+sont routés vers une fonction Vercel (`apps/mobile/api/apercu-bon.js`) qui ajoute les
+balises `og:` à la page ; c'est le seul code serveur du projet web.
 
 **Depuis le 21-26/11, la commande Flaix remonte chez BreakEat. Pas de webhook :
 on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)).

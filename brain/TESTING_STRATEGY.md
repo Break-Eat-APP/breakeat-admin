@@ -202,6 +202,9 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Link preview of a voucher (22/12, 1.7.183, `apercu-bon.test.ts`, app):
+  number, venue and pickup point, never the state; HTML-escaped tags; the
+  page's own scripts kept.
 - Reviews across clubs (22/12, 1.7.182, `avis-flaix.int-spec.ts`, real
   database): a Flaix match or venue id held by two clubs puts the review in
   neither (failed on the old code); a club's average counts all its Flaix

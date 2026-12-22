@@ -9907,5 +9907,10 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     ventes, avis — `chargerRattachement`. Deux règles « presque pareilles »
     divergent (l'avis passait chez deux clubs, la vente non). Et une moyenne
     se compte en base, jamais sur la liste affichée.
+101. **Un aperçu de lien est une photo, pas une vidéo** (1.7.183) : WhatsApp
+    garde le cadre en mémoire. N'y mettre que ce qui ne change pas (numéro,
+    lieu) ; l'état vit sur la page. Et une réponse d'audit se relit contre
+    ce que l'ÉCRAN demande, pas contre le plafond de la route (ré-audit du
+    22/12 : 100 et 500, pas 500 et 1 000).
 
 ---

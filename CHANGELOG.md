@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.183] — 2026-12-22 — L'aperçu WhatsApp du lien d'un bon
+
+- **Pourquoi** : sur le vrai essai de Rémi (commande 1003, 22/12), le cadre au-dessus du lien ne disait que « BreakEat » et l'adresse. « Oui fait ça ».
+- **App web** (`+ apps/mobile/api/apercu-bon.js`, `~ vercel.json`, `~ scripts/fix-web-assets.cjs`) : les robots d'aperçu (WhatsApp, iMessage, Telegram…, reconnus à leur `user-agent`) qui ouvrent `/bon/<code>` passent par une fonction Vercel. Elle lit le bon et rend la page de l'app avec ses balises `og:` : « Commande n° 1003 à récupérer », « Stade Marcel - Michelin — Tente Oktoberfest · Suis-la en direct sur BreakEat. », l'icône de l'app (`/apercu.png`, copiée à la construction). Les personnes reçoivent la page comme avant. **Jamais l'état** : la messagerie garde l'aperçu en mémoire, il resterait figé.
+- **Tests** : 3 tests (texte, lien fermé, balises échappées), app **386 / 51** ; fonction simulée contre la vraie API et la vraie page ; construction web complète (`pnpm build:web`) vérifiée.
+- **Déploiement** : app web par `main` (Vercel). Rien sur les téléphones, rien côté serveur.
+
+---
+
 ## [1.7.182] — 2026-12-22 — Avis rangés par la règle des ventes, Comptabilité qui dit ce qu'elle compte, « En préparation »
 
 - **Pourquoi** : audit Codex du 22/12 (`brain/audits/AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md`, réponse à côté), « corrige le nécessaire » (Rémi), BUG-2026-101 ; et Rémi le 22/12 : « on avait dit… en préparation » (demandé le 04/12).
@@ -13,7 +22,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **App** (`~ components/suivi-etapes.tsx`) : le ticket dit **« En préparation »** (au lieu de « Préparation »). Sur un iPhone de 393 pt, le mot tient sur la ligne du fil ; à 375 pt, il passe dessous. Captures montrées à Rémi (22/12).
 - **Règle métier** : inchangée (le rattachement des avis rejoint celui des ventes).
 - **Tests** : serveur **1516 / 122**, intégration **298 / 38** (2 nouveaux : collision de repères, moyenne sur toutes les notes), console **77 / 10**, app **383 / 50**, typage, lint.
-- **Déploiement** : serveur et console par `main`. **Téléphones : en attente de la prochaine mise à jour à distance GROUPÉE** (Rémi, 22/12 : une seule mise à jour pour un lot de corrections).
+- **Déploiement** : serveur et console par `main` — **en ligne** : Railway `150415b` (`/health`), CI verte, Vercel (22/12) ; ré-audit favorable (`brain/audits/REAUDIT_CA_AVIS_1_7_182_2026-12-22.md`). **Téléphones : en attente de la prochaine mise à jour à distance GROUPÉE** (Rémi, 22/12 : une seule mise à jour pour un lot de corrections).
 
 ---
 
