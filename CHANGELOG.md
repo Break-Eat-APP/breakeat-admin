@@ -12,7 +12,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Back-office** : page d'un club, carte « Lieu réel ou lieu d'essai » — passer en réel maintenant ou à une date, revenir en essai, « ce n'était pas un lieu d'essai ». Rien n'est effacé. Captures montrées à Rémi (22/12).
 - **Chiffres** : les commandes de test des Tigres sortent du chiffre d'affaires. Les cinq vrais lieux ne bougent pas (vérifié sur base d'essai).
 - **Tests** : serveur **1 519 / 122** ; intégration **299 / 38** sur base vierge (dont « passé en réel » : la même commande sort puis entre, SQL de la TVA compris) ; migrations rejouées (`pnpm db:verifier`) ; back-office test, typage, lint.
-- **Aussi** : la mise à jour des téléphones groupée publiée (« En préparation » sur le ticket, 1.7.182). Audit chirurgical du 22/12 rangé avec sa réponse.
+- **En ligne** : Railway `75407e0` (`/health`), CI verte, Vercel. **Téléphones publiés** (accord de Rémi, « mets tout en ligne ») : 1.1.6 `c20bf781`, 1.1.5 `c8c8a3bb`, `1.1.4 · ios` `683a5c11`, `1.1.3 · android` `cb15a09a` — le lot « En préparation » (1.7.182). Audit chirurgical du 22/12 rangé avec sa réponse.
 
 ---
 
