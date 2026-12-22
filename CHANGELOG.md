@@ -10,7 +10,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi** : Rémi, « une petite alerte qu'on m'a laissé un avis client, ça me le fait penser ».
 - **Back-office** (`+ components/pastille-avis.tsx`, `~ lib/avis.ts`, `~ (backoffice)/layout.tsx`) : à côté de « Avis clients », une pastille rouge compte les avis arrivés depuis la dernière visite de la page — les mêmes que la page marque « Nouveau ». Relue toutes les 2 minutes et au retour sur l'onglet ; disparaît à l'ouverture de la page ; « 99+ » au-delà. Le souvenir de la visite reste dans le navigateur (un autre navigateur repart de zéro).
 - **Tests** : back-office `avis.spec.ts` (10, dont la pastille), typage, lint ; captures montrées à Rémi (22/12, données fictives).
-- **Déploiement** : back-office par `main` (Vercel). Rien sur le serveur ni les téléphones.
+- **Déploiement** : back-office par `main` (Vercel). Rien sur le serveur ni les téléphones. **En ligne** (`0c7a441`, CI verte, Vercel, 22/12).
 
 ---
 
