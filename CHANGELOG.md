@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.186] — 2026-12-22 — « Clients » au back-office : seulement les vrais clients actifs
+
+- **Pourquoi** : Rémi, « compte seulement les vrais clients actifs, sans le personnel, sans les admins, ni les comptes archivés ; les clients qui commandent ou qui ont inscrit un compte sur l'application depuis la mise en ligne sur les stores ». La case « Comptes clients » comptait tous les comptes de la base (`user.count()`).
+- **Règle métier** : un client = rôle client, compte actif, non archivé, membre d'aucun club, ET inscrit depuis le 21/11/2026 (1.1.3 publiée sur Google Play ; App Store le 23/11) OU ayant commandé depuis (BreakEat ou Flaix). `+ backend/src/modules/backoffice/clients-reels.ts` (`perimetreClientsReels`, `MISE_EN_LIGNE_STORES`).
+- **Serveur** : `getGlobalKpis` rend `clientsCount` à côté de `accountsCount` (le total des comptes reste pour la carte « Utilisateurs »).
+- **Back-office** : « Vue d'ensemble » → la case devient **« Clients »**, avec « actifs · inscrits ou ayant commandé depuis les stores (21/11/2026) ».
+- **Aussi** : les vrais totaux de l'ancienne plateforme ne sont plus écrits dans `backoffice.service.spec.ts` (dépôt public) : valeurs fictives dans le test ; le tableau de bord lit toujours les vraies valeurs sur Railway (`21cc326`).
+- **Tests** : `clients-reels.spec.ts` (3) + `backoffice.service.spec.ts` (50) ; intégration `suivi-commandes-flaix.int-spec.ts` (24, qui appelle `getGlobalKpis` sur PostgreSQL, base vierge) ; typage serveur (`pnpm run typecheck`) et back-office, lint. Pas de capture (le tableau de bord ne s'affiche pas avec les données d'essai locales) ; accord de Rémi sur description.
+- **Déploiement** : serveur (Railway) et back-office (Vercel) par `main`. Rien sur les téléphones.
+
+---
+
 ## [1.7.185] — 2026-12-22 — Une pastille « nouveaux avis » dans le menu du back-office
 
 - **Pourquoi** : Rémi, « une petite alerte qu'on m'a laissé un avis client, ça me le fait penser ».

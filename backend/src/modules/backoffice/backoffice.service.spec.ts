@@ -7,6 +7,7 @@ import { ExpoPushService } from '../notifications/expo-push.service';
 import { PushTokensService } from '../notifications/push-tokens.service';
 import { ScheduledPushService } from '../notifications/scheduled-push.service';
 import { UserNotificationsService } from '../notifications/user-notifications.service';
+import { perimetreClientsReels } from './clients-reels';
 
 /**
  * Unit tests for BackofficeService.
@@ -266,6 +267,9 @@ describe('BackofficeService', () => {
       expect(kpis.averageBasket.htCents).toBe(2_500);
 
       expect(kpis.accountsCount).toBe(42);
+      expect(kpis.clientsCount).toBe(42);
+      // Le second compte ne lit que les vrais clients (Rémi, 22/12).
+      expect(prisma.user.count).toHaveBeenCalledWith({ where: perimetreClientsReels() });
       expect(kpis.organizationsCount).toBe(3);
     });
 

@@ -124,7 +124,11 @@ export default function OverviewPage() {
           <Grille min={230}>
             <Kpi libelle="Panier moyen TTC" valeur={formatEuros(data.averageBasket.ttcCents)} />
             <Kpi libelle="Panier moyen HT" valeur={formatEuros(data.averageBasket.htCents)} />
-            <Kpi libelle="Comptes clients" valeur={data.accountsCount.toLocaleString('fr-FR')} />
+            <Kpi
+              libelle="Clients"
+              valeur={(data.clientsCount ?? data.accountsCount).toLocaleString('fr-FR')}
+              indice="actifs · inscrits ou ayant commandé depuis les stores (21/11/2026)"
+            />
           </Grille>
         </>
       ) : null}

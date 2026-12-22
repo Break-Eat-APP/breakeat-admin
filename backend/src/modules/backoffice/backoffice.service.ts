@@ -23,6 +23,7 @@ import type { UpdateBackofficeOrgDto } from './dto/update-backoffice-org.dto';
 import type { SendNotificationDto } from './dto/send-notification.dto';
 import type { ScheduleNotificationDto } from './dto/schedule-notification.dto';
 import { lireHistoriqueFlaix, lireHistoriqueVentes } from './historique-ventes';
+import { perimetreClientsReels } from './clients-reels';
 
 /**
  * Cross-tenant KPI snapshot for the back-office overview.
@@ -59,6 +60,8 @@ export interface GlobalKpis {
   };
   /** Total customer + admin accounts on the platform. */
   accountsCount: number;
+  /** Les vrais clients actifs depuis la sortie sur les stores (`clients-reels.ts`). */
+  clientsCount: number;
   organizationsCount: number;
 }
 
@@ -105,7 +108,7 @@ export class BackofficeService {
       {},
       [...essais.venueIds].map(([venueId, jusquAu]) => ({ venueId, jusquAu })),
     );
-    const [agg, aggFlaix, accountsCount, organizationsCount] = await Promise.all([
+    const [agg, aggFlaix, accountsCount, clientsCount, organizationsCount] = await Promise.all([
       this.prisma.order.aggregate({
         where: caBreakEat,
         _sum: { totalCents: true },
@@ -122,6 +125,9 @@ export class BackofficeService {
         _count: { _all: true, totalTtcCentimes: true, totalHtCentimes: true },
       }),
       this.prisma.user.count(),
+      // Les vrais clients (Rémi, 22/12) : ni personnel, ni admins, ni archivés,
+      // inscrits ou ayant commandé depuis la sortie sur les stores.
+      this.prisma.user.count({ where: perimetreClientsReels() }),
       this.prisma.organization.count(),
     ]);
 
@@ -163,6 +169,7 @@ export class BackofficeService {
       averageBasket: { htCents: avgBasketHtCents, ttcCents: avgBasketTtcCents },
       flaix,
       accountsCount,
+      clientsCount,
       organizationsCount,
     };
   }

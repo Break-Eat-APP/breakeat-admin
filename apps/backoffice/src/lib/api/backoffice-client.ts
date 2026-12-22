@@ -260,6 +260,8 @@ export interface GlobalKpis {
     commandesSansHt: number;
   };
   accountsCount: number;
+  /** Les vrais clients actifs, inscrits ou ayant commandé depuis la sortie sur les stores. */
+  clientsCount?: number;
   organizationsCount: number;
 }
 

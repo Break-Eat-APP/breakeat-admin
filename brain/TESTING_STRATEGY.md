@@ -202,6 +202,10 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Real customers count (22/12, 1.7.186, `clients-reels.spec.ts`): customer
+  role, active, not archived, no club membership, signed up OR ordered
+  (BreakEat or Flaix) since 21/11/2026; `backoffice.service.spec.ts` checks
+  the count uses it. Old-platform totals in that spec are fictitious.
 - Back-office review badge (22/12, 1.7.185, `lib/avis.spec.ts`):
   `texteDePastille` (nothing at 0, « 99+ »).
 - Test venues with a go-live date (22/12, 1.7.184, ADR-0033):

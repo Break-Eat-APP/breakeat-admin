@@ -633,6 +633,7 @@ l'app.
 | 1.7.182 | 2026-12-22 | Avis Flaix rangés par la règle des ventes (jamais chez deux clubs), moyenne sur toutes les notes, Comptabilité qui dit ne compter que BreakEat, ticket « En préparation » (BUG-2026-101) |
 | 1.7.183 | 2026-12-22 | Aperçu WhatsApp/iMessage du lien d'un bon : « Commande n° X à récupérer », le lieu et le point de retrait (fonction Vercel pour les robots d'aperçu) |
 | 1.7.184 | 2026-12-22 | Lieux d'essai : réglage par lieu au back-office, avec une date de passage en réel (ADR-0033) ; les Tigres de Miami sortent du CA ; mise à jour des téléphones groupée publiée |
+| 1.7.186 | 2026-12-22 | Back-office : « Clients » = vrais clients actifs, inscrits ou ayant commandé depuis les stores (21/11) |
 | 1.7.185 | 2026-12-22 | Back-office : pastille « nouveaux avis » sur « Avis clients » dans le menu |
 | 1.7.174 | 2026-12-18 | « Fermé dans Flaix » en rouge (console et app) ; la fraîcheur de la synchronisation Flaix — dernière lecture, dernière erreur — dite au club (audit Codex) |
 | 1.7.173 | 2026-12-17 | Une heure de fin avancée dans Flaix (même déjà passée) ferme la commande à l'heure : flux lu avec les terminés, relu chaque minute le jour du match (BUG-2026-094) |
