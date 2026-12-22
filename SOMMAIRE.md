@@ -123,7 +123,8 @@
 
 | Document | Rôle |
 |---|---|
-| [`brain/audits/`](brain/audits/) | 91 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/`](brain/audits/) | 93 documents : audits Codex (`AUDIT_…`), nos réponses (`REPONSE_…`), vérifications, et nos auto-audits (`AUTO_AUDIT_…`) |
+| [`brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md`](brain/audits/REPONSE_AUDIT_VERSION_APP_POPUP_2026-12-22.md) | Notre réponse à l'audit Codex de la fenêtre « Mets à jour BreakEat » (22/12) : aucun défaut, personne n'est bloqué (huit cas vérifiés en production) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md`](brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md) | Notre réponse à l'audit du bon partagé (22/12, Claude) : « réessaie » quand Flaix est muet, page jamais en cache, codes masqués dans le journal (1.7.181) ; l'audit est à côté |
 | [`brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md`](brain/audits/REPONSE_AUDIT_PRODUCTION_CHARGE_FONCTIONNELLE_2026-12-21.md) | Notre réponse au dernier audit Codex (21/12 : sécurité et charge ; Socket.IO corrigé en 1.7.176). L'audit lui-même reste hors de Git : il détaille des points non corrigés du code de Flaix |
 | [`brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md`](brain/audits/AUDIT_CHIRURGICAL_DERNIERS_DEVELOPPEMENTS_VOLT_REWARDS_2026-12-16.md) | L'audit Codex du 16/12 (Éclairs, VOLT CLUB, QR, ventes Flaix ; la dette après une remise défaite), et [sa réponse](brain/audits/REPONSE_AUDIT_CHIRURGICAL_VOLT_REWARDS_2026-12-16.md) (1.7.172, BUG-2026-093) |

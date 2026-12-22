@@ -72,12 +72,16 @@ Serveur et app web par `main` (Railway, Vercel), commit `fca477f` le 22/12 :
 CI verte, `/health` rend `fca477f` (la migration est donc passée), app web
 déployée par Vercel ; `GET /public/bons/<code inconnu>` répond 404 en production.
 
+Mise à jour à distance publiée le 22/12 avec l'accord de Rémi (« Published! » ×4) :
+1.1.6 `e71addae`, 1.1.5 `fde738e5`, `1.1.4 · ios` `5c9acf22`, `1.1.3 · android` `76784af4`.
+Audit du jour corrigé en 1.7.181 (Railway `0638153`) : voir
+`brain/audits/REPONSE_AUDIT_BON_PARTAGE_2026-12-22.md`.
+
 ## Retour arrière
 Revenir au commit précédent suffit : la table `bons_partages` peut rester (rien
 d'autre ne la lit). Pour l'enlever : `DROP TABLE bons_partages;` puis retirer la
 migration — les liens déjà envoyés cessent alors de répondre.
 
 ## Suite
-- Mise à jour à distance de l'app (accord de Rémi).
 - Essai réel au prochain match : envoyer un bon, l'ouvrir sur un autre téléphone.
 - Plus tard, si voulu : une adresse courte (domaine dans Vercel), la révocation.

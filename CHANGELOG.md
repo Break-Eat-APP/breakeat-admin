@@ -15,7 +15,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
   - sur une erreur 500, le journal n'écrit plus le code du bon, le jeton Flaix, le code d'une addition, d'une carte VOLT ou d'un parrainage, ni la chaîne de requête.
 - **Règle métier** : inchangée.
 - **Tests** : serveur **1516 / 122** (8 nouveaux), typage, lint. Intégration : par la CI (ni schéma ni constructeur changés).
-- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app.
+- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app. **En ligne** : Railway `0638153` (`/health`), CI verte, `Cache-Control: private, no-store` vérifié en production (22/12).
 - **Laissé à Rémi** : la page qui se met en pause quand l'onglet est caché et espace ses lectures après une panne ; ce que lit le proche pendant un incident de comptoir (`RECOVERED`, aujourd'hui « Commande envoyée »).
 
 ---
@@ -28,7 +28,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Base** (`+ migrations/20261222_bons_partages`) : table neuve `bons_partages` (clés `user_id` et `order_id` en UUID, jeton Flaix en TEXT, une seule des deux commandes — contrainte en base, effacée avec la commande ou son suivi). Aucune ligne existante touchée.
 - **App** (`~ order-history.screen.tsx`, `+ lib/envoyer-bon.ts`, `+ screens/bon.screen.tsx`, `~ App.expo.tsx`) : « Envoyer à un proche » sur chaque ticket en cours, et le rappel « Quelqu'un d'autre la récupère ? Envoie-lui le bon. » sous un ticket prêt ; le partage du téléphone s'ouvre avec le message prêt (sur un ordinateur sans partage, le message est copié). La page `/bon/<code>` de l'app web se relit toutes les 15 s, sans barre du bas ni fenêtre surgissante.
 - **Tests** : serveur **1508 / 120**, intégration **296 / 38** sur une base neuve (5 nouveaux : lien réservé au client, même lien à chaque envoi, états BreakEat et Flaix, aucun champ personnel ni prix, fermeture 2 h après la remise, contrainte en base), `pnpm db:verifier`, app **383 / 50**, typage et lint. Rendu vérifié dans l'app web réelle, avec un faux serveur local.
-- **Déploiement** : serveur (migration additive) et app web par `main` — Railway sert `fca477f` (`/health`), CI verte, app web déployée par Vercel (22/12). **Téléphones : mise à jour à distance à demander à Rémi** (JavaScript seul, aucune build).
+- **Déploiement** : serveur (migration additive) et app web par `main` — Railway sert `fca477f` (`/health`), CI verte, app web déployée par Vercel (22/12). **Téléphones : mise à jour à distance publiée le 22/12** (accord de Rémi) : 1.1.6 `e71addae`, 1.1.5 `fde738e5`, `1.1.4 · ios` `5c9acf22`, `1.1.3 · android` `76784af4`.
 
 ---
 
