@@ -10,7 +10,7 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 - **Pourquoi** : sur le vrai essai de Rémi (commande 1003, 22/12), le cadre au-dessus du lien ne disait que « BreakEat » et l'adresse. « Oui fait ça ».
 - **App web** (`+ apps/mobile/api/apercu-bon.js`, `~ vercel.json`, `~ scripts/fix-web-assets.cjs`) : les robots d'aperçu (WhatsApp, iMessage, Telegram…, reconnus à leur `user-agent`) qui ouvrent `/bon/<code>` passent par une fonction Vercel. Elle lit le bon et rend la page de l'app avec ses balises `og:` : « Commande n° 1003 à récupérer », « Stade Marcel - Michelin — Tente Oktoberfest · Suis-la en direct sur BreakEat. », l'icône de l'app (`/apercu.png`, copiée à la construction). Les personnes reçoivent la page comme avant. **Jamais l'état** : la messagerie garde l'aperçu en mémoire, il resterait figé.
 - **Tests** : 3 tests (texte, lien fermé, balises échappées), app **386 / 51** ; fonction simulée contre la vraie API et la vraie page ; construction web complète (`pnpm build:web`) vérifiée.
-- **Déploiement** : app web par `main` (Vercel). Rien sur les téléphones, rien côté serveur.
+- **Déploiement** : app web par `main` (Vercel). Rien sur les téléphones, rien côté serveur. **En ligne** (`3a600ba`, CI verte) : vérifié le 22/12 avec les `user-agent` de WhatsApp et d'iMessage ; un navigateur reçoit la page inchangée.
 
 ---
 
