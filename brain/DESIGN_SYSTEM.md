@@ -185,6 +185,9 @@ BreakEat and Flaix orders).
   the ticket with its stub and number; « Où la récupérer »; « Dans le sac »
   (quantities in `orangeDark`, never a price); the app invitation. Closed:
   « Ce lien n'est plus valable », with nothing about the order.
+- **Menu badge « Avis clients »** (back-office, 1.7.185): a red pill
+  (white on orange when the item is active) with the count of reviews
+  since the last visit; nothing at zero, « 99+ » above.
 - **« Lieu réel ou lieu d'essai »** (back-office, club page, 1.7.184):
   a pill per venue — orange « Lieu d'essai — aucune de ses commandes ne
   compte », green « Passé en réel le … — les commandes d'avant ne comptent

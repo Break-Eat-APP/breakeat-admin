@@ -213,6 +213,7 @@ bloqués par CORS, client renvoyé vers `localhost` après avoir payé.
   - `components/calendrier-flaix.tsx` — **« Calendrier Flaix — <lieu> »** en tête d'« Événements & configuration » (25/11, ADR-0018 ; fraîcheur relue chaque minute depuis le 18/12) : coller le lien Flaix, « Voir les événements » (aperçu sans écriture), activer ou couper la synchronisation. Les événements importés portent le badge « Flaix » ; sur leur fiche, nom, horaires et lien sont verrouillés (le serveur refuse aussi, `GERE_DANS_FLAIX`).
   - `(admin)/events/[id]/page.tsx` — **la fiche d'un événement**. Bouton **Renommer** dans l'en-tête. Sur un lieu Flaix (`venue.flaixEnabled`), elle ne montre QUE le bandeau, « Commande Flaix et affichage », le rapport Flaix, le statut, l'accès et le lieu : les réglages Break Eat (statistiques, fournisseurs, produits, points de retrait, créneaux, QR, branding, poste opérateur) sont masqués exprès.
 - `apps/backoffice/` — **Avis clients** (27/11) :
+  - `components/pastille-avis.tsx` (1.7.185) : la pastille rouge du menu « Avis clients » — le nombre d'avis arrivés depuis la dernière visite de la page (`lib/avis.ts`), relu toutes les 2 min.
   - `components/tous-les-avis.tsx` : tous les avis de la plateforme (`GET /backoffice/avis`), avec des filtres et les « Nouveau » ;
   - `lib/avis.ts` (pur, testé) : les filtres et le souvenir de la dernière visite ;
   - la carte « Avis clients » du tableau de bord en donne le nombre.

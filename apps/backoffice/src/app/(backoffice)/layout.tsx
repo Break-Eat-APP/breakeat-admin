@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { BRAND, BreakEatLogo } from '@break-eat/brand';
+import { PastilleAvis, useNouveauxAvis } from '@/components/pastille-avis';
 import {
   getToken,
   getStoredUser,
@@ -69,6 +70,7 @@ export default function BackofficeLayout({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
   const [userName, setUserName] = useState('');
+  const nouveauxAvis = useNouveauxAvis(ready);
 
   useEffect(() => {
     const token = getToken();
@@ -255,6 +257,7 @@ export default function BackofficeLayout({ children }: { children: React.ReactNo
                   >
                     <Icon size={18} strokeWidth={1.9} style={{ flexShrink: 0 }} />
                     {label}
+                    {href === '/avis' && <PastilleAvis nombre={nouveauxAvis} surFondOrange={isActive} />}
                   </Link>
                 );
               })}

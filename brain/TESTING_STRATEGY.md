@@ -202,6 +202,8 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Back-office review badge (22/12, 1.7.185, `lib/avis.spec.ts`):
+  `texteDePastille` (nothing at 0, « 99+ »).
 - Test venues with a go-live date (22/12, 1.7.184, ADR-0033):
   `lieux-d-essai.spec.ts`, `perimetre-ca.spec.ts`, `ventes-flaix.spec.ts`
   (date per marker, shared marker → most cautious date in any order),

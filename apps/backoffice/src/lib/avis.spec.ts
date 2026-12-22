@@ -1,4 +1,4 @@
-import { compterNouveaux, estNouveau, filtrerAvis, plusRecent, lireVuJusquAu, retenirVuJusquAu } from './avis';
+import { compterNouveaux, estNouveau, filtrerAvis, plusRecent, lireVuJusquAu, retenirVuJusquAu, texteDePastille } from './avis';
 
 const n = (stars: number, createdAt: string, clubId: string | null, comment: string | null = null) => ({
   stars,
@@ -51,5 +51,14 @@ describe('les nouveaux avis', () => {
     expect(lireVuJusquAu()).toBe('2026-11-27T10:00:00.000Z');
     retenirVuJusquAu(null);
     expect(lireVuJusquAu()).toBe('2026-11-27T10:00:00.000Z');
+  });
+});
+
+describe('la pastille du menu « Avis clients » (Rémi, 22/12/2026)', () => {
+  it('rien à zéro, le nombre ensuite, « 99+ » au-delà', () => {
+    expect(texteDePastille(0)).toBe('');
+    expect(texteDePastille(1)).toBe('1');
+    expect(texteDePastille(99)).toBe('99');
+    expect(texteDePastille(140)).toBe('99+');
   });
 });

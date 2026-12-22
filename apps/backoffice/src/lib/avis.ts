@@ -48,6 +48,15 @@ export const plusRecent = (notes: { createdAt: string }[]): string | null =>
 
 const CLE = 'breakeat_backoffice_avis_vus_jusqu_au';
 
+/** Signalé quand la page des avis retient une visite : la pastille du menu se remet à zéro. */
+export const EVENEMENT_AVIS_VUS = 'breakeat-avis-vus';
+
+/**
+ * Le chiffre de la pastille « Avis clients » du menu (22/12/2026, Rémi : « une
+ * petite alerte qu'on m'a laissé un avis ») : rien à zéro, « 99+ » au-delà.
+ */
+export const texteDePastille = (n: number): string => (n <= 0 ? '' : n > 99 ? '99+' : String(n));
+
 export function lireVuJusquAu(): string | null {
   try {
     return window.localStorage.getItem(CLE);
@@ -60,6 +69,7 @@ export function retenirVuJusquAu(date: string | null): void {
   if (!date) return;
   try {
     window.localStorage.setItem(CLE, date);
+    window.dispatchEvent(new Event(EVENEMENT_AVIS_VUS));
   } catch {
     // Navigation privée ou stockage refusé : la page marche sans.
   }
