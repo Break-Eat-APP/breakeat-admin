@@ -214,15 +214,16 @@ describe('BackofficeService', () => {
       prisma.user.count.mockResolvedValue(42);
       prisma.organization.count.mockResolvedValue(3);
       const avant = { ...process.env };
-      process.env.HISTORIQUE_CA_TTC_CENTIMES = '5121311';
-      process.env.HISTORIQUE_CA_HT_CENTIMES = '4604510';
-      process.env.HISTORIQUE_COMMANDES = '2086';
+      // Valeurs fictives : les vrais totaux vivent sur Railway, jamais dans le dépôt public.
+      process.env.HISTORIQUE_CA_TTC_CENTIMES = '1234500';
+      process.env.HISTORIQUE_CA_HT_CENTIMES = '1100000';
+      process.env.HISTORIQUE_COMMANDES = '500';
       try {
         const kpis = await service.getGlobalKpis();
-        expect(kpis.revenue.caTtcCents).toBe(11_000 + 5_121_311);
-        expect(kpis.revenue.caHtCents).toBe(10_000 + 4_604_510);
-        expect(kpis.ordersCount).toBe(4 + 2086);
-        expect(kpis.averageBasket.ttcCents).toBe(Math.round((11_000 + 5_121_311) / 2090));
+        expect(kpis.revenue.caTtcCents).toBe(11_000 + 1_234_500);
+        expect(kpis.revenue.caHtCents).toBe(10_000 + 1_100_000);
+        expect(kpis.ordersCount).toBe(4 + 500);
+        expect(kpis.averageBasket.ttcCents).toBe(Math.round((11_000 + 1_234_500) / 504));
       } finally {
         process.env = avant;
       }
