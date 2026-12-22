@@ -44,6 +44,9 @@ function avecBalises(html, { titre, description, image, url }) {
     `<meta property="og:title" content="${echapper(titre)}">`,
     `<meta property="og:description" content="${echapper(description)}">`,
     `<meta property="og:image" content="${echapper(image)}">`,
+    // 200 × 200 : WhatsApp la met en vignette (au-delà de 300 px, en grand).
+    `<meta property="og:image:width" content="200">`,
+    `<meta property="og:image:height" content="200">`,
     `<meta property="og:url" content="${echapper(url)}">`,
     `<meta name="twitter:card" content="summary">`,
     `<meta name="description" content="${echapper(description)}">`,
@@ -75,7 +78,7 @@ module.exports = async function apercuBon(req, res) {
   ]);
   const html = avecBalises(page || '<!DOCTYPE html><html><head></head><body></body></html>', {
     ...texteApercu(bon, ferme),
-    image: `${origine}/apercu.png`,
+    image: `${origine}/apercu-lien.png`,
     url: FORME_CODE.test(code) ? `${origine}/bon/${code}` : origine,
   });
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

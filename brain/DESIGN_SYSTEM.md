@@ -185,6 +185,10 @@ BreakEat and Flaix orders).
   the ticket with its stub and number; « Où la récupérer »; « Dans le sac »
   (quantities in `orangeDark`, never a price); the app invitation. Closed:
   « Ce lien n'est plus valable », with nothing about the order.
+- **The link preview** (WhatsApp, iMessage, 1.7.183): « Commande n° X à
+  récupérer », venue — pickup point, and the app icon as a **200 × 200
+  thumbnail** (`assets/apercu-lien.png`): from 300 px up, WhatsApp shows it
+  full width, too big (Rémi, 22/12).
 
 ## A venue's picture (30/11/2026)
 

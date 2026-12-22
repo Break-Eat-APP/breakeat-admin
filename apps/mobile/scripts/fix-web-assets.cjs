@@ -61,6 +61,7 @@ function walk(dir) {
 walk(dist);
 
 // L'image de l'aperçu d'un lien (WhatsApp, iMessage…), à une adresse FIXE :
-// `api/apercu-bon.js` la cite (22/12/2026). L'icône de l'app, 1024 × 1024.
-fs.copyFileSync(path.join(__dirname, '..', 'assets', 'icone-app.png'), path.join(dist, 'apercu.png'));
+// `api/apercu-bon.js` la cite (22/12/2026). 200 × 200 : sous 300 px, WhatsApp la
+// montre en vignette à côté du texte ; en 1024, elle prenait tout le cadre (Rémi).
+fs.copyFileSync(path.join(__dirname, '..', 'assets', 'apercu-lien.png'), path.join(dist, 'apercu-lien.png'));
 console.log(`fix-web-assets: ${moved} asset(s) déplacé(s) vers /vendor, ${patched} fichier(s) réécrit(s). Prêt pour hébergement statique.`);

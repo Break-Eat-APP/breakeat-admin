@@ -33,6 +33,7 @@ describe('aperçu du lien d’un bon', () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html).toContain('<meta property="og:description" content="Bar &quot;Nord&quot; &lt;b&gt;">');
     expect(html).toContain('<meta property="og:image" content="https://x/apercu.png">');
+    expect(html).toContain('<meta property="og:image:width" content="200">');
     expect(html).toContain('<script src="/a.js"></script>');
   });
 });
