@@ -68,8 +68,9 @@ AGENTS : rien à ajouter (aucun rôle ne change).
 - Le partage dépend de la mise à jour à distance pour les téléphones.
 
 ## Déploiement
-Serveur et app web par `main` (Railway, Vercel). Vérifié par la CI et `/health`
-(commit = `origin/main`) : voir la ligne « En ligne » de REPRISE.
+Serveur et app web par `main` (Railway, Vercel), commit `fca477f` le 22/12 :
+CI verte, `/health` rend `fca477f` (la migration est donc passée), app web
+déployée par Vercel ; `GET /public/bons/<code inconnu>` répond 404 en production.
 
 ## Retour arrière
 Revenir au commit précédent suffit : la table `bons_partages` peut rester (rien
