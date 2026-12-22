@@ -202,6 +202,10 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Reviews across clubs (22/12, 1.7.182, `avis-flaix.int-spec.ts`, real
+  database): a Flaix match or venue id held by two clubs puts the review in
+  neither (failed on the old code); a club's average counts all its Flaix
+  ratings, not only the listed ones.
 - « Send to someone » (22/12, 1.7.180, `bons-partages.int-spec.ts`, real
   database): the link is given to the order's customer only, the same link
   each time; the public page follows BreakEat and Flaix states, returns no

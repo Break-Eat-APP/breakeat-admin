@@ -630,6 +630,7 @@ l'app.
 | 1.7.179 | 2026-12-21 | Synchronisation Flaix : un match en cours mal rempli chez Flaix ne ferme plus la commande, et la console le dit (BUG-2026-099) |
 | 1.7.180 | 2026-12-22 | « Envoyer à un proche » : un lien secret par commande en cours, vers une page publique qui suit la commande en direct, sans nom, e-mail ni prix ; fermée 2 h après la remise (ADR-0032) |
 | 1.7.181 | 2026-12-22 | Bon partagé (audit) : « réessaie » quand Flaix est muet, lien déjà donné rendu sans appel à Flaix, page publique jamais en cache, codes et jetons masqués dans le journal (BUG-2026-100) |
+| 1.7.182 | 2026-12-22 | Avis Flaix rangés par la règle des ventes (jamais chez deux clubs), moyenne sur toutes les notes, Comptabilité qui dit ne compter que BreakEat, ticket « En préparation » (BUG-2026-101) |
 | 1.7.174 | 2026-12-18 | « Fermé dans Flaix » en rouge (console et app) ; la fraîcheur de la synchronisation Flaix — dernière lecture, dernière erreur — dite au club (audit Codex) |
 | 1.7.173 | 2026-12-17 | Une heure de fin avancée dans Flaix (même déjà passée) ferme la commande à l'heure : flux lu avec les terminés, relu chaque minute le jour du match (BUG-2026-094) |
 | 1.7.172 | 2026-12-16 | Audit Codex VOLT / Rewards : dette après une remise défaite dite en clair (app, comptoir), jamais de solde négatif à l'écran ; carte gagnée gardée (BUG-2026-093) |

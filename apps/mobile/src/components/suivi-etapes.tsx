@@ -48,9 +48,10 @@ export function motDeLEtape(phase: PhaseSuivi): { texte: string; couleur: string
     case 'received':
       return { texte: 'Envoyée', couleur: JAUNE_TEXTE };
     case 'preparing':
-      // « Préparation » : avec « En », les barres du fil devenaient trop courtes
-      // pour voir la barre verte avancer (aperçu à 375, 04/12).
-      return { texte: 'Préparation', couleur: THEME.orangeDark };
+      // « En préparation » : demandé par Rémi le 04/12, rétabli le 22/12. Raccourci
+      // un temps en « Préparation » (barres trop courtes à 375) ; depuis, le fil
+      // garde 104 de large au moins, et le mot passe dessous s'il manque de place.
+      return { texte: 'En préparation', couleur: THEME.orangeDark };
     case 'ready':
       return { texte: 'Prête !', couleur: VERT_TEXTE };
   }

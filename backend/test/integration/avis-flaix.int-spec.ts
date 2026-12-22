@@ -109,6 +109,53 @@ decrire('avis : les notes des commandes Flaix (base réelle)', () => {
     expect(avisB.notes[0]).toMatchObject({ stars: 1, comment: 'Froid', commande: '1003' });
   });
 
+  it('un repère Flaix porté par DEUX clubs ne range l’avis chez aucun (audit du 22/12/2026)', async () => {
+    const adminA = await utilisateur();
+    const adminB = await utilisateur();
+    const client = await utilisateur();
+    const a = await clubFlaix(adminA);
+    const b = await clubFlaix(adminB);
+    // Le même match Flaix importé chez A et chez B (lieux différents).
+    const partage = unique('match-partage');
+    for (const o of [a, b]) {
+      const venue = await s.prisma.venue.findFirstOrThrow({ where: { organizationId: o.orgId } });
+      await s.prisma.event.create({
+        data: { organizationId: o.orgId, venueId: venue.id, name: 'Doublon', startAt: new Date(), endAt: new Date(Date.now() + 3600_000), flaixEventId: partage },
+      });
+    }
+    await noter(client, { stars: 2, comment: 'Doublon match', match: partage, lieu: a.lieu, numero: '3001' });
+    // Le même lieu Flaix chez A et chez B, sans match connu.
+    const venueB = await s.prisma.venue.findFirstOrThrow({ where: { organizationId: b.orgId } });
+    await s.prisma.venue.update({ where: { id: venueB.id }, data: { flaixVenueId: a.lieu } });
+    await noter(client, { stars: 1, comment: 'Doublon lieu', lieu: a.lieu, numero: '3002' });
+
+    for (const [o, admin] of [[a, adminA], [b, adminB]] as const) {
+      const avis = await stats.getOrgRatings(o.orgId, admin);
+      expect(avis.notes.map((n) => n.commande)).not.toContain('3001');
+      expect(avis.notes.map((n) => n.commande)).not.toContain('3002');
+      expect(avis.total).toBe(0);
+    }
+    const { notes } = await stats.getToutesLesNotes();
+    for (const numero of ['3001', '3002']) {
+      expect(notes.find((n) => n.commande === numero)).toMatchObject({ source: 'flaix', club: null });
+    }
+  });
+
+  it('la moyenne compte TOUTES les notes Flaix du club, pas seulement la liste', async () => {
+    const admin = await utilisateur();
+    const client = await utilisateur();
+    const a = await clubFlaix(admin);
+    await noter(client, { stars: 5, match: a.match, numero: '4001' });
+    await noter(client, { stars: 3, match: a.match, numero: '4002' });
+    await noter(client, { stars: 1, lieu: a.lieu, numero: '4003' });
+
+    const avis = await stats.getOrgRatings(a.orgId, admin, 1);
+    expect(avis.notes).toHaveLength(1);
+    expect(avis.total).toBe(3);
+    expect(avis.moyenne).toBe(3);
+    expect(avis.repartition.map((r) => r.nombre)).toEqual([1, 0, 1, 0, 1]);
+  });
+
   it('un club sans lieu Flaix ne voit aucune note Flaix', async () => {
     const admin = await utilisateur();
     const o = await creerOrganisationComplete(s.prisma, unique('club'), admin);

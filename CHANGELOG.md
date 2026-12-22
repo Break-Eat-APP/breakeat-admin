@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.182] — 2026-12-22 — Avis rangés par la règle des ventes, Comptabilité qui dit ce qu'elle compte, « En préparation »
+
+- **Pourquoi** : audit Codex du 22/12 (`brain/audits/AUDIT_CA_ET_AVIS_BACKOFFICE_2026-12-22.md`, réponse à côté), « corrige le nécessaire » (Rémi), BUG-2026-101 ; et Rémi le 22/12 : « on avait dit… en préparation » (demandé le 04/12).
+- **Serveur** (`~ flaix/ventes-flaix.ts`, `~ stats/stats.service.ts`) : un avis Flaix se range chez un club par la MÊME règle qu'une vente (`chargerRattachement`, partagé) — un match ou un lieu Flaix porté par deux de nos lieux ne tranche pas, l'avis n'est chez aucun club ; la moyenne et la répartition d'un club comptent TOUTES ses notes Flaix (groupées en base), plus seulement les 5 000 dernières.
+- **Console** (`~ accounting/page.tsx`) : quand le club a des ventes Flaix, la Comptabilité dit « Cette page compte ce que BreakEat a encaissé. Les N commandes passées via Flaix (X € TTC) n'y figurent pas… », avec le lien vers le tableau de bord. Règle inchangée (ADR-0026).
+- **App** (`~ components/suivi-etapes.tsx`) : le ticket dit **« En préparation »** (au lieu de « Préparation »). Sur un iPhone de 393 pt, le mot tient sur la ligne du fil ; à 375 pt, il passe dessous. Captures montrées à Rémi (22/12).
+- **Règle métier** : inchangée (le rattachement des avis rejoint celui des ventes).
+- **Tests** : serveur **1516 / 122**, intégration **298 / 38** (2 nouveaux : collision de repères, moyenne sur toutes les notes), console **77 / 10**, app **383 / 50**, typage, lint.
+- **Déploiement** : serveur et console par `main`. **Téléphones : en attente de la prochaine mise à jour à distance GROUPÉE** (Rémi, 22/12 : une seule mise à jour pour un lot de corrections).
+
+---
+
 ## [1.7.181] — 2026-12-22 — Le bon partagé : « réessaie » quand Flaix est muet, rien en cache ni dans le journal
 
 - **Pourquoi** : audit du 22/12 sur la 1.7.180 (`brain/audits/AUDIT_BON_PARTAGE_2026-12-22.md`, réponse à côté), « Je te laisse regarder et corriger » (Rémi). BUG-2026-100.

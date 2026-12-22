@@ -3,7 +3,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { nomsDesLieuxFlaix } from '../flaix/lieu-commande-flaix';
-import { bilanVentesFlaix, debutVentesFlaix, ventesFlaixDuClub, type BilanVentesFlaix } from '../flaix/ventes-flaix';
+import {
+  bilanVentesFlaix,
+  chargerRattachement,
+  debutVentesFlaix,
+  ventesFlaixDuClub,
+  type BilanVentesFlaix,
+} from '../flaix/ventes-flaix';
 import { perimetreCa } from '../../common/helpers/perimetre-ca';
 import { idsLieuxDEssai } from '../../common/helpers/lieux-d-essai';
 import {
@@ -170,7 +176,7 @@ export class StatsService {
     await requireOrgAccess(this.prisma, userId, orgId, MANAGE_ROLES);
     const max = Math.min(Math.max(limite, 1), 500);
 
-    const [notes, repartition, notesFlaix] = await Promise.all([
+    const [notes, repartition, flaix] = await Promise.all([
       this.prisma.orderRating.findMany({
         where: { organizationId: orgId },
         orderBy: { createdAt: 'desc' },
@@ -190,8 +196,9 @@ export class StatsService {
         where: { organizationId: orgId },
         _count: { _all: true },
       }),
-      this.notesFlaixDuClub(orgId),
+      this.notesFlaixDuClub(orgId, max),
     ]);
+    const notesFlaix = flaix.notes;
 
     // Le nom de la buvette se lit a part : `OrderRating` ne porte qu'un
     // identifiant, et une buvette renommee ne doit pas reecrire l'historique.
@@ -208,7 +215,9 @@ export class StatsService {
 
     // Les notes BreakEat ET Flaix comptent ensemble (27/11/2026).
     const parEtoiles = new Map<number, number>(repartition.map((r) => [r.stars, r._count._all]));
-    for (const n of notesFlaix) parEtoiles.set(n.stars, (parEtoiles.get(n.stars) ?? 0) + 1);
+    // Toutes les notes Flaix du club, comptées en base (audit du 22/12/2026) —
+    // pas seulement celles de la liste.
+    for (const [stars, nombre] of flaix.parEtoiles) parEtoiles.set(stars, (parEtoiles.get(stars) ?? 0) + nombre);
     const total = [...parEtoiles.values()].reduce((t, x) => t + x, 0);
     const somme = [...parEtoiles.entries()].reduce((t, [stars, x]) => t + stars * x, 0);
 
@@ -292,41 +301,17 @@ export class StatsService {
       }),
     ]);
 
-    // Le club d'une note Flaix : par le match importé, sinon par le lieu —
-    // seulement si UN seul club porte ce lieu (même règle que `notesFlaixDuClub`).
-    const idsMatchs = [...new Set(flaix.map((n) => n.evenementFlaix).filter((x): x is string => !!x))];
-    const idsLieux = [...new Set(flaix.map((n) => n.lieuFlaix).filter((x): x is string => !!x))];
-    const [matchs, lieux, buvettes] = await Promise.all([
-      idsMatchs.length
-        ? this.prisma.event.findMany({
-            where: { flaixEventId: { in: idsMatchs } },
-            select: { flaixEventId: true, organizationId: true },
-          })
-        : Promise.resolve([]),
-      idsLieux.length
-        ? this.prisma.venue.findMany({
-            where: { flaixVenueId: { in: idsLieux } },
-            select: { flaixVenueId: true, organizationId: true },
-          })
-        : Promise.resolve([]),
+    // Le club d'une note Flaix : la règle des ventes (`construireRattachement`,
+    // audit du 22/12/2026) — par le match importé, sinon par le lieu, et un
+    // repère qui mène à deux de nos lieux ne tranche pas : pas de club.
+    const [rattacher, buvettes] = await Promise.all([
+      chargerRattachement(this.prisma, flaix),
       this.prisma.supplier.findMany({
         where: { id: { in: [...new Set(breakeat.map((n) => n.supplierId))] } },
         select: { id: true, name: true },
       }),
     ]);
-    const clubDuMatch = new Map(matchs.map((m) => [m.flaixEventId, m.organizationId]));
-    const clubsDuLieu = new Map<string, Set<string>>();
-    for (const l of lieux) {
-      const k = l.flaixVenueId as string;
-      clubsDuLieu.set(k, (clubsDuLieu.get(k) ?? new Set()).add(l.organizationId));
-    }
-    const clubFlaix = (n: { evenementFlaix: string | null; lieuFlaix: string | null }): string | null => {
-      if (n.evenementFlaix && clubDuMatch.has(n.evenementFlaix)) return clubDuMatch.get(n.evenementFlaix) ?? null;
-      const parLieu = n.lieuFlaix ? clubsDuLieu.get(n.lieuFlaix) : undefined;
-      return parLieu && parLieu.size === 1 ? [...parLieu][0] : null;
-    };
-
-    const lignesFlaix = flaix.map((n) => ({ n, clubId: clubFlaix(n) }));
+    const lignesFlaix = flaix.map((n) => ({ n, clubId: rattacher(n)?.organizationId ?? null }));
     const idsClubs = [
       ...new Set([...breakeat.map((n) => n.organizationId), ...lignesFlaix.map((l) => l.clubId)].filter((x): x is string => !!x)),
     ];
@@ -385,6 +370,9 @@ export class StatsService {
    *  1. par le match importé (`Event.flaixEventId`) — le plus sûr ;
    *  2. à défaut, par le lieu (`Venue.flaixVenueId`), SAUF si son match est
    *     connu chez un AUTRE club : une note ne passe jamais d'un club à l'autre.
+   * Depuis l'audit du 22/12/2026 : la règle même des ventes
+   * (`construireRattachement`) — un repère qui mène à deux de nos lieux ne
+   * tranche pas, et la répartition compte TOUTES les notes, en base.
    */
   /**
    * Le nom du LIEU d'avis BreakEat : celui de l'avis, sinon celui de la
@@ -405,7 +393,7 @@ export class StatsService {
     };
   }
 
-  private async notesFlaixDuClub(orgId: string) {
+  private async notesFlaixDuClub(orgId: string, max: number) {
     const [matchs, lieux] = await Promise.all([
       this.prisma.event.findMany({
         where: { organizationId: orgId, flaixEventId: { not: null } },
@@ -416,47 +404,52 @@ export class StatsService {
         select: { flaixVenueId: true },
       }),
     ]);
-    const idsMatchs = matchs.map((m) => m.flaixEventId as string);
-    const idsLieux = lieux.map((l) => l.flaixVenueId as string);
-    if (idsMatchs.length === 0 && idsLieux.length === 0) return [];
+    const idsMatchs = [...new Set(matchs.map((m) => m.flaixEventId as string))];
+    const idsLieux = [...new Set(lieux.map((l) => l.flaixVenueId as string))];
+    const parEtoiles = new Map<number, number>();
+    if (idsMatchs.length === 0 && idsLieux.length === 0) return { notes: [], parEtoiles };
 
-    const candidates = await this.prisma.noteCommandeFlaix.findMany({
-      where: {
-        OR: [
-          ...(idsMatchs.length ? [{ evenementFlaix: { in: idsMatchs } }] : []),
-          ...(idsLieux.length ? [{ lieuFlaix: { in: idsLieux } }] : []),
-        ],
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 5000,
-      select: {
-        jeton: true,
-        stars: true,
-        comment: true,
-        createdAt: true,
-        numero: true,
-        pointDeRetrait: true,
-        evenementFlaix: true,
-        lieuFlaix: true,
-      },
-    });
+    const nosReperes = {
+      OR: [
+        ...(idsMatchs.length ? [{ evenementFlaix: { in: idsMatchs } }] : []),
+        ...(idsLieux.length ? [{ lieuFlaix: { in: idsLieux } }] : []),
+      ],
+    };
+    // TOUTES les notes, comptées en base par repère et par étoile (audit du
+    // 22/12/2026) : la moyenne ne dépend plus d'un échantillon. Peu de groupes
+    // (un par match et par note), quel que soit le nombre d'avis.
+    const [groupes, candidates] = await Promise.all([
+      this.prisma.noteCommandeFlaix.groupBy({
+        by: ['evenementFlaix', 'lieuFlaix', 'stars'],
+        where: nosReperes,
+        _count: { _all: true },
+      }),
+      this.prisma.noteCommandeFlaix.findMany({
+        where: nosReperes,
+        orderBy: { createdAt: 'desc' },
+        take: 5000,
+        select: {
+          jeton: true,
+          stars: true,
+          comment: true,
+          createdAt: true,
+          numero: true,
+          pointDeRetrait: true,
+          evenementFlaix: true,
+          lieuFlaix: true,
+        },
+      }),
+    ]);
 
-    // Un match importé chez un autre club l'emporte sur le lieu.
-    const nosMatchs = new Set(idsMatchs);
-    const autres = candidates
-      .map((n) => n.evenementFlaix)
-      .filter((e): e is string => !!e && !nosMatchs.has(e));
-    const matchsAilleurs = autres.length
-      ? new Set(
-          (
-            await this.prisma.event.findMany({
-              where: { flaixEventId: { in: [...new Set(autres)] }, organizationId: { not: orgId } },
-              select: { flaixEventId: true },
-            })
-          ).map((e) => e.flaixEventId),
-        )
-      : new Set<string | null>();
-    return candidates.filter((n) => !(n.evenementFlaix && matchsAilleurs.has(n.evenementFlaix)));
+    // La règle des ventes : un match importé chez un autre club l'emporte sur
+    // notre lieu, et un repère qui mène à deux de nos lieux ne tranche pas.
+    const rattacher = await chargerRattachement(this.prisma, groupes);
+    const aNous = (r: { evenementFlaix: string | null; lieuFlaix: string | null }) =>
+      rattacher(r)?.organizationId === orgId;
+    for (const g of groupes) {
+      if (aNous(g)) parEtoiles.set(g.stars, (parEtoiles.get(g.stars) ?? 0) + g._count._all);
+    }
+    return { notes: candidates.filter(aNous).slice(0, max), parEtoiles };
   }
 
   async getOrgOverview(orgId: string, userId: string): Promise<OrgStatsOverview> {

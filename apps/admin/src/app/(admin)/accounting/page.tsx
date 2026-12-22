@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { RefreshCw, TrendingUp, ShoppingBag, Receipt, BarChart2, Percent } from 'lucide-react';
 import {
   apiGetOrgStats,
@@ -268,6 +269,36 @@ export default function AccountingPage() {
           {refreshing ? 'Actualisation…' : 'Actualiser'}
         </button>
       </div>
+
+      {/* CE QUE CETTE PAGE COMPTE (audit du 22/12/2026). La comptabilité est ce
+          que BreakEat a encaissé (ADR-0026) ; les ventes Flaix sont additionnées
+          au tableau de bord et sur la page d'un match. Sans cette phrase, un club
+          Flaix lisait ici des chiffres proches de zéro sans savoir pourquoi. */}
+      {!loading && data?.flaix && data.flaix.commandes > 0 && (
+        <div
+          style={{
+            background: '#FFF7ED',
+            border: '1px solid #FED7AA',
+            color: BRAND.ink,
+            borderRadius: BRAND.radius.control,
+            padding: '12px 16px',
+            margin: '16px 0 4px',
+            fontSize: 13.5,
+            lineHeight: 1.55,
+          }}
+        >
+          Cette page compte ce que <strong>BreakEat a encaissé</strong>. Les{' '}
+          <strong>
+            {INT.format(data.flaix.commandes)} commande{data.flaix.commandes > 1 ? 's' : ''} passée
+            {data.flaix.commandes > 1 ? 's' : ''} via Flaix ({euros(data.flaix.caTtcCents)} TTC)
+          </strong>{' '}
+          n&apos;y figurent pas : Flaix les encaisse. Elles sont additionnées au{' '}
+          <Link href="/dashboard" style={{ color: '#C2410C', fontWeight: 600 }}>
+            tableau de bord
+          </Link>{' '}
+          et sur la page de chaque match.
+        </div>
+      )}
 
       {error && (
         <div style={{ background: '#fee2e2', color: '#dc2626', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14 }}>{error}</div>

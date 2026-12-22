@@ -69,6 +69,9 @@ comptabilité du club reste ce que BreakEat a encaissé ; le tableau de bord et
 la page d'un match additionnent.
 
 ## Conséquences
+- **Depuis la 1.7.182 (22/12)**, la page Comptabilité le dit quand le club a des
+  ventes Flaix (nombre, montant TTC, lien vers le tableau de bord) ; les avis
+  Flaix se rangent par la même règle que les ventes.
 - **Seules les commandes Flaix passées depuis l'app BreakEat** (client
   connecté, vues par le suivi) comptent, pas tout ce que vend un lieu chez
   Flaix. Un suivi d'avant le 05/12 n'a pas de total tant que la liste Flaix

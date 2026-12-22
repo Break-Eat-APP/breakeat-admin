@@ -9903,5 +9903,9 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     (1.7.181) : le cache (`no-store`) et le journal (`cheminSansSecret`).
     Et une liste vide venue d'un service muet ne prouve pas l'absence : dire
     « réessaie », jamais « introuvable » (`indisponible` de `pourEmail`).
+100. **Une seule règle pour ranger une donnée Flaix chez un club** (1.7.182) :
+    ventes, avis — `chargerRattachement`. Deux règles « presque pareilles »
+    divergent (l'avis passait chez deux clubs, la vente non). Et une moyenne
+    se compte en base, jamais sur la liste affichée.
 
 ---

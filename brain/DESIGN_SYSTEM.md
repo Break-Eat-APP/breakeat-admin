@@ -129,14 +129,15 @@ BreakEat and Flaix orders).
     04/12/2026, `components/suivi-etapes.tsx`): « Retrait à 15:41 » and the
     price on one line, then the step rail — receipt, bar, flame, bar, check
     (20 pt rounds, 3 pt bars) — with the step word on the right:
-    « Envoyée » (`JAUNE_TEXTE`), « Préparation » (`orangeDark`), « Prête ! »
+    « Envoyée » (`JAUNE_TEXTE`), « En préparation » (`orangeDark`), « Prête ! »
     (`#15803D`). Done steps are filled in their colour (yellow, orange,
     green), the next ones are white with a beige outline. Motion only where it
     means something: the flame sways while preparing, green dashes move
     towards the check, the check pops in once; nothing moves under « reduce
-    motion ». The rail is hidden from screen readers. « En préparation » was
-    shortened to « Préparation »: at 375 pt the bars became too short to see
-    the green one move;
+    motion ». The rail is hidden from screen readers. « En préparation » (Rémi,
+    04/12, restored on 22/12 after a spell as « Préparation »): the rail keeps
+    104 pt at least; at 375 pt the word goes under the rail, at 393 pt it fits
+    on the line;
   - **finished**: the state (icon + label in its colour) and the price on
     one line.
 - **Stub (talon)** on the right carries the number. While in progress:

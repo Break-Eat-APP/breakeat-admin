@@ -466,6 +466,9 @@ Flaix order.
   database).
 - `numero`, `pointDeRetrait`, `lieuFlaix` and `evenementFlaix` are frozen
   at rating time, so the club can read its ratings.
+- Which club it belongs to (22/12/2026, 1.7.182): the same rule as a Flaix
+  sale (`chargerRattachement`) — by the imported match, else by the venue;
+  a match or venue id held by two of our venues gives no club.
 
 All three tables use UUID foreign keys to `users` and cascade on account
 deletion.

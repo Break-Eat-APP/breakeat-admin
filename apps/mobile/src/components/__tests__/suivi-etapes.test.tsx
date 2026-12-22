@@ -32,7 +32,7 @@ describe('les étapes', () => {
 
   it('le mot de chaque étape — plus jamais « Reçue »', () => {
     expect(motDeLEtape('received').texte).toBe('Envoyée');
-    expect(motDeLEtape('preparing').texte).toBe('Préparation');
+    expect(motDeLEtape('preparing').texte).toBe('En préparation');
     expect(motDeLEtape('ready').texte).toBe('Prête !');
   });
 });
@@ -48,7 +48,7 @@ describe('le rendu', () => {
 
   it.each<[PhaseSuivi, string]>([
     ['received', 'Envoyée'],
-    ['preparing', 'Préparation'],
+    ['preparing', 'En préparation'],
     ['ready', 'Prête !'],
   ])('%s : trois icônes (reçu, flamme, coche) et le mot « %s »', async (phase, mot) => {
     const r = await rendre(phase);

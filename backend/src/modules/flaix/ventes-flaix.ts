@@ -151,6 +151,37 @@ export function construireRattachement(
   };
 }
 
+type Repere = { evenementFlaix: string | null; lieuFlaix: string | null };
+
+/**
+ * Le rattacheur pour un lot de repères Flaix : lit les matchs et les lieux de
+ * TOUS les clubs qui portent ces repères, puis applique `construireRattachement`.
+ * Partagé par les ventes et les avis (audit du 22/12/2026) : un avis se
+ * rattache exactement comme une vente, jamais par devinette.
+ */
+export async function chargerRattachement(
+  prisma: PrismaService,
+  reperes: Repere[],
+): Promise<(r: Repere) => Rattachement | null> {
+  const evenements = [...new Set(reperes.map((s) => s.evenementFlaix).filter((x): x is string => !!x))];
+  const lieuxFlaix = [...new Set(reperes.map((s) => s.lieuFlaix).filter((x): x is string => !!x))];
+  const [matchs, lieux] = await Promise.all([
+    evenements.length
+      ? prisma.event.findMany({
+          where: { flaixEventId: { in: evenements } },
+          select: { id: true, flaixEventId: true, venueId: true, organizationId: true },
+        })
+      : Promise.resolve([] as MatchLu[]),
+    lieuxFlaix.length
+      ? prisma.venue.findMany({
+          where: { flaixVenueId: { in: lieuxFlaix } },
+          select: { id: true, flaixVenueId: true, organizationId: true },
+        })
+      : Promise.resolve([] as LieuLu[]),
+  ]);
+  return construireRattachement(matchs, lieux);
+}
+
 /**
  * Les ventes Flaix d'UN club, rattachées à ses lieux et à ses matchs.
  *
@@ -198,27 +229,7 @@ export async function ventesFlaixDuClub(
     },
   });
   if (suivis.length === 0) return [];
-  const essais = await reperesDEssai(prisma);
-
-  const evenements = [
-    ...new Set(suivis.map((s) => s.evenementFlaix).filter((x): x is string => !!x)),
-  ];
-  const lieuxFlaix = [...new Set(suivis.map((s) => s.lieuFlaix).filter((x): x is string => !!x))];
-  const [matchs, lieux] = await Promise.all([
-    evenements.length
-      ? prisma.event.findMany({
-          where: { flaixEventId: { in: evenements } },
-          select: { id: true, flaixEventId: true, venueId: true, organizationId: true },
-        })
-      : Promise.resolve([] as MatchLu[]),
-    lieuxFlaix.length
-      ? prisma.venue.findMany({
-          where: { flaixVenueId: { in: lieuxFlaix } },
-          select: { id: true, flaixVenueId: true, organizationId: true },
-        })
-      : Promise.resolve([] as LieuLu[]),
-  ]);
-  const rattacher = construireRattachement(matchs, lieux);
+  const [essais, rattacher] = await Promise.all([reperesDEssai(prisma), chargerRattachement(prisma, suivis)]);
 
   const ventes: VenteFlaix[] = [];
   for (const s of suivis) {
