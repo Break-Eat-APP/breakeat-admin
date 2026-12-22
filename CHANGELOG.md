@@ -5,6 +5,18 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.180] — 2026-12-22 — « Envoyer à un proche » : le bon de commande et sa page de suivi
+
+- **Pourquoi** : demande de Rémi (22/12). Au stade, on commande pour quelqu'un d'autre et on lui envoie une capture du ticket ; la capture ne dit pas si la commande est prête. Maquettes, puis captures de l'app réelle validées : « Oui, les deux », « Oui, mets en ligne ».
+- **Règle métier (nouvelle, ADR-0032)** : le client d'une commande EN COURS obtient un lien secret (un par commande). La page du lien est publique, sans compte : état en direct, numéro, lieu, point de retrait, articles sans prix, heure de retrait annoncée. Jamais de nom, d'e-mail, de téléphone, de prix ni de reçu. Elle reste ouverte 2 h après la remise (« Déjà récupérée »), puis se ferme ; 12 h après la commande au plus tard.
+- **Serveur** (`+ modules/bons/`, `~ flaix/flaix.controller.ts`, `~ flaix/flaix.module.ts`, `~ app.module.ts`) : `POST /orders/:orderId/bon` (BreakEat), `POST /flaix/commandes/:jeton/bon` (Flaix, commande de SA liste, suivie au passage), `GET /public/bons/:code` (la page ; aucun appel à Flaix, l'état vient du suivi en base). Le code n'est jamais journalisé.
+- **Base** (`+ migrations/20261222_bons_partages`) : table neuve `bons_partages` (clés `user_id` et `order_id` en UUID, jeton Flaix en TEXT, une seule des deux commandes — contrainte en base, effacée avec la commande ou son suivi). Aucune ligne existante touchée.
+- **App** (`~ order-history.screen.tsx`, `+ lib/envoyer-bon.ts`, `+ screens/bon.screen.tsx`, `~ App.expo.tsx`) : « Envoyer à un proche » sur chaque ticket en cours, et le rappel « Quelqu'un d'autre la récupère ? Envoie-lui le bon. » sous un ticket prêt ; le partage du téléphone s'ouvre avec le message prêt (sur un ordinateur sans partage, le message est copié). La page `/bon/<code>` de l'app web se relit toutes les 15 s, sans barre du bas ni fenêtre surgissante.
+- **Tests** : serveur **1508 / 120**, intégration **296 / 38** sur une base neuve (5 nouveaux : lien réservé au client, même lien à chaque envoi, états BreakEat et Flaix, aucun champ personnel ni prix, fermeture 2 h après la remise, contrainte en base), `pnpm db:verifier`, app **383 / 50**, typage et lint. Rendu vérifié dans l'app web réelle, avec un faux serveur local.
+- **Déploiement** : serveur (migration additive) et app web par `main`. **Téléphones : mise à jour à distance à demander à Rémi** (JavaScript seul, aucune build).
+
+---
+
 ## [1.7.179] — 2026-12-21 — Un match en cours mal rempli dans Flaix ne ferme plus la commande
 
 - **Pourquoi** : trouvé en relisant la vérification Codex du 21/12 (« événements ignorés, seulement journalisés »), reproduit sur le poste (BUG-2026-099). Un match en cours que Flaix envoie sans nom ou sans heure de début était écarté de l'import, puis pris pour un match **terminé** dans Flaix : sa fin était ramenée à maintenant, la commande se fermait. Aucun cas recherché ni constaté en production. Rémi : « Oui, corrige ».

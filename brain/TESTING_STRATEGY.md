@@ -202,6 +202,12 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- « Send to someone » (22/12, 1.7.180, `bons-partages.int-spec.ts`, real
+  database): the link is given to the order's customer only, the same link
+  each time; the public page follows BreakEat and Flaix states, returns no
+  personal field nor price (checked key by key), closes 2 h after pickup;
+  the database refuses a link without an order. Rules: `bon-partage.spec.ts`;
+  message text: `envoyer-bon.test.ts` (app).
 - The Flaix order link is refused without a session or without the account
   e-mail (unit tests of `public-venues.controller.spec.ts`, 18/12, 1.7.175).
 - `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database

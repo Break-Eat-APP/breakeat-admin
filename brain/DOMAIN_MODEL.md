@@ -445,6 +445,19 @@ followed Flaix order.
   APNs error, and an activity registered after a state change.
 - It is kept **apart** from the BreakEat `LiveActivity` table on purpose.
 
+**BonPartage** (`bons_partages`, 22/12/2026, 1.7.180, ADR-0032): the link a
+customer sends so someone else collects the order.
+
+- Key: `code`, 12 random characters — an access right, never logged.
+- Exactly one of `orderId` (BreakEat `Order`, UUID) or `jetonFlaix`
+  (`SuiviCommandeFlaix`), checked by the database; one link per order.
+  Deleted with the order, the Flaix follow-up or the user.
+- Frozen at creation: `numero`, `lieu`, `pointDeRetrait`, `articles`
+  (`[{ nom, quantite }]`, no price), `passeeLe`.
+- The public page reads the live state from `Order.status` or
+  `SuiviCommandeFlaix.etat`; it answers until 2 h after pickup, 12 h after
+  the order at most (410 after).
+
 **NoteCommandeFlaix** (`notes_commandes_flaix`): the customer's rating of a
 Flaix order.
 

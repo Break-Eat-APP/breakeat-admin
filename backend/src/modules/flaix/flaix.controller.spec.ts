@@ -33,6 +33,7 @@ describe('FlaixController — image du lieu sur les commandes Flaix', () => {
       prisma as never,
       { pourEmail: async () => ({ active: true, commandes: enCache }) } as never,
       { surveiller: async () => undefined } as never,
+      {} as never,
     );
 
     const r = await ctrl.mesCommandes({ sub: 'u1' } as never);

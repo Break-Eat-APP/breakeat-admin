@@ -128,6 +128,13 @@ client glissée par étiquettes (`[#firstname]`, `[#mail]`…)
 dans le lien, pas de lien : 401** (18/12/2026, [ADR-0031](DECISIONS/ADR-0031-pas-de-commande-sans-compte.md)) —
 l'e-mail est ce qui relie la commande Flaix au compte.
 
+**« Envoyer à un proche »** (22/12/2026, [ADR-0032](DECISIONS/ADR-0032-envoyer-le-bon-a-un-proche.md)) : le ticket
+demande un lien au serveur (`POST /orders/:id/bon` ou `/flaix/commandes/:jeton/bon`),
+qui crée un `BonPartage` ; le partage du téléphone envoie le message. Le lien ouvre
+`/bon/<code>` dans l'app web, sans compte ; la page lit `GET /public/bons/:code`
+toutes les 15 s — l'état d'une commande Flaix y vient du suivi en base, jamais d'un
+appel à Flaix.
+
 **Depuis le 21-26/11, la commande Flaix remonte chez BreakEat. Pas de webhook :
 on interroge** ([ADR-0015](DECISIONS/ADR-0015-commandes-flaix-lues-par-email.md)).
 

@@ -8,6 +8,7 @@ import { ImportMatchsFlaixService } from './import-matchs-flaix.service';
 import { FluxMatchsFlaixController } from './flux-matchs-flaix.controller';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { LiveActivityModule } from '../live-activity/live-activity.module';
+import { BonsModule } from '../bons/bons.module';
 
 /**
  * FlaixModule — the integration boundary between BREAK EAT and the Flaix AI engine.
@@ -24,7 +25,8 @@ import { LiveActivityModule } from '../live-activity/live-activity.module';
  */
 @Module({
   // LiveActivityModule : l'envoi APNs des Live Activities Flaix (24/11/2026).
-  imports: [ConfigModule, NotificationsModule, LiveActivityModule],
+  // BonsModule : « Envoyer à un proche » d'une commande Flaix (22/12/2026).
+  imports: [ConfigModule, NotificationsModule, LiveActivityModule, BonsModule],
   controllers: [FlaixController, FluxMatchsFlaixController],
   providers: [
     FlaixService,

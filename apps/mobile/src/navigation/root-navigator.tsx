@@ -92,6 +92,8 @@ export type RootStackParamList = {
   };
   /** PHASE 25 — l'ardoise partagee. Ouverte aussi depuis un navigateur, sans compte. */
   Split: { code: string };
+  /** La page du bon envoyé à un proche, ouverte sans compte (1.7.180). */
+  Bon: { code: string };
   OrderTracking: { orderId: string };
   /** Le suivi BreakEat d'une commande Flaix (27/11/2026) : la commande lue par « Mes commandes ». */
   SuiviFlaix: { commande: CommandeFlaix };

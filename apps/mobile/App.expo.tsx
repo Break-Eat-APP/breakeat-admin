@@ -64,6 +64,7 @@ import { OrderConfirmationScreen } from '@screens/order-confirmation.screen';
 import { OrderTrackingScreen } from '@screens/order-tracking.screen';
 import { SuiviFlaixScreen } from '@screens/suivi-flaix.screen';
 import { SplitScreen } from '@screens/split.screen';
+import { BonScreen } from '@screens/bon.screen';
 import { useDeepLinks } from '@lib/hooks/use-deep-links';
 import { apresLeDemarrage } from '@lib/demarrage-decale';
 import {
@@ -354,6 +355,8 @@ const LIENS = {
   config: {
     screens: {
       Split: 'split/:code',
+      // Le bon envoyé à un proche (1.7.180) : ouvert dans un NAVIGATEUR, sans compte.
+      Bon: 'bon/:code',
       // Retour de la page de paiement, sur le WEB. Stripe y renvoie apres le
       // reglement : `/commandes` si la carte est passee, `/panier` sinon.
       // Sans ces deux entrees, le navigateur chargeait bien l'application mais
@@ -552,6 +555,7 @@ export default function AppPreview() {
               <Stack.Screen name="Checkout" component={CheckoutScreen} />
               <Stack.Screen name="OrderConfirmation" component={OrderConfirmationScreen} />
               <Stack.Screen name="Split" component={SplitScreen} />
+              <Stack.Screen name="Bon" component={BonScreen} />
 
               {/* Stubs (caméra / événement live) */}
               <Stack.Screen name="EventHome" component={EventHomeScreen} />

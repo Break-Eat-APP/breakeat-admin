@@ -169,6 +169,22 @@ BreakEat and Flaix orders).
 - **Empty « En cours » tab, since 1.7.154 (07/12/2026)**: a **burger, a soda and a hot-dog drawn in line** (`trio-snack.tsx`): anthracite stroke (`THEME.ink`, 2.4, round caps, white fills to hide what passes behind), orange touches only (cheddar, lid and straw, mustard, the brand éclair on the cup's band), solid patty; with a soft ground shadow; **since 1.7.156 at 70 % (`ECHELLE_TRIO`) and still** (they used to float — Rémi: « trop gros »); hidden from the screen reader. Rémi: classic, not 3D emoji, not childish — the kraft bag below doubled the bag of the tab bar. *Before (1.7.132 → 1.7.153)*: a drawn **kraft paper bag** (#C8955C body, #B07D45 fold, #8A5A2B handles, the brand's orange lightning on it) floats gently on the white card (5 pt up and down, 1.4 s each way) over a soft ground shadow. No tinted disc behind it (Rémi: « sans le contour rond orange pastel »). Still if the phone asks to reduce motion; hidden from screen readers. `components/sac-kraft.tsx`.
 - **Ratings in the consoles (1.7.132)**: each rating reads « Lieu · Buvette » (« Le Dôme de Marseille · Buvette J »), in the club console and the back-office.
 
+## Sending the voucher to someone (22/12/2026, 1.7.180, ADR-0032)
+
+- **On the ticket**: « Envoyer à un proche » (paper-plane outline, `orangeDark`)
+  under « Voir le détail », on every order still to collect. When the order
+  is **ready**, a pill under the ticket — `#FFF1E8` background, `#FFD3BD`
+  border, `orangeDark` text — says « Quelqu'un d'autre la récupère ?
+  Envoie-lui le bon. ». The phone's own share sheet opens; no custom one.
+- **The public page** (`screens/bon.screen.tsx`, `/bon/<code>` on the web,
+  no account): cream `#FAF6F2`, column 480 max; the orange B (`logo-mark.png`
+  tinted, never on a white square) and « BreakEat »; a state card in the
+  ticket's colours (yellow « Commande envoyée », orange « En préparation »,
+  green « Prête ! », grey `#8A817B` « Déjà récupérée » / « Commande annulée »);
+  the ticket with its stub and number; « Où la récupérer »; « Dans le sac »
+  (quantities in `orangeDark`, never a price); the app invitation. Closed:
+  « Ce lien n'est plus valable », with nothing about the order.
+
 ## A venue's picture (30/11/2026)
 
 - The venue PHOTO fills the « près de toi » card (`cover`) — unless its real

@@ -32,7 +32,10 @@ import {
   formatTime,
   type CommandeFlaix,
   type Order,
+  apiLienBonCommande,
+  apiLienBonFlaix,
 } from '@lib/api/mobile-api';
+import { envoyerLeBon } from '@lib/envoyer-bon';
 import { NoterCommande } from '@components/noter-commande';
 import { useAuthStore } from '@store/auth.store';
 import { showAlert } from '@lib/alert';
@@ -592,6 +595,9 @@ interface GestesTicket {
   /** Présent quand un reçu existe. */
   onRecu?: () => void;
   recuEnCours?: boolean;
+  /** « Envoyer à un proche » : présent tant que la commande est à aller chercher (1.7.180). */
+  onEnvoyer?: () => void;
+  envoiEnCours?: boolean;
 }
 
 function OrderCard({
@@ -607,6 +613,19 @@ function OrderCard({
   const live = isLive(order.status);
   const recuperee = estRecuperee(order.status);
   const [recuEnCours, setRecuEnCours] = useState(false);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const envoyer = () => {
+    setEnvoiEnCours(true);
+    void envoyerLeBon(
+      {
+        numero: numeroDeCommandeNu(order),
+        lieu: order.venueName ?? null,
+        pointDeRetrait: order.supplierName ?? null,
+        articles: (order.items ?? []).map((i) => ({ nom: i.productNameSnapshot, quantite: i.quantity })),
+      },
+      () => apiLienBonCommande(order.id),
+    ).finally(() => setEnvoiEnCours(false));
+  };
 
   return (
     <Ticket
@@ -633,6 +652,8 @@ function OrderCard({
         onNoter: recuperee && order.note == null ? () => onNoter(order) : undefined,
         onRecu: () => void ouvrirRecu(order.id, setRecuEnCours),
         recuEnCours,
+        onEnvoyer: live && order.status !== 'CANCELLED' ? envoyer : undefined,
+        envoiEnCours,
       }}
     />
   );
@@ -667,6 +688,19 @@ function TicketFlaix({
   onNoter?: (commande: CommandeFlaix) => void;
 }) {
   const cfg = uiFlaix(c);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const envoyer = () => {
+    setEnvoiEnCours(true);
+    void envoyerLeBon(
+      {
+        numero: c.numero,
+        lieu: c.lieu ?? null,
+        pointDeRetrait: c.pointDeRetrait ?? c.evenement ?? null,
+        articles: c.lignes.map((l) => ({ nom: l.produit, quantite: l.quantite })),
+      },
+      () => apiLienBonFlaix(c.id),
+    ).finally(() => setEnvoiEnCours(false));
+  };
   const heure = c.retraitAffiche ?? (c.retraitPrevu ? formatTime(c.retraitPrevu) : null);
   // « Prête en avance » (Rémi, 15/12/2026) : « Prête à 20:37 · 20:45 » barré.
   const avance = avanceAMontrer(c);
@@ -703,6 +737,8 @@ function TicketFlaix({
         onOuvrir: () => onOuvrir(c),
         onNoter: notable && onNoter ? () => onNoter(c) : undefined,
         onRecu: c.lienRecu ? () => void ouvrirLienFlaix(c.lienRecu) : undefined,
+        onEnvoyer: c.enCours && cfg.phase !== 'cancelled' ? envoyer : undefined,
+        envoiEnCours,
       }}
     />
   );
@@ -723,10 +759,24 @@ function PastilleAvance({ minutes }: { minutes: number }) {
 
 /** Le ticket : entier tant que la commande n'est pas remise, arraché ensuite. */
 function Ticket({ contenu, gestes }: { contenu: ContenuTicket; gestes: GestesTicket }) {
-  return contenu.recuperee ? (
-    <TicketArrache contenu={contenu} gestes={gestes} />
-  ) : (
-    <TicketEntier contenu={contenu} gestes={gestes} />
+  if (contenu.recuperee) return <TicketArrache contenu={contenu} gestes={gestes} />;
+  // PRÊTE : le moment où l'on envoie quelqu'un la chercher (1.7.180).
+  const rappel = contenu.etat.phase === 'ready' && gestes.onEnvoyer && !gestes.envoiEnCours;
+  return (
+    <View>
+      <TicketEntier contenu={contenu} gestes={gestes} />
+      {rappel ? (
+        <Pressable
+          onPress={gestes.onEnvoyer}
+          accessibilityRole="button"
+          accessibilityLabel="Quelqu'un d'autre la récupère ? Envoie-lui le bon."
+          style={({ pressed }) => [styles.rappelEnvoi, pressed && styles.pressed]}
+        >
+          <Ionicons name="paper-plane-outline" size={14} color={THEME.orangeDark} />
+          <Text style={styles.rappelEnvoiTexte}>Quelqu’un d’autre la récupère ? Envoie-lui le bon.</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -863,6 +913,7 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
   const annulee = phase === 'cancelled';
   const largeur = enCours ? TALON_EN_COURS : TALON_TERMINE;
   const talon = couleursTalon(phase);
+  const actions = actionsAccessibles(gestes);
 
   return (
     <Pressable
@@ -870,6 +921,8 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
       onPress={gestes.onOuvrir}
       accessibilityRole="button"
       accessibilityLabel={contenu.accessibilityLabel}
+      accessibilityActions={actions.liste}
+      onAccessibilityAction={actions.faire}
     >
       <View style={[styles.ticket, !enCours && styles.ticketEteint]}>
         <View style={styles.corps}>
@@ -877,6 +930,14 @@ function TicketEntier({ contenu, gestes }: { contenu: ContenuTicket; gestes: Ges
           {enCours ? (
             <View style={styles.liens}>
               <Lien icone="list-outline" texte="Voir le détail" chevron onPress={gestes.onOuvrir} />
+              {gestes.onEnvoyer ? (
+                <Lien
+                  icone="paper-plane-outline"
+                  texte={gestes.envoiEnCours ? 'Préparation…' : 'Envoyer à un proche'}
+                  onPress={gestes.onEnvoyer}
+                  desactive={gestes.envoiEnCours}
+                />
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -958,6 +1019,7 @@ function actionsAccessibles(gestes: GestesTicket): {
   const liste: AccessibilityActionInfo[] = [{ name: 'activate', label: 'Voir le détail' }];
   if (gestes.onNoter) liste.push({ name: 'noter', label: 'Note ta commande' });
   if (gestes.onRecu && !gestes.recuEnCours) liste.push({ name: 'recu', label: 'Voir le reçu' });
+  if (gestes.onEnvoyer && !gestes.envoiEnCours) liste.push({ name: 'envoyer', label: 'Envoyer à un proche' });
   return {
     liste,
     faire: (e) => {
@@ -965,6 +1027,7 @@ function actionsAccessibles(gestes: GestesTicket): {
       if (nom === 'activate') gestes.onOuvrir();
       else if (nom === 'noter') gestes.onNoter?.();
       else if (nom === 'recu') gestes.onRecu?.();
+      else if (nom === 'envoyer') gestes.onEnvoyer?.();
     },
   };
 }
@@ -1183,6 +1246,20 @@ const styles = StyleSheet.create({
   // 26 de haut, 44 au doigt avec le `hitSlop` de 9 : moins de blanc sous le fil (Rémi, 04/12).
   lien: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 26 },
   lienTexte: { color: THEME.orangeDark, fontSize: 14, fontFamily: HEAD.bold },
+  // Le rappel sous un ticket PRÊT : « Quelqu'un d'autre la récupère ? » (1.7.180).
+  rappelEnvoi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginTop: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: '#FFF1E8',
+    borderWidth: 1,
+    borderColor: '#FFD3BD',
+  },
+  rappelEnvoiTexte: { flex: 1, color: THEME.orangeDark, fontSize: 13, fontFamily: HEAD.bold },
   etoiles: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 26 },
 
   talon: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 10, paddingHorizontal: 6 },

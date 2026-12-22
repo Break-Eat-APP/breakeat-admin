@@ -16,6 +16,7 @@ import { StockModule } from './modules/stock/stock.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { CartModule } from './modules/cart/cart.module';
 import { OrderSplitsModule } from './modules/order-splits/order-splits.module';
+import { BonsModule } from './modules/bons/bons.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
@@ -75,6 +76,8 @@ import appConfig from './config/app.config';
     PaymentsModule,
     CartModule,
     OrderSplitsModule,
+    // « Envoyer à un proche » : le bon et sa page publique (22/12/2026).
+    BonsModule,
     OrdersModule,
     WebhooksModule,
     // Phase 6

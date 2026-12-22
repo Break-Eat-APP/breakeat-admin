@@ -150,7 +150,8 @@ function traceBarre(largeur: number): string {
  * écran, et la barre flottante se posait PAR-DESSUS son bas de page — c'est
  * exactement là qu'un bouton « Payer » se trouve.
  */
-const HIDDEN_ON: Array<keyof RootStackParamList> = ['Login', 'QRScanner', 'FlaixOrder'];
+// `Bon` : la page publique du bon, lue par un proche sans compte (1.7.180).
+const HIDDEN_ON: Array<keyof RootStackParamList> = ['Login', 'QRScanner', 'FlaixOrder', 'Bon'];
 
 /**
  * Le compte porté par une icône.

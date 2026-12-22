@@ -309,6 +309,7 @@ model User {
   rewardsRemisesFaites RewardsUtilisation[]     @relation("RewardsRemisesFaites")
   rewardsBlasons       RewardsBlason[]
   voltCartesGagnees    VoltCarteGagnee[]
+  bonsPartages         BonPartage[]
 
   @@map("users")
 }
@@ -1197,6 +1198,7 @@ model Order {
   auditTrail     OrderAuditTrail[]
   liveActivities LiveActivity[]
   rating         OrderRating?
+  bonPartage     BonPartage?
 
   @@index([userId])
   @@index([eventId, status])
@@ -2284,10 +2286,45 @@ model SuiviCommandeFlaix {
   activites     LiveActivityFlaix[]
   note          NoteCommandeFlaix?
   creditRewards RewardsCreditCommande?
+  bonPartage    BonPartage?
 
   @@index([termine, prochaineLecture])
   @@index([userId])
   @@map("suivis_commandes_flaix")
+}
+
+/// LE BON ENVOYÉ À UN PROCHE (22/12/2026, 1.7.180).
+///
+/// Le client envoie son bon (WhatsApp, Messages…) à celui qui va chercher la
+/// commande. Le lien ouvre une page publique, sans compte : l'état en direct,
+/// le numéro à montrer, le point de retrait et le contenu. JAMAIS le nom,
+/// l'e-mail, le téléphone ni le prix — la page est lisible par quiconque a le
+/// lien. Voir `modules/bons/`.
+///
+/// `code` EST LE DROIT D'ACCÈS (12 caractères tirés au hasard, ~71 bits) : jamais
+/// dans un journal. Un bon par commande (BreakEat OU Flaix, une seule des deux
+/// clés — contrainte en base) : envoyer deux fois donne le même lien.
+model BonPartage {
+  code           String   @id
+  userId         String   @map("user_id")
+  orderId        String?  @unique @map("order_id")
+  jetonFlaix     String?  @unique @map("jeton_flaix")
+  /// Figés à l'envoi : le numéro dit au comptoir, le lieu, le point de retrait
+  /// et les articles (`[{ nom, quantite }]`, sans prix).
+  numero         String
+  lieu           String?
+  pointDeRetrait String?  @map("point_de_retrait")
+  articles       Json     @default("[]")
+  /// L'heure de la commande : le lien expire 12 h après, au plus tard.
+  passeeLe       DateTime @map("passee_le")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order Order?              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  suivi SuiviCommandeFlaix? @relation(fields: [jetonFlaix], references: [jeton], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("bons_partages")
 }
 
 /// LA LIVE ACTIVITY D'UNE COMMANDE FLAIX (24/11/2026).

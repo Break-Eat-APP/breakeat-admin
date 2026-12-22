@@ -19,6 +19,7 @@ import { GlobalRole } from '../../common/enums/role.enum';
 import { FlaixService } from './flaix.service';
 import { CommandesClientFlaixService, type CommandeFlaix } from './commandes-client-flaix.service';
 import { SurveillanceCommandesFlaixService } from './surveillance-commandes-flaix.service';
+import { BonsService } from '../bons/bons.service';
 import { empreinteEmail } from '../../common/helpers/empreinte-email';
 import { resumeDeLaListe } from './diagnostic-suivi-flaix';
 import { FORME_JETON, NoterCommandeFlaixDto, RegisterLiveActivityFlaixDto } from './dto/live-activity-flaix.dto';
@@ -44,6 +45,7 @@ export class FlaixController {
     private readonly prisma: PrismaService,
     private readonly commandesClient: CommandesClientFlaixService,
     private readonly surveillance: SurveillanceCommandesFlaixService,
+    private readonly bons: BonsService,
   ) {}
 
   /**
@@ -156,6 +158,25 @@ export class FlaixController {
       indisponible: reponse.indisponible === true,
       brutes: reponse.brutes,
     });
+  }
+
+  /**
+   * POST /api/v1/flaix/commandes/:jeton/bon
+   * « Envoyer à un proche » (22/12/2026, 1.7.180) : le lien de la page publique
+   * de cette commande. Seules les commandes de SA liste (lue par son e-mail, en
+   * base) peuvent être partagées ; la commande est suivie au passage, puisque
+   * la page lit son état dans le suivi.
+   */
+  @Post('commandes/:jeton/bon')
+  @HttpCode(200)
+  async bon(@Param('jeton') jeton: string, @CurrentUser() user: JwtPayload) {
+    if (!FORME_JETON.test(jeton)) throw new NotFoundException('Commande introuvable pour le moment.');
+    const moi = await this.prisma.user.findUnique({ where: { id: user.sub }, select: { email: true } });
+    const reponse = await this.commandesClient.pourEmail(moi?.email);
+    const commande = reponse.commandes.find((c) => c.id === jeton);
+    if (!commande) throw new NotFoundException('Commande introuvable pour le moment.');
+    await this.surveillance.surveiller(user.sub, [commande]);
+    return this.bons.pourCommandeFlaix(user.sub, commande);
   }
 
   /**

@@ -51,6 +51,7 @@ export const ECRANS_SANS_INTERRUPTION = new Set([
   'OrderTracking',
   'SuiviFlaix',
   'Split',
+  'Bon',
 ]);
 
 /** Ce qu'il faut montrer maintenant : l'écran bloquant, la proposition, ou rien. */

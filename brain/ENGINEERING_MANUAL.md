@@ -9893,5 +9893,11 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     l'audit des dépendances est resté vert plus d'un mois, parce qu'une option
     de `pnpm audit` (`--ignore`) change la commande en « enregistrer une
     exception », code 0. En posant un contrôle, le voir échouer une fois.
+98. **Ce qui se partage se lit comme public** (1.7.180, ADR-0032) : un lien
+    envoyé par WhatsApp finit dans un groupe. La page du bon ne reçoit du
+    serveur QUE ce qu'il faut au comptoir (numéro, lieu, point de retrait,
+    articles sans prix, état) — un test le vérifie champ par champ — et se
+    ferme seule (2 h après la remise, 12 h après la commande). Le reçu Flaix,
+    lui, montre l'identité : c'est pourquoi on ne partage pas son lien.
 
 ---

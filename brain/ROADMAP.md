@@ -628,6 +628,7 @@ l'app.
 | 1.7.177 | 2026-12-21 | Synchronisation Flaix : un événement non enregistré se voit dans la console, et une réponse jamais importée est relue (audit Codex, BUG-2026-098) |
 | 1.7.178 | 2026-12-21 | Alerte des dépendances réparée (elle restait toujours verte, BUG-2026-097) ; `cross-spawn`, `minimatch` 11 et `ws` 7 de l'outillage Expo corrigés |
 | 1.7.179 | 2026-12-21 | Synchronisation Flaix : un match en cours mal rempli chez Flaix ne ferme plus la commande, et la console le dit (BUG-2026-099) |
+| 1.7.180 | 2026-12-22 | « Envoyer à un proche » : un lien secret par commande en cours, vers une page publique qui suit la commande en direct, sans nom, e-mail ni prix ; fermée 2 h après la remise (ADR-0032) |
 | 1.7.174 | 2026-12-18 | « Fermé dans Flaix » en rouge (console et app) ; la fraîcheur de la synchronisation Flaix — dernière lecture, dernière erreur — dite au club (audit Codex) |
 | 1.7.173 | 2026-12-17 | Une heure de fin avancée dans Flaix (même déjà passée) ferme la commande à l'heure : flux lu avec les terminés, relu chaque minute le jour du match (BUG-2026-094) |
 | 1.7.172 | 2026-12-16 | Audit Codex VOLT / Rewards : dette après une remise défaite dite en clair (app, comptoir), jamais de solde négatif à l'écran ; carte gagnée gardée (BUG-2026-093) |

@@ -1294,6 +1294,33 @@ export const apiSplitEnabled = (eventId?: string) =>
 export const apiOpenSplit = (cartId: string) =>
   req<OrderSplit>('/order-splits', { method: 'POST', body: JSON.stringify({ cartId }) });
 
+// ─── « Envoyer à un proche » (22/12/2026, 1.7.180) ─────────────────────────
+
+/** Le lien du bon d'une commande BreakEat en cours (client connecté). */
+export const apiLienBonCommande = (orderId: string) =>
+  req<{ lien: string }>(`/orders/${encodeURIComponent(orderId)}/bon`, { method: 'POST' });
+
+/** Le lien du bon d'une commande Flaix en cours (client connecté). */
+export const apiLienBonFlaix = (jeton: string) =>
+  req<{ lien: string }>(`/flaix/commandes/${encodeURIComponent(jeton)}/bon`, { method: 'POST' });
+
+/** L'état que montre la page du bon. */
+export type EtatBon = 'envoyee' | 'preparation' | 'prete' | 'remise' | 'annulee';
+
+/** La page du bon — lisible sans compte. Ni nom, ni e-mail, ni téléphone, ni prix. */
+export interface Bon {
+  numero: string;
+  etat: EtatBon;
+  lieu: string | null;
+  pointDeRetrait: string | null;
+  articles: { nom: string; quantite: number }[];
+  retraitAnnonce: string | null;
+  remiseLe: string | null;
+  expireLe: string;
+}
+
+export const apiLireBon = (code: string) => req<Bon>(`/public/bons/${encodeURIComponent(code)}`);
+
 /** La liste, telle qu'elle est. Lisible sans compte : c'est la page des convives. */
 export const apiGetSplit = (code: string) =>
   req<OrderSplit>(`/public/order-splits/${encodeURIComponent(code)}`);
