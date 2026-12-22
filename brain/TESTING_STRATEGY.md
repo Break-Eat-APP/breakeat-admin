@@ -207,7 +207,11 @@ Required for:
   each time; the public page follows BreakEat and Flaix states, returns no
   personal field nor price (checked key by key), closes 2 h after pickup;
   the database refuses a link without an order. Rules: `bon-partage.spec.ts`;
-  message text: `envoyer-bon.test.ts` (app).
+  message text: `envoyer-bon.test.ts` (app). Since 1.7.181: the public page
+  is `no-store` (`bons.controller.spec.ts`); Flaix silent gives 503, not
+  404, and a link already given costs no Flaix call
+  (`flaix.controller.spec.ts`); secret path segments are masked in the error
+  log (`chemin-sans-secret.spec.ts`).
 - The Flaix order link is refused without a session or without the account
   e-mail (unit tests of `public-venues.controller.spec.ts`, 18/12, 1.7.175).
 - `suivi-commandes-flaix.int-spec.ts` fails on a REUSED test database

@@ -49,3 +49,6 @@ Flaix, en « vous ».
 - Le bouton n'apparaît sur les téléphones qu'après une mise à jour à distance
   (JavaScript seul : le partage est celui de React Native, déjà dans les builds).
 - Pas de révocation à la main dans cette version : le lien se ferme seul.
+- **Audit du 22/12 (1.7.181)** : la page n'est jamais gardée en cache
+  (`private, no-store`) ; Flaix muet au moment de créer le lien = « réessaie »
+  (503), pas « introuvable » ; un lien déjà donné se rend sans appeler Flaix.

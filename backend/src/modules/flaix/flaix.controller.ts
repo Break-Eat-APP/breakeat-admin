@@ -9,6 +9,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -166,14 +167,23 @@ export class FlaixController {
    * de cette commande. Seules les commandes de SA liste (lue par son e-mail, en
    * base) peuvent être partagées ; la commande est suivie au passage, puisque
    * la page lit son état dans le suivi.
+   *
+   * Audit du 22/12 : un lien déjà donné se rend sans appeler Flaix ; et si
+   * Flaix ne répond pas (panne, file pleine), le client lit « réessaie », pas
+   * « introuvable » — une liste vide ne prouve rien.
    */
   @Post('commandes/:jeton/bon')
   @HttpCode(200)
   async bon(@Param('jeton') jeton: string, @CurrentUser() user: JwtPayload) {
     if (!FORME_JETON.test(jeton)) throw new NotFoundException('Commande introuvable pour le moment.');
+    const dejaDonne = await this.bons.lienFlaixExistant(user.sub, jeton);
+    if (dejaDonne) return dejaDonne;
     const moi = await this.prisma.user.findUnique({ where: { id: user.sub }, select: { email: true } });
     const reponse = await this.commandesClient.pourEmail(moi?.email);
     const commande = reponse.commandes.find((c) => c.id === jeton);
+    if (!commande && reponse.indisponible) {
+      throw new ServiceUnavailableException('Impossible de préparer le lien pour le moment. Réessaie dans un instant.');
+    }
     if (!commande) throw new NotFoundException('Commande introuvable pour le moment.');
     await this.surveillance.surveiller(user.sub, [commande]);
     return this.bons.pourCommandeFlaix(user.sub, commande);

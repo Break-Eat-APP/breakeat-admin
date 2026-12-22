@@ -9899,5 +9899,9 @@ ou « Plus tard »). **Tests** : `avatars.spec.ts`, `profil-avatar.int-spec.ts`,
     articles sans prix, état) — un test le vérifie champ par champ — et se
     ferme seule (2 h après la remise, 12 h après la commande). Le reçu Flaix,
     lui, montre l'identité : c'est pourquoi on ne partage pas son lien.
+99. **Un droit d'accès dans une adresse se cache partout où l'adresse passe**
+    (1.7.181) : le cache (`no-store`) et le journal (`cheminSansSecret`).
+    Et une liste vide venue d'un service muet ne prouve pas l'absence : dire
+    « réessaie », jamais « introuvable » (`indisponible` de `pourEmail`).
 
 ---

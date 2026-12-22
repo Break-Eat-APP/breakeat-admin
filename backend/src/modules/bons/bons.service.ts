@@ -94,6 +94,19 @@ export class BonsService {
    * partager que les siennes. Le suivi en base doit exister — c'est lui qui
    * donne l'état à la page.
    */
+  /**
+   * Le lien déjà donné à CE client pour cette commande Flaix, sans rien demander
+   * à Flaix (audit du 22/12) : renvoyer le bon ne coûte pas une lecture de sa
+   * liste. Null s'il n'existe pas, ou s'il est à un autre client.
+   */
+  async lienFlaixExistant(userId: string, jeton: string): Promise<LienBon | null> {
+    const existant = await this.prisma.bonPartage.findUnique({
+      where: { jetonFlaix: jeton },
+      select: { code: true, userId: true },
+    });
+    return existant && existant.userId === userId ? this.lien(existant.code) : null;
+  }
+
   async pourCommandeFlaix(userId: string, commande: CommandeFlaix): Promise<LienBon> {
     const existant = await this.prisma.bonPartage.findUnique({
       where: { jetonFlaix: commande.id },

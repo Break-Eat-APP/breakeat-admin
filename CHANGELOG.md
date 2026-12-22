@@ -5,6 +5,21 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.181] — 2026-12-22 — Le bon partagé : « réessaie » quand Flaix est muet, rien en cache ni dans le journal
+
+- **Pourquoi** : audit du 22/12 sur la 1.7.180 (`brain/audits/AUDIT_BON_PARTAGE_2026-12-22.md`, réponse à côté), « Je te laisse regarder et corriger » (Rémi). BUG-2026-100.
+- **Serveur** (`~ flaix/flaix.controller.ts`, `~ bons/bons.service.ts`, `~ bons/bons.controller.ts`, `+ common/helpers/chemin-sans-secret.ts`, `~ common/filters/all-exceptions.filter.ts`) :
+  - Flaix muet ou file pleine au moment d'envoyer le bon : **503 « Impossible de préparer le lien pour le moment. Réessaie dans un instant. »** au lieu de « Commande introuvable » ;
+  - un lien déjà donné à ce client se rend **sans lire la liste Flaix** (renvoyer le bon ne coûte plus d'appel) ;
+  - la page publique porte `Cache-Control: private, no-store` ;
+  - sur une erreur 500, le journal n'écrit plus le code du bon, le jeton Flaix, le code d'une addition, d'une carte VOLT ou d'un parrainage, ni la chaîne de requête.
+- **Règle métier** : inchangée.
+- **Tests** : serveur **1516 / 122** (8 nouveaux), typage, lint. Intégration : par la CI (ni schéma ni constructeur changés).
+- **Déploiement** : serveur seulement, par `main` ; ni migration, ni variable, ni mise à jour de l'app.
+- **Laissé à Rémi** : la page qui se met en pause quand l'onglet est caché et espace ses lectures après une panne ; ce que lit le proche pendant un incident de comptoir (`RECOVERED`, aujourd'hui « Commande envoyée »).
+
+---
+
 ## [1.7.180] — 2026-12-22 — « Envoyer à un proche » : le bon de commande et sa page de suivi
 
 - **Pourquoi** : demande de Rémi (22/12). Au stade, on commande pour quelqu'un d'autre et on lui envoie une capture du ticket ; la capture ne dit pas si la commande est prête. Maquettes, puis captures de l'app réelle validées : « Oui, les deux », « Oui, mets en ligne ».

@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../auth/strategies/jwt.strategy';
@@ -13,6 +13,10 @@ import { BonsService } from './bons.service';
  *
  * La lecture publique reste sous la limitation de débit commune (par adresse) :
  * la page se relit toutes les 15 s, quatre fois par minute.
+ *
+ * `private, no-store` (audit du 22/12) : le code de l'adresse est un droit
+ * d'accès, et l'état change — ni le navigateur ni un intermédiaire ne doit
+ * garder la réponse, ni la resservir une fois le lien fermé.
  */
 @Controller()
 export class BonsController {
@@ -26,6 +30,7 @@ export class BonsController {
   }
 
   @Get('public/bons/:code')
+  @Header('Cache-Control', 'private, no-store')
   lire(@Param('code') code: string) {
     return this.bons.lire(code);
   }

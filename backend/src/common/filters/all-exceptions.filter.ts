@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { estEnLigne } from '../helpers/est-en-ligne';
+import { cheminSansSecret } from '../helpers/chemin-sans-secret';
 import type { Request, Response } from 'express';
 
 /**
@@ -56,7 +57,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const pile = exception instanceof Error ? exception.stack : undefined;
 
     this.logger.error(
-      `[${reference}] ${request.method} ${request.url} → ${message}`,
+      // Le chemin, sans le code ni le jeton qu'il porte (22/12/2026).
+      `[${reference}] ${request.method} ${cheminSansSecret(request.url)} → ${message}`,
       pile,
     );
 
