@@ -394,7 +394,7 @@ _Dernière mise à jour : 2026-12-22 (pastille « nouveaux avis » du back-offic
 >   8 prochains matchs, banc « calendrier » corrigé. Réponse :
 >   `brain/audits/REPONSE_AUDIT_PERFORMANCE_OUVERTURE_RESEAU_2026-12-01.md`.
 >   **App publiée le 01/12** : 1.1.5 `e8b1a4b2`, `1.1.4 · ios` `3cb7cba0`, `1.1.3 · android` `18098024`.
-> - **⏰ RAPPEL POUR RÉMI** : demander à l'ancien développeur s'il peut
+> - **⏰ RAPPEL POUR RÉMI** (22/12 : **Rémi a choisi de demander les empreintes** ; message type donné, transfert chiffré, jamais par la conversation ni le dépôt ; notre serveur hache en argon2 — une empreinte d'un autre algorithme se vérifie à la première connexion puis se convertit) : demander à l'ancien développeur s'il peut
 >   fournir, avec les 5 741 comptes, l'EMPREINTE de chaque mot de passe et le
 >   nom de l'algorithme (bcrypt, argon2…). Oui → les clients gardent leur mot
 >   de passe ; non → lien par e-mail à la première connexion.
