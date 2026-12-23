@@ -17,11 +17,16 @@ import {
 import { BRAND } from '@/lib/brand';
 import { NAV_GROUPS } from '@/lib/nav';
 import { BreakEatLogo } from '@/components/brand/BreakEatLogo';
+import { PastilleAvis, useNouveauxAvis } from '@/components/pastille-avis';
+import { Star } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  // Le lieu ouvert, lu après le montage (localStorage) : la pastille des avis en dépend.
+  const [orgOuvert, setOrgOuvert] = useState('');
+  const nouveauxAvis = useNouveauxAvis(orgOuvert);
   const [orgName, setOrgName] = useState('');
   const [userName, setUserName] = useState('');
   // Une organisation suspendue n'apparaît plus dans l'app et ne prend plus de
@@ -57,6 +62,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setReady(true);
 
     const orgId = getOrgId();
+    setOrgOuvert(orgId ?? '');
     apiMeWithMemberships()
       .then((moi) => {
         if (moi.globalRole === 'SUPER_ADMIN') {
@@ -125,9 +131,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
    * contient : le menu ne liste plus les modules, donc sans cela on perdrait
    * tout repère dès qu'on en ouvre un.
    */
+  const surLesAvis = pathname === '/avis' || pathname.startsWith('/avis/');
   const actif = (slug: string): boolean => {
     const groupe = NAV_GROUPS.find((g) => g.slug === slug);
     if (!groupe) return false;
+    // « Avis clients » a sa propre entrée (23/12) : elle s'allume seule.
+    if (surLesAvis) return false;
     if (pathname === `/section/${slug}`) return true;
     if (
       groupe.items.some(
@@ -334,6 +343,46 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <group.icon size={18} strokeWidth={2} style={{ flexShrink: 0 }} />
                 {group.title}
               </Link>
+              {/*
+                « AVIS CLIENTS », SEULE ENTRÉE DIRECTE DU MENU (Rémi, 23/12/2026 :
+                « mets-la dans le menu de gauche, avec la notif qui s'éclaire
+                directement, comme ça on n'a pas besoin de chercher »). Le
+                menu ne listait que des sections (17/10) ; les avis sont
+                l'exception voulue, parce qu'un avis attend une réaction. La
+                pastille rouge compte ceux arrivés depuis la dernière visite.
+              */}
+              {group.slug === 'pilotage' && (
+                <Link
+                  href="/avis"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 11,
+                    margin: '3px 12px',
+                    padding: '12px 16px',
+                    borderRadius: BRAND.radius.pill,
+                    fontFamily: BRAND.fontDisplay,
+                    fontSize: 14,
+                    fontWeight: surLesAvis ? 800 : 600,
+                    letterSpacing: 0.1,
+                    color: surLesAvis ? '#fff' : BRAND.ink,
+                    background: surLesAvis ? BRAND.orange : 'transparent',
+                    boxShadow: surLesAvis ? BRAND.shadowButton : 'none',
+                    textDecoration: 'none',
+                    transition: 'background 0.12s, color 0.12s',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!surLesAvis) e.currentTarget.style.background = BRAND.bgSubtle;
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!surLesAvis) e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  <Star size={18} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  Avis clients
+                  <PastilleAvis nombre={nouveauxAvis} surFond={surLesAvis} />
+                </Link>
+              )}
             </div>
           ))}
         </nav>

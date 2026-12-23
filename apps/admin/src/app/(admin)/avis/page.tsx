@@ -6,6 +6,7 @@ import { Star } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { getOrgId, apiGetOrgAvis, type AvisOrganisation } from '@/lib/api/admin-client';
 import { Carte, Grille, Page, PageHeader, TitreCarte } from '@/components/ui';
+import { plusRecent, retenirVuJusquAu } from '@/lib/avis-nouveaux';
 
 /**
  * LES AVIS DES CLIENTS.
@@ -33,7 +34,10 @@ export default function AvisPage() {
       return;
     }
     try {
-      setAvis(await apiGetOrgAvis(orgId));
+      const lus = await apiGetOrgAvis(orgId);
+      setAvis(lus);
+      // Vus : la pastille du menu et le bandeau du tableau de bord s'éteignent.
+      retenirVuJusquAu(orgId, plusRecent(lus.notes));
     } catch (e) {
       setErreur(e instanceof Error ? e.message : 'Chargement impossible');
     } finally {

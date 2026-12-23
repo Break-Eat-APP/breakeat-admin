@@ -202,6 +202,8 @@ Required for:
     1.7.177);
   - a running match Flaix still lists without a name, a start or an id is
     never closed, and the club is told until it is fixed (21/12, 1.7.179).
+- Console review badge (23/12, 1.7.187, `apps/admin/src/lib/avis-nouveaux.spec.ts`):
+  never visited → all new; only after the last visit; badge text; banner phrase.
 - Real customers count (22/12, 1.7.186, `clients-reels.spec.ts`): customer
   role, active, not archived, no club membership, signed up OR ordered
   (BreakEat or Flaix) since 21/11/2026; `backoffice.service.spec.ts` checks

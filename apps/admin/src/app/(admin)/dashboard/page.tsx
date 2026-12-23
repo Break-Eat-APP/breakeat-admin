@@ -15,6 +15,7 @@ import {
   Contact,
   Megaphone,
   Users,
+  Star,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -30,6 +31,8 @@ import { BRAND } from '@/lib/brand';
 import { libelleStatut } from '@/lib/statut-evenement';
 import { avecFlaix, depuisLe } from '@/lib/ventes-flaix';
 import { CarteLien, Grille, TitreSection } from '@/components/ui';
+import { useNouveauxAvis } from '@/components/pastille-avis';
+import { phraseNouveaux } from '@/lib/avis-nouveaux';
 
 // ─── Formatting helpers ─────────────────────────────────────────────────────────
 
@@ -165,6 +168,7 @@ export default function DashboardPage() {
   }, [load]);
 
   const now = Date.now();
+  const nouveauxAvis = useNouveauxAvis(orgId);
 
   return (
     <div style={{ padding: '30px 36px 56px', maxWidth: 1280, fontFamily: BRAND.font }}>
@@ -227,6 +231,56 @@ export default function DashboardPage() {
           {loading ? 'Chargement…' : 'Rafraîchir'}
         </button>
       </div>
+
+      {/*
+        LES NOUVEAUX AVIS, EN TÊTE DU TABLEAU DE BORD (Rémi, 23/12/2026 : « sur
+        leur dashboard à eux, pour qu'ils puissent le voir »). Visible seulement
+        s'il y en a ; disparaît dès que la page des avis est ouverte.
+      */}
+      {nouveauxAvis > 0 && (
+        <Link
+          href="/avis"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            background: BRAND.orangeTint,
+            border: `1px solid ${BRAND.orange}`,
+            borderRadius: BRAND.radius.card,
+            padding: '14px 18px',
+            marginBottom: 24,
+            textDecoration: 'none',
+            color: BRAND.ink,
+          }}
+        >
+          <span
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              background: BRAND.orange,
+              color: '#fff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Star size={20} strokeWidth={2.2} />
+          </span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontFamily: BRAND.fontDisplay, fontWeight: 800, fontSize: 16 }}>
+              {phraseNouveaux(nouveauxAvis)}
+            </span>
+            <span style={{ display: 'block', fontSize: 13, color: BRAND.grey, marginTop: 2 }}>
+              Tes clients ont noté leur commande. Va voir ce qu’ils en disent.
+            </span>
+          </span>
+          <span style={{ fontWeight: 700, fontSize: 13.5, color: BRAND.orange, whiteSpace: 'nowrap' }}>
+            Voir les avis →
+          </span>
+        </Link>
+      )}
 
       {/* ── No org selected ── */}
       {!orgId && !loading && (

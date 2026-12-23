@@ -5,6 +5,15 @@ Format : fichiers créés (`+`), modifiés (`~`), supprimés (`-`).
 
 ---
 
+## [1.7.187] — 2026-12-23 — Les nouveaux avis, dans la console de chaque club
+
+- **Pourquoi** : Rémi, « une icône de notification sur les avis clients pour chaque lieu, sur leur dashboard à eux… et la section avis client dans le menu de gauche, avec la notif qui s'éclaire directement ».
+- **Console** (`+ lib/avis-nouveaux.ts`, `+ components/pastille-avis.tsx`, `~ (admin)/layout.tsx`, `~ (admin)/dashboard/page.tsx`, `~ (admin)/avis/page.tsx`) : « Avis clients » devient une entrée directe du menu (sous « Pilotage », seule exception à la règle « le menu ne liste que des sections » du 17/10), avec une pastille rouge du nombre d'avis arrivés depuis la dernière visite ; bandeau « N nouveaux avis clients — Voir les avis » en tête du tableau de bord. Ouvrir la page des avis éteint les deux. Souvenir dans le navigateur, **par lieu** (le super admin passe d'un lieu à l'autre) ; un club qui n'a jamais ouvert ses avis les voit tous comme nouveaux (voulu, différent du back-office). Relu toutes les 2 min ; même route que la page (`GET /organizations/:orgId/avis`, 100 derniers).
+- **Tests** : `avis-nouveaux.spec.ts` (5), typage et lint de la console. Captures sur une console locale avec un faux serveur (données fictives) : allumé, page ouverte, éteint — montrées à Rémi, accord le 23/12.
+- **Déploiement** : console par `main` (Vercel). Rien sur le serveur ni les téléphones.
+
+---
+
 ## [1.7.186] — 2026-12-22 — « Clients » au back-office : seulement les vrais clients actifs
 
 - **Pourquoi** : Rémi, « compte seulement les vrais clients actifs, sans le personnel, sans les admins, ni les comptes archivés ; les clients qui commandent ou qui ont inscrit un compte sur l'application depuis la mise en ligne sur les stores ». La case « Comptes clients » comptait tous les comptes de la base (`user.count()`).

@@ -185,6 +185,11 @@ BreakEat and Flaix orders).
   the ticket with its stub and number; « Où la récupérer »; « Dans le sac »
   (quantities in `orangeDark`, never a price); the app invitation. Closed:
   « Ce lien n'est plus valable », with nothing about the order.
+- **Console « Avis clients »** (1.7.187): the only direct menu entry,
+  under « Pilotage », same pill style as a section; red count pill (red on
+  white when active). Dashboard banner: orange tint, orange border, star
+  square, « N nouveaux avis clients » + « Voir les avis → ». Shown only
+  when there is something new.
 - **Menu badge « Avis clients »** (back-office, 1.7.185): a red pill
   (white on orange when the item is active) with the count of reviews
   since the last visit; nothing at zero, « 99+ » above.
